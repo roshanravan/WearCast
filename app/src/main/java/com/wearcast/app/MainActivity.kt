@@ -2,6 +2,11 @@ package com.wearcast.app
 import android.os.Bundle
 import android.location.LocationManager
 import android.Manifest
+import android.content.pm.PackageManager
+import android.os.CancellationSignal
+import android.os.Build
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.ui.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -21,58 +26,116 @@ class MainActivity : ComponentActivity() {
  private var data by mutableStateOf("")
  private var status by mutableStateOf("Search for a city")
  private var city by mutableStateOf("")
+ private val prefs by lazy { getPreferences(0) }
+ private var mode by mutableStateOf("city")
+ private var requestId = 0
+ private var locationSignal: CancellationSignal? = null
+ private var lastRefresh = 0L
+ private fun refresh() {
+ if(mode=="live") locate()
+ else if(prefs.contains("lat")) load(prefs.getString("lat","0")!!.toDouble(),prefs.getString("lon","0")!!.toDouble(),prefs.getString("savedCity","")!!)
+ else status="Choose a city in Settings."
+ }
+ override fun onStart(){ super.onStart(); refresh() }
+ override fun onStop(){ locationSignal?.cancel(); super.onStop() }
  private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
- if(granted) locate() else status="Location denied; search for a city."
+ if(granted && mode=="live") locate() else status="Location unavailable; choose a city in Settings."
  }
  private fun locate() {
+ if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){status="Allow location in Settings.";return}
+ val token=++requestId
+ status="Finding location..."
  try {
  val lm=getSystemService(LOCATION_SERVICE) as LocationManager
- val l=lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
- if(l!=null) load(l.latitude,l.longitude,"Current location") else status="No cached location. Search for a city."
- } catch(e:SecurityException){ permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
+ val provider=lm.getProviders(true).firstOrNull { it==LocationManager.NETWORK_PROVIDER } ?: lm.getProviders(true).firstOrNull { it==LocationManager.GPS_PROVIDER }
+ val cached=lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
+ fun accept(l:android.location.Location?){
+ if(token!=requestId || mode!="live")return
+ if(l!=null) load(l.latitude,l.longitude,"Current location") else status="Location unavailable; showing cached forecast."
+ }
+ if(Build.VERSION.SDK_INT>=30 && provider!=null){
+ locationSignal?.cancel()
+ val signal=CancellationSignal(); locationSignal=signal
+ lm.getCurrentLocation(provider,signal,mainExecutor){accept(it ?: cached)}
+ } else if(provider!=null){
+ @Suppress("DEPRECATION")
+ lm.requestSingleUpdate(provider,object:android.location.LocationListener{
+ override fun onLocationChanged(location:android.location.Location){accept(location)}
+ override fun onProviderEnabled(provider:String){}
+ override fun onProviderDisabled(provider:String){accept(cached)}
+ override fun onStatusChanged(provider:String?,status:Int,extras:Bundle?){}
+ },mainLooper)
+ } else accept(cached)
+ } catch(e:Exception){status="Location unavailable; showing cached forecast."}
  }
  private fun request(url:String):JSONObject {
  val c=URL(url).openConnection(); c.connectTimeout=15000; c.readTimeout=15000
  return JSONObject(c.getInputStream().bufferedReader().use { it.readText() })
  }
  private fun search(q:String) {
+ val token=++requestId
  status="Searching..."
  thread {
  try {
  val r=request("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+URLEncoder.encode(q,"UTF-8")).getJSONArray("results").getJSONObject(0)
- runOnUiThread { load(r.getDouble("latitude"),r.getDouble("longitude"),r.getString("name")) }
- } catch(e:Exception){runOnUiThread {status="City search failed. Try another name."}}
+ runOnUiThread { if(token==requestId){ mode="city"; val lat=r.getDouble("latitude"); val lon=r.getDouble("longitude"); val name=r.getString("name"); prefs.edit().putString("mode",mode).putString("lat",lat.toString()).putString("lon",lon.toString()).putString("savedCity",name).apply(); load(lat,lon,name) } }
+ } catch(e:Exception){runOnUiThread {if(token==requestId)status="City search failed. Try another name."}}
  }
  }
  private fun load(lat:Double,lon:Double,name:String){
- status="Loading forecast..."
+ val token=++requestId
+ status="Refreshing forecast..."
  thread {
  try {
  val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
- runOnUiThread { data=r.toString(); city=name; status="Updated"; getPreferences(0).edit().putString("data",data).putString("city",city).apply() }
- } catch(e:Exception){runOnUiThread {status="Update failed; cached forecast may be shown."}}
+ runOnUiThread { if(token==requestId){ data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).apply() } }
+ } catch(e:Exception){runOnUiThread {if(token==requestId)status="Update failed; cached forecast may be shown."}}
  }
  }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
  data=getPreferences(0).getString("data","") ?: ""; city=getPreferences(0).getString("city","") ?: ""
+ mode=prefs.getString("mode","city") ?: "city"
+ lastRefresh=prefs.getLong("updated",0)
  if(data.isNotEmpty()) status="Cached forecast"
  setContent {
  var query by remember { mutableStateOf("") }
- var fahrenheit by remember { mutableStateOf(true) }
- var sensitivity by remember { mutableStateOf(0) }
- var dark by remember { mutableStateOf(true) }
+ var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
+ var sensitivity by remember { mutableStateOf(prefs.getInt("sensitivity",0)) }
+ var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
+ var settings by remember { mutableStateOf(false) }
+ val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
  fun temp(t:Double)= if(fahrenheit) "${(t*1.8+32).toInt()} °F" else "${t.toInt()} °C"
- MaterialTheme(colorScheme=if(dark) darkColorScheme() else lightColorScheme()){
+ MaterialTheme(colorScheme=if(theme=="amoled") darkColorScheme(background=Color.Black,surface=Color.Black) else if(dark) darkColorScheme() else lightColorScheme()){
  Surface(Modifier.fillMaxSize()){
  Column(Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
  Text("WearCast",style=MaterialTheme.typography.headlineLarge)
- OutlinedTextField(query,{query=it},label={Text("City")},modifier=Modifier.fillMaxWidth(),singleLine=true)
- Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={if(query.isNotBlank())search(query)}){Text("Search")}; OutlinedButton(onClick={permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)}){Text("Locate")}}
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={settings=true}){Text("Settings")};OutlinedButton(onClick={refresh()}){Text("Refresh")}}
  Text(status)
- Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(fahrenheit,{fahrenheit=!fahrenheit},{Text(if(fahrenheit)"°F" else "°C")});FilterChip(dark,{dark=!dark},{Text("Dark")})}
+ if(lastRefresh>0) Text("Last successful update: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastRefresh)),style=MaterialTheme.typography.bodySmall)
+ if(settings){
+ AlertDialog(onDismissRequest={settings=false},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
+ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+ Text("Location")
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
+ FilterChip(mode=="city",{mode="city";requestId++;locationSignal?.cancel();prefs.edit().putString("mode",mode).apply();refresh()},{Text("Saved city")})
+ FilterChip(mode=="live",{mode="live";prefs.edit().putString("mode",mode).apply();if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)},{Text("Live location")})
+ }
+ if(mode=="city"){
+ Text(prefs.getString("savedCity","No city selected") ?: "")
+ OutlinedTextField(query,{query=it},label={Text("City")},singleLine=true)
+ Button(onClick={if(query.isNotBlank())search(query)}){Text("Save city")}
+ }
+ Text("Temperature units")
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply()},{Text(if(f)"Fahrenheit" else "Celsius")})}}
+ Text("Appearance")
+ listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
  Text("Temperature sensitivity")
- Row(horizontalArrangement=Arrangement.spacedBy(6.dp)){listOf(-1,0,1).forEach { s -> FilterChip(sensitivity==s,{sensitivity=s},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})}) }}
+ listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply()},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})})}
+ Text(status)
+ }
+ })
+ }
  if(data.isNotEmpty()){
  val root=JSONObject(data); val h=root.getJSONObject("hourly"); val current=root.getJSONObject("current")
  Text(city,style=MaterialTheme.typography.headlineMedium)
