@@ -1,5 +1,10 @@
 package com.wearcast.app
 import android.os.Bundle
+import android.content.Intent
+import android.net.Uri
+import android.app.TimePickerDialog
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import android.location.LocationManager
 import android.Manifest
 import android.content.pm.PackageManager
@@ -26,6 +31,7 @@ import java.net.URL
 import java.net.URLEncoder
 import kotlin.concurrent.thread
 
+@OptIn(ExperimentalMaterial3Api::class)
 class MainActivity : ComponentActivity() {
  private var data by mutableStateOf("")
  private var status by mutableStateOf("Search for a city")
@@ -34,6 +40,8 @@ class MainActivity : ComponentActivity() {
  private var mode by mutableStateOf("city")
  private var requestId = 0
  private var locationSignal: CancellationSignal? = null
+ private var aqi by mutableStateOf(-1)
+ private var savedPlaces by mutableStateOf<List<Place>>(emptyList())
  private var lastRefresh by mutableStateOf(0L)
  private var suggestions by mutableStateOf<List<Place>>(emptyList())
  private var searchStatus by mutableStateOf("")
@@ -121,17 +129,23 @@ class MainActivity : ComponentActivity() {
  searchTask=task;handler.postDelayed(task,350)
  }
  private fun selectPlace(p:Place){
+ savedPlaces=(listOf(p)+savedPlaces).distinctBy{it.name}.take(20);persistPlaces()
  searchId++;suggestions=emptyList();searchStatus="";mode="city"
  prefs.edit().putString("mode",mode).putString("lat",p.lat.toString()).putString("lon",p.lon.toString()).putString("savedCity",p.name).apply()
  load(p.lat,p.lon,p.name)
+ }
+ private fun persistPlaces(){
+ val arr=org.json.JSONArray();savedPlaces.forEach{arr.put(JSONObject().put("name",it.name).put("lat",it.lat).put("lon",it.lon))}
+ prefs.edit().putString("places",arr.toString()).apply()
  }
  private fun load(lat:Double,lon:Double,name:String){
  val token=++requestId
  status="Refreshing forecast..."
  thread {
  try {
- val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
- runOnUiThread { if(token==requestId){ if(mode=="live")prefs.edit().putString("liveLat",lat.toString()).putString("liveLon",lon.toString()).apply(); data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).apply() } }
+ val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
+ val air=runCatching{request("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=us_aqi").getJSONObject("current").optInt("us_aqi",-1)}.getOrDefault(-1)
+ runOnUiThread { if(token==requestId){ aqi=air; if(mode=="live")prefs.edit().putString("liveLat",lat.toString()).putString("liveLon",lon.toString()).apply(); data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).putInt("aqi",aqi).apply(); WearWidget.updateAll(this) } }
  } catch(e:Exception){runOnUiThread {if(token==requestId)status="Update failed; cached forecast may be shown."}}
  }
  }
@@ -140,6 +154,8 @@ class MainActivity : ComponentActivity() {
  data=getPreferences(0).getString("data","") ?: ""; city=getPreferences(0).getString("city","") ?: ""
  mode=prefs.getString("mode","city") ?: "city"
  lastRefresh=prefs.getLong("updated",0)
+ aqi=prefs.getInt("aqi",-1)
+ savedPlaces=runCatching{val a=org.json.JSONArray(prefs.getString("places","[]"));(0 until a.length()).map{val o=a.getJSONObject(it);Place(o.getString("name"),o.getDouble("lat"),o.getDouble("lon"))}}.getOrDefault(emptyList())
  if(data.isNotEmpty()) status="Cached forecast"
  setContent {
  var query by remember { mutableStateOf("") }
@@ -147,11 +163,16 @@ class MainActivity : ComponentActivity() {
  var sensitivity by remember { mutableStateOf(prefs.getInt("sensitivity",0)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
  var settings by remember { mutableStateOf(false) }
+ var privacy by remember { mutableStateOf(false) }
+ var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
+ var notify by remember { mutableStateOf(prefs.getBoolean("notify",false)) }
+ var minute by remember { mutableStateOf(prefs.getInt("notifyMinute",420)) }
  var about by remember { mutableStateOf(false) }
  val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
  fun temp(t:Double)= if(fahrenheit) "${(t*1.8+32).toInt()} °F" else "${t.toInt()} °C"
- MaterialTheme(colorScheme=if(theme=="amoled") darkColorScheme(background=Color.Black,surface=Color.Black) else if(dark) darkColorScheme() else lightColorScheme()){
+ MaterialTheme(colorScheme=if(theme=="amoled") darkColorScheme(background=Color.Black,surface=Color.Black) else if(dynamic && Build.VERSION.SDK_INT>=31) {if(dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)} else if(dark) darkColorScheme() else lightColorScheme()){
  Surface(Modifier.fillMaxSize()){
+ PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
  Column(Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
  Text("WearCast",style=MaterialTheme.typography.headlineLarge)
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={settings=true}){Text("Settings")};OutlinedButton(onClick={refresh()}){Text("Refresh")}}
@@ -167,6 +188,7 @@ class MainActivity : ComponentActivity() {
  }
  if(mode=="city"){
  Text(prefs.getString("savedCity","No city selected") ?: "")
+ savedPlaces.forEach{p->Row{TextButton(onClick={selectPlace(p)}){Text(p.name)};TextButton(onClick={savedPlaces=savedPlaces.filter{it!=p};persistPlaces()}){Text("Remove")}}}
  OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true)
  Text(searchStatus,style=MaterialTheme.typography.bodySmall)
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
@@ -176,14 +198,21 @@ class MainActivity : ComponentActivity() {
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply()},{Text(if(f)"Fahrenheit" else "Celsius")})}}
  Text("Appearance")
  listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
+ Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
+ Text("Morning notification")
+ Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this)});Text("Daily clothing advice")}
+ TextButton(onClick={TimePickerDialog(this,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  Text("Temperature sensitivity")
  listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply()},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})})}
  Text(status)
+ TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
+ TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/roshanravan/WearCast/actions")))}){Text("Check for updates")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
- if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast 0.3.0");Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
+ if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Location coordinates and city queries are sent to Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
+ if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast 0.4.0");Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  if(data.isNotEmpty()){
  val root=JSONObject(data); val h=root.getJSONObject("hourly"); val current=root.getJSONObject("current")
  Text(city,style=MaterialTheme.typography.headlineMedium)
@@ -193,11 +222,17 @@ class MainActivity : ComponentActivity() {
  }
  if(current.has("weather_code"))Text(condition(current.optInt("weather_code"),current.optInt("is_day",1)==1).second)
  Text("Feels like "+temp(current.getDouble("apparent_temperature")))
+ Text("Wind: "+current.optDouble("wind_speed_10m",0.0).let{if(fahrenheit)"%.0f mph".format(it/1.609344) else "%.0f km/h".format(it)}+" · Precipitation: "+current.optDouble("precipitation",0.0).let{if(fahrenheit)"%.2f in".format(it/25.4) else "%.1f mm".format(it)})
+ Text(if(aqi>=0)"US AQI: $aqi · "+when{aqi<=50->"Good";aqi<=100->"Moderate";aqi<=150->"Sensitive groups should limit prolonged exertion";else->"Reduce outdoor exertion"} else "Air quality unavailable")
+ val summary=DailyAdvice.summary(root,sensitivity)
+ Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text("Today at a glance",style=MaterialTheme.typography.titleLarge);Text(summary);TextButton(onClick={startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast · "+city+"\n"+summary),"Share clothing advice"))}){Text("Share advice")}}}
  val times=h.getJSONArray("time")
  for(day in 0..6){
  val start=day*24
  if(start+23>=times.length())break
- Text(times.getString(start).take(10),style=MaterialTheme.typography.titleLarge)
+ var expanded by remember(day,times.getString(start)){mutableStateOf(day==0)}
+ TextButton(onClick={expanded=!expanded}){Text(times.getString(start).take(10)+if(expanded)"  ▴" else "  ▾",style=MaterialTheme.typography.titleLarge)}
+ if(expanded){
  for((label,range) in listOf("Morning" to 6..10,"Afternoon" to 11..15,"Evening" to 16..20,"Night" to 21..23)){
  val ids=range.map{start+it}
  val t=ids.map{h.getJSONArray("apparent_temperature").getDouble(it)}.average()
@@ -206,11 +241,13 @@ class MainActivity : ComponentActivity() {
  val uv=ids.maxOf{h.getJSONArray("uv_index").optDouble(it,0.0)}
  val humidity=ids.map{h.getJSONArray("relative_humidity_2m").optDouble(it,0.0)}.average()
  val codes=ids.map{h.getJSONArray("weather_code").optInt(it)}
- Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text("$label · "+temp(t),style=MaterialTheme.typography.titleMedium);Text(advice(t+sensitivity*3));if(rain>=40)Text("Bring rain protection ($rain% chance).");if(wind>=25)Text("Wear a wind-resistant outer layer.");if(uv>=3)Text("Use sun protection.");if(humidity>=80 && t>=20)Text("Choose breathable fabrics.");if(codes.any{it in 71..77 || it in 85..86})Text("Snow: insulated waterproof footwear.");if(codes.any{it>=95})Text("Thunderstorms: seek indoor shelter.")}}
+ Card(Modifier.fillMaxWidth()){Column(Modifier.padding(16.dp)){Text("$label · "+temp(t),style=MaterialTheme.typography.titleMedium);Text(advice(t+sensitivity*3));Text(DailyAdvice.layers(t+sensitivity*3),style=MaterialTheme.typography.bodySmall);if(rain>=40)Text("Bring rain protection ($rain% chance).");if(wind>=25)Text("Wear a wind-resistant outer layer.");if(uv>=3)Text("Use sun protection.");if(humidity>=80 && t>=20)Text("Choose breathable fabrics.");if(codes.any{it in 71..77 || it in 85..86})Text("Snow: insulated waterproof footwear.");if(codes.any{it>=95})Text("Thunderstorms: seek indoor shelter.")}}
+ }
  }
  }
  }
  Text("Forecast: Open-Meteo. Clothing advice is general guidance.")
+ }
  }
  }
  }
