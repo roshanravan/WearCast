@@ -200,8 +200,8 @@ class MainActivity : ComponentActivity() {
  listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
  Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
  Text("Morning notification")
- Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this)});Text("Daily clothing advice")}
- TextButton(onClick={TimePickerDialog(this,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
+ Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this@MainActivity)});Text("Daily clothing advice")}
+ TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  Text("Temperature sensitivity")
  listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply()},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})})}
  Text(status)
