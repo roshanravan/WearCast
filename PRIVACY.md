@@ -1,0 +1,11 @@
+# Privacy policy
+
+WearCast does not implement accounts, advertising or analytics. Preferences, saved places, last known coordinates and cached forecasts are stored in local app storage. Uninstalling clears this storage.
+
+Weather and air quality requests send coordinates to Open-Meteo. Place searches send typed queries to Open-Meteo and, where available, Android Geocoder. These services may receive network metadata such as IP addresses. Their own privacy policies apply. Update checks contact GitHub. Sharing uses Android's share sheet at your request.
+
+Approximate location permission is optional; manual city selection is available. Notification permission is optional. Daily notifications use the saved city or last known live coordinates; no background location permission is requested.
+
+Disable permissions in Android Settings, disable notifications in WearCast, or clear app data to remove stored information. See https://open-meteo.com/en/terms and https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
+
+Contact the maintainer via https://github.com/roshanravan/WearCast/issues. Do not post private location data in public issues.
