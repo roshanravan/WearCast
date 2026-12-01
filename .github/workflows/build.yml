@@ -20,9 +20,21 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Configure persistent signing if configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WEARCAST_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.WEARCAST_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wearcast.p12"
+            echo "WEARCAST_KEYSTORE=$RUNNER_TEMP/wearcast.p12" >> "$GITHUB_ENV"
+            echo "WEARCAST_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Persistent signing not configured; using debug signing"
+          fi
       - run: gradle :app:assembleDebug :app:lintDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: WearCast-v0.3.0
+          name: WearCast-v0.4.0
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
