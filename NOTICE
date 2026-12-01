@@ -1,0 +1,7 @@
+WearCast
+Copyright 2026 Farshid Roshanravan
+
+Weather and air quality data: Open-Meteo (https://open-meteo.com/).
+Data attribution: CC BY 4.0; service terms and limits apply.
+AndroidX, Jetpack Compose and WorkManager: Apache License 2.0.
+WeatherMaster: conceptual inspiration for clothing recommendations.
