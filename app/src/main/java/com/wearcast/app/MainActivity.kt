@@ -5,6 +5,10 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.CancellationSignal
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.location.Geocoder
+import java.util.Locale
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
 import androidx.activity.ComponentActivity
@@ -30,7 +34,13 @@ class MainActivity : ComponentActivity() {
  private var mode by mutableStateOf("city")
  private var requestId = 0
  private var locationSignal: CancellationSignal? = null
- private var lastRefresh = 0L
+ private var lastRefresh by mutableStateOf(0L)
+ private var suggestions by mutableStateOf<List<Place>>(emptyList())
+ private var searchStatus by mutableStateOf("")
+ private val handler=Handler(Looper.getMainLooper())
+ private var searchTask:Runnable?=null
+ private var searchId=0
+ private data class Place(val name:String,val lat:Double,val lon:Double)
  private fun refresh() {
  if(mode=="live") locate()
  else if(prefs.contains("lat")) load(prefs.getString("lat","0")!!.toDouble(),prefs.getString("lon","0")!!.toDouble(),prefs.getString("savedCity","")!!)
@@ -43,52 +53,85 @@ class MainActivity : ComponentActivity() {
  }
  private fun locate() {
  if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){status="Allow location in Settings.";return}
+ locationSignal?.cancel()
  val token=++requestId
  status="Finding location..."
- try {
  val lm=getSystemService(LOCATION_SERVICE) as LocationManager
- val provider=lm.getProviders(true).firstOrNull { it==LocationManager.NETWORK_PROVIDER } ?: lm.getProviders(true).firstOrNull { it==LocationManager.GPS_PROVIDER }
  val cached=lm.getProviders(true).mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
- fun accept(l:android.location.Location?){
- if(token!=requestId || mode!="live")return
- if(l!=null) load(l.latitude,l.longitude,"Current location") else status="Location unavailable; showing cached forecast."
- }
- if(Build.VERSION.SDK_INT>=30 && provider!=null){
+ var finished=false
+ fun accept(l:android.location.Location?,fallback:Boolean){
+ if(finished || token!=requestId || mode!="live")return
+ finished=true
  locationSignal?.cancel()
- val signal=CancellationSignal(); locationSignal=signal
- lm.getCurrentLocation(provider,signal,mainExecutor){accept(it ?: cached)}
- } else if(provider!=null){
- @Suppress("DEPRECATION")
- lm.requestSingleUpdate(provider,object:android.location.LocationListener{
- override fun onLocationChanged(location:android.location.Location){accept(location)}
+ if(l!=null) load(l.latitude,l.longitude,if(fallback)"Last known location" else "Current location")
+ else if(prefs.contains("liveLat")) load(prefs.getString("liveLat","0")!!.toDouble(),prefs.getString("liveLon","0")!!.toDouble(),"Last known location")
+ else status="Location unavailable. Enable device location or choose a city; tap Refresh to retry."
+ }
+ handler.postDelayed({accept(cached,true)},12000)
+ try {
+ val providers=lm.getProviders(true).filter{it==LocationManager.NETWORK_PROVIDER || it==LocationManager.GPS_PROVIDER || it=="fused"}
+ if(providers.isEmpty()){accept(cached,true);return}
+ if(Build.VERSION.SDK_INT>=30){
+ val signal=CancellationSignal();locationSignal=signal
+ providers.forEach{provider->runCatching{lm.getCurrentLocation(provider,signal,mainExecutor){if(it!=null)accept(it,false)}}}
+ } else {
+ val listener=object:android.location.LocationListener{
+ override fun onLocationChanged(location:android.location.Location){lm.removeUpdates(this);accept(location,false)}
  override fun onProviderEnabled(provider:String){}
- override fun onProviderDisabled(provider:String){accept(cached)}
+ override fun onProviderDisabled(provider:String){}
  override fun onStatusChanged(provider:String?,status:Int,extras:Bundle?){}
- },mainLooper)
- } else accept(cached)
- } catch(e:Exception){status="Location unavailable; showing cached forecast."}
+ }
+ providers.forEach{provider->runCatching{lm.requestSingleUpdate(provider,listener,mainLooper)}}
+ handler.postDelayed({lm.removeUpdates(listener)},12000)
+ }
+ } catch(e:Exception){accept(cached,true)}
  }
  private fun request(url:String):JSONObject {
  val c=URL(url).openConnection(); c.connectTimeout=15000; c.readTimeout=15000
  return JSONObject(c.getInputStream().bufferedReader().use { it.readText() })
  }
  private fun search(q:String) {
- val token=++requestId
- status="Searching..."
+ val token=++searchId
+ searchTask?.let{handler.removeCallbacks(it)}
+ suggestions=emptyList()
+ if(q.trim().length<2){searchStatus="Type at least two characters";return}
+ searchStatus="Searching..."
+ val task=Runnable {
  thread {
+ val places=mutableListOf<Place>()
  try {
- val r=request("https://geocoding-api.open-meteo.com/v1/search?count=1&name="+URLEncoder.encode(q,"UTF-8")).getJSONArray("results").getJSONObject(0)
- runOnUiThread { if(token==requestId){ mode="city"; val lat=r.getDouble("latitude"); val lon=r.getDouble("longitude"); val name=r.getString("name"); prefs.edit().putString("mode",mode).putString("lat",lat.toString()).putString("lon",lon.toString()).putString("savedCity",name).apply(); load(lat,lon,name) } }
- } catch(e:Exception){runOnUiThread {if(token==requestId)status="City search failed. Try another name."}}
+ val arr=request("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&name="+URLEncoder.encode(q.trim(),"UTF-8")).optJSONArray("results")
+ if(arr!=null) for(i in 0 until arr.length()){
+ val r=arr.getJSONObject(i)
+ val label=listOf(r.optString("name"),r.optString("admin1"),r.optString("country")).filter{it.isNotBlank()}.distinct().joinToString(", ")
+ places.add(Place(label,r.getDouble("latitude"),r.getDouble("longitude")))
  }
+ }catch(_:Exception){}
+ if(Geocoder.isPresent())try{
+ @Suppress("DEPRECATION")
+ val addresses=Geocoder(this,Locale.getDefault()).getFromLocationName(q.trim(),5)
+ addresses?.forEach{a->
+ val label=listOfNotNull(a.subLocality ?: a.featureName ?: a.locality,a.locality,a.adminArea,a.countryName).distinct().joinToString(", ")
+ if(a.hasLatitude() && a.hasLongitude() && label.isNotBlank())places.add(Place(label,a.latitude,a.longitude))
+ }
+ }catch(_:Exception){}
+ runOnUiThread{if(token==searchId){suggestions=places.distinctBy{it.name}.take(10);searchStatus=if(suggestions.isEmpty())"No matches. Try a nearby city or check spelling." else "Select a matching location"}}
+ }
+ }
+ searchTask=task;handler.postDelayed(task,350)
+ }
+ private fun selectPlace(p:Place){
+ searchId++;suggestions=emptyList();searchStatus="";mode="city"
+ prefs.edit().putString("mode",mode).putString("lat",p.lat.toString()).putString("lon",p.lon.toString()).putString("savedCity",p.name).apply()
+ load(p.lat,p.lon,p.name)
  }
  private fun load(lat:Double,lon:Double,name:String){
  val token=++requestId
  status="Refreshing forecast..."
  thread {
  try {
- val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
- runOnUiThread { if(token==requestId){ data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).apply() } }
+ val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
+ runOnUiThread { if(token==requestId){ if(mode=="live")prefs.edit().putString("liveLat",lat.toString()).putString("liveLon",lon.toString()).apply(); data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).apply() } }
  } catch(e:Exception){runOnUiThread {if(token==requestId)status="Update failed; cached forecast may be shown."}}
  }
  }
@@ -104,6 +147,7 @@ class MainActivity : ComponentActivity() {
  var sensitivity by remember { mutableStateOf(prefs.getInt("sensitivity",0)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
  var settings by remember { mutableStateOf(false) }
+ var about by remember { mutableStateOf(false) }
  val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
  fun temp(t:Double)= if(fahrenheit) "${(t*1.8+32).toInt()} °F" else "${t.toInt()} °C"
  MaterialTheme(colorScheme=if(theme=="amoled") darkColorScheme(background=Color.Black,surface=Color.Black) else if(dark) darkColorScheme() else lightColorScheme()){
@@ -123,8 +167,10 @@ class MainActivity : ComponentActivity() {
  }
  if(mode=="city"){
  Text(prefs.getString("savedCity","No city selected") ?: "")
- OutlinedTextField(query,{query=it},label={Text("City")},singleLine=true)
- Button(onClick={if(query.isNotBlank())search(query)}){Text("Save city")}
+ OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true)
+ Text(searchStatus,style=MaterialTheme.typography.bodySmall)
+ suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
+ Button(onClick={search(query)}){Text("Search")}
  }
  Text("Temperature units")
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply()},{Text(if(f)"Fahrenheit" else "Celsius")})}}
@@ -133,13 +179,19 @@ class MainActivity : ComponentActivity() {
  Text("Temperature sensitivity")
  listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply()},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})})}
  Text(status)
+ TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
+ if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast 0.3.0");Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  if(data.isNotEmpty()){
  val root=JSONObject(data); val h=root.getJSONObject("hourly"); val current=root.getJSONObject("current")
  Text(city,style=MaterialTheme.typography.headlineMedium)
+ Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
  Text(temp(current.getDouble("temperature_2m")),style=MaterialTheme.typography.displayMedium)
+ if(current.has("weather_code"))Text(condition(current.optInt("weather_code"),current.optInt("is_day",1)==1).first,style=MaterialTheme.typography.displayMedium)
+ }
+ if(current.has("weather_code"))Text(condition(current.optInt("weather_code"),current.optInt("is_day",1)==1).second)
  Text("Feels like "+temp(current.getDouble("apparent_temperature")))
  val times=h.getJSONArray("time")
  for(day in 0..6){
@@ -163,6 +215,17 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
+ }
+ private fun condition(code:Int,day:Boolean):Pair<String,String> = when(code){
+ 0 -> (if(day)"☀️" else "🌙") to "Clear"
+ 1,2 -> (if(day)"🌤️" else "☁️") to "Partly cloudy"
+ 3 -> "☁️" to "Overcast"
+ 45,48 -> "🌫️" to "Fog"
+ in 51..57 -> "🌦️" to "Drizzle"
+ in 61..67,in 80..82 -> "🌧️" to "Rain"
+ in 71..77,85,86 -> "🌨️" to "Snow"
+ 95,96,99 -> "⛈️" to "Thunderstorms"
+ else -> "🌡️" to "Weather conditions unavailable"
  }
  private fun advice(t:Double)=when{
  t< -40 -> "Extreme cold: avoid exposure; expedition layers and face protection."
