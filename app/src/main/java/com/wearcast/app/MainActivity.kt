@@ -100,7 +100,7 @@ class MainActivity : ComponentActivity() {
  val release=request("https://api.github.com/repos/roshanravan/WearCast/releases/latest")
  val tag=release.getString("tag_name")
  val parts=tag.removePrefix("v").split(".").map{it.toIntOrNull()?:0}
- val newer=(parts.getOrElse(0){0}>1)||(parts.getOrElse(0){0}==1 && (parts.getOrElse(1){0}>0 || parts.getOrElse(2){0}>0))
+ val newer=(parts.getOrElse(0){0}>1)||(parts.getOrElse(0){0}==1 && (parts.getOrElse(1){0}>0 || parts.getOrElse(2){0}>1))
  if(newer)"Update available: "+tag else "You have the latest published version."
  }.getOrDefault("Unable to check for updates. The repository may still be private or no release is published.")
  runOnUiThread{if(!isFinishing && !isDestroyed)android.app.AlertDialog.Builder(this).setTitle("WearCast updates").setMessage(message).setPositiveButton("Open releases"){_,_->startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/roshanravan/WearCast/releases")))}.setNegativeButton("Close",null).show()}
@@ -179,6 +179,7 @@ class MainActivity : ComponentActivity() {
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
  var notify by remember { mutableStateOf(prefs.getBoolean("notify",false)) }
  var minute by remember { mutableStateOf(prefs.getInt("notifyMinute",420)) }
+ var widgetSettings by remember { mutableStateOf(false) }
  var about by remember { mutableStateOf(false) }
  val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
  fun temp(t:Double)= if(fahrenheit) "${(t*1.8+32).toInt()} °F" else "${t.toInt()} °C"
@@ -211,6 +212,7 @@ class MainActivity : ComponentActivity() {
  Text("Appearance")
  listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
  Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
+ TextButton(onClick={settings=false;widgetSettings=true}){Text("Widget appearance")}
  Text("Morning notification")
  Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this@MainActivity)});Text("Daily clothing advice")}
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
@@ -223,8 +225,9 @@ class MainActivity : ComponentActivity() {
  }
  })
  }
+ if(widgetSettings) WidgetAppearance(prefs,onClose={widgetSettings=false;settings=true},onApply={WearWidget.updateAll(this@MainActivity)})
  if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Location coordinates and city queries are sent to Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
- if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast 1.0.0");Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
+ if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast 1.0.1");Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  if(data.isNotEmpty()){
  val root=JSONObject(data); val h=root.getJSONObject("hourly"); val current=root.getJSONObject("current")
  Text(city,style=MaterialTheme.typography.headlineMedium)
@@ -292,4 +295,30 @@ class MainActivity : ComponentActivity() {
  t<35 -> "Loose clothing, hat and breathable fabrics."
  else -> "Light moisture-wicking clothing; limit heat exposure."
  }
+}
+
+@Composable
+private fun WidgetAppearance(prefs:android.content.SharedPreferences,onClose:()->Unit,onApply:()->Unit){
+ var bg by remember { mutableStateOf(String.format(Locale.US,"%08X",prefs.getInt("widgetBg",0xFF173B57.toInt()))) }
+ var fg by remember { mutableStateOf(String.format(Locale.US,"%08X",prefs.getInt("widgetFg",0xFFFFFFFF.toInt()))) }
+ var size by remember { mutableStateOf(prefs.getFloat("widgetSize",14f).coerceIn(10f,24f)) }
+ fun parse(s:String):Int?=runCatching{android.graphics.Color.parseColor("#"+s.removePrefix("#"))}.getOrNull()
+ val b=parse(bg);val f=parse(fg)
+ AlertDialog(onDismissRequest=onClose,title={Text("Widget appearance")},text={
+ Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
+ Text("Background")
+ listOf("Original blue" to "FF173B57","Transparent" to "00000000","Black" to "FF000000","White" to "FFFFFFFF").forEach{(label,value)->FilterChip(bg==value,{bg=value},{Text(label)})}
+ OutlinedTextField(bg,{bg=it},label={Text("Background hex (RGB or ARGB)")},singleLine=true,isError=b==null)
+ Text("Font color")
+ Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){FilterChip(fg=="FFFFFFFF",{fg="FFFFFFFF"},{Text("White")});FilterChip(fg=="FF000000",{fg="FF000000"},{Text("Black")})}
+ OutlinedTextField(fg,{fg=it},label={Text("Font hex (RGB or ARGB)")},singleLine=true,isError=f==null)
+ Text("Font size: "+size.toInt()+" sp")
+ Slider(value=size,onValueChange={size=it},valueRange=10f..24f,steps=13)
+ Text("Preview")
+ Surface(color=Color(b?:0xFF173B57.toInt()),modifier=Modifier.fillMaxWidth()){
+ Text("WearCast · 7°C\nFeels 3°C\nBase: long sleeves · Middle: sweater",color=Color(f?:-1),fontSize=androidx.compose.ui.unit.TextUnit(size,androidx.compose.ui.unit.TextUnitType.Sp),modifier=Modifier.padding(16.dp))
+ }
+ TextButton(onClick={bg="FF173B57";fg="FFFFFFFF";size=14f}){Text("Reset to default")}
+ }
+ },confirmButton={TextButton(enabled=b!=null && f!=null,onClick={prefs.edit().putInt("widgetBg",b!!).putInt("widgetFg",f!!).putFloat("widgetSize",size).apply();onApply();onClose()}){Text("Apply")}},dismissButton={TextButton(onClick=onClose){Text("Cancel")}})
 }
