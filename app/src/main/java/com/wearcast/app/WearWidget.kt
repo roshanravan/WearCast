@@ -20,6 +20,9 @@ class WearWidget:AppWidgetProvider(){
  val m=AppWidgetManager.getInstance(context)
  val v=RemoteViews(context.packageName,R.layout.wear_widget)
  v.setTextViewText(R.id.widget_text,text)
+ v.setInt(R.id.widget_text,"setBackgroundColor",p.getInt("widgetBg",0xFF173B57.toInt()))
+ v.setTextColor(R.id.widget_text,p.getInt("widgetFg",0xFFFFFFFF.toInt()))
+ v.setTextViewTextSize(R.id.widget_text,android.util.TypedValue.COMPLEX_UNIT_SP,p.getFloat("widgetSize",14f))
  v.setOnClickPendingIntent(R.id.widget_text,PendingIntent.getActivity(context,0,Intent(context,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
  m.updateAppWidget(android.content.ComponentName(context,WearWidget::class.java),v)
  }
