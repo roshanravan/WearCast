@@ -11,6 +11,75 @@ Smart Weather & Clothing Advisor for Android, created by **Farshid Roshanravan**
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. No account, advertising or subscription is implemented.
 
+## Why I Created WearCast
+
+For decades, I've used, purchased, and subscribed to countless weather applications. Many of them are incredibly sophisticated, offering advanced weather radar, wind maps, atmospheric data, detailed charts, and an overwhelming amount of meteorological information.
+
+Yet, despite all that technology, I often found myself asking one very simple question:
+
+**What should I wear today?**
+
+Living in New York City, experiencing several seasons in a single day is practically a local tradition. You can leave home on a cold winter-like morning, enjoy a surprisingly warm afternoon, experience a chilly evening, and find yourself wishing you had brought another layer by nighttime.
+
+I didn't necessarily need more weather data. I needed something that could interpret that data for me and turn it into practical, everyday advice.
+
+There was also a more personal reason.
+
+I naturally tend to feel warmer than most people — aside from being a hot guy, of course. 🤫😉
+
+I often underestimate the weather and leave home wearing less than I probably should, only to regret that decision later. My wife, on the other hand, tends to feel cold and frequently overdresses, eventually becoming uncomfortable, sweating, and having to remove layers throughout the day.
+
+The same weather conditions can feel entirely different to two people. Temperature is measurable, but personal comfort is subjective.
+
+That is where the idea for WearCast was born.
+
+### Less Data, More Practical Advice
+
+WearCast was designed around a simple philosophy: technology should simplify everyday decisions, not complicate them.
+
+Rather than overwhelming users with meteorological information, WearCast uses its built-in clothing recommendation engine to translate weather conditions into practical suggestions for the morning, afternoon, evening, and night.
+
+Users can personalize recommendations based on their temperature sensitivity:
+
+- **Feel Cold** — for those who generally prefer warmer clothing.
+- **Normal** — for balanced, everyday recommendations.
+- **Feel Warm** — for those who naturally prefer lighter clothing.
+
+These preferences can also be adjusted depending on personal circumstances, changing comfort levels, or when planning clothing for family members.
+
+WearCast is equally useful when traveling. Simply select your destination and review the clothing recommendations for the upcoming days to get a better idea of what to pack before leaving home.
+
+You don't need to understand meteorology, interpret complicated charts, or calculate how wind, humidity, and apparent temperature might affect your comfort. WearCast is designed to do that work for you.
+
+### Free, Open Source, and Built for Everyday Life
+
+I wanted to create something accessible to everyone.
+
+No advertisements. No subscriptions. No unnecessary accounts. No complicated interface standing between you and a simple answer.
+
+Just practical, personalized clothing recommendations powered by weather data and a built-in recommendation engine.
+
+WearCast is not intended to replace professional meteorological tools. It is intended to bridge the gap between knowing the weather and knowing how to prepare for it.
+
+### The Future of WearCast
+
+This is only the beginning.
+
+One of my long-term goals is to introduce a personalized digital wardrobe, allowing users to add their own clothing items to the application.
+
+Imagine waking up in the morning and, instead of receiving a generic recommendation to wear a sweater and a jacket, WearCast suggests the actual sweater, jacket, trousers, and shoes from your own closet that are most suitable for the day ahead.
+
+I envision WearCast evolving into a personal clothing assistant that understands your preferences, your wardrobe, your daily activities, your travel plans, and the weather around you.
+
+There are many exciting possibilities ahead, but the original philosophy will always remain the same:
+
+**Less complexity. More practicality. Better everyday decisions.**
+
+Know the weather. Dress accordingly.
+
+— **Farshid Roshanravan**  
+Creator of WearCast
+
 ## Features
 
 - Current temperature, feels-like temperature, weather icons, wind and precipitation
