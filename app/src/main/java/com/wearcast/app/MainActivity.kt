@@ -195,6 +195,7 @@ class MainActivity : ComponentActivity() {
  AlertDialog(onDismissRequest={settings=false},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
  Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
  Text("Location")
+ Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
  FilterChip(mode=="city",{mode="city";requestId++;locationSignal?.cancel();prefs.edit().putString("mode",mode).apply();refresh()},{Text("Saved city")})
  FilterChip(mode=="live",{mode="live";prefs.edit().putString("mode",mode).apply();if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)},{Text("Live location")})
@@ -208,16 +209,21 @@ class MainActivity : ComponentActivity() {
  Button(onClick={search(query)}){Text("Search")}
  }
  Text("Temperature units")
+ Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
  Text("Appearance")
+ Text("Choose a theme or match your device. Wallpaper colors are supported on Android 12 and newer.",style=MaterialTheme.typography.bodySmall)
  listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
  Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
  TextButton(onClick={settings=false;widgetSettings=true}){Text("Widget appearance")}
+ Text("Customize the background, text color and font size of your home screen widgets.",style=MaterialTheme.typography.bodySmall)
  Text("Morning notification")
+ Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
  Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this@MainActivity)});Text("Daily clothing advice")}
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  Text("Temperature sensitivity")
- listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply();WearWidget.updateAll(this@MainActivity)},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})})}
+ Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
+ listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply();WearWidget.updateAll(this@MainActivity)},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})});Text(when(s){-1->"For those who get cold easily and generally prefer warmer clothing or additional layers.";1->"For those who naturally feel warmer and prefer lighter clothing or fewer layers.";else->"Balanced clothing recommendations for average temperature sensitivity."},style=MaterialTheme.typography.bodySmall)}
  Text(status)
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={checkUpdates()}){Text("Check for updates")}
@@ -246,7 +252,7 @@ class MainActivity : ComponentActivity() {
  val start=day*24
  if(start+23>=times.length())break
  var expanded by remember(day,times.getString(start)){mutableStateOf(day==0)}
- TextButton(onClick={expanded=!expanded}){Text(times.getString(start).take(10)+if(expanded)"  ▴" else "  ▾",style=MaterialTheme.typography.titleLarge)}
+ TextButton(onClick={expanded=!expanded}){Text(runCatching{val date=java.time.LocalDate.parse(times.getString(start).take(10));val today=java.time.LocalDate.now(java.time.ZoneId.of(root.optString("timezone","UTC")));val formatted=date.format(java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d",Locale.getDefault()));when(date){today->"Today · $formatted";today.plusDays(1)->"Tomorrow · $formatted";else->date.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, MMM d",Locale.getDefault()))}}.getOrDefault(times.getString(start).take(10))+if(expanded)"  ▴" else "  ▾",style=MaterialTheme.typography.titleLarge)}
  if(expanded){
  for((label,range) in listOf("Morning" to 6..10,"Afternoon" to 11..15,"Evening" to 16..20,"Night" to 21..23)){
  val ids=range.map{start+it}
