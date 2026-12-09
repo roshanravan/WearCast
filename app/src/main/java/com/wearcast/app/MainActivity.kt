@@ -22,6 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -43,6 +44,10 @@ class MainActivity : ComponentActivity() {
  private var aqi by mutableStateOf(-1)
  private var savedPlaces by mutableStateOf<List<Place>>(emptyList())
  private var lastRefresh by mutableStateOf(0L)
+ private var defaultCity by mutableStateOf("")
+ private var activeCity by mutableStateOf("")
+ private fun cacheKey(name:String)= "forecast:"+name
+ private fun showCache(name:String){val key=cacheKey(name);data=prefs.getString(key,"") ?: "";city=name;aqi=prefs.getInt(key+":aqi",-1);lastRefresh=prefs.getLong(key+":updated",0);status=if(data.isEmpty())"Loading forecast" else "Cached forecast"}
  private var suggestions by mutableStateOf<List<Place>>(emptyList())
  private var searchStatus by mutableStateOf("")
  private val handler=Handler(Looper.getMainLooper())
@@ -141,8 +146,9 @@ class MainActivity : ComponentActivity() {
  searchTask=task;handler.postDelayed(task,350)
  }
  private fun selectPlace(p:Place){
- savedPlaces=(listOf(p)+savedPlaces).distinctBy{it.name}.take(20);persistPlaces()
- searchId++;suggestions=emptyList();searchStatus="";mode="city"
+ savedPlaces=(savedPlaces+ p).distinctBy{it.name}.take(20);persistPlaces()
+ searchId++;suggestions=emptyList();searchStatus="";mode="city";activeCity=p.name;showCache(p.name)
+ if(defaultCity.isEmpty()){defaultCity=p.name;prefs.edit().putString("defaultCity",p.name).apply()}
  prefs.edit().putString("mode",mode).putString("lat",p.lat.toString()).putString("lon",p.lon.toString()).putString("savedCity",p.name).apply()
  load(p.lat,p.lon,p.name)
  }
@@ -157,7 +163,7 @@ class MainActivity : ComponentActivity() {
  try {
  val r=request("https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=7&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation&hourly=apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index")
  val air=runCatching{request("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=us_aqi").getJSONObject("current").optInt("us_aqi",-1)}.getOrDefault(-1)
- runOnUiThread { if(token==requestId){ aqi=air; if(mode=="live")prefs.edit().putString("liveLat",lat.toString()).putString("liveLon",lon.toString()).apply(); data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).putInt("aqi",aqi).apply(); WearWidget.updateAll(this) } }
+ runOnUiThread { if(token==requestId){ aqi=air; if(mode=="live")prefs.edit().putString("liveLat",lat.toString()).putString("liveLon",lon.toString()).apply(); data=r.toString(); city=name; lastRefresh=System.currentTimeMillis(); status="Updated "+java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(java.util.Date(lastRefresh)); prefs.edit().putString("data",data).putString("city",city).putLong("updated",lastRefresh).putInt("aqi",aqi).putString(cacheKey(name),data).putInt(cacheKey(name)+":aqi",aqi).putLong(cacheKey(name)+":updated",lastRefresh).apply(); WearWidget.updateAll(this) } }
  } catch(e:Exception){runOnUiThread {if(token==requestId)status="Update failed; cached forecast may be shown."}}
  }
  }
@@ -168,6 +174,9 @@ class MainActivity : ComponentActivity() {
  lastRefresh=prefs.getLong("updated",0)
  aqi=prefs.getInt("aqi",-1)
  savedPlaces=runCatching{val a=org.json.JSONArray(prefs.getString("places","[]"));(0 until a.length()).map{val o=a.getJSONObject(it);Place(o.getString("name"),o.getDouble("lat"),o.getDouble("lon"))}}.getOrDefault(emptyList())
+ defaultCity=prefs.getString("defaultCity",prefs.getString("savedCity","")) ?: ""
+ activeCity=prefs.getString("savedCity","") ?: ""
+ if(mode=="city"){savedPlaces.firstOrNull{it.name==defaultCity}?.let{p->activeCity=p.name;prefs.edit().putString("lat",p.lat.toString()).putString("lon",p.lon.toString()).putString("savedCity",p.name).apply();if(city!=p.name)showCache(p.name)}}
  if(data.isNotEmpty()) status="Cached forecast"
  setContent {
  var query by remember { mutableStateOf("") }
@@ -189,6 +198,11 @@ class MainActivity : ComponentActivity() {
  Column(Modifier.safeDrawingPadding().padding(16.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)){
  Text("WearCast",style=MaterialTheme.typography.headlineLarge)
  Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){Button(onClick={settings=true}){Text("Settings")};OutlinedButton(onClick={refresh()}){Text("Refresh")}}
+ Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+ FilterChip(mode=="live",{mode="live";prefs.edit().putString("mode",mode).apply();showCache("Current location");if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED)locate() else permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION)},{Text("Current location")})
+ savedPlaces.forEach{p->FilterChip(mode=="city" && activeCity==p.name,{selectPlace(p)},{Text((if(defaultCity==p.name)"★ " else "")+p.name.substringBefore(","))})}
+ TextButton(onClick={settings=true}){Text("+ Add city")}
+ }
  Text(status)
  if(lastRefresh>0) Text("Last successful update: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastRefresh)),style=MaterialTheme.typography.bodySmall)
  if(settings){
@@ -202,7 +216,7 @@ class MainActivity : ComponentActivity() {
  }
  if(mode=="city"){
  Text(prefs.getString("savedCity","No city selected") ?: "")
- savedPlaces.forEach{p->Row{TextButton(onClick={selectPlace(p)}){Text(p.name)};TextButton(onClick={savedPlaces=savedPlaces.filter{it!=p};persistPlaces()}){Text("Remove")}}}
+ savedPlaces.forEach{p->Column{TextButton(onClick={selectPlace(p)}){Text(p.name)};Row{TextButton(onClick={defaultCity=p.name;prefs.edit().putString("defaultCity",p.name).apply()}){Text(if(defaultCity==p.name)"★ Default" else "Set default")};TextButton(onClick={savedPlaces=savedPlaces.filter{it!=p};persistPlaces();if(defaultCity==p.name){defaultCity=savedPlaces.firstOrNull()?.name ?: "";prefs.edit().putString("defaultCity",defaultCity).apply()}}){Text("Remove")}}}}
  OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true)
  Text(searchStatus,style=MaterialTheme.typography.bodySmall)
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
