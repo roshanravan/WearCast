@@ -11,6 +11,7 @@ class WidgetRefresh(context: Context, parameters: WorkerParameters) : Worker(con
         val context = applicationContext
         val manager = AppWidgetManager.getInstance(context)
         val store = PlaceStore(context)
+        val repository = WeatherRepository.get(context)
         val requested = inputData.getInt("widget", -1)
         val ids = manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java))
         val targets = mutableMapOf<Pair<String, Boolean>, Place>()
@@ -20,16 +21,14 @@ class WidgetRefresh(context: Context, parameters: WorkerParameters) : Worker(con
             val live = WearWidget.isLive(store, config)
             val place = WearWidget.place(store, config) ?: continue
             val key = if (live) "live:"+place.id else place.id
-            if (requested >= 0 || System.currentTimeMillis() - store.cache(key).updated >= WeatherService.STALE_MILLIS) {
+            if (requested >= 0 || !repository.cached(place, live).fresh(System.currentTimeMillis())) {
                 targets[key to live] = place
             }
         }
         for ((key, place) in targets) {
             runCatching {
-                val raw = WeatherService.forecast(place.lat, place.lon)
-                val air = runCatching { WeatherService.airQuality(place.lat, place.lon) }.getOrDefault(-1)
                 val current = if (key.second) store.live()?.id == place.id else store.places().any { it.id == place.id }
-                if (current) store.write(place, CachedWeather(raw.toString(), air.takeIf { it >= 0 } ?: store.cache(key.first).aqi, System.currentTimeMillis()), key.second)
+                if (current) repository.update(place, key.second, force = requested >= 0)
             }
         }
         WearWidget.updateAll(context)

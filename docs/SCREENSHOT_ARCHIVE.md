@@ -24,3 +24,7 @@ Actual WearCast v1.0.0 screenshots on Android.
 ### Home screen widget
 
 <img src="screenshots/widget.jpg" width="480" alt="WearCast home screen widget with temperature and clothing layers">
+
+## Version 1.4.0
+
+[Source settings](screenshots/v1.4-sources.png) · [Forecast comparison](screenshots/v1.4-compare.png). Captured on Android 15 with cached example forecasts. See the [illustrated Weather Intelligence guide](WEATHER_INTELLIGENCE.md).

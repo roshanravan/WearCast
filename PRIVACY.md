@@ -9,3 +9,7 @@ Approximate location permission is optional; manual city selection is available.
 Disable permissions in Android Settings, disable notifications in WearCast, or clear app data to remove stored information. See https://open-meteo.com/en/terms and https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
 Contact the maintainer via https://github.com/roshanravan/WearCast/issues. Do not post private location data in public issues.
+
+## Optional weather sources in v1.4
+
+When used, Open-Meteo and NOAA/NWS receive coordinates or derived regional grid identifiers, plus standard connection metadata. NOAA/NWS weather and warning requests are based on eligibility and app settings. Forecast preferences and caches remain on the device. No personal provider keys or paid backends are included.

@@ -28,3 +28,9 @@ Release version 1.3.0, version code 7. The owner authorized publication using th
 ## Follow-up coverage
 
 Physical-device, extended TalkBack and notification timing checks remain available for future regression testing. The owner accepted emulator and automated verification for this release. [Device checklist](docs/RELEASE_ACCEPTANCE.md)
+
+## v1.4 development checkpoint
+
+Debug APK and instrumentation APK compiled. All 21 JVM tests and Android lint passed. The candidate is debug-signed, package com.wearcast.app, version 1.4.0, version code 9, minimum API 29. Keep the stable branch and release unchanged. See the guide for deferred sources, data gaps and unverified accuracy. Wardrobe research is on codex/wearcast-wardrobe-research.
+
+Android 15 emulator passed all three existing migration instrumentation tests. The debug build installs separately from a production-signed upgrade path and requires a test device or profile without the official signed app.

@@ -26,3 +26,7 @@ These scenarios are educational examples, not exact app output. Refresh the fore
 Compare suggested windows rather than assuming the earliest is best. For remote trails, water, snow, ice and severe weather, consult specialist local guidance. WearCast does not assess route-specific hazards.
 
 [Full user guide](../USER_GUIDE.md)
+
+## Weather comparisons in v1.4
+
+For an activity window, compare sources and check coverage and available metrics. [Weather Intelligence](../WEATHER_INTELLIGENCE.md).

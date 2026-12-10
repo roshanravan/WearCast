@@ -51,7 +51,11 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
     fun write(place: Place, cached: CachedWeather, live: Boolean = false) = synchronized(PlaceStore::class.java) {
         if (!live && places().none { it.id == place.id }) return@synchronized
         val key = "weather:${if (live) "live:${place.id}" else place.id}"
-        if (prefs.getLong("$key:updated", 0) > cached.updated) return@synchronized
+        if (prefs.getLong("$key:updated", 0) > cached.updated) {
+            val existing = runCatching { JSONObject(prefs.getString(key, "").orEmpty()).optString("wc_source") }.getOrNull()
+            val incoming = runCatching { JSONObject(cached.json).optString("wc_source") }.getOrNull()
+            if (existing == incoming) return@synchronized
+        }
         prefs.edit().apply {
             putString(key, cached.json)
             putInt("$key:aqi", cached.aqi)
@@ -62,6 +66,8 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
                     remove("weather:live:$old")
                     remove("weather:live:$old:aqi")
                     remove("weather:live:$old:updated")
+                    prefs.all.keys.filter { it.startsWith("weather:live:$old:source:") || it.startsWith("weather:live:$old:air") ||
+                        it == "weather:alerts:$old" || it == "weather:alerts:$old:updated" }.forEach(::remove)
                 }
                 putString("liveLat", place.lat.toString())
                 putString("liveLon", place.lon.toString())
@@ -71,7 +77,10 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
 
     fun remove(place: Place) = synchronized(PlaceStore::class.java) {
         val key = "weather:${place.id}"
-        prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").apply()
+        val edit = prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").remove("weatherPreference:${place.id}")
+        prefs.all.keys.filter { it.startsWith("$key:source:") || it.startsWith("$key:air") ||
+            it == "weather:alerts:${place.id}" || it == "weather:alerts:${place.id}:updated" }.forEach(edit::remove)
+        edit.apply()
     }
 
     private fun migrate() {

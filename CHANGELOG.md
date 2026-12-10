@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0 — Multi-Source Weather Intelligence
+
+- Added global and saved-location selection of weather sources and models.
+- Added eligible NOAA/NWS forecasts and optional independent fallback and official warnings.
+- Added activity-window forecast comparisons and ECMWF ensemble spread.
+- Added provider provenance and separated CAMS air-quality attribution.
+- Isolated cached forecasts by source and location to keep the dashboard, activity planner and native widgets consistent.
+
+[Complete v1.4.0 release notes](docs/RELEASE_NOTES_1.4.0.md)
+
 ## 1.3.1 — Visual Refresh
 
 - **Original icon system.** The app ships 82 original vector drawables for weather, garments, footwear, accessories, equipment, activities and controls. Outfit illustrations follow stable catalog IDs, with category illustrations for other items.

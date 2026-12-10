@@ -19,3 +19,7 @@ The planner compares contiguous hourly forecast windows of the requested duratio
 Cached data older than three hours is flagged as stale in the activity planner. Missing data is not proof of safe weather. Consult official warnings and local conditions.
 
 [Catalog details](CATALOG.md) · [User guide](USER_GUIDE.md)
+
+## Weather repository in v1.4
+
+Today, planning and widgets share provider-aware cached forecast data. See [source selection and fallback](WEATHER_INTELLIGENCE.md).

@@ -17,15 +17,12 @@ class DailyWorker(val ctx:Context,params:WorkerParameters):Worker(ctx,params){
  val live=p.getString("mode","city")=="live"
  val place=if(live)store.live() else store.default()
  val msg=place?.let {
-     val key=if(live)"live:"+it.id else it.id
-     val cached=store.cache(key)
      val now=Instant.now()
-     val fallback=runCatching { JSONObject(cached.json).hourlyForecast(cached.updated) }.getOrNull()
-     val forecast=if(fallback!=null && !fallback.isStale(now))fallback else
-         runCatching { WeatherService.forecast(it.lat,it.lon,1).hourlyForecast(System.currentTimeMillis()) }.getOrNull() ?: fallback
+     val snapshot=WeatherRepository.get(ctx).update(it,live)
+     val forecast=runCatching { JSONObject(snapshot.cached.json).hourlyForecast(snapshot.cached.updated) }.getOrNull()
      val hours=forecast?.let { f -> f.byLocalDay()[now.atZone(f.zone).toLocalDate()] }.orEmpty()
      if(hours.isEmpty()) null else buildString {
-         append(it.name)
+         append(it.name + " · " + snapshot.choice.sourceLabel)
          if(forecast?.isStale(now)==true)append(" (stale forecast)")
          append("\n")
          append(RecommendationEngine(MasterCatalog.get(ctx)).recommend(ActivityRequest(sensitivity=p.getInt("sensitivity",0)),hours).summary())

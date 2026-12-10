@@ -61,3 +61,7 @@ App preferences include Fahrenheit/Celsius, Feel Cold/Normal/Feel Warm, dashboar
 - Catalog properties are qualitative and item types are generic. Roof, shade, trail and exact terrain conditions can differ from a forecast grid. My Wardrobe, clothing photo identification, OCR, optional AI and additional providers are proposals.
 - Widget sizes, refresh timing and scheduled notification delivery vary by Android device and launcher. An unconfigured or removed city can leave a widget without weather until a valid location is selected.
 - The app supports Android 10 and newer. Full physical-device, TalkBack and all launcher combinations are outside the verification performed for this inventory.
+
+## Weather Intelligence in v1.4
+
+WearCast 1.4 also includes independent US forecasts, selectable Open-Meteo models, opt-in fallback and warnings, and activity-window comparisons. [Feature scope and limits](WEATHER_INTELLIGENCE.md).

@@ -9,9 +9,9 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 [![Build](https://github.com/roshanravan/WearCast/actions/workflows/build.yml/badge.svg)](https://github.com/roshanravan/WearCast/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. No account, advertising or subscription is implemented.
+WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.3.1 — Visual Refresh** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.3.1) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.3.1/WearCast-v1.3.1.apk)
+> **WearCast v1.4.0 — Multi-Source Weather Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.4.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/WearCast-v1.4.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/SHA256SUMS.txt)
 
 | Today | Activity planning | Outfit details |
 | :---: | :---: | :---: |
@@ -25,6 +25,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 | | Guide | What you will learn |
 |---|---|---|
+| 🌦️ | [Weather Intelligence](docs/WEATHER_INTELLIGENCE.md) | Choose sources, compare forecasts and check US warnings |
 | 📖 | [User guide](docs/USER_GUIDE.md) | Start here |
 | 📱 | [Getting started](docs/GETTING_STARTED.md) | Install and personalize |
 | 👕 | [How it works](docs/HOW_IT_WORKS.md) | From weather to outfit |

@@ -13,3 +13,7 @@
 | [Widgets](WIDGET_GUIDE.md) | Nine layouts and independent settings |
 
 [Download WearCast](https://github.com/roshanravan/WearCast/releases/latest) · [Return home](../README.md)
+
+## Weather Intelligence in v1.4
+
+Use [Weather Intelligence](WEATHER_INTELLIGENCE.md) for location preferences, comparing forecasts and optional US warnings.

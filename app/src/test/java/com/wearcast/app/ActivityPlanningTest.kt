@@ -40,7 +40,8 @@ class ActivityPlanningTest {
         val assessment = ActivityPlanner.assess(f, ActivityRequest(), start, start)!!
         assertTrue(assessment.incomplete)
         assertTrue(assessment.stale)
-        assertEquals(listOf("Daylight throughout"), assessment.reasons)
+        assertTrue(assessment.reasons.isEmpty())
+        assertTrue(ActivityPlanner.suggest(f, ActivityRequest(), start).isEmpty())
     }
 
     @Test fun prioritizesLowerRiskWindowsAndAvoidsDuplicates() {

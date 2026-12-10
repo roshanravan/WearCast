@@ -19,3 +19,7 @@ See the [changelog](CHANGELOG.md), [catalog coverage](docs/CATALOG.md) and [deve
 - KWGT and KLWP integration, Wear OS, and evaluation of Google Play and F-Droid distribution.
 
 The [master development specification](AI_DEVELOPMENT_PLAN.md) records the original approved scope. [Suggestions and architectural tradeoffs](SUGGESTIONS.md) remain available for future decisions.
+
+## Released in v1.4.0
+
+Included in v1.4.0: Open-Meteo model selection, independent NOAA/NWS forecasts, optional fallback and warnings, forecast comparison and ECMWF ensemble spread. Further work includes broader regional providers, key handling subject to access terms and independent accuracy studies.
