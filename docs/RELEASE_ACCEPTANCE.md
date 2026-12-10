@@ -1,6 +1,8 @@
 # WearCast 1.3.0 acceptance
 
-Candidate package is com.wearcast.app, version name 1.3.0 and version code 7. Minimum OS is Android 10. The official v1.0.1 APK is version code 6. Keep release signing on the existing persistent key and compare the signing certificate to v1.0.1 before distributing a signed build.
+Release package is com.wearcast.app, version name 1.3.0 and version code 7. Minimum OS is Android 10. The official v1.0.1 APK is version code 6. Keep release signing on the existing persistent key and compare the signing certificate to v1.0.1 before distributing a signed build.
+
+The owner approved the automated and emulator results for v1.3.0. This checklist supports subsequent regression checks.
 
 ## Device checks
 

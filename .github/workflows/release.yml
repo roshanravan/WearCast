@@ -46,7 +46,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+          notes="docs/RELEASE_NOTES_${GITHUB_REF_NAME#v}.md"
+          if [[ -f "$notes" ]]; then
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "WearCast $GITHUB_REF_NAME — Outdoor & Activity Intelligence" --notes-file "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes
+          fi
       - name: Remove signing file
         if: always()
         run: rm -f "$RUNNER_TEMP/wearcast.p12"

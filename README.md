@@ -4,12 +4,18 @@
 
 **Know the weather. Dress accordingly.**
 
-Smart Weather & Clothing Advisor for Android, created by **Farshid Roshanravan**.
+Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Farshid Roshanravan**.
 
 [![Build](https://github.com/roshanravan/WearCast/actions/workflows/build.yml/badge.svg)](https://github.com/roshanravan/WearCast/actions/workflows/build.yml)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. No account, advertising or subscription is implemented.
+
+> **WearCast v1.3.0 — Outdoor & Activity Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.3.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.3.0/WearCast-v1.3.0.apk)
+
+![WearCast dashboard, activity and planner preview](docs/v13-dashboard-concept.svg)
+
+*Original concept illustration. The screenshot archive documents earlier Android builds.*
 
 ## Why I Created WearCast
 
@@ -51,6 +57,18 @@ WearCast is equally useful when traveling. Simply select your destination and re
 
 You don't need to understand meteorology, interpret complicated charts, or calculate how wind, humidity, and apparent temperature might affect your comfort. WearCast is designed to do that work for you.
 
+### From Everyday Clothing to Outdoor Activity Intelligence
+
+As WearCast evolved, I realized that knowing what to wear is only part of the question. A friend who enjoys cycling asked whether WearCast could help him prepare for his rides. That sparked a much broader idea: why not tailor the advice to what people actually do outdoors?
+
+A cyclist, a runner, a hiker and someone standing beside a lake fishing can experience the same temperature in completely different ways. Physical exertion, wind exposure, moisture, duration and rest periods all matter.
+
+That is why I expanded the development plan to include twelve activity profiles, specialized clothing, accessories and appropriate equipment. The goal is to help users choose not only the right layers but also the right gear, whether that means a cycling helmet and windproof jersey, hiking boots and a waterproof shell, or thermal clothing and goggles for winter sports.
+
+The activity planner helps people compare forecast windows for their outdoor plans, taking weather changes and daylight into account. It supports practical preparation.
+
+**Dress for where you are, how you feel, and what you do.**
+
 ### Free, Open Source, and Built for Everyday Life
 
 I wanted to create something accessible to everyone.
@@ -71,6 +89,8 @@ Imagine waking up in the morning and, instead of receiving a generic recommendat
 
 I envision WearCast evolving into a personal clothing assistant that understands your preferences, your wardrobe, your daily activities, your travel plans, and the weather around you.
 
+I also envision adding clothing through manual entry, photographs and clothing-label scanning, with optional AI-assisted identification. Users would review and confirm the detected properties before saving an item to their private wardrobe. The recommendation engine would then be able to suggest clothing they actually own. This is a future goal, not a feature of the current release.
+
 There are many exciting possibilities ahead, but the original philosophy will always remain the same:
 
 **Less complexity. More practicality. Better everyday decisions.**
@@ -80,33 +100,93 @@ Know the weather. Dress accordingly.
 — **Farshid Roshanravan**  
 Creator of WearCast
 
-## Features
+## What ships in v1.3.0
 
-- Current temperature, feels-like temperature, weather icons, wind and precipitation
-- Daily clothing summary and base, middle and outer layering advice
-- Seven-day expandable forecast with morning, afternoon, evening and night recommendations
-- Live approximate location, city and neighborhood search, saved locations
-- Celsius/Fahrenheit, personal temperature sensitivity, light/dark/AMOLED and Android 12+ wallpaper colors
-- Air quality and UV guidance, pull to refresh, offline forecast cache
-- Home screen widget (cached data; open the app to refresh)
-- Optional daily notification (delivery time is approximate; live mode uses last known coordinates)
-- Share advice and check GitHub for updates
+- **Multiple locations** · Search for cities and neighborhoods, save and reorder tabs, choose a default, or follow approximate live location. Each location has its own offline forecast and refresh time.
+- **Today dashboard** · Current and apparent temperature, conditions, wind, rain probability, UV and US AQI where available. Expand seven local calendar days into morning, afternoon, evening and night advice. Choose Simple, Balanced or Detailed display, Celsius or Fahrenheit, and Feel Cold, Normal or Feel Warm.
+- **Clothing and equipment** · Get base, middle and outer layers, lower-body clothing, footwear, socks, accessories and protection. Activities tailor suggestions to subtype, exertion, start time, duration and conditions.
+- **Personalization** · Light, dark, AMOLED and Android 12+ wallpaper colors, shareable advice, optional daily notifications and GitHub update checks.
 
-## Development snapshot
+### Twelve activity profiles
 
-The 1.3.0 worktree includes coordinate-keyed city caches with migration, an offline clothing and gear catalog, activity-specific recommendations, a forecast window planner and independently configurable home screen widgets. See the [development checkpoint](DEVELOPMENT_CHECKPOINT.md), [catalog coverage](docs/CATALOG.md) and [release acceptance checks](docs/RELEASE_ACCEPTANCE.md) for implementation and verification status.
+![Twelve illustrated activity profiles](docs/v13-activity-gallery.svg)
 
-## Screenshots
+The offline catalog contains **131 unique entries** across **12 activity profiles** and **35 subtypes**. It includes 75 clothing and footwear entries, 19 accessories and 37 equipment entries. Across all categories, 14 entries are designated essential, 39 conditional and 78 comfort. [Catalog coverage and rules](docs/CATALOG.md)
 
-Actual WearCast v1.0.0 screenshots on Android.
+| Activity | Subtypes |
+| --- | --- |
+| Everyday | General |
+| Walking | Casual, Brisk, Commuting |
+| Cycling | Road, Mountain, Recreational, Commuting, E-bike |
+| Hiking | Trail, Mountain, Winter |
+| Running | Jogging, Endurance, Trail |
+| Camping | Daytime, Overnight |
+| Fishing | Shore, Boat, Fly, Ice |
+| Winter sports | Skiing, Snowboarding, Snowshoeing |
+| Golf | Walking, Cart |
+| Outdoor work | Light work, Moderate work, Heavy work |
+| Photography | Walking, Stationary, Night |
+| Outdoor leisure | Casual, Picnic, Spectating |
 
-| Daily dashboard and forecast | Personalization and settings | About WearCast |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/dashboard.jpg" width="220" alt="Daily weather, clothing layers and seven-day forecast"> | <img src="docs/screenshots/settings.jpg" width="220" alt="Location, appearance and notification settings"> | <img src="docs/screenshots/about.jpg" width="220" alt="Version, creator and data provider information"> |
+![Examples of cycling, hiking and winter sports clothing and equipment](docs/v13-gear-gallery.svg)
 
-### Home screen widget
+### Outdoor activity planner
 
-<img src="docs/screenshots/widget.jpg" width="480" alt="WearCast home screen widget with temperature and clothing layers">
+The planner compares contiguous forecast windows that fit the selected duration. It explains daylight, precipitation, gusts, visibility and temperature factors, and flags missing or stale data. Optional details include wind direction, dew point, elevation, snow depth, freezing level and sunrise and sunset.
+
+![Illustrative forecast graph and favorable cycling window](docs/v13-planner-graph.svg)
+
+### One shared recommendation engine
+
+```mermaid
+flowchart TD
+    W[Weather and forecast] --> E[WearCast recommendation engine]
+    C[Offline clothing and gear catalog] --> E
+    P[Personal comfort preferences] --> E
+    A[Activity, intensity and duration] --> E
+    E --> D[Today dashboard]
+    E --> R[Activity recommendations]
+    E --> L[Outdoor planner]
+    E --> G[Android widgets]
+    M[Future personal wardrobe] -.-> E
+```
+
+### Nine native widget layouts
+
+![Eight WearCast widget design concepts](docs/v13-widget-concepts.svg)
+
+| Widget | Approximate launcher size |
+| --- | --- |
+| Original legacy | 4 × 2 |
+| Minimal | 2 × 2 |
+| Clothing layers | 4 × 2 |
+| Daily planner | 4 × 3 |
+| Detailed dashboard | 4 × 4 |
+| AMOLED | 4 × 2 |
+| Transparent compact | 4 × 1 |
+| Cycling | 4 × 2 |
+| Hiking | 4 × 2 |
+
+Configure each widget independently with a location, activity, layout, background color or opacity, text color and size, units and recommendation detail. Widgets show cached forecast age and offer manual refresh. Tapping a widget opens its location and activity in WearCast. The illustration shows the eight newer layout concepts. Launcher sizes are approximate.
+
+### Future: My Wardrobe
+
+![Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
+
+A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. This feature is beyond the v1.3.0 release scope.
+
+See the [roadmap](ROADMAP.md), [master specification](AI_DEVELOPMENT_PLAN.md) and [future architecture proposals](SUGGESTIONS.md).
+
+## Known limitations
+
+- Forecast coverage and optional fields vary by weather model and location. Offline advice uses the most recent saved forecast for that location and may become stale.
+- Planner results compare general forecast conditions at a location. Use local reports and official alerts for route, trail, ice, avalanche and severe-weather decisions.
+- Widget dimensions and background refresh timing depend on the launcher and Android battery controls. Live widgets use last known coordinates. Daily notification times are approximate.
+- The catalog describes generic clothing and gear with qualitative properties. Personal wardrobes and camera-based identification remain future work.
+
+## Historical screenshots
+
+The original Android v1.0.0 dashboard, settings, About screen and widget are preserved in the [screenshot archive](docs/SCREENSHOT_ARCHIVE.md).
 
 ## Install
 

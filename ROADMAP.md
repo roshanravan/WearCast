@@ -1,31 +1,21 @@
 # WearCast development roadmap
 
-Approved development scope, December 2026. Current official release is v1.0.1. The worktree contains the v1.3.0 implementation described in the [development checkpoint](DEVELOPMENT_CHECKPOINT.md). The phases below record the approved scope. The [acceptance checklist](docs/RELEASE_ACCEPTANCE.md) tracks release verification.
+## Released in [v1.3.0 — Outdoor & Activity Intelligence](https://github.com/roshanravan/WearCast/releases/tag/v1.3.0)
 
-## Phase 1 — Multi-location and personalization (v1.1.0)
-- Complete saved city tabs, stable default location, reorder/remove, independent forecast caches and migration of existing preferences.
-- Comprehensive dashboard: weather, date, feels-like, wind, rain probability, UV, AQI; structured base/middle/outer layers, footwear, accessories, relevant protection and practical advice.
-- Simple, Balanced (default), Detailed display modes; expandable seven-day forecast with local dates and four day periods.
-- Six native widget designs: Minimal, Clothing Layers, Daily Planner, Detailed Dashboard, AMOLED, Transparent Compact. Preserve legacy layout.
-- Per-widget location, appearance, layout, units and detail; tap opens matching city; refresh and stale-data indicators.
-- Verify existing partial implementation before extending it.
+- Coordinate-based saved city tabs, independent default selection, reorder and removal, approximate live location, independent weather caches and migration from v1.0.1.
+- A Today dashboard with three detail modes, seven local forecast days and four day periods.
+- A shared offline catalog and recommendation engine covering 12 activity profiles, with exertion, duration, start time and subtype controls.
+- An outdoor planner that compares contiguous forecast windows and explains the forecast factors, gaps and staleness.
+- Nine independently configurable native widget layouts with cached advice, refresh and deep links.
+- Android 10+ compatibility, existing package and signing identity, and continued free, ad-free and account-free use.
 
-## Phase 2 — Activity intelligence (v1.2.0)
-- Everyday default; optional walking, cycling, hiking, running, camping, fishing, winter sports, golf, outdoor work, photography and outdoor leisure profiles.
-- Personal temperature sensitivity, intensity, duration, start date/time and selected location.
-- Structured activity-specific clothing, footwear, accessories, moisture management, removable layers and relevant precautions.
-- Account for exertion, wind exposure, rest periods and changing conditions; avoid presenting unvalidated temperature offsets as scientific models.
+See the [changelog](CHANGELOG.md), [catalog coverage](docs/CATALOG.md) and [development checkpoint](DEVELOPMENT_CHECKPOINT.md).
 
-## Phase 3 — Activity planner (v1.3.0)
-- Forecast-based favorable activity windows with transparent reasons, uncertainty and missing-data handling.
-- Add supported hourly wind gusts/direction, daylight, visibility, dew point, snow depth, freezing level and elevation where available and relevant. Verify API support and terms.
-- Cycling and hiking widgets initially; allow activity selection independently per widget.
-- Do not infer route-specific headwinds without route heading or claim trail, avalanche or severe-weather safety from general forecasts. Clearly distinguish general advice from official warnings.
-- Keep everyday dashboard simple; activity planner is optional.
+## Future development
 
-## Release gates
-- Preserve com.wearcast.app, Apache 2.0, creator attribution, existing signing identity and Android 10+ compatibility.
-- Preserve saved preferences and offline behavior; test migration from v1.0.1, multi-location switching, stale cache, timezone/DST, widget independence, activity rules and missing forecast data.
-- Run compilation, lint, automated tests and practical device acceptance checks. No release tag until approved scope is implemented and verified.
-- Keep free, ad-free, account-free operation. No signing secrets in source.
-- Future: KWGT/KLWP, Google Play and F-Droid distribution, travel packing, family profiles, digital wardrobe.
+- My Wardrobe with private personalized clothing databases, recommendations from owned items and family wardrobe profiles.
+- Camera and gallery identification, clothing-label OCR and optional AI providers, with user confirmation and consent.
+- Travel packing assistance, comfort feedback and wardrobe availability.
+- KWGT and KLWP integration, Wear OS, and evaluation of Google Play and F-Droid distribution.
+
+The [master development specification](AI_DEVELOPMENT_PLAN.md) records the original approved scope. [Suggestions and architectural tradeoffs](SUGGESTIONS.md) remain available for future decisions.

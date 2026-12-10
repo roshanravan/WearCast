@@ -1,6 +1,6 @@
 # WearCast 1.3.0 development checkpoint
 
-Candidate version 1.3.0, version code 7. Official baseline is v1.0.1, version code 6. The candidate has been built locally for review. Keep the official release tag and publication gated on owner acceptance.
+Release version 1.3.0, version code 7. The owner authorized publication using the existing production signing workflow. See the [release notes](docs/RELEASE_NOTES_1.3.0.md).
 
 ## Baseline audit
 
@@ -25,6 +25,6 @@ Candidate version 1.3.0, version code 7. Official baseline is v1.0.1, version co
 - On the Android 10 launcher, Cycling in Fahrenheit and Minimal in Celsius rendered side by side. Tapping Cycling opened New York and the Cycling planner. After an APK replacement, both widgets redrew from cache without opening the app. Manual refresh fetched weather and advanced the cache timestamp.
 - The live Open-Meteo query returned 168 hourly and seven daily records with all requested fields for the New York test coordinates. Optional fields can vary in other regions. The free endpoint terms and data attribution were reviewed. [Forecast API](https://open-meteo.com/en/docs) · [Service terms](https://open-meteo.com/en/terms)
 
-## Remaining acceptance
+## Follow-up coverage
 
-Verify the production-signed in-place upgrade with the existing key, physical-device and launcher variations, and the extended TalkBack, location and scheduled notification checks. See [release acceptance](docs/RELEASE_ACCEPTANCE.md). Candidate APKs and SHA-256 checksums are under app/build/outputs/apk. The installable debug APK requires a clean test install or an existing build signed with the same debug key.
+Physical-device, extended TalkBack and notification timing checks remain available for future regression testing. The owner accepted emulator and automated verification for this release. [Device checklist](docs/RELEASE_ACCEPTANCE.md)

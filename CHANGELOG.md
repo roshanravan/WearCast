@@ -1,11 +1,15 @@
 # Changelog
 
-## 1.3.0 — development snapshot
+## 1.3.0 — Outdoor & Activity Intelligence
 
-- Coordinate-based city IDs, independent weather caches and migration of saved locations.
-- Shared offline clothing and equipment catalog, activity profiles and a duration-aware forecast planner.
-- Local-calendar forecasts, richer weather fields, three dashboard detail levels and redesigned widget configurations.
-- Shared recommendation logic across the app, widgets and daily notifications.
+- **Multiple locations.** Search for cities and neighborhoods, reorder or remove saved tabs, select a default independently from your current selection, and follow optional approximate live location. Location IDs and caches are coordinate-based. Existing city and display preferences migrate in place.
+- **Today dashboard.** See current and apparent temperature, conditions, wind, precipitation probability, UV and US AQI where available. Expand up to seven local calendar days into morning, afternoon, evening and night. Choose Simple, Balanced or Detailed, Celsius or Fahrenheit, and personal temperature sensitivity.
+- **Activity recommendations.** Get layers, footwear, accessories and equipment appropriate to the chosen subtype, exertion and duration. Essential gear stays visible in warm conditions and when forecast fields are missing.
+- **Outdoor planner.** Compare contiguous forecast windows of the requested duration, with reasons and concerns based on daylight, precipitation, gusts, visibility, temperature and thunderstorms. Where available, inspect wind direction, dew point, forecast elevation, snow depth, freezing level and sunrise and sunset.
+- **Android widgets.** Configure location, activity, layout, units, detail, colors, opacity and font size per instance. Widgets show cached forecast age, support on-demand and background refresh, and open the matching location and activity. Existing widgets restore after app updates.
+- **Shared offline engine.** Dashboard, activities, widgets and optional daily notifications draw from the same bundled catalog. Forecast handling uses local calendar dates and supports daylight-saving transitions and missing data. Offline recommendations use saved forecasts.
+
+[Complete v1.3.0 release notes](docs/RELEASE_NOTES_1.3.0.md)
 
 ## 1.0.0 — release preparation
 - Documentation, licensing, release signing workflow and update checking.
