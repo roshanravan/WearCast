@@ -52,6 +52,7 @@ internal fun ActivityProfile.icon(variant: String? = null): Int = when (this) {
     ActivityProfile.OUTDOOR_WORK -> R.drawable.wc_work
     ActivityProfile.PHOTOGRAPHY -> R.drawable.wc_camera
     ActivityProfile.LEISURE -> R.drawable.wc_leisure
+    ActivityProfile.MOTORCYCLING -> R.drawable.wc_motorcycle
 }
 
 @DrawableRes
@@ -88,7 +89,13 @@ internal fun CatalogItem.icon(): Int = when (id) {
     "snowboard" -> R.drawable.wc_board
     "skis-and-poles" -> R.drawable.wc_ski
     "navigation" -> R.drawable.wc_pin
-    else -> when (category) {
+    else -> if (id.startsWith("moto-")) when (subcategory) {
+        "helmet", "eye-protection" -> R.drawable.wc_moto_helmet
+        "gloves" -> R.drawable.wc_moto_glove
+        "impact-protection", "protective-jacket", "protective-trousers", "riding-suit" -> R.drawable.wc_moto_armor
+        "roadside", "luggage" -> R.drawable.wc_moto_luggage
+        else -> R.drawable.wc_moto_shield
+    } else when (category) {
         ClothingCategory.BASE -> R.drawable.wc_tee
         ClothingCategory.MIDDLE -> R.drawable.wc_fleece
         ClothingCategory.OUTER -> R.drawable.wc_jacket

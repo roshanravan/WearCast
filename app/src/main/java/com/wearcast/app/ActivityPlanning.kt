@@ -16,7 +16,10 @@ enum class ActivityProfile(val label: String, vararg val variants: String) {
     GOLF("Golf", "Walking", "Cart"),
     OUTDOOR_WORK("Outdoor work", "Light work", "Moderate work", "Heavy work"),
     PHOTOGRAPHY("Photography", "Walking", "Stationary", "Night"),
-    LEISURE("Outdoor leisure", "Casual", "Picnic", "Spectating")
+    LEISURE("Outdoor leisure", "Casual", "Picnic", "Spectating"),
+    MOTORCYCLING("Motorcycling", "Urban", "Daily commuting", "Highway", "Long-distance touring", "Sport",
+        "Cruiser", "Adventure", "Dual-sport", "Off-road", "Enduro", "Motocross", "Scooter commuting",
+        "Electric", "Weekend riding", "Passenger")
 }
 
 enum class Exertion { LIGHT, MODERATE, INTENSE }
@@ -26,7 +29,8 @@ data class ActivityRequest(
     val variant: String = profile.variants.first(),
     val exertion: Exertion = Exertion.LIGHT,
     val duration: Duration = Duration.ofHours(1),
-    val sensitivity: Int = 0
+    val sensitivity: Int = 0,
+    val motorcycle: MotorcycleSetup? = null
 ) {
     init {
         require(variant in profile.variants)

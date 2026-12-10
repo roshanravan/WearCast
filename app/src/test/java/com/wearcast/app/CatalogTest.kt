@@ -24,7 +24,11 @@ class CatalogTest {
                 val essentials = catalog.items.filter { it.role == EquipmentRole.ESSENTIAL && it.matches(request) }
                 for (hours in listOf(emptyList(), listOf(hour(-32.0)), listOf(hour(13.0, 90.0)), listOf(hour(39.0, 0.0, 8.0)))) {
                     val items = engine.recommend(request, hours).items
-                    assertTrue("$profile / $variant", items.containsAll(essentials))
+                    if (profile == ActivityProfile.MOTORCYCLING) {
+                        val required = setOf("helmet", "eye-protection", "protective-jacket",
+                            "protective-trousers", "gloves", "protective-footwear")
+                        assertEquals(required, items.filter { it.role == EquipmentRole.ESSENTIAL }.map { it.subcategory }.toSet())
+                    } else assertTrue("$profile / $variant", items.containsAll(essentials))
                     assertTrue(items.any { it.category == ClothingCategory.FOOTWEAR })
                     assertTrue(items.any { it.category == ClothingCategory.LOWER })
                     assertEquals(items.size, items.distinctBy { it.id }.size)

@@ -86,6 +86,7 @@ data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
 
 class RecommendationEngine(private val catalog: ClothingCatalog) {
     fun recommend(request: ActivityRequest, hours: List<ForecastHour>): Outfit {
+        if (request.profile == ActivityProfile.MOTORCYCLING) return motorcycleOutfit(catalog, request, hours)
         val temperatures = hours.mapNotNull { it.apparent ?: it.temperature }
         val cold = temperatures.minOrNull()
         val warm = temperatures.maxOrNull()

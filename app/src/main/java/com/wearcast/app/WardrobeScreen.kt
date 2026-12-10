@@ -351,7 +351,8 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                 mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
                     "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
                     "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
-                    "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier")
+                    "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier",
+                    "certification" to "Certification shown on label")
                     .forEach { (key, label) ->
                         OutlinedTextField(attributes[key].orEmpty(), { attributes = attributes + (key to it.take(500)) },
                             modifier = Modifier.fillMaxWidth(), label = { Text(label) })
@@ -362,7 +363,7 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
     }, confirmButton = {
         TextButton(enabled = name.isNotBlank() && count != null && count in 1..99, onClick = {
             val fields = attributes.filterValues { it.isNotBlank() }.toMutableMap()
-            listOf("brand", "model", "material", "size").forEach { key ->
+            listOf("brand", "model", "material", "size", "certification").forEach { key ->
                 if (fields[key] != item.fields[key]) {
                     if (key in fields) fields["${key}_source"] = "user" else fields.remove("${key}_source")
                 }

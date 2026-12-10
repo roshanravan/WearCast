@@ -37,7 +37,7 @@ internal data class WardrobeItem(
         val allowedFields = setOf("description", "brand", "model", "subcategory", "material", "color",
             "pattern", "size", "season", "activities", "insulation", "water", "wind", "care", "barcode",
             "source_url", "source_date", "name_source", "category_source", "brand_source", "model_source",
-            "size_source", "material_source", "description_source")
+            "size_source", "material_source", "description_source", "certification", "certification_source")
     }
 }
 

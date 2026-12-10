@@ -257,7 +257,9 @@ internal fun ActivityForecast(
     var minutes by rememberSaveable { mutableIntStateOf(60) }
     var start by rememberSaveable(forecast.zone) { mutableStateOf(LocalDateTime.now(forecast.zone).withSecond(0).withNano(0)) }
     var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
-    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity)
+    var storedMotorcycle by remember(variant, context) { mutableStateOf(readMotorcycleSetup(context, variant)) }
+    val motorcycle = storedMotorcycle.takeIf { profile == ActivityProfile.MOTORCYCLING }
+    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle)
     val offsets = forecast.zone.rules.getValidOffsets(start)
     val instant = offsets.getOrNull(if (laterOffset) 1 else 0)?.let(start::toInstant)
     val now = Instant.now()
@@ -310,13 +312,37 @@ internal fun ActivityForecast(
     }
     if (offsets.size == 2) FilterChip(laterOffset, { laterOffset = !laterOffset }, { Text("Use second occurrence after clock change") })
     if (instant != null) TextButton(onClick = { onCompare(instant, request.duration) }) { Text("Compare for this activity") }
+    if (motorcycle != null) ForecastCard("Riding exposure") {
+        MotorcycleSetupControl(context, variant, motorcycle) { storedMotorcycle = it }
+        val airflows = hours.mapNotNull { hour ->
+            hour.wind?.takeIf { it.isFinite() && it >= 0 }?.let {
+                estimatedRidingAirflow(motorcycle.speedKmh.toDouble(), it, motorcycle.heading, hour.windDirection)
+            }
+        }
+        val ambient = hours.mapNotNull { it.temperature }.minOrNull()
+        Text("Lowest air temperature · ${temperature(ambient, fahrenheit)}")
+        if (airflows.isEmpty()) Text("Airflow estimate unavailable. Wind data are missing.")
+        else {
+            Text("Estimated open-air airflow · ${wind(airflows.minOf { it.low }, fahrenheit)}–${wind(airflows.maxOf { it.high }, fahrenheit)}")
+            airflows.mapNotNull { it.crosswind }.maxOrNull()?.let { Text("Highest estimated crosswind · ${wind(it, fahrenheit)}") }
+            if (motorcycle.heading == null) Text("Range covers possible wind directions. Add a heading if known.")
+            Text("Setup · ${motorcycle.windshield.label} windshield · ${motorcycle.fairing.label} fairing")
+            Text("The estimate describes open air. Local shielding depends on the motorcycle, equipment and riding position.")
+        }
+    }
     ForecastCard("Outfit and equipment") {
         when {
             offsets.isEmpty() -> Text("This local time is skipped by a clock change. Choose another time.")
             hours.isEmpty() -> Text("Hourly forecast coverage is unavailable for the full duration. General equipment guidance follows.")
             else -> Text("Feels like ${temperature(hours.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
         }
-        OutfitRows(outfit, owned = owned)
+        if (motorcycle == null) OutfitRows(outfit, owned = owned)
+        else {
+            Text("Essential protective equipment", style = MaterialTheme.typography.titleMedium)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }), owned = owned)
+            Text("Weather and trip preparation", style = MaterialTheme.typography.titleMedium)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role != EquipmentRole.ESSENTIAL }), owned = owned)
+        }
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

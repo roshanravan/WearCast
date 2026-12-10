@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
  private var displayedLive by mutableStateOf(false)
  private var page by mutableStateOf("Today")
  private var activity by mutableStateOf(ActivityProfile.EVERYDAY)
+ private var appUpdates by mutableStateOf(false)
  private var mode by mutableStateOf("city")
  private var requestId = 0
  private var locationSignal: CancellationSignal? = null
@@ -128,19 +129,6 @@ class MainActivity : ComponentActivity() {
  handler.postDelayed({lm.removeUpdates(listener)},12000)
  }
  } catch(e:Exception){accept(cached,true)}
- }
- private fun checkUpdates(){
- thread {
- val message=runCatching{
- val release=request("https://api.github.com/repos/roshanravan/WearCast/releases/latest")
- val tag=release.getString("tag_name")
- val parts=tag.removePrefix("v").split(".").map{it.toIntOrNull()?:0}
- val current=packageManager.getPackageInfo(packageName,0).versionName.orEmpty().split(".").map{it.toIntOrNull()?:0}
- val newer=(0..2).map{parts.getOrElse(it){0}.compareTo(current.getOrElse(it){0})}.firstOrNull{it!=0}==1
- if(newer)"Update available: "+tag else "You have the latest published version."
- }.getOrDefault("Unable to check for updates. The repository may still be private or no release is published.")
- runOnUiThread{if(!isFinishing && !isDestroyed)android.app.AlertDialog.Builder(this).setTitle("WearCast updates").setMessage(message).setPositiveButton("Open releases"){_,_->startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/roshanravan/WearCast/releases")))}.setNegativeButton("Close",null).show()}
- }
  }
  private fun request(url:String)=WeatherService.request(url)
  private fun search(q:String) {
@@ -242,6 +230,7 @@ class MainActivity : ComponentActivity() {
  override fun onNewIntent(intent: Intent) {
  super.onNewIntent(intent)
  setIntent(intent)
+ if(intent.getBooleanExtra("openAppUpdates",false)) appUpdates=true
  openWidget(intent)
  }
  override fun onSaveInstanceState(outState: Bundle) {
@@ -260,6 +249,8 @@ class MainActivity : ComponentActivity() {
  }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
+ AppUpdateWorker.schedule(this, launch=true)
+ appUpdates=intent.getBooleanExtra("openAppUpdates",false)
  mode=prefs.getString("mode","city") ?: "city"
  savedPlaces=store.places()
  defaultCity=store.default()?.id.orEmpty()
@@ -397,11 +388,12 @@ class MainActivity : ComponentActivity() {
  Text(status)
  TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
- TextButton(onClick={checkUpdates()}){Text("Check for updates")}
+ TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
+ if(appUpdates) AppUpdateDialog{appUpdates=false}
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
  val comparisonPlace=displayedPlace
