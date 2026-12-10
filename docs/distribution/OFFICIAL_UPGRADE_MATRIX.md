@@ -12,6 +12,8 @@ The five cached public release APKs were rechecked with Android SDK Build Tools 
 
 The hashes above identify the inspected APKs. Keep a fresh emulator snapshot for each independent baseline/edition combination. Test a fresh installation of each signed edition too. On a baseline, seed the settings it provides, including saved city, units, weather choice, planner settings and a launcher widget. Confirm each before and after the upgrade. Compare the package's `firstInstallTime`, verify code 10 and cold-launch the app. Historical releases do not contain v1.5 wardrobe records. For those, separately seed a signed v1.5 test installation and verify a same-version signed edition switch, including photos and outfits. Record channel text before and after each switch. Keep the GitHub updater probe separate from the `adb` installation test.
 
+Preliminary evidence is available for the valid v3-only GitHub APK from the first signing attempt. It passed the five direct upgrades with seeded cities and units. These results stay outside the final v2 candidate matrix. [Signing incident and preliminary tests](../V1.5_TEST_REPORT.md#private-signing-verification-incident).
+
 ```sh
 adb -s DEVICE install BASELINE.apk
 adb -s DEVICE shell dumpsys package com.wearcast.app
