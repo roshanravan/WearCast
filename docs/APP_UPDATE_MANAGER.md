@@ -16,6 +16,6 @@ The app requests installation permission when you choose to open Android's insta
 
 [Android 15 development screenshot of the production-signature gate](screenshots/v1.5/app-updates-debug.png).
 
-Installation result callbacks, a more detailed history, richer reminders, live notification progress, physical One UI acceptance and a newer production-signed end-to-end upgrade remain outstanding. Silent installation and a Preview channel are inactive. [Existing installation troubleshooting](INSTALL_TROUBLESHOOTING.md).
+**View update history** shows the last 20 local events. WearCast records verified APKs and requests sent to Android's installer. It confirms an installed update by reading its running package version on the next start, since Android installers may report different activity results. Use Android’s installer message for an exact rejection reason. Richer reminders, live notification progress, physical One UI acceptance and a newer production-signed end-to-end upgrade remain outstanding. [Installation troubleshooting](INSTALL_TROUBLESHOOTING.md).
 
 References: [GitHub release API](https://docs.github.com/en/rest/releases/releases#get-the-latest-release) · [Android installer permission](https://developer.android.com/reference/android/content/pm/PackageManager#canRequestPackageInstalls()) · [PackageInstaller sessions](https://developer.android.com/reference/android/content/pm/PackageInstaller.Session) · [Google Play policy](https://support.google.com/googleplay/android-developer/answer/12085295).

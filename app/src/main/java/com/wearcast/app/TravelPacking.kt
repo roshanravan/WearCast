@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal data class PackingStop(val place: Place, val from: LocalDate, val through: LocalDate)
+internal data class PackingActivity(val request: ActivityRequest, val stop: PackingStop? = null)
 internal data class PackingTraveler(val profile: WardrobeProfile, val sensitivity: Int, val items: List<WardrobeItem>)
 internal data class PackingRow(
     val traveler: String, val category: ClothingCategory, val name: String,
@@ -60,13 +61,13 @@ internal data class PackingList(
 }
 
 internal fun generatePackingList(
-    name: String, stops: List<PackingStop>, activities: List<ActivityRequest>, travelers: List<PackingTraveler>,
+    name: String, stops: List<PackingStop>, activities: List<PackingActivity>, travelers: List<PackingTraveler>,
     laundry: Boolean, forecasts: Map<String, HourlyForecast>, catalog: ClothingCatalog, now: Instant
 ): PackingList {
     require(stops.isNotEmpty() && travelers.isNotEmpty())
     require(stops.all { !it.through.isBefore(it.from) && it.through.isBefore(it.from.plusDays(60)) })
+    require(activities.all { it.stop == null || it.stop in stops })
     val engine = RecommendationEngine(catalog)
-    val requests = (listOf(ActivityRequest()) + activities).distinct()
     val tripDays = stops.flatMap { stop ->
         generateSequence(stop.from) { it.plusDays(1).takeUnless { next -> next.isAfter(stop.through) } }.toList()
     }.distinct().size
@@ -82,15 +83,23 @@ internal fun generatePackingList(
             covered < days -> "Forecast hours are available on $covered of $days dates. Check forecasts again before travel."
             else -> "Available forecast hours used. Check for missing fields and recheck before travel."
         }
-        notes += "${stop.place.name} · ${stop.from} to ${stop.through}. $coverage"
-        hours
+        val planned = activities.filter { it.stop == null || it.stop == stop }.map(PackingActivity::request)
+        val activityNote = if (planned.isEmpty()) "" else " Planned: " +
+            planned.joinToString { "${it.profile.label} (${it.variant})" } + "."
+        notes += "${stop.place.name} · ${stop.from} to ${stop.through}. $coverage$activityNote"
+        Triple(stop, hours, (listOf(ActivityRequest()) + planned).distinct())
     }
+    val travelerNames = travelers.groupingBy { it.profile.name }.eachCount()
+    val travelerIndices = mutableMapOf<String, Int>()
     val rows = travelers.flatMap { traveler ->
-        val suggestions = weatherByStop.flatMap { hours ->
+        val name = traveler.profile.name
+        val label = if (travelerNames.getValue(name) == 1) name else
+            "$name (${travelerIndices.merge(name, 1, Int::plus)})"
+        val suggestions = weatherByStop.flatMap { (stop, hours, requests) ->
             requests.map { request ->
                 val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity), hours)
                 val clothing = guidance.items.filter { it.category !in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) }
-                if (clothing.isNotEmpty()) combinations += "${traveler.profile.name} · ${request.profile.label}: " +
+                if (clothing.isNotEmpty()) combinations += "$label · ${stop.place.name} · ${request.profile.label}: " +
                     clothing.joinToString(" + ") { it.name }
                 guidance.items
             }.flatten()
@@ -103,7 +112,7 @@ internal fun generatePackingList(
             }
             val ready = traveler.items.filter { it.catalogId == item.id && it.category == item.category && it.availability == GarmentAvailability.READY }
                 .sumOf(WardrobeItem::quantity)
-            PackingRow(traveler.profile.name, item.category, item.name, quantity.coerceAtMost(99), ready)
+            PackingRow(label, item.category, item.name, quantity.coerceAtMost(99), ready)
         }.sortedBy { it.category }
     }
     return PackingList(name, notes, rows, combinations.toList())

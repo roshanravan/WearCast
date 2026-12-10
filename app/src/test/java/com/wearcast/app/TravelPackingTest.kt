@@ -37,7 +37,7 @@ class TravelPackingTest {
         val traveler = PackingTraveler(profile, 0, listOf(ready,
             ready.copy(availability = GarmentAvailability.LAUNDRY, quantity = 3)))
         fun build(laundry: Boolean) = generatePackingList("Winter trip", listOf(stop),
-            listOf(ActivityRequest(ActivityProfile.MOTORCYCLING)), listOf(traveler), laundry,
+            listOf(PackingActivity(ActivityRequest(ActivityProfile.MOTORCYCLING))), listOf(traveler), laundry,
             mapOf(city.id to forecast), catalog, now)
         val plan = build(false)
         assertTrue(plan.notes.single().contains("1 of 5"))
@@ -46,5 +46,19 @@ class TravelPackingTest {
         assertEquals(3, build(true).rows.first { it.name == socks.name }.quantity)
         assertTrue(plan.rows.any { it.name.contains("helmet", ignoreCase = true) })
         assertEquals(plan, PackingList.read(plan.json()))
+    }
+
+    @Test fun destinationSpecificActivityAndIdenticalTravelerNicknamesStaySeparate() {
+        val other = stop.copy(place = Place("Oslo", 59.9, 10.8))
+        val travelers = List(2) { index ->
+            PackingTraveler(WardrobeProfile("fixture-$index", "Sam"), 0, emptyList())
+        }
+        val plan = generatePackingList("Trip", listOf(stop, other),
+            listOf(PackingActivity(ActivityRequest(ActivityProfile.MOTORCYCLING), other)),
+            travelers, false, emptyMap(), catalog, now)
+        assertTrue(plan.notes.first().contains("general preparation"))
+        assertTrue(plan.notes.last().contains("Motorcycling"))
+        assertTrue(plan.combinations.none { "New York · Motorcycling" in it })
+        assertEquals(setOf("Sam (1)", "Sam (2)"), plan.rows.map(PackingRow::traveler).toSet())
     }
 }

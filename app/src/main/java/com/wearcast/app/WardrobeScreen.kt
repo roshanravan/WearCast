@@ -2,15 +2,19 @@ package com.wearcast.app
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import android.content.SharedPreferences
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,7 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String,
+internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String, prefs: SharedPreferences,
     onProfile: (String) -> Unit, onProfileDeleted: (String) -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -49,6 +53,9 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var message by remember { mutableStateOf("") }
     var query by remember { mutableStateOf("") }
     var favoriteOnly by remember { mutableStateOf(false) }
+    var alphabetical by rememberSaveable { mutableStateOf(false) }
+    var availabilityFilter by rememberSaveable { mutableStateOf<GarmentAvailability?>(null) }
+    var showAvailability by remember { mutableStateOf(false) }
     var addingProfile by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("") }
     var addingTemplate by remember { mutableStateOf(false) }
@@ -63,6 +70,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var proposed by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
     var openProposal by remember { mutableStateOf<WardrobeDraft?>(null) }
     var includeBackupPhotos by rememberSaveable { mutableStateOf(false) }
+    var includeBackupSettings by rememberSaveable { mutableStateOf(false) }
+    var restoreBackupSettings by rememberSaveable { mutableStateOf(false) }
 
     suspend fun reload() {
         val snapshot = withContext(Dispatchers.IO) { Triple(store.profiles(), store.items(profileId), store.outfits(profileId)) }
@@ -101,7 +110,12 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) change {
-            val backup = store.export(profileId, includePhotos = includeBackupPhotos)
+            val settings = if (includeBackupSettings) WardrobeProfileSettings(
+                prefs.getInt(temperatureSensitivityKey(profileId), 0),
+                prefs.getBoolean("personalizeWardrobe.$profileId", false),
+                PlannerPreferences(context, profileId).read()
+            ) else null
+            val backup = store.export(profileId, includePhotos = includeBackupPhotos, settings = settings)
             requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(backup) }
             "Wardrobe inventory exported."
         }
@@ -119,7 +133,18 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 }
                 output.toByteArray()
             }
-            "Imported ${store.restore(profileId, bytes.decodeToString())} items."
+            var appliedSettings = false
+            val count = store.restore(profileId, bytes.decodeToString()) { settings ->
+                if (restoreBackupSettings) {
+                    val planner = PlannerPreferences(context, profileId)
+                    settings.planner?.let(planner::save) ?: planner.clear()
+                    prefs.edit().putInt(temperatureSensitivityKey(profileId), settings.sensitivity)
+                        .putBoolean("personalizeWardrobe.$profileId", settings.personalized).apply()
+                    appliedSettings = true
+                }
+            }
+            if (appliedSettings) "Imported $count items and applied the backup’s profile settings."
+            else "Imported $count items."
         }
     }
 
@@ -131,6 +156,22 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     TextButton(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") }, singleLine = true)
     FilterChip(favoriteOnly, { favoriteOnly = !favoriteOnly }, { Text("Favorites only") })
+    FilterChip(alphabetical, { alphabetical = !alphabetical },
+        { Text(if (alphabetical) "Sort by name" else "Sort favorites first") })
+    Box {
+        TextButton(onClick = { showAvailability = true }) {
+            Text(availabilityFilter?.name?.lowercase()?.replaceFirstChar(Char::uppercase) ?: "All availability")
+        }
+        DropdownMenu(expanded = showAvailability, onDismissRequest = { showAvailability = false }) {
+            (listOf(null) + GarmentAvailability.entries).forEach { option ->
+                DropdownMenuItem(text = { Text(option?.name?.lowercase()?.replaceFirstChar(Char::uppercase)
+                    ?: "All availability") }, onClick = {
+                    availabilityFilter = option
+                    showAvailability = false
+                })
+            }
+        }
+    }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
         TextButton(onClick = {
@@ -174,7 +215,18 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     if (message.isNotBlank()) Text(message)
     if (items.isEmpty()) Text("Add clothing from the catalog or enter your own.")
-    items.filter { (!favoriteOnly || it.favorite) && it.name.contains(query.trim(), ignoreCase = true) }.forEach { item ->
+    val filtered = remember(items, query, favoriteOnly, availabilityFilter, alphabetical) {
+        val search = query.trim()
+        val matching = items.filter { item ->
+            (!favoriteOnly || item.favorite) && (availabilityFilter == null || item.availability == availabilityFilter) &&
+                sequenceOf(item.name, item.category.displayName(), item.fields["brand"], item.fields["material"],
+                    item.fields["color"], item.fields["subcategory"]).filterNotNull()
+                    .any { it.contains(search, ignoreCase = true) }
+        }
+        if (alphabetical) matching.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) else matching
+    }
+    if (items.isNotEmpty() && filtered.isEmpty()) Text("No wardrobe items match these filters.")
+    filtered.forEach { item ->
         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
             Column(Modifier.fillMaxWidth().padding(12.dp)) {
                 Text(item.name, style = MaterialTheme.typography.titleMedium)
@@ -250,6 +302,10 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     Text("Inventory files", style = MaterialTheme.typography.titleMedium)
     Text("JSON files contain the selected profile’s garments and outfits. Include photos only when saving to a destination you trust.")
     FilterChip(includeBackupPhotos, { includeBackupPhotos = !includeBackupPhotos }, { Text("Include photos in export") })
+    FilterChip(includeBackupSettings, { includeBackupSettings = !includeBackupSettings },
+        { Text("Include profile settings in export") })
+    FilterChip(restoreBackupSettings, { restoreBackupSettings = !restoreBackupSettings },
+        { Text("Apply profile settings on import") })
     Row {
         TextButton(onClick = { export.launch("WearCast-wardrobe.json") }) { Text("Export JSON") }
         TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain")) }) { Text("Import JSON") }

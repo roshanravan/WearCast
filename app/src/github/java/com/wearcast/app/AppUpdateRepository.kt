@@ -62,6 +62,14 @@ internal fun checksumForAsset(checksums: String, filename: String): String =
         .filter { it.groupValues[2] == filename }.map { it.groupValues[1].lowercase(java.util.Locale.ROOT) }
         .singleOrNull() ?: error("The published checksum is missing or ambiguous.")
 
+internal enum class UpdateEvent(val label: String) {
+    VERIFIED("APK verified"), INSTALLER_OPENED("Sent to Android installer"), INSTALLED("Version installed")
+}
+
+internal data class UpdateHistoryEntry(val version: String, val event: UpdateEvent, val at: Long)
+
+private val updateHistoryLock = Any()
+
 internal class AppUpdateRepository(context: Context) {
     private val app = context.applicationContext
     private val manager = app.packageManager
@@ -69,6 +77,35 @@ internal class AppUpdateRepository(context: Context) {
     private val folder = File(app.filesDir, "app-updates")
     val installedVersion: String get() = manager.getPackageInfo(app.packageName, 0).versionName.orEmpty()
     val lastChecked: Long get() = prefs.getLong("lastChecked", 0L)
+
+    private fun readHistory(): List<UpdateHistoryEntry> = runCatching {
+        val rows = org.json.JSONArray(prefs.getString("history", "[]"))
+        (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            UpdateHistoryEntry(row.getString("version"), UpdateEvent.valueOf(row.getString("event")), row.getLong("at"))
+        }
+    }.getOrDefault(emptyList())
+
+    private fun recordEvent(version: String, event: UpdateEvent) = synchronized(updateHistoryLock) {
+        val entries = readHistory()
+        if (entries.lastOrNull()?.let { it.version == version && it.event == event } == true) return@synchronized
+        val updated = (entries + UpdateHistoryEntry(version, event, System.currentTimeMillis())).takeLast(20)
+        val encoded = org.json.JSONArray(updated.map {
+            JSONObject().put("version", it.version).put("event", it.event.name).put("at", it.at)
+        })
+        prefs.edit().putString("history", encoded.toString()).apply()
+    }
+
+    fun history(): List<UpdateHistoryEntry> = synchronized(updateHistoryLock) {
+        val installed = installedVersion
+        val last = readHistory().lastOrNull { it.version == installed }
+        if (last?.event == UpdateEvent.INSTALLER_OPENED && canUseGithubInstaller()) {
+            recordEvent(installed, UpdateEvent.INSTALLED)
+        }
+        readHistory().asReversed()
+    }
+
+    fun installerOpened(update: OfficialUpdate) = recordEvent(update.version, UpdateEvent.INSTALLER_OPENED)
 
     fun cachedRelease(): OfficialUpdate? = prefs.getString("release", null)?.let {
         runCatching { parseOfficialUpdate(JSONObject(it)) }.getOrNull()
@@ -158,6 +195,7 @@ internal class AppUpdateRepository(context: Context) {
             // Rename within app-private storage only after complete verification.
             check(staging.renameTo(apk)) { "Could not store the verified APK." }
             prefs.edit().remove(checkpointKey).putString("verified:${update.tag}", published).apply()
+            recordEvent(update.version, UpdateEvent.VERIFIED)
             folder.listFiles()?.filter { it != apk && it.name.matches(Regex("WearCast-v[0-9]+\\.[0-9]+\\.[0-9]+\\.apk")) }
                 ?.forEach { it.delete() }
             return apk

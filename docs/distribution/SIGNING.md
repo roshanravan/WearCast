@@ -8,7 +8,7 @@ For Galaxy Store and F-Droid, after building the appropriate release APK, set `$
 $buildTools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
 & "$buildTools/zipalign.exe" -c -P 16 4 $sourceApk
 if ($LASTEXITCODE -ne 0) { throw 'Unsigned APK alignment failed; correct and rebuild before signing' }
-& "$buildTools/apksigner.bat" sign --ks $env:WEARCAST_KEYSTORE --ks-key-alias wearcast --out $outputApk $sourceApk
+& "$buildTools/apksigner.bat" sign --alignment-preserved --ks $env:WEARCAST_KEYSTORE --ks-key-alias wearcast --out $outputApk $sourceApk
 if ($LASTEXITCODE -ne 0) { throw 'APK signing failed' }
 $signature = & "$buildTools/apksigner.bat" verify --verbose --print-certs $outputApk
 if ($LASTEXITCODE -ne 0 -or -not ($signature -match '^Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb$')) {
@@ -20,4 +20,4 @@ if ($LASTEXITCODE -ne 0) { throw 'Signed APK alignment failed' }
 Get-FileHash -Algorithm SHA256 $outputApk
 ```
 
-Verify that the store APK lacks `REQUEST_INSTALL_PACKAGES`, version and package match the approved release, and its certificate matches the official release. Save the checksum and signer output with the release evidence. The command signs the input without rewriting ZIP alignment first, so the same build layout can be used for F-Droid signature replay. Use the [acceptance plan](ACCEPTANCE.md) for clean installation, data preservation and fdroidserver checks.
+Verify that the store APK lacks `REQUEST_INSTALL_PACKAGES`, version and package match the approved release, and its certificate matches the official release. Save the checksum and signer output with the release evidence. Build-tools 35 can replace ZIP padding during signing. The command checks 16 KiB alignment first and specifies `--alignment-preserved` so the rebuild retains replayable ZIP padding. Confirm actual signature replay before distributing the FOSS binary. [Acceptance plan](ACCEPTANCE.md) · [F-Droid reproducible builds](https://f-droid.org/docs/Reproducible_Builds/) · [Signing tool behavior](https://github.com/obfusk/apksigcopier/issues/105).

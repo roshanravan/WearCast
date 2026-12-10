@@ -240,7 +240,7 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         writableDatabase.delete("garment", "id = ? AND profile_id = ?", arrayOf(itemId, profileId))
     }
 
-    fun export(profileId: String, includePhotos: Boolean = false): String {
+    fun export(profileId: String, includePhotos: Boolean = false, settings: WardrobeProfileSettings? = null): String {
         val items = items(profileId).map { item ->
             JSONObject().put("id", item.id).put("catalogId", item.catalogId ?: JSONObject.NULL)
                 .put("name", item.name).put("category", item.category.name).put("availability", item.availability.name)
@@ -249,8 +249,13 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         val outfits = outfits(profileId).map { outfit ->
             JSONObject().put("id", outfit.id).put("name", outfit.name).put("garments", JSONArray(outfit.itemIds))
         }
-        val backup = JSONObject().put("schema", if (includePhotos) 3 else 2)
+        val backup = JSONObject().put("schema", when {
+            settings != null -> 4
+            includePhotos -> 3
+            else -> 2
+        })
             .put("garments", JSONArray(items)).put("outfits", JSONArray(outfits))
+        if (settings != null) backup.put("settings", settings.encode())
         if (includePhotos) {
             val photos = JSONArray()
             var encodedLength = 0L
@@ -273,11 +278,12 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         return backup.toString(2).also { require(it.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_CHARS) }
     }
 
-    fun restore(profileId: String, raw: String): Int {
+    fun restore(profileId: String, raw: String, onSettings: ((WardrobeProfileSettings) -> Unit)? = null): Int {
         require(raw.length <= MAX_BACKUP_CHARS)
         val root = JSONObject(raw)
         val schema = root.getInt("schema")
-        require(schema in 1..3)
+        require(schema in 1..4)
+        val settings = if (schema == 4) WardrobeProfileSettings.decode(root.getJSONObject("settings")) else null
         val rows = root.getJSONArray("garments")
         require(rows.length() <= 2_000)
         val imported = (0 until rows.length()).map { index ->
@@ -305,10 +311,11 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
                 SavedWardrobeOutfit(id, name, memberIds)
             }.also { require(it.map(SavedWardrobeOutfit::id).toSet().size == it.size) }
         } else emptyList()
-        val photos = if (schema == 3) readBackupPhotos(root.getJSONArray("photos"), sourceGarments) else emptyList()
+        val photos = if (schema == 3 || schema == 4 && root.has("photos"))
+            readBackupPhotos(root.getJSONArray("photos"), sourceGarments) else emptyList()
         val db = writableDatabase
         db.beginTransaction()
-        try {
+        val count = try {
             val existing = db.rawQuery("SELECT id FROM garment", null).use { cursor ->
                 buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
             }
@@ -336,10 +343,12 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
                 }, SQLiteDatabase.CONFLICT_IGNORE)
             }
             db.setTransactionSuccessful()
-            return newItems.size
+            newItems.size
         } finally {
             db.endTransaction()
         }
+        if (settings != null) onSettings?.invoke(settings)
+        return count
     }
 
     private data class BackupPhoto(val id: String, val garment: String, val label: String, val jpeg: ByteArray)
@@ -393,5 +402,15 @@ internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, cata
             it.category == item.category && it.subcategory == item.subcategory &&
             it.uses == item.uses && it.properties == item.properties
     }.map(CatalogItem::id).toSet()
-    return ready.firstOrNull { it.catalogId in equivalents }?.let { OwnedWardrobeMatch(it, false) }
+    ready.firstOrNull { it.catalogId in equivalents }?.let { return OwnedWardrobeMatch(it, false) }
+    // Retain the original catalog recommendation when suggesting a manually described layer.
+    val insulation = item.properties["insulation"] ?: return null
+    if (item.uses.isNotEmpty() || item.properties.any { (key, value) ->
+            value != null && key !in setOf("insulation", "layering")
+        }) return null
+    return ready.firstOrNull {
+        it.catalogId == null &&
+            it.fields["subcategory"]?.trim()?.equals(item.subcategory, ignoreCase = true) == true &&
+            it.fields["insulation"]?.trim()?.equals(insulation, ignoreCase = true) == true
+    }?.let { OwnedWardrobeMatch(it, false) }
 }

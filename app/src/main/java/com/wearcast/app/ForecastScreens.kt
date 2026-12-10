@@ -64,6 +64,8 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                 val label = when {
                     matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
                     matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"
+                    matched != null && matched.garment.catalogId == null ->
+                        "${item.name} · possible owned option: ${matched.garment.name} (your subtype and insulation)"
                     matched != null -> "${item.name} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
                     owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"

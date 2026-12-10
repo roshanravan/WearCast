@@ -43,7 +43,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/35.0.0"
           apk="dist/WearCast-${GITHUB_REF_NAME}.apk"
           cp app/build/outputs/apk/github/release/app-github-release.apk "$apk"
-          expected_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)[[:space:]]*$/\1/p' app/build.gradle.kts)"
+          expected_code="$(sed -nE 's/.*\bversionCode[[:space:]]*=[[:space:]]*([0-9]+)\b.*/\1/p' app/build.gradle.kts)"
           [[ "$expected_code" =~ ^[0-9]+$ ]]
           "$tools/aapt" dump badging "$apk" | grep -F "package: name='com.wearcast.app' versionCode='$expected_code' versionName='${GITHUB_REF_NAME#v}'"
           "$tools/zipalign" -c -P 16 4 "$apk"

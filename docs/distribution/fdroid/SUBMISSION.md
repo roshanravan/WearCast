@@ -27,4 +27,17 @@ This adds the Apache-2.0 WearCast application using the store-managed `foss` fla
 
 [Draft metadata](com.wearcast.app.yml) · [Metadata reference](https://f-droid.org/docs/Build_Metadata_Reference/) · [Reproducible builds](https://f-droid.org/docs/Reproducible_Builds/) · [fdroiddata](https://gitlab.com/fdroid/fdroiddata)
 
+### Private Linux verification before submission
+
+The branch’s **Verify unsigned FOSS reproducibility** workflow compares bytes from two clean Linux checkouts without keys or uploaded APKs. For the reviewed candidate, run the F-Droid recipe on Linux and compare its unsigned output to the original upstream unsigned APK. After signing with the existing certificate and preserved alignment, replay that signature on the F-Droid rebuild in a private workspace:
+
+```sh
+apksigcopier copy "$signed_foss_apk" "$fdroid_unsigned_apk" "$replayed_apk"
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$replayed_apk"
+cmp "$signed_foss_apk" "$replayed_apk"
+sha256sum "$signed_foss_apk" "$replayed_apk"
+```
+
+Record the exact source revision, tool versions, SHA-256 values and production certificate. The signed comparison and F-Droid recipe acceptance are separate from the unsigned Linux job. [Private signing procedure](../SIGNING.md) · [F-Droid signature verification](https://f-droid.org/docs/Reproducible_Builds/).
+
 **Prepared here** · Shared listing, candidate flavor, build recipe, Request for Packaging and merge request text. **Owner** · Approve the exact signed FOSS binary, provide the approved signing environment, authorize the GitLab request and approve any declarations or distribution terms. See the [signing guide](../SIGNING.md).

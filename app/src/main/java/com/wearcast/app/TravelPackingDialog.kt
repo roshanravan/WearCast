@@ -61,7 +61,8 @@ internal fun TravelPackingDialog(
     var stops by remember { mutableStateOf(emptyList<PackingStop>()) }
     var profiles by remember { mutableStateOf(emptyList<WardrobeProfile>()) }
     var selected by remember { mutableStateOf(setOf(activeProfile)) }
-    var activities by remember { mutableStateOf(emptyList<ActivityRequest>()) }
+    var activities by remember { mutableStateOf(emptyList<PackingActivity>()) }
+    var activityStop by remember { mutableStateOf<PackingStop?>(null) }
     var activity by remember { mutableStateOf(ActivityProfile.WALKING) }
     var variant by remember(activity) { mutableStateOf(activity.variants.first()) }
     var laundry by remember { mutableStateOf(false) }
@@ -189,7 +190,11 @@ internal fun TravelPackingDialog(
                     stops.forEach { stop ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text("${stop.place.name} · ${stop.from} to ${stop.through}", Modifier.weight(1f))
-                            TextButton(onClick = { stops = stops - stop }) { Text("Remove") }
+                            TextButton(onClick = {
+                                stops = stops - stop
+                                activities = activities.filterNot { it.stop == stop }
+                                if (activityStop == stop) activityStop = null
+                            }) { Text("Remove") }
                         }
                     }
                     Text("Travelers", style = MaterialTheme.typography.titleSmall)
@@ -201,6 +206,13 @@ internal fun TravelPackingDialog(
                     }
                     Text("Planned activities", style = MaterialTheme.typography.titleSmall)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
+                        FilterChip(activityStop == null, { activityStop = null }, { Text("All destinations") })
+                        stops.forEach { stop ->
+                            FilterChip(activityStop == stop, { activityStop = stop },
+                                { Text("${stop.place.name} · ${stop.from}") })
+                        }
+                    }
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
                         ActivityProfile.entries.forEach { profile ->
                             FilterChip(activity == profile, { activity = profile }, { Text(profile.label) })
                         }
@@ -211,11 +223,12 @@ internal fun TravelPackingDialog(
                         }
                     }
                     TextButton(enabled = activities.size < 5, onClick = {
-                        activities = (activities + ActivityRequest(activity, variant)).distinct()
+                        activities = (activities + PackingActivity(ActivityRequest(activity, variant), activityStop)).distinct()
                     }) { Text("Add activity") }
-                    activities.forEach { request ->
-                        TextButton(onClick = { activities = activities - request }) {
-                            Text("${request.profile.label} · ${request.variant} · Remove")
+                    activities.forEach { plan ->
+                        TextButton(onClick = { activities = activities - plan }) {
+                            Text("${plan.request.profile.label} · ${plan.request.variant} · " +
+                                "${plan.stop?.place?.name ?: "All destinations"} · Remove")
                         }
                     }
                     FilterChip(laundry, { laundry = !laundry }, { Text("Laundry available") })

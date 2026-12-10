@@ -6,6 +6,8 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.BatteryManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -45,6 +47,8 @@ internal fun AppUpdateDialog(onClose: () -> Unit) {
     var available by remember { mutableStateOf<OfficialUpdate?>(null) }
     var status by remember { mutableStateOf("") }
     var checked by remember { mutableStateOf(updates.lastChecked) }
+    var history by remember { mutableStateOf(updates.history()) }
+    var showHistory by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf<Int?>(null) }
     var apk by remember { mutableStateOf<File?>(null) }
     var task by remember { mutableStateOf<Job?>(null) }
@@ -55,6 +59,12 @@ internal fun AppUpdateDialog(onClose: () -> Unit) {
     var mobile by remember { mutableStateOf(prefs.getBoolean("mobileDownloads", false)) }
     var charging by remember { mutableStateOf(prefs.getBoolean("chargingOnly", false)) }
     val busy = task != null
+
+    val installer = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        // ACTION_VIEW does not promise a meaningful result code across Android installers.
+        history = updates.history()
+        status = "Installed version: ${updates.installedVersion}. Check Android’s installer for any error."
+    }
 
     LaunchedEffect(updates) {
         val cached = updates.cachedRelease()?.takeIf {
@@ -75,6 +85,7 @@ internal fun AppUpdateDialog(onClose: () -> Unit) {
             } catch (error: Exception) {
                 status = error.message?.take(160) ?: "Update operation failed."
             } finally {
+                history = updates.history()
                 progress = null
                 task = null
             }
@@ -104,6 +115,17 @@ internal fun AppUpdateDialog(onClose: () -> Unit) {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(OFFICIAL_RELEASES))) }
                         .onFailure { status = "No browser is available to open GitHub." }
                 }) { Text("Open release archive") }
+                TextButton(onClick = { showHistory = !showHistory }) {
+                    Text(if (showHistory) "Hide update history" else "View update history")
+                }
+                if (showHistory) {
+                    if (history.isEmpty()) Text("No update activity recorded yet.")
+                    history.forEach { entry ->
+                        val date = Instant.ofEpochMilli(entry.at).atZone(java.time.ZoneId.systemDefault())
+                            .toLocalDateTime().withSecond(0).withNano(0)
+                        Text("v${entry.version} · ${entry.event.label} · $date")
+                    }
+                }
                 if (!eligible) Text("Updates from GitHub require the official production-signed WearCast installation.")
                 if (eligible) {
                     TextButton(onClick = { advanced = !advanced }) { Text("Update preferences · ${frequency.label}") }
@@ -187,9 +209,10 @@ internal fun AppUpdateDialog(onClose: () -> Unit) {
                                 } else {
                                     val uri = FileProvider.getUriForFile(context, context.packageName + ".verified.update", file)
                                     try {
-                                        context.startActivity(Intent(Intent.ACTION_VIEW)
+                                        installer.launch(Intent(Intent.ACTION_VIEW)
                                             .setDataAndType(uri, "application/vnd.android.package-archive")
                                             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                                        updates.installerOpened(update)
                                         status = "Review the system installer. You can cancel or check the installed version after returning."
                                     } catch (_: ActivityNotFoundException) {
                                         status = "Android's package installer is unavailable."

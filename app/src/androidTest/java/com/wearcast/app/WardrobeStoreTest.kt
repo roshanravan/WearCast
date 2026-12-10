@@ -9,6 +9,32 @@ import java.util.UUID
 
 class WardrobeStoreTest {
     @Test
+    fun profileSettingsAreOptionalAndInvalidSettingsPreventInventoryImport() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = "wardrobe-test-${UUID.randomUUID()}.db"
+        try {
+            WardrobeStore(context, database).use { store ->
+                val source = store.addProfile("Source")
+                val dest = store.addProfile("Destination")
+                val ordinary = store.export(source.id)
+                val settings = WardrobeProfileSettings(-1, true,
+                    PlannerDefaults(ActivityProfile.EVERYDAY, ActivityProfile.EVERYDAY.variants.first(),
+                        Exertion.entries.first(), 60))
+                val backup = store.export(source.id, settings = settings)
+                var received: WardrobeProfileSettings? = null
+                store.restore(dest.id, ordinary) { received = it }
+                assertEquals(null, received)
+                store.restore(dest.id, backup) { received = it }
+                assertEquals(settings, received)
+                val invalid = backup.replace("\"sensitivity\": -1", "\"sensitivity\": -9")
+                assertThrows(IllegalArgumentException::class.java) { store.restore(dest.id, invalid) }
+            }
+        } finally {
+            context.deleteDatabase(database)
+        }
+    }
+
+    @Test
     fun restoreIsAtomicIdempotentAndProfileScoped() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val firstName = "wardrobe-test-${UUID.randomUUID()}.db"

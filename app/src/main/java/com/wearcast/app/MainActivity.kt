@@ -465,7 +465,7 @@ class MainActivity : ComponentActivity() {
                  prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
              }, {Text("Use owned clothing in forecasts")})
              androidx.compose.runtime.key(wardrobeProfile) {
-                 WardrobeScreen(wardrobeStore, catalog, wardrobeProfile,
+                 WardrobeScreen(wardrobeStore, catalog, wardrobeProfile, prefs,
                      onProfile = { profile ->
                          owned = emptyList()
                          if (wardrobeProfile != profile) clearKustomWardrobe(applicationContext)
@@ -483,6 +483,12 @@ class MainActivity : ComponentActivity() {
                      },
                      onChanged = {
                          clearKustomWardrobe(applicationContext)
+                         val restoredSensitivity = prefs.getInt(sensitivityKey, 0)
+                         if (sensitivity != restoredSensitivity) {
+                             sensitivity = restoredSensitivity
+                             if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
+                         }
+                         personalize = prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)
                          wardrobeRevision++
                      }
                  )

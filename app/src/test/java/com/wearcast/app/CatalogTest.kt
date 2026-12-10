@@ -59,6 +59,16 @@ class CatalogTest {
             listOf(garment), examples))
     }
 
+    @Test fun manualLayerCanBeSuggestedOnlyForMatchingNonProtectiveProperties() {
+        val layer = catalog.item("fleece-midlayer")
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, name = "My fleece",
+            category = layer.category, fields = mapOf("subcategory" to layer.subcategory, "insulation" to "Warm"))
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer.copy(properties = layer.properties + ("wind" to "resistant")), listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer.copy(uses = setOf("HIKING")), listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = garment.fields + ("insulation" to "light"))), catalog))
+    }
+
     @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
         assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
         ActivityProfile.entries.forEach { profile ->
