@@ -18,8 +18,6 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.ui.graphics.Color
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -267,28 +265,44 @@ class MainActivity : ComponentActivity() {
  var minute by remember { mutableIntStateOf(prefs.getInt("notifyMinute",420).coerceIn(0,1439)) }
  var display by remember { mutableStateOf(DisplayMode.entries.firstOrNull { it.name==prefs.getString("displayMode",null) } ?: DisplayMode.BALANCED) }
  var about by remember { mutableStateOf(false) }
- val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
- fun temp(t:Double)= if(fahrenheit) "${(t*1.8+32).toInt()} °F" else "${t.toInt()} °C"
- MaterialTheme(colorScheme=if(theme=="amoled") darkColorScheme(background=Color.Black,surface=Color.Black) else if(dynamic && Build.VERSION.SDK_INT>=31) {if(dark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)} else if(dark) darkColorScheme(primary=Color(0xFFA2CEC0),secondary=Color(0xFFB9C9BC),surface=Color(0xFF151E1C)) else lightColorScheme(primary=Color(0xFF235C50),secondary=Color(0xFF4A6358),surface=Color(0xFFF7FAF3))){
+ WearTheme(theme,dynamic){
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
  Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
  Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=16.dp).verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
- Text("WearCast",style=MaterialTheme.typography.headlineLarge)
- Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
- FilterChip(page=="Today",{page="Today"},{Text("Today")})
- FilterChip(page=="Activities",{page="Activities"},{Text("Activities")})
- TextButton(onClick={settings=true}){Text("Settings")}
- TextButton(onClick={refresh()}){Text("Refresh")}
+ Row(Modifier.fillMaxWidth(), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
+ androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
+ Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
+ IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
  }
  Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
- FilterChip(mode=="live",::selectLive,{Text("Current location")})
+ FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
+ FilterChip(page=="Activities",{page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
+ TextButton(onClick={settings=true}){WearIcon(R.drawable.wc_settings);Spacer(Modifier.width(6.dp));Text("Settings")}
+ }
+ Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+ Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+ FilterChip(mode=="live",::selectLive,{Text("Current location")},leadingIcon={WearIcon(R.drawable.wc_pin,size=18)})
  savedPlaces.forEach { p ->
- FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text((if(defaultCity==p.id)"★ " else "")+p.name.substringBefore(","))})
+ FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text(p.name.substringBefore(","))},
+ leadingIcon=if(defaultCity==p.id){{WearIcon(R.drawable.wc_star,"Default city",18)}}else null)
  }
- TextButton(onClick={settings=true}){Text("+ Add city")}
  }
- Text(status)
+ IconButton(onClick={settings=true}){WearIcon(R.drawable.wc_add,"Add a saved city")}
+ }
+ val syncing=status.startsWith("Refreshing") || status.startsWith("Finding")
+ val error=status.startsWith("Refresh failed") || status.startsWith("Location unavailable")
+ Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+ color=if(error)MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant){
+ Row(Modifier.padding(horizontal=12.dp,vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),
+ verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+ if(syncing)CircularProgressIndicator(Modifier.size(16.dp),strokeWidth=2.dp)
+ else WearIcon(if(error)R.drawable.wc_info else R.drawable.wc_clock,size=17,
+ tint=if(error)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+ Text(status,style=MaterialTheme.typography.bodySmall,
+ color=if(error)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+ }
+ }
  if (lastRefresh > 0) {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
  val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
@@ -296,9 +310,9 @@ class MainActivity : ComponentActivity() {
  Text("$label - $formatted", style=MaterialTheme.typography.bodySmall)
  }
  if(settings){
- AlertDialog(onDismissRequest={settings=false},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
+ AlertDialog(onDismissRequest={settings=false},icon={WearIcon(R.drawable.wc_settings)},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
  Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
- Text("Location")
+ SettingsHeading("Location", R.drawable.wc_pin)
  Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
  TextButton(onClick=::selectLive){Text("Use current location")}
  savedPlaces.forEachIndexed { index, place ->
@@ -316,28 +330,28 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={remove(place)}){Text("Remove")}
  }
  }
- OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true)
+ OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true,leadingIcon={WearIcon(R.drawable.wc_search)})
  Text(searchStatus,style=MaterialTheme.typography.bodySmall)
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
  Button(onClick={search(query)}){Text("Search")}
- Text("Temperature units")
+ SettingsHeading("Temperature units", R.drawable.wc_heat)
  Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
- Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
- Text("Appearance")
+ FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
+ SettingsHeading("Appearance", R.drawable.wc_sun)
  Text("Choose a theme or match your device. Wallpaper colors are supported on Android 12 and newer.",style=MaterialTheme.typography.bodySmall)
  listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
  Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
- Text("Dashboard detail")
+ SettingsHeading("Dashboard detail", R.drawable.wc_home)
  Text("Simple shows the essentials. Balanced adds outfit and weather details. Detailed adds period advice.",style=MaterialTheme.typography.bodySmall)
  FlowRow { DisplayMode.entries.forEach { option ->
  FilterChip(display==option,{display=option;prefs.edit().putString("displayMode",option.name).apply()},{Text(option.label)})
  } }
  Text("Use the gear button on a widget to configure it.",style=MaterialTheme.typography.bodySmall)
- Text("Morning notification")
+ SettingsHeading("Morning notification", R.drawable.wc_clock)
  Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
  Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this@MainActivity)});Text("Daily clothing advice")}
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
- Text("Temperature sensitivity")
+ SettingsHeading("Temperature sensitivity", R.drawable.wc_cold)
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
  listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply();WearWidget.updateAll(this@MainActivity)},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})});Text(when(s){-1->"For those who get cold easily and generally prefer warmer clothing or additional layers.";1->"For those who naturally feel warmer and prefer lighter clothing or fewer layers.";else->"Balanced clothing recommendations for average temperature sensitivity."},style=MaterialTheme.typography.bodySmall)}
  Text(status)
@@ -348,7 +362,7 @@ class MainActivity : ComponentActivity() {
  })
  }
  if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Location coordinates and city queries are sent to Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
- if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
+ if(about) AlertDialog(onDismissRequest={about=false},icon={WearIcon(R.drawable.wc_info)},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
  if(page=="Activities"){
@@ -366,4 +380,14 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
+}
+
+
+@Composable
+private fun SettingsHeading(label: String, icon: Int) {
+    HorizontalDivider(Modifier.padding(top = 8.dp))
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        WearIcon(icon)
+        Text(label, style = MaterialTheme.typography.titleMedium)
+    }
 }

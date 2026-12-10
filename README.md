@@ -202,6 +202,12 @@ gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
 
 GitHub Actions builds debug artifacts. Official tagged releases require a persistent signing key; see [release instructions](RELEASING.md).
 
+## Development reference
+
+- [Verified app capability inventory](docs/APP_CAPABILITIES.md)
+- [v1.3.1 visual candidate and emulator previews](docs/V1.3.1_UI_CANDIDATE.md)
+- [Multi-source weather research for v1.4.0 review](docs/research/MULTI_SOURCE_WEATHER_AUDIT.md)
+
 ## Privacy and acknowledgments
 
 See [Privacy](PRIVACY.md) and [Notices](NOTICE). Weather and air quality data are provided by [Open-Meteo](https://open-meteo.com/); place search also uses Android Geocoder when available. WeatherMaster inspired the clothing advisor concept. WearCast's recommendation implementation is independently written.

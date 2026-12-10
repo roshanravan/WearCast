@@ -78,7 +78,8 @@ class WearWidget : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layout)
             views.setInt(R.id.widget_root, "setBackgroundColor", config.bg)
-            listOf(R.id.widget_text, R.id.widget_refresh, R.id.widget_settings).forEach { views.setTextColor(it, config.fg) }
+            views.setTextColor(R.id.widget_text, config.fg)
+            listOf(R.id.widget_refresh, R.id.widget_settings).forEach { views.setInt(it, "setColorFilter", config.fg) }
             views.setTextViewTextSize(R.id.widget_text, TypedValue.COMPLEX_UNIT_SP, config.font)
             views.setTextViewText(R.id.widget_text, render(context, store, config, place, cache))
             fun Intent.forWidget() = putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
