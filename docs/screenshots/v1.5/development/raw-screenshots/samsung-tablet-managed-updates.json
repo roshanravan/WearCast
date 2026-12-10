@@ -1,0 +1,26 @@
+{
+  "filename": "samsung-tablet-managed-updates.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2"
+  },
+  "apk_sha256": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2",
+  "edition": "samsung",
+  "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+  "feature": "Store-managed App updates dialog",
+  "device_profile": "Pixel Tablet emulator, Android 15, landscape",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-10T20:37:53+00:00",
+  "data": "No account or location stored",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "4840ebf4f4d9454aea1e925f3bfd0a6c3844bb816090068a81755e5315006858"
+}

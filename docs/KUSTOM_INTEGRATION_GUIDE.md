@@ -29,7 +29,7 @@ A second saved layout used `WearCast $br(wearcast1,temp_f)$ F - $br(wearcast1,ba
 
 For editor-only layout experiments, use a vertical stack with individual Text layers. The detailed outfit design can show `$br(wearcast1,base)$`, `$br(wearcast1,middle)$`, `$br(wearcast1,outer)$` and `$br(wearcast1,footwear)$`. The outdoor design can show `$br(wearcast1,activity)$`, `$br(wearcast1,equipment)$` and `$br(wearcast1,precautions)$`. A two-city design can use the `city` and `temp_c` fields from slots 1 and 2. Enable general advice for clothing and activity fields. These designs are editor recipes. Portable preset export/import and other layouts have not been verified.
 
-The emulator export retry used KWGT's **Main Storage** setting and Android's folder picker to grant access to a dedicated test directory. The editor returned from **Export Preset** without an export file in that directory or shared emulator storage. Test portability with a KWGT installation that produces a genuine `.kwgt` export, then import it in a separate installation. [Official preset import guidance](https://docs.kustom.rocks/docs/faq/faq_kwgt/).
+The emulator export retry used KWGT's **Main Storage** setting and Android's folder picker to grant access to a dedicated test directory. After confirming **Use it**, Main Storage displayed `WearCastKustomTest`. **Export Preset** from the working weather-and-clothing layout returned to the editor without a file in that directory. This was reproduced from the root of the layout. Test portability with a KWGT installation that produces a genuine `.kwgt` export, then import it in a separate installation. [Official preset import guidance](https://docs.kustom.rocks/docs/faq/faq_kwgt/).
 
 ### Private-variable receiver test
 

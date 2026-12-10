@@ -10,6 +10,8 @@ Actual WearCast debug builds on Android emulators. New York and Oslo are public 
 | [Travel setup](raw-screenshots/travel-packing-three.png) | Selecting test cities and assigning trip dates and activities. |
 | [Generated travel checklist](raw-screenshots/travel-packing-checklist.png) | New York and Oslo forecast coverage, layers and wardrobe quantities in dark mode on Android 16. |
 | [Motorcycling on a tablet](raw-screenshots/samsung-tablet-motorcycling.png) | All 15 variants in the Samsung debug flavor on the landscape Pixel Tablet emulator. |
+| [Garment sources on a tablet](raw-screenshots/samsung-tablet-wardrobe-sources.png) | The Samsung edition shows catalog sources and a synthetic user-entered brand in Quick Add. |
+| [Galaxy Store updates](raw-screenshots/samsung-tablet-managed-updates.png) and [F-Droid updates](raw-screenshots/foss-tablet-managed-updates.png) | Each installed tablet edition identifies its own update channel. |
 | [Earlier Today](raw-screenshots/today-new-york.png) and [earlier wardrobe](raw-screenshots/wardrobe-local-profiles.png) | Comparison captures from before navigation wrapping and wardrobe spacing improvements. |
 
 [Capture manifest](manifest.json) · [Feature graphic PNG](feature-graphic.png) · [Editable HTML](feature-graphic.html) · [Illustrated quick start](../../../V1.5_QUICK_START.md).

@@ -14,6 +14,8 @@ Open-Meteo's hosted free service is limited to noncommercial use. WearCast is fr
 
 Build with `gradle :app:assembleSamsungRelease :app:lintSamsungRelease :app:testSamsungDebugUnitTest`. The unsigned APK is in `app/build/outputs/apk/samsung/release/`. Use the [owner-side signing and verification steps](../SIGNING.md).
 
+The Samsung debug edition displayed **Updates for this edition are managed through Galaxy Store** on the tablet emulator. [Managed update screen](../../screenshots/v1.5/development/raw-screenshots/samsung-tablet-managed-updates.png).
+
 The public v1.4 installation analysis verified production installs on an AOSP foldable profile and a separate 16 KiB system image. Neither proves compatibility on the reported Z Fold or current Samsung firmware. Before selecting models, test cold launch, installation and upgrade, compact cover screen, unfolded display, posture and rotation, state restoration, split screen, widgets and background refresh on physical Fold and Galaxy Tab hardware. If an installation fails, capture the exact package manager reason with the [existing ADB procedure](../../INSTALL_COMPATIBILITY_V1.4.0.md).
 
 ## Owner upload sequence

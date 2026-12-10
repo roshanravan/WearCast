@@ -1,5 +1,57 @@
 [
   {
+    "filename": "foss-tablet-managed-updates.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "776ec10657e175de921d2f789faf8f154e1bd0327b1f5dde2f4bcffa2f89c4bf"
+    },
+    "apk_sha256": "776ec10657e175de921d2f789faf8f154e1bd0327b1f5dde2f4bcffa2f89c4bf",
+    "edition": "foss",
+    "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+    "feature": "Store-managed App updates dialog",
+    "device_profile": "Pixel Tablet emulator, Android 15, landscape",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 2560,
+    "height": 1600,
+    "aspect_ratio": "8:5",
+    "capture_at": "2026-12-10T20:37:59+00:00",
+    "data": "No account or location stored",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "8c6ceb606d690b622015bc5c8e474eef05bca772f00f7f9abf4d5f41526e8f60"
+  },
+  {
+    "filename": "samsung-tablet-managed-updates.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2"
+    },
+    "apk_sha256": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2",
+    "edition": "samsung",
+    "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+    "feature": "Store-managed App updates dialog",
+    "device_profile": "Pixel Tablet emulator, Android 15, landscape",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 2560,
+    "height": 1600,
+    "aspect_ratio": "8:5",
+    "capture_at": "2026-12-10T20:37:53+00:00",
+    "data": "No account or location stored",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "4840ebf4f4d9454aea1e925f3bfd0a6c3844bb816090068a81755e5315006858"
+  },
+  {
     "filename": "samsung-tablet-motorcycling.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",
@@ -24,6 +76,32 @@
     "platform": "development documentation",
     "verification": "visually-verified",
     "png_sha256": "2e153e65d6b3c20112bbc22385bfd686c10e9fb2e908226cd79775cab0670100"
+  },
+  {
+    "filename": "samsung-tablet-wardrobe-sources.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2"
+    },
+    "apk_sha256": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2",
+    "edition": "samsung",
+    "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+    "feature": "Catalog and manually entered garment sources",
+    "device_profile": "Pixel Tablet emulator, Android 15, landscape",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 2560,
+    "height": 1600,
+    "aspect_ratio": "8:5",
+    "capture_at": "2026-12-10T20:36:50+00:00",
+    "data": "Bundled Fleece midlayer and synthetic Demo Outdoor brand, unsaved Quick Add",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "90c3799ca9212eca9278fd91b582dc3a723a409fbc77b5374a947c578739e610"
   },
   {
     "filename": "today-large-text.png",

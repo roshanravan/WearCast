@@ -12,6 +12,8 @@ The proposed F-Droid flavor uses the shared WearCast source and excludes the Git
 
 We request a reproducible build review for the developer-signed FOSS APK so existing WearCast installations can retain their data when switching channels. We welcome feedback about the toolchain, network disclosures and packaging.
 
+The FOSS debug edition displayed **Updates for this edition are managed through F-Droid** on the tablet emulator. [Managed update screen](../../screenshots/v1.5/development/raw-screenshots/foss-tablet-managed-updates.png).
+
 [Source code](https://github.com/roshanravan/WearCast) · [Issues](https://github.com/roshanravan/WearCast/issues) · [Official packaging guide](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/) · [RFP tracker](https://gitlab.com/fdroid/rfp/-/issues)
 
 ## fdroiddata merge request

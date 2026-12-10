@@ -16,6 +16,8 @@ diagnose_failure() {
 trap diagnose_failure EXIT
 
 test "$(adb -s "$serial" shell getconf PAGE_SIZE | tr -d '\r')" = 16384
+system_server="$(adb -s "$serial" shell pidof system_server)"
+test -n "$system_server"
 adb -s "$serial" shell svc power stayon true
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
@@ -23,10 +25,11 @@ adb -s "$serial" shell cmd statusbar collapse
 adb -s "$serial" install app/build/outputs/apk/github/debug/app-github-debug.apk
 adb -s "$serial" install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
 observed="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-adb -s "$serial" shell am instrument -w -r \
+timeout 120 adb -s "$serial" shell am instrument -w -r \
   -e class 'com.wearcast.app.VisualFixtureProbe#seedEmptyDebugEmulator' \
   -e visualFixture manual -e fixtureObservedAt "$observed" \
   com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$fixture_log"
 grep -F 'OK (1 test)' "$fixture_log"
 if grep -F 'INSTRUMENTATION_STATUS_CODE: -4' "$fixture_log"; then exit 1; fi
 python3 tools/verify_emulator_stability.py --serial "$serial" --require-16k
+test "$(adb -s "$serial" shell pidof system_server)" = "$system_server"
