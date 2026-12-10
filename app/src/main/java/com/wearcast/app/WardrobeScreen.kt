@@ -120,6 +120,13 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             "Wardrobe inventory exported."
         }
     }
+    val exportCsv = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) change {
+            val csv = store.exportCsv(profileId)
+            requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(csv) }
+            "Wardrobe inventory exported as CSV."
+        }
+    }
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) change {
             val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use {
@@ -310,6 +317,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         TextButton(onClick = { export.launch("WearCast-wardrobe.json") }) { Text("Export JSON") }
         TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain")) }) { Text("Import JSON") }
     }
+    TextButton(onClick = { exportCsv.launch("WearCast-inventory.csv") }) { Text("Export inventory CSV") }
 
     if (addingProfile) AlertDialog(onDismissRequest = { addingProfile = false },
         title = { Text("New local profile") },

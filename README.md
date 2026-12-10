@@ -247,6 +247,7 @@ GitHub Actions builds debug artifacts. Official tagged releases require a persis
 [Contributing guide](CONTRIBUTING.md) · [Report a bug or request a feature](https://github.com/roshanravan/WearCast/issues/new/choose) · [Security reporting](SECURITY.md)
 
 - [Verified app capability inventory](docs/APP_CAPABILITIES.md)
+- [v1.5 development feature and release readiness](docs/V1.5_RELEASE_READINESS.md)
 - [v1.3.1 visual changes, icon inventory and verification](docs/V1.3.1_UI_CANDIDATE.md)
 - [Multi-source weather research for v1.4.0 review](docs/research/MULTI_SOURCE_WEATHER_AUDIT.md)
 

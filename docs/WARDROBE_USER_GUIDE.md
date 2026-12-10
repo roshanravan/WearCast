@@ -14,6 +14,7 @@ Open **Wardrobe** in the navigation row. Select a local profile before adding it
 - Editions with **Optional cloud recognition** can validate your own OpenRouter key and discover eligible free structured-output vision models. Select one garment-only photo and explicitly authorize the send. Review or discard the returned suggestions. Keep receipts offline. Gemini and Groq are unavailable until free-account eligibility can be checked without risking charges.
 - Choose a profile in **Wardrobe**, then use **Settings → Temperature sensitivity** to set its comfort preference for Today and Activities. New profiles start at Normal. Widgets and daily reminders use the default profile, which retains the sensitivity set in earlier releases.
 - Use **Export JSON** to save garments and outfits from the selected profile. Choose **Include photos in export** or **Include profile settings in export** before selecting a trusted destination. Profile settings include sensitivity, whether to suggest owned clothing and the saved planner default. Switch to the intended profile before importing and enable **Apply profile settings on import** if you want the file to replace those preferences. Existing garment and photo IDs are retained, and a backup cannot move records still owned by another profile. The backup has an 8 MB file limit.
+- Choose **Export inventory CSV** for a spreadsheet of garment records without photos or settings. Choose JSON for a restorable backup.
 
 ## Travel packing and comfort
 

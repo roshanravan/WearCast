@@ -4,6 +4,8 @@ Use **WearCast**, English, free, with **Weather** if available in the dashboard 
 
 Use the [form answers and asset paths](FORM_ANSWERS.md) for the official developer identity, support contact, Data Safety form and uploads.
 
+Samsung's published API reference, checked December 10, 2026, specifies 4–8 listing screenshots as JPEG or PNG, with dimensions from 320 to 3840 pixels and an aspect ratio no greater than 2:1. Confirm Seller Portal's current placement rules after signing in. For a tall phone capture, preserve the raw screenshot in the archive and use an approved padded derivative if needed to satisfy the ratio. The short description field is limited to 40 bytes, and the description and update notes fields each allow up to 4,000 bytes. [Samsung content metadata and screenshots](https://developer.samsung.com/galaxy-store/galaxy-store-developer-api/content-publish-api/reference.html#screenshots-parameters).
+
 ## Binary and Fold support
 
 The dedicated `samsung` flavor uses the common store implementation and adds no Samsung SDK or different application ID. APK is preferred because it lets WearCast sign the artifact with the existing permanent certificate without transferring the key to the store. Samsung’s AAB process requires store key management. The published FAQ specifies target API 33 or above and a 64-bit binary. The candidate targets 35 with ARM64 and x86-64 alongside the 32-bit ABIs. Confirm newer dashboard requirements before upload. [Samsung FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [APK/AAB registration](https://developer.samsung.com/galaxy-store/launch.html)

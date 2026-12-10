@@ -240,6 +240,22 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         writableDatabase.delete("garment", "id = ? AND profile_id = ?", arrayOf(itemId, profileId))
     }
 
+    fun exportCsv(profileId: String): String {
+        val fields = listOf("brand", "model", "subcategory", "material", "color", "pattern", "size",
+            "season", "activities", "insulation", "wind", "water", "care")
+        return buildString {
+            append((listOf("name", "category", "availability", "favorite", "quantity", "catalog_id") + fields)
+                .joinToString(","))
+            append("\r\n")
+            for (item in items(profileId)) {
+                val columns = listOf(item.name, item.category.name, item.availability.name, item.favorite.toString(),
+                    item.quantity.toString(), item.catalogId.orEmpty()) + fields.map { item.fields[it].orEmpty() }
+                append(columns.joinToString(",", transform = ::wardrobeCsvCell))
+                append("\r\n")
+            }
+        }
+    }
+
     fun export(profileId: String, includePhotos: Boolean = false, settings: WardrobeProfileSettings? = null): String {
         val items = items(profileId).map { item ->
             JSONObject().put("id", item.id).put("catalogId", item.catalogId ?: JSONObject.NULL)
@@ -385,6 +401,14 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         const val DEFAULT_PROFILE = "default"
         const val MAX_BACKUP_CHARS = 8_000_000
     }
+}
+
+internal fun wardrobeCsvCell(value: String): String {
+    // Many spreadsheet apps interpret formula-like text even inside a quoted CSV cell.
+    val prefix = value.trimStart().firstOrNull() in setOf('=', '+', '-', '@') ||
+        value.firstOrNull() in setOf('\t', '\r', '\n')
+    val safe = if (prefix) "'$value" else value
+    return "\"${safe.replace("\"", "\"\"")}\""
 }
 
 internal data class OwnedWardrobeMatch(val garment: WardrobeItem, val exact: Boolean)

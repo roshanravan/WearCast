@@ -4,7 +4,7 @@
 | --- | --- |
 | Title | WearCast |
 | Short description | Weather-based clothing and gear advice for daily life and outdoor activities. |
-| Long description | [Stable listing copy](../../fastlane/metadata/android/en-US/full_description.txt) |
+| Long description | Use the v1.5 draft below for the reviewed candidate. [Stable listing copy](../../fastlane/metadata/android/en-US/full_description.txt). |
 | Developer | Farshid Roshanravan |
 | Developer username | `roshanravan` |
 | Support | [GitHub issue tracker](https://github.com/roshanravan/WearCast/issues) |
@@ -14,9 +14,17 @@
 | Price and access | Free, no ads, subscription, purchase, account or paywall |
 | Store icon and graphic | [512 × 512 icon](../../fastlane/metadata/android/en-US/images/icon.png) · [1024 × 500 feature graphic](../../fastlane/metadata/android/en-US/images/featureGraphic.png). Check dashboard dimensions for alternative placements. |
 | Screenshots | [Stable phone captures](../../fastlane/metadata/android/en-US/images/phoneScreenshots), [tablet captures](../../fastlane/metadata/android/en-US/images/tenInchScreenshots) and the [original archive](../screenshots/v1.4.0). Use only screenshots representative of the uploaded build. |
-| Release notes | [Official stable notes](../RELEASE_NOTES_1.4.0.md) · [Unreleased feature status](../V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| Release notes | [Official stable notes](../RELEASE_NOTES_1.4.0.md) · [Draft v1.5 notes](../RELEASE_NOTES_1.5.0.md) |
 
-**Candidate release note draft.** Adds a dedicated Motorcycling activity and planning guidance, expands the equipment catalog and continues the local wardrobe foundation. The store editions use their distribution channel for updates. Confirm the final feature set and version with the owner before adding this text to a live listing.
+## v1.5 listing draft
+
+Know the weather. Dress accordingly.
+
+WearCast combines local weather forecasts with practical clothing and equipment suggestions. Save multiple cities, compare available forecasts and see layers and gear for everyday plans, cycling, hiking, motorcycling and other outdoor activities. Use the activity planner to prepare for wind, precipitation and changing temperatures.
+
+Build a private wardrobe on your device. Manage favorites, laundry and what you own across local household profiles. Read English clothing labels and receipts with offline SmartScan, review every suggested item, and pack for trips across multiple destinations. Choose from nine native Android widget layouts. No account, advertising or subscription.
+
+WearCast is open source and developed by Farshid Roshanravan. Requires Android 10 or later. A connection is needed for fresh forecast and place search results.
 
 The 2560 × 1600 tablet images were captured directly from the signed v1.4.0 APK on an Android 15 Pixel Tablet emulator. They show the Activities planner and Settings without a configured city. The promotional graphic uses actual stable phone captures. Capture seven-inch images if a chosen store placement requires them.
 
@@ -31,12 +39,15 @@ Classify the app as a general utility for weather and preparation. Answer the ac
 | `INTERNET` | Fetch weather, air quality and place-search results. GitHub builds can check official updates. |
 | `ACCESS_COARSE_LOCATION` | Optional approximate location for forecasts. Manual cities remain available. |
 | `POST_NOTIFICATIONS` | Optional weather reminders and warnings. GitHub can also notify about updates. |
+| `RECORD_AUDIO` | Optional on-device dictation only. A microphone is not required for installation or typed entry. WearCast does not store audio. |
 | `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` | AndroidX scheduling and system capabilities for constrained background refresh, keeping scheduled work active and restoring schedules after a restart. |
 | `com.wearcast.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Signature-level AndroidX permission for internal registered receivers. |
 | `REQUEST_INSTALL_PACKAGES` | GitHub only. Launches Android’s installer for a verified official APK after user action. Excluded from Galaxy Store, F-Droid and Play. |
 
 ## Data disclosure
 
-Weather and air-quality requests transmit approximate or manually selected coordinates and related request metadata to Open-Meteo. Optional NWS requests send US location or grid details. Geocoding sends search text and can use the platform geocoder. Providers receive ordinary connection information such as IP addresses. Settings, selected locations, forecast cache, local wardrobe records and user-selected wardrobe images are handled locally by the app. Android backup is disabled in the candidate manifest and the wardrobe provides user-initiated local export functions. User-initiated image capture delegates to the system camera app with a scoped storage URI. No account-based analytics, ad SDK or AI client is included. The GitHub updater contacts GitHub for metadata and downloads. Managed flavors exclude that code. Sharing occurs through an explicit system action. Users can clear app storage. Answer dashboard categories conservatively using the current definitions of collection, sharing, temporary processing and deletion, with final owner confirmation.
+Weather and air-quality requests transmit approximate or manually selected coordinates and related request metadata to Open-Meteo. Optional NWS requests send US location or grid details. Geocoding sends search text and can use the platform geocoder. Providers receive ordinary connection information such as IP addresses. Settings, forecasts and inventories stay in local storage by default. Android backup is disabled. Camera capture delegates to the system camera with a scoped URI. Users can choose local or cloud-backed destinations for exports, share through Android or clear app storage.
+
+Optional manufacturer import contacts the selected public site. Optional KWGT broadcasts go to the installed KWGT app. The GitHub updater contacts GitHub for releases. The Samsung, Play and GitHub flavors include optional photo recognition with a user-supplied OpenRouter key and confirmation per image. The FOSS flavor omits this service. Review platform-specific disclosures with these distinctions before approval. [Privacy policy source](../../PRIVACY.md) · [Samsung form answers](samsung/FORM_ANSWERS.md) · [F-Droid form answers](fdroid/FORM_ANSWERS.md).
 
 [Open-Meteo terms](https://open-meteo.com/en/terms) · [NWS documentation](https://www.weather.gov/documentation/services-web-api) · [Play Data safety guidance](https://support.google.com/googleplay/android-developer/answer/10787469)

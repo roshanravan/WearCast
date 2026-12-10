@@ -8,7 +8,7 @@
 - Added opt-in KWGT city, forecast and general outfit variables, with a separate one-time confirmation for sharing favorite item names.
 - Added GitHub edition update checks and verification. The Samsung, FOSS and Play editions use their distribution channels.
 
-[Development and verification status](docs/V1.5_MASTER_COMPLETION.md)
+[Draft v1.5.0 release notes](docs/RELEASE_NOTES_1.5.0.md) · [Development and verification status](docs/V1.5_MASTER_COMPLETION.md)
 
 ## 1.4.0 — Multi-Source Weather Intelligence
 

@@ -12,4 +12,4 @@ The weather field suffix identifies Celsius, Fahrenheit, km/h or mph. Timestamps
 
 Use **Preview favorite wardrobe items** to inspect up to eight favorite item names for the active profile. **Share once** sends these names as `$br(wearcast_wardrobe,favorites)$` with a separate `version` variable. Automatic sends are limited to the city slots. Wardrobe changes, profile switches, disabling the bridge, and **Clear shared wardrobe items** request clearing the wardrobe variables. KWGT may retain its own copies and launcher content can be publicly visible.
 
-Wardrobe variable reception and preset portability still require verification. [Kustom test evidence](KUSTOM_INTEGRATION_GUIDE.md) · [Kustom broadcast protocol](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/)
+The test edition of KWGT received a synthetic favorite and displayed an empty value after an explicit clear. Portable preset import and the remaining lifecycle clearing paths still require verification. [Kustom test evidence](KUSTOM_INTEGRATION_GUIDE.md) · [Kustom broadcast protocol](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/)

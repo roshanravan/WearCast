@@ -6,6 +6,19 @@ This is a dependency change note. The resolved inventory below records the earli
 
 The bundled English training data is upstream tessdata_fast 4.1.0 with SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. The upstream Tesseract4Android AAR evaluated here has SHA-256 `bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a`. The four ABI coverage is preserved. The 64-bit OCR libraries advertise 16 KiB-aligned ELF load segments. The 32-bit entries advertise 4 KiB alignment. Test installations on Android 15 x86-64 with 4 KiB and 16 KiB pages both ran Tesseract successfully. Current universal unsigned release APKs are approximately 52.6 MB decimal because they include native OCR for all four ABIs. [Attribution](../../NOTICE) · [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android/releases/tag/4.9.0) · [English model source](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0)
 
+## Current FOSS runtime reconciliation
+
+Gradle 8.13 resolved 98 versioned components from `fossReleaseRuntimeClasspath` on December 10, 2026. Compared with the preceding inventory, six selected coordinates need new rows. Their license evidence is below. The earlier inventory includes other build, test and edition scopes.
+
+| Resolved addition | License evidence |
+|---|---|
+| `com.squareup.okhttp3:okhttp:4.12.0` | Apache 2.0, artifact POM |
+| `com.squareup.okio:okio:3.6.0` and `com.squareup.okio:okio-jvm:3.6.0` | Apache 2.0, both artifact POMs |
+| `org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.9.10` and `org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.10` | Apache 2.0, both artifact POMs |
+| `cz.adaptech.tesseract4android:tesseract4android:4.9.0` | Apache 2.0, upstream source and notices. The combined native distribution also carries upstream library notices. |
+
+The [OSV advisory service](https://osv.dev/) returned no matching Maven advisories in a targeted check for OkHttp 4.12.0, ZXing Core 3.5.3, AndroidX Work Runtime KTX 2.10.0 and Tesseract4Android 4.9.0. This lookup covers those coordinate names and advisory records only. Resolve native source provenance and check its separately packaged libraries during F-Droid verification. [Tesseract4Android source](https://github.com/adaptech-cz/Tesseract4Android/tree/4.9.0) · [Packaged notices](../../NOTICE).
+
 ## Previous resolved dependency snapshot
 
 Snapshot from Gradle 8.13 on December 10, 2026. Direct means a resolver root edge, including plugin markers and injected test tooling. Each entry is an exact resolved component, including non-payload marker artifacts. Licenses are POM declarations, inherited from a cached parent where flagged. Unresolved license declarations require verification against the exact source before store submission. Android SDK, JDK and Gradle distributions sit outside Maven resolution.

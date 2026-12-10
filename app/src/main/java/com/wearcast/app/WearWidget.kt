@@ -65,6 +65,11 @@ class WearWidget : AppWidgetProvider() {
             val config = WidgetConfig.read(store.prefs, id)
             val place = place(store, config)
             val cache = place?.let { WeatherRepository.get(context).cached(it, isLive(store, config)).cached }
+            manager.updateAppWidget(id, views(context, store, id, config, place, cache))
+        }
+
+        internal fun views(context: Context, store: PlaceStore, id: Int, config: WidgetConfig,
+            place: Place?, cache: CachedWeather?): RemoteViews {
             val layout = when (config.layout) {
                 WidgetLayout.LEGACY -> R.layout.wear_widget
                 WidgetLayout.MINIMAL -> R.layout.wear_widget_minimal
@@ -86,7 +91,7 @@ class WearWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_text, PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).forWidget(), FLAGS))
             views.setOnClickPendingIntent(R.id.widget_settings, PendingIntent.getActivity(context, id, Intent(context, WidgetConfiguration::class.java).forWidget(), FLAGS))
             views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(context, id, Intent(context, WearWidget::class.java).setAction(REFRESH).forWidget(), FLAGS))
-            manager.updateAppWidget(id, views)
+            return views
         }
 
         private fun render(context: Context, store: PlaceStore, config: WidgetConfig, place: Place?, cache: CachedWeather?): String {
@@ -122,7 +127,9 @@ class WearWidget : AppWidgetProvider() {
                         "$label · ${temperature(value, config.fahrenheit)}"
                     }
                 }
-                WidgetLayout.DASHBOARD -> listOf("Wind · ${current?.number("wind_speed_10m")?.toInt()?.let { "$it km/h" } ?: "Unavailable"}",
+                WidgetLayout.DASHBOARD -> listOf("Wind · ${current?.number("wind_speed_10m")?.let {
+                    if (config.fahrenheit) "${(it / 1.609344).toInt()} mph" else "${it.toInt()} km/h"
+                } ?: "Unavailable"}",
                     "US AQI · ${cache?.aqi?.takeIf { it >= 0 } ?: "Unavailable"}") + layers
                 WidgetLayout.CYCLING, WidgetLayout.HIKING -> {
                     val window = ActivityPlanner.assess(forecast, request, now, now)

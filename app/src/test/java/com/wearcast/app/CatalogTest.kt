@@ -69,6 +69,13 @@ class CatalogTest {
         assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = garment.fields + ("insulation" to "light"))), catalog))
     }
 
+    @Test fun csvEscapesColumnsAndPrefixesFormulaLikeText() {
+        assertEquals("\"Blue, \"\"warm\"\"\"", wardrobeCsvCell("Blue, \"warm\""))
+        assertEquals("\"' =1+1\"", wardrobeCsvCell(" =1+1"))
+        assertEquals("\"'\ttext\"", wardrobeCsvCell("\ttext"))
+        assertEquals("\"3\"", wardrobeCsvCell("3"))
+    }
+
     @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
         assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
         ActivityProfile.entries.forEach { profile ->
