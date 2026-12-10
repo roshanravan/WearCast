@@ -8,6 +8,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +38,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String, prefs: SharedPreferences,
     onProfile: (String) -> Unit, onProfileDeleted: (String) -> Unit, onChanged: () -> Unit) {
@@ -51,8 +54,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var profiles by remember { mutableStateOf(emptyList<WardrobeProfile>()) }
     var items by remember { mutableStateOf(emptyList<WardrobeItem>()) }
     var message by remember { mutableStateOf("") }
-    var query by remember { mutableStateOf("") }
-    var favoriteOnly by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var favoriteOnly by rememberSaveable { mutableStateOf(false) }
     var alphabetical by rememberSaveable { mutableStateOf(false) }
     var availabilityFilter by rememberSaveable { mutableStateOf<GarmentAvailability?>(null) }
     var showAvailability by remember { mutableStateOf(false) }
@@ -155,31 +158,33 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }
     }
 
-    Text("Wardrobe", style = MaterialTheme.typography.headlineSmall)
-    Text("Private clothing and equipment inventory", style = MaterialTheme.typography.bodyMedium)
-    profiles.forEach { profile ->
-        FilterChip(profile.id == profileId, { onProfile(profile.id) }, { Text(profile.name) })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        profiles.forEach { profile ->
+            FilterChip(profile.id == profileId, { onProfile(profile.id) }, { Text(profile.name) })
+        }
     }
     TextButton(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") }, singleLine = true)
-    FilterChip(favoriteOnly, { favoriteOnly = !favoriteOnly }, { Text("Favorites only") })
-    FilterChip(alphabetical, { alphabetical = !alphabetical },
-        { Text(if (alphabetical) "Sort by name" else "Sort favorites first") })
-    Box {
-        TextButton(onClick = { showAvailability = true }) {
-            Text(availabilityFilter?.name?.lowercase()?.replaceFirstChar(Char::uppercase) ?: "All availability")
-        }
-        DropdownMenu(expanded = showAvailability, onDismissRequest = { showAvailability = false }) {
-            (listOf(null) + GarmentAvailability.entries).forEach { option ->
-                DropdownMenuItem(text = { Text(option?.name?.lowercase()?.replaceFirstChar(Char::uppercase)
-                    ?: "All availability") }, onClick = {
-                    availabilityFilter = option
-                    showAvailability = false
-                })
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FilterChip(favoriteOnly, { favoriteOnly = !favoriteOnly }, { Text("Favorites only") })
+        FilterChip(alphabetical, { alphabetical = !alphabetical },
+            { Text(if (alphabetical) "Sort by name" else "Sort favorites first") })
+        Box {
+            TextButton(onClick = { showAvailability = true }) {
+                Text(availabilityFilter?.name?.lowercase()?.replaceFirstChar(Char::uppercase) ?: "All availability")
+            }
+            DropdownMenu(expanded = showAvailability, onDismissRequest = { showAvailability = false }) {
+                (listOf(null) + GarmentAvailability.entries).forEach { option ->
+                    DropdownMenuItem(text = { Text(option?.name?.lowercase()?.replaceFirstChar(Char::uppercase)
+                        ?: "All availability") }, onClick = {
+                        availabilityFilter = option
+                        showAvailability = false
+                    })
+                }
             }
         }
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
         TextButton(onClick = {
             draft = WardrobeItem(profileId = profileId, name = "New garment", category = ClothingCategory.BASE)

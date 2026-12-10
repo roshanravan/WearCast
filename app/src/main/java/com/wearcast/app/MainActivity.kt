@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -268,8 +269,8 @@ class MainActivity : ComponentActivity() {
  val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
- var settings by remember { mutableStateOf(false) }
- var weatherSettings by remember { mutableStateOf(false) }
+ var settings by rememberSaveable { mutableStateOf(false) }
+ var weatherSettings by rememberSaveable { mutableStateOf(false) }
  var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
@@ -281,7 +282,7 @@ class MainActivity : ComponentActivity() {
  androidx.compose.runtime.DisposableEffect(wardrobeStore) {
      onDispose { wardrobeStore.close() }
  }
- var wardrobeOpen by remember { mutableStateOf(false) }
+ var wardrobeOpen by rememberSaveable { mutableStateOf(false) }
  var packingOpen by remember { mutableStateOf(false) }
  var kustomOpen by remember { mutableStateOf(false) }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
@@ -312,7 +313,7 @@ class MainActivity : ComponentActivity() {
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
  }
- Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+ FlowRow(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
  FilterChip(page=="Activities",{activity=ActivityProfile.EVERYDAY;page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
  TextButton(onClick={wardrobeOpen=true}){Text("Wardrobe")}
