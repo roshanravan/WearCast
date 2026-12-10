@@ -28,6 +28,35 @@ class CatalogTest {
         assertTrue(configured.advice.any { "500 m" in it })
     }
 
+    @Test fun wetTouringKeepsProtectionAndAddsLuggageAndHazardAdvice() {
+        val request = ActivityRequest(ActivityProfile.MOTORCYCLING, "Long-distance touring",
+            duration = Duration.ofHours(4), motorcycle = MotorcycleSetup(85, luggageLiters = 35))
+        val wet = hour(1.0, rain = 90.0).copy(gusts = 45.0, visibility = 700.0, code = 66)
+        val outfit = engine.recommend(request, listOf(wet))
+        val ids = outfit.items.map { it.id }.toSet()
+        assertTrue(ids.containsAll(setOf("moto-full-face-motorcycle-helmet", "moto-waterproof-riding-gloves",
+            "moto-one-piece-rain-oversuit", "moto-motorcycle-dry-bag", "moto-spare-dry-clothing")))
+        assertTrue(outfit.advice.any { "Freezing" in it })
+        assertTrue(outfit.advice.any { "Strong gusts" in it })
+        assertTrue(outfit.advice.any { "Low visibility" in it })
+    }
+
+    @Test fun onlyReadyCatalogLinkedComfortLayersCanBeShownAsAlternatives() {
+        val layer = catalog.item("fleece-midlayer")
+        val alternate = layer.copy(id = "alternate-fleece", name = "Alternate fleece")
+        val examples = object : ClothingCatalog {
+            override val items = catalog.items + alternate
+            override fun item(id: String) = items.first { it.id == id }
+        }
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = alternate.id,
+            name = alternate.name, category = alternate.category)
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(garment), examples))
+        assertEquals(null, wardrobeMatch(layer, listOf(garment.copy(availability = GarmentAvailability.LAUNDRY)), examples))
+        assertEquals(null, wardrobeMatch(layer.copy(role = EquipmentRole.ESSENTIAL), listOf(garment), examples))
+        assertEquals(null, wardrobeMatch(layer.copy(properties = layer.properties + ("water" to "waterproof")),
+            listOf(garment), examples))
+    }
+
     @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
         assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
         ActivityProfile.entries.forEach { profile ->

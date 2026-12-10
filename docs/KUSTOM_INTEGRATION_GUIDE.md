@@ -18,3 +18,13 @@ The editor displayed `4.1` from the cached response. [Verified formula preview](
 This test establishes package-targeted variable reception for one build and one field. It does not establish multi-city, automatic refresh, battery or reboot behavior, revoked sharing, other KWGT editions, preset import compatibility or a production integration. [Kustom official broadcasts](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/) · [Official downloads](https://docs.kustom.rocks/docs/downloads/download-kwgt/).
 
 See the [draft variable reference](KUSTOM_VARIABLE_REFERENCE.md) for the opt-in manual bridge in the development app. The receiving-widget result above applies only to the Option A probe.
+
+## Configurable bridge launcher prototype
+
+On the same Android 15 emulator and KWGT AOSP build, a blank KWGT 4×2 widget with a single Text layer rendered **WearCast 4.1 C** on the launcher after sending the slot-one array from WearCast’s **KWGT data bridge**. The first render started with an empty variable. The launcher result establishes actual reception of `temp_c` from the app’s array broadcast, separately from the earlier single-field probe.
+
+To reproduce the minimal original prototype, add a KWGT 4×2 widget, create a blank preset, add a Text layer, enter `WearCast $br(wearcast1,temp_c)$ C`, then save both the formula and the widget. Open WearCast, enable KWGT sharing, choose an existing cached city for slot 1 and send. The Android test profile granted KWGT notification permission. [Verified launcher render](screenshots/v1.5/kustom-option-b-launcher.png)
+
+A second saved layout used `WearCast $br(wearcast1,temp_f)$ F - $br(wearcast1,base)$` with general outfit advice enabled. The Android launcher rendered **WearCast 39.38 F - Long-sleeve shirt**. [Verified weather and clothing prototype](screenshots/v1.5/kustom-option-b-clothing-launcher.png)
+
+For editor-only layout experiments, use a vertical stack with individual Text layers. The detailed outfit design can show `$br(wearcast1,base)$`, `$br(wearcast1,middle)$`, `$br(wearcast1,outer)$` and `$br(wearcast1,footwear)$`. The outdoor design can show `$br(wearcast1,activity)$`, `$br(wearcast1,equipment)$` and `$br(wearcast1,precautions)$`. A two-city design can use the `city` and `temp_c` fields from slots 1 and 2. Enable general advice for clothing and activity fields. These designs are editor recipes. Portable preset export/import and other layouts have not been verified.

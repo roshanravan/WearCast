@@ -2,7 +2,21 @@ package com.wearcast.app
 
 import java.util.Locale
 
-internal data class WardrobeDraft(val name: String, val quantity: Int, val template: CatalogItem?)
+internal data class WardrobeDraft(
+    val name: String, val quantity: Int, val template: CatalogItem?,
+    val fields: Map<String, String> = mapOf("name_source" to "description")
+) {
+    fun proposedCategory(): ClothingCategory = template?.category ?: when {
+        Regex("""\bsocks?\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.SOCKS
+        Regex("""\b(boots?|shoes?|sneakers?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.FOOTWEAR
+        Regex("""\b(jackets?|coats?|shells?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.OUTER
+        Regex("""\b(sweaters?|fleeces?|hoodies?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.MIDDLE
+        Regex("""\b(pants|trousers|jeans|shorts|skirts|leggings)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.LOWER
+        Regex("""\b(helmets?|goggles)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.EQUIPMENT
+        Regex("""\b(gloves|hats?|caps?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.ACCESSORY
+        else -> ClothingCategory.BASE
+    }
+}
 
 internal fun wardrobeDrafts(description: String, catalog: ClothingCatalog): List<WardrobeDraft> {
     val separators = Regex("""[\n;,]+|\s+and\s+""", RegexOption.IGNORE_CASE)

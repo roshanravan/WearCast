@@ -3,6 +3,7 @@ package com.wearcast.app
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,5 +41,15 @@ class AppUpdateRepositoryTest {
         assertEquals(valid, checksumForAsset(line, "WearCast-$tag.apk"))
         assertThrows(IllegalStateException::class.java) { checksumForAsset("$line\n$line", "WearCast-$tag.apk") }
         assertThrows(IllegalStateException::class.java) { checksumForAsset(line, "WearCast-v1.4.0.apk") }
+    }
+
+    @Test fun aPartialTransferMustMatchTheExactOfficialByteRange() {
+        val expected = DownloadRange(4096, 8192)
+        assertTrue(expected.accepts("bytes 4096-8191/8192"))
+        assertFalse(expected.accepts("bytes 4095-8191/8192"))
+        assertFalse(expected.accepts("bytes 4096-8190/8192"))
+        assertFalse(expected.accepts("bytes 4096-8191/9000"))
+        assertFalse(expected.accepts(null))
+        assertThrows(IllegalArgumentException::class.java) { DownloadRange(8192, 8192) }
     }
 }

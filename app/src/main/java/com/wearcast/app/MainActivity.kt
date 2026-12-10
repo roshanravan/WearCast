@@ -192,6 +192,7 @@ class MainActivity : ComponentActivity() {
  savedPlaces=savedPlaces.filter { it.id!=place.id }
  store.savePlaces(savedPlaces)
  store.remove(place)
+ clearKustomPlace(applicationContext, place.id)
  if(defaultCity==place.id){
  defaultCity=savedPlaces.firstOrNull()?.id.orEmpty()
  prefs.edit().putString("defaultPlace",defaultCity).apply()

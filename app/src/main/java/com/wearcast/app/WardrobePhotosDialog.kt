@@ -38,7 +38,7 @@ import java.io.File
 
 @Composable
 internal fun WardrobePhotosDialog(item: WardrobeItem, store: WardrobeStore, onClose: () -> Unit,
-    onIdentifier: (String) -> Unit) {
+    onDetails: (Map<String, String>) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var labels by remember { mutableStateOf(emptyList<Pair<String, String>>()) }
@@ -48,6 +48,7 @@ internal fun WardrobePhotosDialog(item: WardrobeItem, store: WardrobeStore, onCl
     var cameraFile by rememberSaveable { mutableStateOf<String?>(null) }
     var preview by remember { mutableStateOf<Bitmap?>(null) }
     var scanned by remember { mutableStateOf<String?>(null) }
+    var labelDetails by remember { mutableStateOf<Map<String, String>?>(null) }
     var removeId by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
 
@@ -146,14 +147,43 @@ internal fun WardrobePhotosDialog(item: WardrobeItem, store: WardrobeStore, onCl
                             }
                         }
                     }) { Text("Read barcode or QR") }
+                    TextButton(enabled = !loading, onClick = {
+                        loading = true
+                        scope.launch {
+                            try {
+                                val fields = withContext(Dispatchers.IO) {
+                                    scanTextDrafts(readWardrobeImageText(context, image), ScanKind.LABEL,
+                                        MasterCatalog.get(context)).firstOrNull()?.fields.orEmpty()
+                                }
+                                val newFields = fields.filterKeys { key ->
+                                    key != "name_source" && if (key.endsWith("_source")) {
+                                        val field = key.removeSuffix("_source")
+                                        field in fields && item.fields[field].isNullOrBlank()
+                                    } else item.fields[key].isNullOrBlank()
+                                }
+                                if (newFields.keys.none { !it.endsWith("_source") }) {
+                                    message = "No new labelled fields found. Existing details stay as entered."
+                                } else labelDetails = newFields
+                            } catch (cancelled: CancellationException) { throw cancelled }
+                            catch (_: Exception) { message = "Could not read this photo. Try a clearer label image." }
+                            catch (_: LinkageError) { message = "Offline text recognition is unavailable on this device." }
+                            finally { loading = false }
+                        }
+                    }) { Text("Read label offline") }
                 }
             }
         })
     scanned?.let { identifier ->
         AlertDialog(onDismissRequest = { scanned = null }, title = { Text("Scanned identifier") },
             text = { Text("$identifier\n\nConfirm the identifier before storing it. Product details are entered separately.") },
-            confirmButton = { TextButton(onClick = { scanned = null; onIdentifier(identifier) }) { Text("Review garment") } },
+            confirmButton = { TextButton(onClick = { scanned = null; onDetails(mapOf("barcode" to identifier)) }) { Text("Review garment") } },
             dismissButton = { TextButton(onClick = { scanned = null }) { Text("Discard") } })
+    }
+    labelDetails?.let { fields ->
+        AlertDialog(onDismissRequest = { labelDetails = null }, title = { Text("Review detected label fields") },
+            text = { Text(fields.entries.filterNot { it.key.endsWith("_source") }.joinToString("\n") { "${it.key}: ${it.value}" }) },
+            confirmButton = { TextButton(onClick = { labelDetails = null; onDetails(fields) }) { Text("Review garment") } },
+            dismissButton = { TextButton(onClick = { labelDetails = null }) { Text("Discard") } })
     }
     removeId?.let { id ->
         AlertDialog(onDismissRequest = { removeId = null }, title = { Text("Remove this photo?") },

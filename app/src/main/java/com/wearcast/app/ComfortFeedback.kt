@@ -39,6 +39,8 @@ internal class ComfortHistory(context: Context, private val profile: String) {
 
     fun count() = entries().size
 
+    fun voteCounts(): Map<ComfortVote, Int> = entries().groupingBy { it.second }.eachCount()
+
     fun record(conditions: String, vote: ComfortVote) {
         if (!enabled) return
         val records = (entries() + (conditions to vote)).takeLast(60)

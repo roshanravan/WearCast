@@ -57,8 +57,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var deleting by remember { mutableStateOf<WardrobeItem?>(null) }
     var duplicateAccepted by remember { mutableStateOf(false) }
     var describing by remember { mutableStateOf(false) }
+    var smartScan by remember { mutableStateOf(false) }
+    var productImport by remember { mutableStateOf(false) }
     var descriptionInput by remember { mutableStateOf("") }
     var proposed by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
+    var openProposal by remember { mutableStateOf<WardrobeDraft?>(null) }
     var includeBackupPhotos by rememberSaveable { mutableStateOf(false) }
 
     suspend fun reload() {
@@ -68,10 +71,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         savedOutfits = snapshot.third
     }
 
-    fun change(action: () -> String) {
+    fun change(onSaved: () -> Unit = {}, action: () -> String) {
         scope.launch {
             try {
                 message = withContext(Dispatchers.IO) { action() }
+                onSaved()
                 reload()
                 onChanged()
             } catch (cancelled: CancellationException) {
@@ -87,6 +91,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         deleting = null
         photosFor = null
         proposed = emptyList()
+        openProposal = null
         items = emptyList()
         savedOutfits = emptyList()
         pickingOutfit = false
@@ -134,10 +139,19 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }) { Text("Manual entry") }
     }
     TextButton(onClick = { describing = true }) { Text("Describe several garments") }
+    TextButton(onClick = { smartScan = true }) { Text("SmartScan") }
+    CloudWardrobeEntry { proposed = (proposed + it).take(40) }
+    TextButton(onClick = { productImport = true }) { Text("Import manufacturer page") }
+    if (smartScan) SmartScanDialog(catalog, onDrafts = { proposed = (proposed + it).take(40) }, onClose = { smartScan = false })
+    if (productImport) ProductImportDialog(catalog,
+        onDraft = { proposed = (proposed + it).take(40) }, onClose = { productImport = false })
     if (describing) AlertDialog(onDismissRequest = { describing = false }, title = { Text("Describe garments") },
         text = {
-            OutlinedTextField(descriptionInput, { descriptionInput = it.take(2000) },
-                label = { Text("Use commas or new lines between items") }, minLines = 3)
+            Column {
+                OutlinedTextField(descriptionInput, { descriptionInput = it.take(2000) },
+                    label = { Text("Use commas or new lines between items") }, minLines = 3)
+                WardrobeDictation { descriptionInput = listOf(descriptionInput, it).filter(String::isNotBlank).joinToString("\n").take(2000) }
+            }
         }, confirmButton = {
             TextButton(enabled = descriptionInput.isNotBlank(), onClick = {
                 proposed = wardrobeDrafts(descriptionInput, catalog)
@@ -149,11 +163,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     proposed.forEachIndexed { index, suggestion ->
         Row {
             TextButton(onClick = {
+                openProposal = suggestion
                 draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
-                    name = suggestion.name, category = suggestion.template?.category ?: ClothingCategory.BASE,
-                    quantity = suggestion.quantity, fields = mapOf("name_source" to "description"))
+                    name = suggestion.name, category = suggestion.proposedCategory(),
+                    quantity = suggestion.quantity, fields = suggestion.fields)
                 duplicateAccepted = false
-                proposed = proposed.filterIndexed { current, _ -> current != index }
             }) { Text("${suggestion.quantity} � ${suggestion.name}") }
             TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
         }
@@ -274,23 +288,27 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
 
     draft?.let { item ->
         WardrobeEditor(item, duplicateAccepted,
-            onDismiss = { draft = null },
+            onDismiss = { draft = null; openProposal = null },
             onSave = { edited ->
                 val duplicate = items.any { existing -> existing.id != edited.id &&
                     ((edited.catalogId != null && edited.catalogId == existing.catalogId) ||
                         edited.category == existing.category && edited.name.equals(existing.name, ignoreCase = true)) }
                 if (duplicate && !duplicateAccepted) duplicateAccepted = true
                 else {
+                    val reviewed = openProposal
                     draft = null
-                    change { store.save(edited); "Garment saved." }
+                    openProposal = null
+                    change(onSaved = {
+                        if (reviewed != null) proposed = proposed.filter { it !== reviewed }
+                    }) { store.save(edited); "Garment saved." }
                 }
             })
     }
 
     photosFor?.let { item ->
-        WardrobePhotosDialog(item, store, onClose = { photosFor = null }) { identifier ->
+        WardrobePhotosDialog(item, store, onClose = { photosFor = null }) { details ->
             photosFor = null
-            draft = item.copy(fields = item.fields + ("barcode" to identifier))
+            draft = item.copy(fields = item.fields + details)
             duplicateAccepted = false
         }
     }
@@ -323,6 +341,10 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Garment details") }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true)
+            item.fields["source_url"]?.let { source ->
+                Text("Published source · ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)
+                Text(source, style = MaterialTheme.typography.bodySmall)
+            }
             OutlinedTextField(description, { description = it.take(500) }, label = { Text("Notes") }, maxLines = 2)
             OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(2) }, label = { Text("Quantity") }, singleLine = true)
             androidx.compose.foundation.layout.Box {

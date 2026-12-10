@@ -39,7 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONObject
 
 @Composable
 internal fun TravelPackingDialog(
@@ -71,6 +70,8 @@ internal fun TravelPackingDialog(
     var generating by remember { mutableStateOf(false) }
     var pendingExport by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteRequest by remember { mutableStateOf<PackingList?>(null) }
+    var extraName by remember { mutableStateOf("") }
+    var addingItem by remember { mutableStateOf(false) }
     LaunchedEffect(wardrobe) {
         profiles = withContext(Dispatchers.IO) { wardrobe.profiles() }
         selected = selected.intersect(profiles.map { it.id }.toSet()).ifEmpty { setOf(WardrobeStore.DEFAULT_PROFILE) }
@@ -90,6 +91,10 @@ internal fun TravelPackingDialog(
     fun save(lists: List<PackingList>) {
         saved = lists
         prefs.edit().putString("lists", JSONArray(lists.map(PackingList::json)).toString()).apply()
+    }
+    fun applyEdit(edited: PackingList) {
+        result = edited
+        if (saved.any { it.id == edited.id }) save(saved.map { if (it.id == edited.id) edited else it })
     }
 
     val scroll = key(result?.id) { rememberScrollState() }
@@ -111,9 +116,7 @@ internal fun TravelPackingDialog(
                             previous = section
                         }
                         fun replace(updated: PackingRow) {
-                            val edited = current.copy(rows = current.rows.toMutableList().apply { set(index, updated) })
-                            result = edited
-                            if (saved.any { it.id == edited.id }) save(saved.map { if (it.id == edited.id) edited else it })
+                            applyEdit(current.copy(rows = current.rows.toMutableList().apply { set(index, updated) }))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(row.packed, { replace(row.copy(packed = it)) },
@@ -132,6 +135,7 @@ internal fun TravelPackingDialog(
                                 enabled = row.quantity < 99) { Text("+") }
                         }
                     }
+                    TextButton(onClick = { extraName = ""; addingItem = true }) { Text("Add a personal packing item") }
                     if (current.combinations.isNotEmpty()) {
                         Text("Reusable combinations", style = MaterialTheme.typography.titleSmall)
                         current.combinations.forEach { Text(it) }
@@ -227,9 +231,10 @@ internal fun TravelPackingDialog(
                             scope.launch {
                                 try {
                                     result = withContext(Dispatchers.IO) {
+                                        val repository = WeatherRepository.get(context)
                                         val forecasts = tripStops.map { it.place }.distinctBy { it.id }.mapNotNull { place ->
-                                            val cached = places.cache(place.id)
-                                            runCatching { place.id to JSONObject(cached.json).hourlyForecast(cached.updated) }.getOrNull()
+                                            val cached = repository.cached(place).cached
+                                            runCatching { place.id to org.json.JSONObject(cached.json).hourlyForecast(cached.updated) }.getOrNull()
                                         }.toMap()
                                         val travelers = tripProfiles.map {
                                             PackingTraveler(it, places.prefs.getInt(temperatureSensitivityKey(it.id), 0), wardrobe.items(it.id))
@@ -258,4 +263,15 @@ internal fun TravelPackingDialog(
                 TextButton(onClick = { save(saved.filterNot { it.id == list.id }); deleteRequest = null }) { Text("Remove") }
             }, dismissButton = { TextButton(onClick = { deleteRequest = null }) { Text("Cancel") } })
     }
+    if (addingItem) AlertDialog(onDismissRequest = { addingItem = false }, title = { Text("Personal packing item") },
+        text = { OutlinedTextField(extraName, { extraName = it.take(100) }, label = { Text("Item name") }, singleLine = true) },
+        confirmButton = {
+            TextButton(enabled = extraName.isNotBlank(), onClick = {
+                result?.let { list ->
+                    val row = PackingRow("Personal items", ClothingCategory.EQUIPMENT, extraName.trim(), 1, 0)
+                    applyEdit(list.copy(rows = list.rows + row))
+                }
+                addingItem = false
+            }) { Text("Add item") }
+        }, dismissButton = { TextButton(onClick = { addingItem = false }) { Text("Cancel") } })
 }

@@ -1,5 +1,13 @@
 # Resolved distribution dependencies
 
+## v1.5 SmartScan dependency changes
+
+This is a dependency change note. The resolved inventory below records the earlier distribution checkpoint. Current runtime builds add Tesseract4Android 4.9.0 from the upstream JitPack coordinate and OkHttp 4.12.0 from Maven Central. OkHttp is used for manufacturer pages on all editions. OpenRouter recognition code is present in GitHub, Samsung and Play editions and excluded at source-set level from FOSS. Future F-Droid submission still needs the updated full graph, the native wrapper build provenance and a reproducible signed replay.
+
+The bundled English training data is upstream tessdata_fast 4.1.0 with SHA-256 `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2`. The upstream Tesseract4Android AAR evaluated here has SHA-256 `bce5d6413a1a5ae3d7240033fbbc851ba3217d0a08d9769400e17a077f42cb2a`. The four ABI coverage is preserved. The 64-bit OCR libraries advertise 16 KiB-aligned ELF load segments. The 32-bit entries advertise 4 KiB alignment. Test installations on Android 15 x86-64 with 4 KiB and 16 KiB pages both ran Tesseract successfully. Current universal unsigned release APKs are approximately 52.6 MB decimal because they include native OCR for all four ABIs. [Attribution](../../NOTICE) · [Tesseract4Android 4.9.0](https://github.com/adaptech-cz/Tesseract4Android/releases/tag/4.9.0) · [English model source](https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0)
+
+## Previous resolved dependency snapshot
+
 Snapshot from Gradle 8.13 on December 10, 2026. Direct means a resolver root edge, including plugin markers and injected test tooling. Each entry is an exact resolved component, including non-payload marker artifacts. Licenses are POM declarations, inherited from a cached parent where flagged. Unresolved license declarations require verification against the exact source before store submission. Android SDK, JDK and Gradle distributions sit outside Maven resolution.
 
 All four release runtime graphs select identical dependencies. The edition split changes app code and the manifest. Build and test tools are separate scopes.

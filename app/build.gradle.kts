@@ -32,7 +32,10 @@ android { namespace = "com.wearcast.app"; compileSdk = 35
  }
  sourceSets {
      named("foss") { java.srcDir("src/store/java") }
+     named("github") { java.srcDir("src/cloud/java") }
+     named("samsung") { java.srcDir("src/cloud/java") }
      named("play") { java.srcDir("src/store/java") }
+     named("play") { java.srcDir("src/cloud/java") }
      named("samsung") { java.srcDir("src/store/java") }
  }
  buildFeatures { compose = true; buildConfig = true }
@@ -40,3 +43,7 @@ android { namespace = "com.wearcast.app"; compileSdk = 35
  kotlinOptions { jvmTarget = "17" }
 }
 dependencies { implementation("com.google.zxing:core:3.5.3"); androidTestImplementation("androidx.test:runner:1.6.2"); androidTestImplementation("junit:junit:4.13.2"); testImplementation("junit:junit:4.13.2"); testImplementation("org.json:json:20240303"); implementation("androidx.work:work-runtime-ktx:2.10.0"); implementation("androidx.activity:activity-compose:1.10.1"); implementation("androidx.compose.material3:material3:1.3.2"); implementation("androidx.compose.foundation:foundation:1.7.8"); implementation("androidx.compose.ui:ui:1.7.8") }
+dependencies {
+    implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+}

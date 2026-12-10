@@ -85,6 +85,8 @@ internal fun motorcycleOutfit(catalog: ClothingCatalog, request: ActivityRequest
         if (hot || longRide) add("moto-drinking-water")
         if (longRide) addAll(listOf("moto-roadside-first-aid-kit", "moto-emergency-contact-information",
             "moto-compatible-tire-repair-kit", "moto-waterproof-document-pouch"))
+        if ((setup.luggageLiters ?: 0) > 0 && wet) add("moto-motorcycle-dry-bag")
+        if ((setup.luggageLiters ?: 0) > 0 && longRide) add("moto-spare-dry-clothing")
     }
     val advice = buildList {
         add("Check protective fit, condition and applicable certification on each item. Plan before departure.")

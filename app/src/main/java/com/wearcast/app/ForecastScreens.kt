@@ -45,7 +45,7 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
 }
 
 @Composable
-private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE, owned: List<WardrobeItem>? = null) {
+private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = Int.MAX_VALUE, owned: List<WardrobeItem>? = null) {
     val groups = outfit.items.groupBy { it.category }
     outfit.rows().take(limit).forEach { (category, text) ->
         val colors = MaterialTheme.colorScheme
@@ -60,10 +60,11 @@ private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE, owned: List<W
                 Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
                     WearIcon(item.icon(), tint = tint)
                 }
-                val matched = owned?.let { wardrobeMatch(item, it) }
+                val matched = owned?.let { wardrobeMatch(item, it, catalog) }
                 val label = when {
-                    matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.name} (essential · owned)"
-                    matched != null -> "${matched.name} (owned)"
+                    matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
+                    matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"
+                    matched != null -> "${item.name} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
                     owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
                     else -> item.name
@@ -176,7 +177,7 @@ internal fun TodayForecast(
         if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     ForecastCard("What to wear") {
-        OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
+        OutfitRows(outfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { onShare(outfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
     }
@@ -228,7 +229,7 @@ internal fun TodayForecast(
                     ForecastCard(label) {
                         if (period.isEmpty()) Text("Forecast unavailable") else {
                             Text("Feels like ${temperature(period.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
-                            OutfitRows(wear, if (detail == DisplayMode.SIMPLE) 2 else 8, owned)
+                            OutfitRows(wear, catalog, if (detail == DisplayMode.SIMPLE) 2 else 8, owned)
                             if (detail == DisplayMode.DETAILED) wear.advice.forEach { Text(it) }
                         }
                     }
@@ -358,12 +359,12 @@ internal fun ActivityForecast(
             hours.isEmpty() -> Text("Hourly forecast coverage is unavailable for the full duration. General equipment guidance follows.")
             else -> Text("Feels like ${temperature(hours.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
         }
-        if (motorcycle == null) OutfitRows(outfit, owned = owned)
+        if (motorcycle == null) OutfitRows(outfit, catalog, owned = owned)
         else {
             Text("Essential protective equipment", style = MaterialTheme.typography.titleMedium)
-            OutfitRows(outfit.copy(items = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }), owned = owned)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }), catalog, owned = owned)
             Text("Weather and trip preparation", style = MaterialTheme.typography.titleMedium)
-            OutfitRows(outfit.copy(items = outfit.items.filter { it.role != EquipmentRole.ESSENTIAL }), owned = owned)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role != EquipmentRole.ESSENTIAL }), catalog, owned = owned)
         }
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         if (comfortHistory != null) {
@@ -438,6 +439,11 @@ private fun ComfortFeedbackControls(history: ComfortHistory, conditions: String?
         }
         val count = remember(history, revision) { history.count() }
         Text("$count saved comfort reports")
+        if (count > 0) {
+            val totals = remember(history, revision) { history.voteCounts() }
+            Text(ComfortVote.entries.joinToString(" · ") { "${it.label}: ${totals[it] ?: 0}" },
+                style = MaterialTheme.typography.bodySmall)
+        }
         TextButton(enabled = count > 0, onClick = { history.reset(); revision++; recorded = false }) {
             Text("Reset comfort history")
         }

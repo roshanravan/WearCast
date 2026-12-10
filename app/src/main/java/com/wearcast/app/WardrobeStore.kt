@@ -378,8 +378,20 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
     }
 }
 
-internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>): WardrobeItem? =
-    wardrobe.firstOrNull { garment ->
-        garment.catalogId == item.id && garment.category == item.category &&
-            garment.availability == GarmentAvailability.READY
-    }
+internal data class OwnedWardrobeMatch(val garment: WardrobeItem, val exact: Boolean)
+
+internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, catalog: ClothingCatalog): OwnedWardrobeMatch? {
+    val ready = wardrobe.filter { it.category == item.category && it.availability == GarmentAvailability.READY }
+        .sortedWith(compareByDescending<WardrobeItem> { it.favorite }.thenBy { it.name })
+    ready.firstOrNull { it.catalogId == item.id }?.let { return OwnedWardrobeMatch(it, true) }
+    if (item.category !in setOf(ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.SOCKS) ||
+        item.role != EquipmentRole.COMFORT || item.id.startsWith("moto-") ||
+        item.properties["weather"] != null || item.properties["water"] != null || item.properties["wind"] != null ||
+        item.properties["insulation"] == null && item.properties["moisture"] == null) return null
+    val equivalents = catalog.items.asSequence().filter {
+        it.id != item.id && !it.id.startsWith("moto-") && it.role == EquipmentRole.COMFORT &&
+            it.category == item.category && it.subcategory == item.subcategory &&
+            it.uses == item.uses && it.properties == item.properties
+    }.map(CatalogItem::id).toSet()
+    return ready.firstOrNull { it.catalogId in equivalents }?.let { OwnedWardrobeMatch(it, false) }
+}

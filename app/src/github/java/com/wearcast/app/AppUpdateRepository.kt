@@ -82,13 +82,13 @@ internal class AppUpdateRepository(context: Context) {
     fun canUseGithubInstaller(): Boolean {
         val source = if (Build.VERSION.SDK_INT >= 30) manager.getInstallSourceInfo(app.packageName).installingPackageName
             else @Suppress("DEPRECATION") manager.getInstallerPackageName(app.packageName)
-        return source !in setOf("com.android.vending", "org.fdroid.fdroid", "org.fdroid.basic") &&
+        return source !in setOf("com.android.vending", "org.fdroid.fdroid", "org.fdroid.basic", "com.sec.android.app.samsungapps") &&
             manager.getPackageInfo(app.packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo
                 ?.apkContentsSigners?.singleOrNull()?.toByteArray()?.let(::sha256) == PRODUCTION_CERT
     }
 
     fun latest(): OfficialUpdate {
-        val release = readHttp(LATEST, allowAssetRedirect = false, etag = prefs.getString("etag", null)) { input, etag ->
+        val release = readHttp(LATEST, allowAssetRedirect = false, etag = prefs.getString("etag", null)) { input, etag, _ ->
             val json = if (input == null) prefs.getString("release", null) ?: error("Cached release is unavailable.")
                 else readText(input, 256 * 1024)
             val update = parseOfficialUpdate(JSONObject(json))
@@ -107,57 +107,71 @@ internal class AppUpdateRepository(context: Context) {
     private fun downloadNew(update: OfficialUpdate, onBytes: (Long) -> Unit): File {
         check(canUseGithubInstaller()) { "This installation is not eligible for GitHub APK updates." }
         check(folder.isDirectory || folder.mkdirs()) { "Update storage is unavailable." }
-        check(folder.usableSpace >= update.size + 10L * 1024 * 1024) { "Free some device storage and retry." }
         val apk = File(folder, update.apkName)
-        val staging = File.createTempFile("staging-", ".apk", folder)
+        val staging = File(folder, "staging-${update.apkName}")
+        val checkpointKey = "partial:${update.tag}"
+        val published = readHttp(update.checksumUrl, allowAssetRedirect = true) { input, _, _ ->
+            checksumForAsset(readText(checkNotNull(input), 16_384), update.apkName)
+        }
+        if (prefs.getString(checkpointKey, null) != published || staging.length() > update.size) {
+            check(!staging.exists() || staging.delete()) { "Could not reset the incomplete APK." }
+        }
+        check(prefs.edit().putString(checkpointKey, published).commit())
+        folder.listFiles()?.filter { it != staging && it.name.matches(Regex("staging-WearCast-v[0-9]+\\.[0-9]+\\.[0-9]+\\.apk")) }
+            ?.forEach { prefs.edit().remove("partial:" + it.name.removePrefix("staging-WearCast-").removeSuffix(".apk")).apply(); it.delete() }
         try {
-            val published = readHttp(update.checksumUrl, allowAssetRedirect = true) { input, _ ->
-                checksumForAsset(readText(checkNotNull(input), 16_384), update.apkName)
-            }
-            val digest = MessageDigest.getInstance("SHA-256")
-            readHttp(update.apkUrl, allowAssetRedirect = true) { source, _ ->
-                val input = checkNotNull(source)
-                staging.outputStream().use { output ->
-                    val bytes = ByteArray(64 * 1024)
-                    var total = 0L
-                    while (true) {
-                        val count = input.read(bytes)
-                        if (count == -1) break
-                        total += count
-                        check(total <= update.size) { "Download exceeds the published size." }
-                        output.write(bytes, 0, count)
-                        digest.update(bytes, 0, count)
-                        onBytes(total)
+            val offset = staging.length()
+            if (offset < update.size) {
+                val range = offset.takeIf { it > 0 }?.let { DownloadRange(it, update.size) }
+                check(folder.usableSpace >= update.size - offset + 10L * 1024 * 1024) { "Free some device storage and retry." }
+                readHttp(update.apkUrl, allowAssetRedirect = true, range = range) { source, _, append ->
+                    if (!append) check(folder.usableSpace + staging.length() >= update.size + 10L * 1024 * 1024) {
+                        "Free some device storage and retry."
                     }
-                    check(total == update.size) { "Download was interrupted. Retry the update." }
+                    val input = checkNotNull(source)
+                    java.io.FileOutputStream(staging, append).use { output ->
+                        val bytes = ByteArray(64 * 1024)
+                        var total = if (append) offset else 0
+                        onBytes(total)
+                        while (true) {
+                            val count = input.read(bytes)
+                            if (count == -1) break
+                            total += count
+                            if (total > update.size) throw InvalidResume("Download exceeds the published size.")
+                            output.write(bytes, 0, count)
+                            onBytes(total)
+                        }
+                        check(total == update.size) { "Download was interrupted. Retry the update." }
+                    }
                 }
             }
-            check(digest.digest().toHex() == published) { "The APK checksum did not match the official release." }
-            verifyPackage(staging, update)
+            try {
+                check(staging.length() == update.size && hashFile(staging) == published) {
+                    "The APK checksum did not match the official release."
+                }
+                verifyPackage(staging, update)
+            } catch (failure: Exception) {
+                staging.delete()
+                prefs.edit().remove(checkpointKey).apply()
+                throw failure
+            }
             // Rename within app-private storage only after complete verification.
             check(staging.renameTo(apk)) { "Could not store the verified APK." }
-            prefs.edit().putString("verified:${update.tag}", published).apply()
+            prefs.edit().remove(checkpointKey).putString("verified:${update.tag}", published).apply()
             folder.listFiles()?.filter { it != apk && it.name.matches(Regex("WearCast-v[0-9]+\\.[0-9]+\\.[0-9]+\\.apk")) }
                 ?.forEach { it.delete() }
             return apk
-        } finally {
+        } catch (failure: InvalidResume) {
             staging.delete()
+            prefs.edit().remove(checkpointKey).apply()
+            throw failure
         }
     }
 
     fun verifyBeforeOpening(file: File, update: OfficialUpdate) {
         check(canUseGithubInstaller() && file.canonicalFile == File(folder, update.apkName).canonicalFile) { "Invalid update file." }
-        val digest = MessageDigest.getInstance("SHA-256")
         check(file.length() == update.size) { "The downloaded APK size changed." }
-        file.inputStream().use { input ->
-            val bytes = ByteArray(64 * 1024)
-            while (true) {
-                val count = input.read(bytes)
-                if (count == -1) break
-                digest.update(bytes, 0, count)
-            }
-        }
-        check(digest.digest().toHex() == prefs.getString("verified:${update.tag}", null)) { "The downloaded APK has not been verified." }
+        check(hashFile(file) == prefs.getString("verified:${update.tag}", null)) { "The downloaded APK has not been verified." }
         verifyPackage(file, update)
     }
 
@@ -191,8 +205,28 @@ private fun readText(input: InputStream, maxBytes: Int): String {
 private fun sha256(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).toHex()
 private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 
+private fun hashFile(file: File): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    file.inputStream().use { input ->
+        val bytes = ByteArray(64 * 1024)
+        while (true) {
+            val count = input.read(bytes)
+            if (count < 0) break
+            digest.update(bytes, 0, count)
+        }
+    }
+    return digest.digest().toHex()
+}
+
+private class InvalidResume(message: String) : IllegalStateException(message)
+
+internal data class DownloadRange(val offset: Long, val size: Long) {
+    init { require(offset in 1 until size) }
+    fun accepts(header: String?) = header?.trim() == "bytes $offset-${size - 1}/$size"
+}
+
 private fun <T> readHttp(url: String, allowAssetRedirect: Boolean, etag: String? = null,
-    result: (InputStream?, String?) -> T): T {
+    range: DownloadRange? = null, result: (InputStream?, String?, Boolean) -> T): T {
     var target = URL(url)
     val allowed = if (allowAssetRedirect) setOf("github.com", "release-assets.githubusercontent.com", "objects.githubusercontent.com")
         else setOf("api.github.com")
@@ -205,16 +239,27 @@ private fun <T> readHttp(url: String, allowAssetRedirect: Boolean, etag: String?
             readTimeout = 25_000
             setRequestProperty("User-Agent", "WearCast Android update manager")
             if (etag != null) setRequestProperty("If-None-Match", etag)
+            if (range != null) {
+                setRequestProperty("Range", "bytes=${range.offset}-")
+                setRequestProperty("Accept-Encoding", "identity")
+            }
         }
         try {
             when (val status = connection.responseCode) {
-                200 -> return connection.inputStream.use { result(it, connection.getHeaderField("ETag")) }
-                304 -> return result(null, etag)
+                200 -> return connection.inputStream.use { result(it, connection.getHeaderField("ETag"), false) }
+                206 -> {
+                    if (range?.accepts(connection.getHeaderField("Content-Range")) != true) {
+                        throw InvalidResume("GitHub returned an unexpected download range. Retry from the beginning.")
+                    }
+                    return connection.inputStream.use { result(it, connection.getHeaderField("ETag"), true) }
+                }
+                304 -> return result(null, etag, false)
                 301, 302, 303, 307, 308 -> {
                     check(allowAssetRedirect) { "Unexpected release metadata redirect." }
                     target = URL(target, connection.getHeaderField("Location") ?: error("Update redirect is incomplete."))
                 }
                 403, 429 -> error("GitHub is limiting update requests. Try again later.")
+                416 -> throw InvalidResume("This download range is no longer available. Retry from the beginning.")
                 else -> error("GitHub update service returned HTTP $status.")
             }
         } finally {
