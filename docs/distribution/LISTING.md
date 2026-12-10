@@ -6,8 +6,9 @@
 | Short description | Weather-based clothing and gear advice for daily life and outdoor activities. |
 | Long description | [Stable listing copy](../../fastlane/metadata/android/en-US/full_description.txt) |
 | Developer | Farshid Roshanravan |
+| Developer username | `roshanravan` |
 | Support | [GitHub issue tracker](https://github.com/roshanravan/WearCast/issues) |
-| Public support email | Owner to supply and confirm for consoles requiring an email. Use an address monitored for support. |
+| Public support email | [roshanravan@omg.lol](mailto:roshanravan@omg.lol) |
 | Privacy policy | [Current public policy](https://github.com/roshanravan/WearCast/blob/main/PRIVACY.md). Publish the candidate disclosures below to the public policy before uploading v1.5. |
 | License | [Apache License 2.0](../../LICENSE), with dependency notices and weather attribution |
 | Price and access | Free, no ads, subscription, purchase, account or paywall |

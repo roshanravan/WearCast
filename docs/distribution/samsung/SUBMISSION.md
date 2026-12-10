@@ -2,6 +2,8 @@
 
 Use **WearCast**, English, free, with **Weather** if available in the dashboard or the closest general utility category. Select no exclusives category. The [listing packet](../LISTING.md) contains description, icon, graphics, screenshots, release notes, license, support, privacy, rating and permission declarations. Samsung’s published icon format is 512 × 512 PNG. Confirm the exact cover and image requirements in Seller Portal. Keep listing text and screenshots free of other store promotions. [Samsung metadata requirements](https://developer.samsung.com/galaxy-store/distribution-guide.html) · [Graphic sizes and fields](https://developer.samsung.com/galaxy-store/galaxy-store-developer-api/content-publish-api/reference.html)
 
+Use the [form answers and asset paths](FORM_ANSWERS.md) for the official developer identity, support contact, Data Safety form and uploads.
+
 ## Binary and Fold support
 
 The dedicated `samsung` flavor uses the common store implementation and adds no Samsung SDK or different application ID. APK is preferred because it lets WearCast sign the artifact with the existing permanent certificate without transferring the key to the store. Samsung’s AAB process requires store key management. The published FAQ specifies target API 33 or above and a 64-bit binary. The candidate targets 35 with ARM64 and x86-64 alongside the 32-bit ABIs. Confirm newer dashboard requirements before upload. [Samsung FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [APK/AAB registration](https://developer.samsung.com/galaxy-store/launch.html)
@@ -12,14 +14,14 @@ The public v1.4 installation analysis verified production installs on an AOSP fo
 
 ## Owner upload sequence
 
-1. Log in to [Seller Portal](https://seller.samsungapps.com/). Confirm commercial seller status, identity and a public support email. Review and accept applicable agreements personally.
+1. Log in to [Seller Portal](https://seller.samsungapps.com/). Confirm commercial seller status and identity. Use Farshid Roshanravan, username `roshanravan`, and the public support email [roshanravan@omg.lol](mailto:roshanravan@omg.lol). Review and accept applicable agreements personally.
 2. Choose **Add New App**, Android. In **App Information**, enter the approved listing and language, upload the icon and representative screenshot set, add privacy and support information, select category and complete age rating. Save the tab.
 3. In **Binary**, choose APK. Upload the verified production-signed Samsung APK and confirm package, version, supported Android versions, device models and ARM64 compatibility. Select only device groups covered by the compatibility results. Save.
-4. Under **Country/Region & Price**, set Free and choose approved territories. In **Publication**, choose manual release to retain control, complete the data declarations and review the export acknowledgement. Save each tab.
+4. Under **Country/Region & Price**, set Free and choose approved territories. In **Publication**, choose manual release and review the export acknowledgement. In **Data Safety**, enter the verified disclosures for the exact signed binary. Save each tab.
 5. In **Review**, add the no-login reviewer steps below, attach compatibility notes if useful, and verify there are no advertisements or purchases. Review the final preview and submit for review only after owner approval. If desired, run Samsung’s closed beta first and record Fold/Tab results. Publish only after a separate owner decision.
 
 Reviewer instructions. Open the app, select a city manually or grant optional approximate location, review Today, then open Activities and select an activity and time. Open Settings to inspect units and provider choices. Android can add a WearCast widget from the launcher. No account is required. Forecast availability depends on network and location.
 
-**Prepared here** · Source flavor, build and inspection instructions, shared listing and compliance answers. **Owner** · Seller status, public email, production signing, physical-device acceptance, territories, final portal declarations, agreements, review submission and publication.
+**Prepared here** · Source flavor, build and inspection instructions, official support identity, shared listing and compliance answers. **Owner** · Seller status, secure signing environment, physical-device acceptance, territories, final portal declarations, agreements, review submission and publication.
 
 [Seller workflow](https://developer.samsung.com/galaxy-store/launch.html) · [Commercial seller status](https://developer.samsung.com/galaxy-store/prepare.html) · [Self-check list](https://developer.samsung.com/galaxy-store/self-check-list-galaxy.html)

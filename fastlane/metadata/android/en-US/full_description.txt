@@ -9,3 +9,5 @@ WearCast turns forecasts into clothing and equipment recommendations. See what t
 WearCast is open source, free, ad-free and subscription-free. The core app needs no account or API key. A connection is needed for fresh forecasts; previously saved forecasts and the bundled clothing catalog can be used offline. Weather and air-quality fields vary by location and provider.
 
 Requires Android 10 or later. Forecasts and recommendations support preparation; follow official alerts and local conditions.
+
+Developed by Farshid Roshanravan (roshanravan). Support: roshanravan@omg.lol.

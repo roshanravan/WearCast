@@ -8,8 +8,14 @@ Approximate location permission is optional; manual city selection is available.
 
 Disable permissions in Android Settings, disable notifications in WearCast, or clear app data to remove stored information. See https://open-meteo.com/en/terms and https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement.
 
-Contact the maintainer via https://github.com/roshanravan/WearCast/issues. Do not post private location data in public issues.
+WearCast is developed by Farshid Roshanravan (`roshanravan`). For support or privacy requests, contact [roshanravan@omg.lol](mailto:roshanravan@omg.lol). Use private email for questions involving personal data. The [public issue tracker](https://github.com/roshanravan/WearCast/issues) is available for general bugs and feature requests.
 
 ## Optional weather sources in v1.4
 
 When used, Open-Meteo and NOAA/NWS receive coordinates or derived regional grid identifiers, plus standard connection metadata. NOAA/NWS weather and warning requests are based on eligibility and app settings. Forecast preferences and caches remain on the device. No personal provider keys or paid backends are included.
+
+## v1.5 development preview
+
+Wardrobe data includes garment details, availability, saved outfits, local profile names and any photos you choose to add. WearCast uses these records for inventory management and owned-item recommendations. The app stores them on the device. It delegates optional photo capture to the device camera and opens the system picker for chosen images and backup files. Its inventory export writes garment and outfit records to the destination you choose, which can be a cloud-backed location. Exports and files you share are managed outside WearCast and remain until you delete them there.
+
+The GitHub edition checks GitHub for release updates when enabled. Galaxy Store and F-Droid builds receive updates through their distribution channels. Weather, search and update services may independently retain connection data according to their policies. WearCast retains locally saved records until you remove them, clear app data or uninstall. You can review and edit saved records in the app, revoke optional permissions in Android settings and contact the developer about privacy questions. Material privacy changes will be described in the affected release notes and the app’s privacy screen.

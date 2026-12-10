@@ -22,6 +22,6 @@
 
 **Can I use My Wardrobe, AI or Kustom in v1.4?** Those belong to the v1.5 development work. Stable v1.4 includes native widgets. [Roadmap](../ROADMAP.md)
 
-**How can I get help or contribute?** For installation issues, check the version, signing channel and checksum first. For bugs and ideas, use the issue templates. Include a version and steps, and remove private locations and credentials from attachments. [Installation](GETTING_STARTED.md) · [Issues](https://github.com/roshanravan/WearCast/issues/new/choose) · [Contributing](../CONTRIBUTING.md)
+**How can I get help or contribute?** For installation issues, check the version, signing channel and checksum first. For bugs and ideas, use the issue templates or contact developer Farshid Roshanravan (`roshanravan)). Include a version and steps, and remove private locations and credentials from attachments. [Public support email](mailto:roshanravan@omg.lol) · [Installation](GETTING_STARTED.md) · [Issues](https://github.com/roshanravan/WearCast/issues/new/choose) · [Contributing](../CONTRIBUTING.md)
 
 **Why does Android show the icon and then say “App not installed”?** Android can parse the icon before checking the signer, version, installer policy and device compatibility. Check the official checksum, Samsung Auto Blocker if applicable, and any WearCast copy in another profile. [Troubleshooting and exact ADB codes](INSTALL_TROUBLESHOOTING.md)

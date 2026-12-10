@@ -6,7 +6,7 @@ Use the [listing packet](../LISTING.md) for the title, descriptions, icon, graph
 
 **Title** · WearCast — weather and activity clothing recommendations
 
-WearCast is a free Android app by Farshid Roshanravan for deciding what to wear and what equipment to take based on forecast conditions and planned activities. It supports local settings, activity planning and native Android widgets. WearCast is licensed Apache-2.0. The public repository includes source, build instructions and release history. The Android application ID is `com.wearcast.app`.
+WearCast is a free Android app by Farshid Roshanravan (`roshanravan`) for deciding what to wear and what equipment to take based on forecast conditions and planned activities. It supports local settings, activity planning and native Android widgets. WearCast is licensed Apache-2.0. The public repository includes source, build instructions and release history. The Android application ID is `com.wearcast.app`. The public author and support email is [roshanravan@omg.lol](mailto:roshanravan@omg.lol). [Form answers and files](FORM_ANSWERS.md)
 
 The proposed F-Droid flavor uses the shared WearCast source and excludes the GitHub APK downloader, installer permission and updater worker. It uses AndroidX and ZXing. Live weather uses the hosted Open-Meteo API and optional NOAA/NWS forecasts in the United States. Please review the proposed `NonFreeNet` disclosure. No external AI client or proprietary OCR SDK ships in this build. Codex contributed application source and documentation under the creator's direction. The source history is public.
 

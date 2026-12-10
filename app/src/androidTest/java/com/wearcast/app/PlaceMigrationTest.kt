@@ -31,7 +31,11 @@ class PlaceMigrationTest {
         assertEquals(39, store.cache(place.id).aqi)
         assertEquals(1000L, store.cache(place.id).updated)
         assertFalse(store.prefs.getBoolean("fahrenheit", true))
+        assertEquals(-1, store.prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0))
+        assertEquals(0, store.prefs.getInt(temperatureSensitivityKey("named-profile"), 0))
+        store.prefs.edit().putInt(temperatureSensitivityKey("named-profile"), 1).commit()
         assertEquals(-1, store.prefs.getInt("sensitivity", 0))
+        assertEquals(1, store.prefs.getInt(temperatureSensitivityKey("named-profile"), 0))
         assertEquals(store.places(), PlaceStore(prefs).places())
     }
 

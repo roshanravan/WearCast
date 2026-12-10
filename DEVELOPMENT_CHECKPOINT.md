@@ -34,3 +34,11 @@ Physical-device, extended TalkBack and notification timing checks remain availab
 Debug APK and instrumentation APK compiled. All 21 JVM tests and Android lint passed. The candidate is debug-signed, package com.wearcast.app, version 1.4.0, version code 9, minimum API 29. Keep the stable branch and release unchanged. See the guide for deferred sources, data gaps and unverified accuracy. Wardrobe research is on codex/wearcast-wardrobe-research.
 
 Android 15 emulator passed all three existing migration instrumentation tests. The debug build installs separately from a production-signed upgrade path and requires a test device or profile without the official signed app.
+
+## v1.5 distribution checkpoint · December 10, 2026
+
+Samsung Galaxy Store and F-Droid are the active submission preparations. GitHub Releases and Obtainium remain supported. Developer Farshid Roshanravan (`roshanravan`) uses [roshanravan@omg.lol](mailto:roshanravan@omg.lol) for support and privacy contact. The app About and Privacy dialogs and the documentation use the same public details.
+
+Named wardrobe profiles have independent manual temperature sensitivity in Today and Activities. The original preference key stays with the default profile and continues feeding widgets and reminders. Deleting a named profile clears its sensitivity and wardrobe-personalization preferences. This checkpoint does not add those settings to wardrobe exports.
+
+The GitHub, Samsung and FOSS active editions passed release build, release lint, unit tests and APK alignment checks. Samsung and FOSS each passed six migration, wardrobe, photo and barcode tests on Android 15 emulator profiles. These results are development evidence. Current store release APKs are unsigned. Finish the outstanding features, then run [distribution acceptance](docs/distribution/ACCEPTANCE.md) for production signature replay, physical Samsung behavior and data preservation. The [readiness index](DISTRIBUTION_READINESS.md) links both submission directories and the intended private artifact locations.

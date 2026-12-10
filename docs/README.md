@@ -12,7 +12,7 @@ Start with [installation and first setup](GETTING_STARTED.md), then use the [com
 | Prepare for a commute, a trip or an outdoor activity | [Real-life scenarios](SCENARIOS.md) · [All activities and variants](activities/README.md) · [Cycling walkthrough](activities/CYCLING.md) |
 | Set up your home screen | [Native widget guide and gallery](WIDGET_GUIDE.md) |
 | Install or update directly from GitHub with Obtainium | [Obtainium setup and optional Shizuku installer](OBTAINIUM_SHIZUKU_GUIDE.md) |
-| Diagnose a problem | [FAQ](FAQ.md) · [Installation troubleshooting](INSTALL_TROUBLESHOOTING.md) · [v1.4.0 APK audit](INSTALL_COMPATIBILITY_V1.4.0.md) · [Report an issue](https://github.com/roshanravan/WearCast/issues/new/choose) |
+| Diagnose a problem | [FAQ](FAQ.md) · [Installation troubleshooting](INSTALL_TROUBLESHOOTING.md) · [v1.4.0 APK audit](INSTALL_COMPATIBILITY_V1.4.0.md) · [Support email](mailto:roshanravan@omg.lol) · [Report an issue](https://github.com/roshanravan/WearCast/issues/new/choose) |
 | See the interface | [Current and historical screenshots](SCREENSHOT_ARCHIVE.md) |
 | Understand the technical design | [How WearCast works](HOW_IT_WORKS.md) · [Clothing and equipment catalog](CATALOG.md) · [Weather research](research/MULTI_SOURCE_WEATHER_AUDIT.md) |
 | Check older versions | [Release history](RELEASE_HISTORY.md) · [Changelog](../CHANGELOG.md) |

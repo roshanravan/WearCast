@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String,
-    onProfile: (String) -> Unit, onChanged: () -> Unit) {
+    onProfile: (String) -> Unit, onProfileDeleted: (String) -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var savedOutfits by remember { mutableStateOf(emptyList<SavedWardrobeOutfit>()) }
@@ -219,6 +219,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             scope.launch {
                 try {
                     withContext(Dispatchers.IO) { store.deleteProfile(profileId) }
+                    onProfileDeleted(profileId)
                     onProfile(WardrobeStore.DEFAULT_PROFILE)
                     onChanged()
                 } catch (cancelled: CancellationException) {

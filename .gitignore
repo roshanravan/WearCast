@@ -1,6 +1,7 @@
 *.jks
 *.p12
 *.keystore
+/dist/
 local.properties
 .gradle/
 **/build/
