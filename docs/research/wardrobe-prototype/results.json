@@ -1,0 +1,119 @@
+{
+  "fixture": "Fashion-MNIST test-file thumbnails with disjoint local template, calibration and evaluation subsets",
+  "templates": 1920,
+  "calibration": 1200,
+  "test_known": 1600,
+  "test_held_out": 400,
+  "closed_set_top1_known": 0.718125,
+  "known_accepted": 0.5025,
+  "accuracy_among_accepted_known": 0.736318407960199,
+  "held_out_rejected": 0.955,
+  "wrong_labels_accepted_known": 212,
+  "thresholds": {
+    "similarity": 0.94,
+    "margin": 0.0
+  },
+  "prototype_weight_bytes": 6272,
+  "feature_bytes": 784,
+  "desktop_inference_ms_p50": 0.0097,
+  "desktop_inference_ms_p95": 0.0101,
+  "environment": {
+    "os": "Windows",
+    "machine": "AMD64",
+    "python": "3.13.7",
+    "numpy": "2.5.5"
+  },
+  "per_class": {
+    "T-shirt/top": {
+      "n": 200,
+      "accepted": 130,
+      "correct_accepted": 121,
+      "wrong_accepted_as": {
+        "Shirt": 9
+      }
+    },
+    "Trouser": {
+      "n": 200,
+      "accepted": 132,
+      "correct_accepted": 129,
+      "wrong_accepted_as": {
+        "T-shirt/top": 2,
+        "Coat": 1
+      }
+    },
+    "Pullover": {
+      "n": 200,
+      "accepted": 131,
+      "correct_accepted": 89,
+      "wrong_accepted_as": {
+        "T-shirt/top": 3,
+        "Coat": 25,
+        "Shirt": 14
+      }
+    },
+    "Coat": {
+      "n": 200,
+      "accepted": 143,
+      "correct_accepted": 78,
+      "wrong_accepted_as": {
+        "T-shirt/top": 2,
+        "Pullover": 39,
+        "Shirt": 24
+      }
+    },
+    "Shirt": {
+      "n": 200,
+      "accepted": 121,
+      "correct_accepted": 30,
+      "wrong_accepted_as": {
+        "T-shirt/top": 32,
+        "Trouser": 1,
+        "Pullover": 25,
+        "Coat": 32,
+        "Bag": 1
+      }
+    },
+    "Sneaker": {
+      "n": 200,
+      "accepted": 61,
+      "correct_accepted": 61,
+      "wrong_accepted_as": {}
+    },
+    "Bag": {
+      "n": 200,
+      "accepted": 20,
+      "correct_accepted": 19,
+      "wrong_accepted_as": {
+        "Shirt": 1
+      }
+    },
+    "Ankle boot": {
+      "n": 200,
+      "accepted": 66,
+      "correct_accepted": 65,
+      "wrong_accepted_as": {
+        "Sneaker": 1
+      }
+    },
+    "Dress (held out)": {
+      "n": 200,
+      "accepted": 15,
+      "correct_accepted": 0,
+      "wrong_accepted_as": {
+        "T-shirt/top": 6,
+        "Trouser": 6,
+        "Shirt": 3
+      }
+    },
+    "Sandal (held out)": {
+      "n": 200,
+      "accepted": 3,
+      "correct_accepted": 0,
+      "wrong_accepted_as": {
+        "Sneaker": 3
+      }
+    }
+  },
+  "images_sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+  "labels_sha256": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5"
+}

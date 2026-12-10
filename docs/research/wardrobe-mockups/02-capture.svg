@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="800" viewBox="0 0 1440 800" role="img">
+<title>Capture and confirm — WearCast concept</title>
+<desc>Proposed photo and label tools always return editable drafts. Camera recognition, Scan a label, Confirm item, Batch and barcode.</desc>
+<rect width="1440" height="800" fill="#e3efe8"/>
+<g font-family="Segoe UI, system-ui, sans-serif">
+<text x="54" y="52" font-size="16" fill="#366657" font-weight="650"><tspan x="54" dy="0">WEARCAST  /  WARDROBE CONCEPT</tspan></text>
+<text x="54" y="108" font-size="44" fill="#123d32" font-weight="650"><tspan x="54" dy="0">Capture and confirm</tspan></text>
+<text x="55" y="144" font-size="20" fill="#416358"><tspan x="55" dy="0">Proposed photo and label tools always return editable drafts.</tspan></text>
+<rect x="53" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="71" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="80" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="80" dy="0">1/4</tspan></text>
+<text x="71" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="71" dy="0">Camera recognition</tspan></text>
+<text x="71" y="297" font-size="13" fill="#527066"><tspan x="71" dy="0">Optional on-device helper</tspan></text><rect x="71" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="83" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Frame</tspan></text>
+<text x="83" y="371" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">One garment in good light</tspan></text><rect x="71" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Possible category</tspan></text>
+<text x="83" y="447" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">Rain shell • Review needed</tspan></text><rect x="71" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Verified properties</tspan></text>
+<text x="83" y="523" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">None from appearance alone</tspan></text><rect x="71" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Fallback</tspan></text>
+<text x="83" y="599" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">Choose a template manually</tspan></text><rect x="71" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="85" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="85" dy="0">Use photo</tspan></text>
+<path d="M162 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="396" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="414" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="423" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="423" dy="0">2/4</tspan></text>
+<text x="414" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="414" dy="0">Scan a label</tspan></text>
+<text x="414" y="297" font-size="13" fill="#527066"><tspan x="414" dy="0">Crop to the printed text</tspan></text><rect x="414" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="426" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Text read</tspan></text>
+<text x="426" y="371" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Outer shell 100% polyester</tspan></text><rect x="414" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Suggested property</tspan></text>
+<text x="426" y="447" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Shell fiber: polyester</tspan></text><rect x="414" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Unknown</tspan></text>
+<text x="426" y="523" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Waterproof rating</tspan></text><rect x="414" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Privacy</tspan></text>
+<text x="426" y="599" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Keep the label photo only if wanted</tspan></text><rect x="414" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="428" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="428" dy="0">Review extracted fields</tspan></text>
+<path d="M505 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="739" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="757" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="766" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="766" dy="0">3/4</tspan></text>
+<text x="757" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="757" dy="0">Confirm item</tspan></text>
+<text x="757" y="297" font-size="13" fill="#527066"><tspan x="757" dy="0">Review each proposed change</tspan></text><rect x="757" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="769" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Template</tspan></text>
+<text x="769" y="371" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Outerwear • rain shell</tspan></text><rect x="757" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Material</tspan></text>
+<text x="769" y="447" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Polyester • label text</tspan></text><rect x="757" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Sizing</tspan></text>
+<text x="769" y="523" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">M • needs confirmation</tspan></text><rect x="757" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Waterproof rating</tspan></text>
+<text x="769" y="599" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Unknown • leave blank</tspan></text><rect x="757" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="771" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="771" dy="0">Save confirmed item</tspan></text>
+<path d="M848 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="1082" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="1100" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="1109" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="1109" dy="0">4/4</tspan></text>
+<text x="1100" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="1100" dy="0">Batch and barcode</tspan></text>
+<text x="1100" y="297" font-size="13" fill="#527066"><tspan x="1100" dy="0">Queue drafts for review</tspan></text><rect x="1100" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="1112" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Selected</tspan></text>
+<text x="1112" y="371" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">3 photos</tspan></text><rect x="1100" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Draft 1</tspan></text>
+<text x="1112" y="447" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Pullover • category needed</tspan></text><rect x="1100" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Scanned UPC</tspan></text>
+<text x="1112" y="523" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Stored as an identifier</tspan></text><rect x="1100" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Product info</tspan></text>
+<text x="1112" y="599" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Look up only on request</tspan></text><rect x="1100" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="1114" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="1114" dy="0">Review drafts</tspan></text>
+<path d="M1191 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><text x="55" y="774" font-size="15" fill="#43675b"><tspan x="55" dy="0">Proposal only • Screens use fictional data</tspan></text></g></svg>

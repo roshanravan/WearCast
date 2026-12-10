@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="800" viewBox="0 0 1440 800" role="img">
+<title>Plan with your wardrobe — WearCast concept</title>
+<desc>WearCast fills useful layers from available items and keeps general advice for gaps. Personal outfits, Cycling outfit, Gaps and laundry, Comfort feedback.</desc>
+<rect width="1440" height="800" fill="#e3efe8"/>
+<g font-family="Segoe UI, system-ui, sans-serif">
+<text x="54" y="52" font-size="16" fill="#366657" font-weight="650"><tspan x="54" dy="0">WEARCAST  /  WARDROBE CONCEPT</tspan></text>
+<text x="54" y="108" font-size="44" fill="#123d32" font-weight="650"><tspan x="54" dy="0">Plan with your wardrobe</tspan></text>
+<text x="55" y="144" font-size="20" fill="#416358"><tspan x="55" dy="0">WearCast fills useful layers from available items and keeps general advice for gaps.</tspan></text>
+<rect x="53" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="71" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="80" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="80" dy="0">1/4</tspan></text>
+<text x="71" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="71" dy="0">Personal outfits</tspan></text>
+<text x="71" y="297" font-size="13" fill="#527066"><tspan x="71" dy="0">Saved for your activities</tspan></text><rect x="71" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="83" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Wet commute</tspan></text>
+<text x="83" y="371" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">Rain shell + walking shoes</tspan></text><rect x="71" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Morning ride</tspan></text>
+<text x="83" y="447" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">Helmet + wind layer</tspan></text><rect x="71" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Weekend trail</tspan></text>
+<text x="83" y="523" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">Fleece + trail boots</tspan></text><rect x="71" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="83" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="83" dy="0">Outfit availability</tspan></text>
+<text x="83" y="599" font-size="13" fill="#3a5b51"><tspan x="83" dy="0">One item in laundry</tspan></text><rect x="71" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="85" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="85" dy="0">Create outfit</tspan></text>
+<path d="M162 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="396" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="414" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="423" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="423" dy="0">2/4</tspan></text>
+<text x="414" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="414" dy="0">Cycling outfit</tspan></text>
+<text x="414" y="297" font-size="13" fill="#527066"><tspan x="414" dy="0">Road • moderate exertion</tspan></text><rect x="414" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="426" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Owned · Helmet</tspan></text>
+<text x="426" y="371" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Black helmet • ready</tspan></text><rect x="414" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Owned · Outer layer</tspan></text>
+<text x="426" y="447" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Navy shell • ready</tspan></text><rect x="414" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Wardrobe gap</tspan></text>
+<text x="426" y="523" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Front and rear lights</tspan></text><rect x="414" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="426" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="426" dy="0">Conditions</tspan></text>
+<text x="426" y="599" font-size="13" fill="#3a5b51"><tspan x="426" dy="0">Possible gusts across your ride</tspan></text><rect x="414" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="428" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="428" dy="0">View outfit</tspan></text>
+<path d="M505 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="739" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="757" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="766" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="766" dy="0">3/4</tspan></text>
+<text x="757" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="757" dy="0">Gaps and laundry</tspan></text>
+<text x="757" y="297" font-size="13" fill="#527066"><tspan x="757" dy="0">Keep advice useful</tspan></text><rect x="757" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="769" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Base layer</tspan></text>
+<text x="769" y="371" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Thermal top • in laundry</tspan></text><rect x="757" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Generic fallback</tspan></text>
+<text x="769" y="447" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Thermal base layer</tspan></text><rect x="757" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Equipment</tspan></text>
+<text x="769" y="523" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">No matching traction item</tspan></text><rect x="757" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="769" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="769" dy="0">Availability</tspan></text>
+<text x="769" y="599" font-size="13" fill="#3a5b51"><tspan x="769" dy="0">Mark the top ready when clean</tspan></text><rect x="757" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="771" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="771" dy="0">Update laundry status</tspan></text>
+<path d="M848 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><rect x="1082" y="185" width="305" height="555" rx="27" fill="#fcfefc" stroke="#a5bcae" stroke-width="1.5"/>
+<rect x="1100" y="204" width="42" height="27" rx="8" fill="#d9eee3"/>
+<text x="1109" y="224" font-size="12" fill="#2b6452" font-weight="650"><tspan x="1109" dy="0">4/4</tspan></text>
+<text x="1100" y="268" font-size="24" fill="#163d32" font-weight="650"><tspan x="1100" dy="0">Comfort feedback</tspan></text>
+<text x="1100" y="297" font-size="13" fill="#527066"><tspan x="1100" dy="0">How did this outfit feel?</tspan></text><rect x="1100" y="325" width="269" height="68" rx="12" fill="#dcefe4"/>
+<text x="1112" y="349" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Activity</tspan></text>
+<text x="1112" y="371" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Hiking • trail</tspan></text><rect x="1100" y="401" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="425" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Conditions</tspan></text>
+<text x="1112" y="447" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Cool and windy</tspan></text><rect x="1100" y="477" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="501" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Quick choice</tspan></text>
+<text x="1112" y="523" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Too cold / Comfortable / Too warm</tspan></text><rect x="1100" y="553" width="269" height="68" rx="12" fill="#edf5ef"/>
+<text x="1112" y="577" font-size="14" fill="#184839" font-weight="650"><tspan x="1112" dy="0">Privacy</tspan></text>
+<text x="1112" y="599" font-size="13" fill="#3a5b51"><tspan x="1112" dy="0">Stored only on this device</tspan></text><rect x="1100" y="659" width="269" height="47" rx="13" fill="#235c50"/>
+<text x="1114" y="689" font-size="15" fill="#ffffff" font-weight="650"><tspan x="1114" dy="0">Save feedback</tspan></text>
+<path d="M1191 721h86" stroke="#bfcdc5" stroke-linecap="round" stroke-width="4"/><text x="55" y="774" font-size="15" fill="#43675b"><tspan x="55" dy="0">Proposal only • Screens use fictional data</tspan></text></g></svg>

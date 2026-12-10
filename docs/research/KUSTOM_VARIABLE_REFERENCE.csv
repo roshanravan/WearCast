@@ -1,0 +1,55 @@
+namespace,key,meaning,scope,absence
+wearcast,schema,Contract major version,global,empty
+wearcast,sequence,Snapshot sequence,global,empty
+wearcast,generated_utc,Broadcast timestamp,global,empty
+wearcast,slot{n}_city,City label,weather and clothing,empty plus availability flag
+wearcast,slot{n}_temp,Current temperature,weather and clothing,empty plus availability flag
+wearcast,slot{n}_apparent,Apparent temperature,weather and clothing,empty plus availability flag
+wearcast,slot{n}_high,Daily high,weather and clothing,empty plus availability flag
+wearcast,slot{n}_low,Daily low,weather and clothing,empty plus availability flag
+wearcast,slot{n}_temp_unit,Temperature unit,weather and clothing,empty plus availability flag
+wearcast,slot{n}_condition,Condition,weather and clothing,empty plus availability flag
+wearcast,slot{n}_icon,Icon identifier,weather and clothing,empty plus availability flag
+wearcast,slot{n}_wind,Wind speed,weather and clothing,empty plus availability flag
+wearcast,slot{n}_gust,Wind gust,weather and clothing,empty plus availability flag
+wearcast,slot{n}_wind_unit,Wind unit,weather and clothing,empty plus availability flag
+wearcast,slot{n}_precip_probability,Precipitation percent,weather and clothing,empty plus availability flag
+wearcast,slot{n}_humidity,Humidity percent,weather and clothing,empty plus availability flag
+wearcast,slot{n}_uv,UV index,weather and clothing,empty plus availability flag
+wearcast,slot{n}_aqi,Air quality index,weather and clothing,empty plus availability flag
+wearcast,slot{n}_aqi_scale,AQI scale,weather and clothing,empty plus availability flag
+wearcast,slot{n}_alerts,Alert summary,weather and clothing,empty plus availability flag
+wearcast,slot{n}_provider,Forecast provider,weather and clothing,empty plus availability flag
+wearcast,slot{n}_fetched_utc,Forecast timestamp,weather and clothing,empty plus availability flag
+wearcast,slot{n}_stale,Forecast stale flag,weather and clothing,empty plus availability flag
+wearcast,slot{n}_base,Base layer,weather and clothing,empty plus availability flag
+wearcast,slot{n}_mid,Middle layer,weather and clothing,empty plus availability flag
+wearcast,slot{n}_outer,Outer layer,weather and clothing,empty plus availability flag
+wearcast,slot{n}_legs,Lower body,weather and clothing,empty plus availability flag
+wearcast,slot{n}_footwear,Footwear,weather and clothing,empty plus availability flag
+wearcast,slot{n}_socks,Socks,weather and clothing,empty plus availability flag
+wearcast,slot{n}_accessories,Accessories,weather and clothing,empty plus availability flag
+wearcast,slot{n}_protection,Weather protection,weather and clothing,empty plus availability flag
+wearcast,slot{n}_clothing_summary,Clothing summary,weather and clothing,empty plus availability flag
+wearcast,slot{n}_morning,Morning recommendations,weather and clothing,empty plus availability flag
+wearcast,slot{n}_afternoon,Afternoon recommendations,weather and clothing,empty plus availability flag
+wearcast,slot{n}_evening,Evening recommendations,weather and clothing,empty plus availability flag
+wearcast,slot{n}_night,Night recommendations,activity,empty plus availability flag
+wearcast,slot{n}_activity,Selected activity,activity,empty plus availability flag
+wearcast,slot{n}_activity_minutes,Duration in minutes,activity,empty plus availability flag
+wearcast,slot{n}_activity_clothing,Activity clothing,activity,empty plus availability flag
+wearcast,slot{n}_activity_equipment,Activity equipment,activity,empty plus availability flag
+wearcast,slot{n}_activity_precautions,Activity precautions,activity,empty plus availability flag
+wearcast,slot{n}_disagreement,Forecast disagreement,activity,empty plus availability flag
+wearcast,slot{n}_preparation,Preparation summary,activity,empty plus availability flag
+wearcast,slot{n}_owned,Recommended owned garments,separate wardrobe consent,empty plus availability flag
+wearcast,slot{n}_outfit,Personalized outfit,separate wardrobe consent,empty plus availability flag
+wearcast,slot{n}_missing,Missing item roles,separate wardrobe consent,empty plus availability flag
+wearcast,slot{n}_equipment_checklist,Equipment checklist,separate wardrobe consent,empty plus availability flag
+wearcast,slot{n}_comfort,Coarse opted-in comfort label,separate wardrobe consent,empty plus availability flag
+wearcast,slot{n}_day{1..7}_date,Daily date,weather,empty plus availability flag
+wearcast,slot{n}_day{1..7}_high,Daily high,weather,empty plus availability flag
+wearcast,slot{n}_day{1..7}_low,Daily low,weather,empty plus availability flag
+wearcast,slot{n}_day{1..7}_condition,Daily condition,weather,empty plus availability flag
+wearcast,slot{n}_day{1..7}_precip_probability,Daily precip_probability,weather,empty plus availability flag
+wearcast,{optional_key}_available,1 when populated or 0 otherwise,scope of optional key,0
