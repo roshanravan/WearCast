@@ -10,7 +10,7 @@ pwsh -File tools/sign_release_candidate.ps1 -Keystore '<existing permanent keyst
 
 The script builds the three unsigned APKs and future Play bundle, prompts locally for the existing key, verifies package and version, release certificate, signature schemes and 16 KiB ZIP alignment, and creates checksums. A package is moved into the requested output directory only after all three APK checks pass. A failed run may leave a private `.pending-` directory. The Play bundle is unsigned. For signed F-Droid replay, use a clean matching Linux build and the [F-Droid procedure](fdroid/SUBMISSION.md).
 
-The production GitHub workflow only runs on version tags and proceeds to public release. GitHub requires a new manually dispatched workflow to exist on the default branch, so adding one only on this development branch cannot activate it. Use the existing production key on a controlled machine for this candidate. [GitHub workflow dispatch requirements](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
+The production GitHub workflow only runs on version tags and proceeds to public release. A manually dispatched signer can use a separate, private GitHub Actions setup with privately scoped artifacts. See the [Actions signing decision and owner instructions](PRIVATE_ACTIONS_SIGNING.md).
 
 The five downloaded official APKs from v1.0.0 through v1.4.0 were rechecked with Build Tools 35.0.0. All verified with APK Signature Scheme v2 and the fingerprint below. The production-signed v1.5.0 candidate and direct upgrades from all five baselines still await the existing signer.
 

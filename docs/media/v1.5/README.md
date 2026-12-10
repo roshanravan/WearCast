@@ -12,7 +12,8 @@ The files in this directory are draft promotional compositions. Original unedite
 | [Wardrobe and SmartScan](draft/wardrobe-smartscan.png) | 1600 × 900 local wardrobe overview |
 | [Motorcycling](draft/motorcycling.png) | 1600 × 900 ride planner overview |
 | [Travel packing](draft/travel-packing.png) | 1600 × 900 trip setup and checklist |
-| [Widgets](draft/widget-showcase.png) | 1600 × 900 launcher and KWGT demonstration |
+| [Kustom widgets](draft/widget-showcase.png) | 1600 × 900 launcher and KWGT demonstration |
+| [Native widgets](draft/native-widgets.png) | 1600 × 900 comparison of actual Minimal, Detailed Dashboard and Hiking widgets in one launcher slot. Development preview with launcher icons visible. |
 | [Appearance](draft/appearance.png) | 1600 × 900 comparison of Light, Dark and AMOLED black |
 | [Help & Support](draft/help-support.png) | 1600 × 900 support and optional diagnostics |
 
@@ -20,4 +21,4 @@ Use the 16:9 art as a starting point for YouTube, Reddit, Discord and general so
 
 For accepted edition-specific store captures, start with Today and a representative outfit, then Activities, Wardrobe/SmartScan and packing. Use the remaining slots for relevant launcher widgets, forecast comparison and tablet or foldable layouts. Keep optional cloud screens out of FOSS listing images.
 
-Edit [campaign.html](campaign.html) to regenerate the compositions. Open it locally in Chromium with the `panel` query parameter set to `overview`, `foss`, `samsung`, `weather`, `wardrobe`, `motorcycle`, `packing`, `widgets`, `themes` or `support`. Render at the dimensions in the table and check the resulting image for cropped text, app controls and private information.
+Edit [campaign.html](campaign.html) to regenerate the compositions. Open it locally in Chromium with the `panel` query parameter set to `overview`, `foss`, `samsung`, `weather`, `wardrobe`, `motorcycle`, `packing`, `widgets`, `native`, `themes` or `support`. Render at the dimensions in the table and check the resulting image for cropped text, app controls and private information.

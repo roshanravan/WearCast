@@ -2,6 +2,8 @@
 
 This checklist applies to the Samsung and F-Droid APKs. Record the source commit, version, build-tool versions, device model, Android/One UI versions, install command or channel, checksum, signature and result per test. Keep evidence on the development branch with synthetic test data.
 
+Use the [physical-device checklist](PHYSICAL_DEVICE_ACCEPTANCE.md) for the S25 Ultra, Z Fold and tablet, and the [official upgrade matrix](OFFICIAL_UPGRADE_MATRIX.md) for the five public baselines across all three signed editions.
+
 ## Candidate identity
 
 1. Finish and verify the [approved v1.5 work](../V1.5_FEATURE_IMPLEMENTATION_MATRIX.md). Update each listing, capture new screenshots for the tested build and record which assets are stable archive material.
