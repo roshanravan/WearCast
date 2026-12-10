@@ -30,3 +30,22 @@ Compare suggested windows rather than assuming the earliest is best. For remote 
 ## Weather comparisons in v1.4
 
 For an activity window, compare sources and check coverage and available metrics. [Weather Intelligence](../WEATHER_INTELLIGENCE.md).
+
+## Every activity variant
+
+| Profile | Variants | How preparation changes |
+| --- | --- | --- |
+| Everyday | General | Compare the day’s daily periods and bring layers you can remove. |
+| Walking | Casual, Brisk, Commuting | Choose the expected pace, then compare the cooler and more exposed parts of the walk. |
+| Cycling | Road, Mountain, Recreational, Commuting, E-bike | Inspect gusts and precipitation. Select the type of riding before reviewing equipment. |
+| Hiking | Trail, Mountain, Winter | Compare temperature, daylight, precipitation and kit. Check actual trail and winter hazards separately. |
+| Running | Jogging, Endurance, Trail | Choose exertion and duration before evaluating breathable layers and surface conditions. |
+| Camping | Daytime, Overnight | Compare daytime conditions with the overnight minimum when planning insulation. |
+| Fishing | Shore, Boat, Fly, Ice | Choose the environment and account for water, wind and exposure. Verify flotation or ice requirements independently. |
+| Winter sports | Skiing, Snowboarding, Snowshoeing | Review insulation, wind, protection and specialist local snow conditions. |
+| Golf | Walking, Cart | Judge exertion or stationary exposure, then consider shade and rain protection. |
+| Outdoor work | Light work, Moderate work, Heavy work | Choose the actual effort and use required task PPE independently of general outfit guidance. |
+| Photography | Walking, Stationary, Night | Account for periods standing still and protect the equipment from precipitation. |
+| Outdoor leisure | Casual, Picnic, Spectating | Plan for exposure while stationary and check rain, daylight and sun where available. |
+
+The activity window uses the selected city’s time zone. Enter the start time and choose 30 minutes, 1, 2, 4, 8, 12 or 24 hours. Check up to three nonoverlapping alternatives when the forecast has contiguous coverage. Essential kit, warnings and general precautions can remain relevant even when no favorable window is shown. [More practice examples](../SCENARIOS.md).

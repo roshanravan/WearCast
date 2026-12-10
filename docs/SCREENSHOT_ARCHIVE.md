@@ -1,6 +1,18 @@
-# WearCast screenshot archive
+# WearCast screenshot gallery and archive
 
-[Return to WearCast](../README.md)
+[Documentation index](README.md) · [Release history](RELEASE_HISTORY.md) · [Return to WearCast](../README.md)
+
+## Version 1.4.0
+
+These are actual WearCast screens captured with the v1.4.0 code on Android 15. They show recorded example forecasts for public locations.
+
+| Today · Light | Today · Dark | Today · AMOLED |
+| --- | --- | --- |
+| <img src="screenshots/v1.4.0/today-light.png" width="220" alt="Stable dashboard in light mode with public example forecast"> | <img src="screenshots/v1.4.0/today-dark.png" width="220" alt="Stable dashboard in dark mode"> | <img src="screenshots/v1.4.0/today-amoled.png" width="220" alt="Stable dashboard in AMOLED mode"> |
+
+[Expanded daily outfit](screenshots/v1.4.0/expanded-day.png) · [Clothing layers](screenshots/v1.4.0/outfit.png) · [Hourly and seven-day forecast](screenshots/v1.4.0/hourly-and-week.png) · [Cycling planner](screenshots/v1.4.0/cycling-planner.png) · [Settings and saved cities](screenshots/v1.4.0/settings-and-cities.png) · [Source settings](screenshots/v1.4-sources.png) · [Comparison source picker](screenshots/v1.4-compare.png) · [Hiking planner](screenshots/v1.4.0/hiking-planner.png)
+
+See the [illustrated Weather Intelligence guide](WEATHER_INTELLIGENCE.md). More launcher, alert and fallback captures remain open.
 
 ## Version 1.3.1
 
@@ -25,6 +37,6 @@ Actual WearCast v1.0.0 screenshots on Android.
 
 <img src="screenshots/widget.jpg" width="480" alt="WearCast home screen widget with temperature and clothing layers">
 
-## Version 1.4.0
+## Artwork and versioned source
 
-[Source settings](screenshots/v1.4-sources.png) · [Forecast comparison](screenshots/v1.4-compare.png). Captured on Android 15 with cached example forecasts. See the [illustrated Weather Intelligence guide](WEATHER_INTELLIGENCE.md).
+[Activity illustrations](v13-activity-gallery.svg) · [Gear illustrations](v13-gear-gallery.svg) · [Widget design concepts](v13-widget-concepts.svg) · [Find other tagged material](RELEASE_HISTORY.md).

@@ -27,3 +27,19 @@ Illustrations show design concepts, not exact rendered widgets.
 ## Forecast source in v1.4
 
 Each widget uses the source preference and cache of its configured location. See [Weather Intelligence](WEATHER_INTELLIGENCE.md).
+
+## Genuine launcher and setup examples
+
+| Home screen | Widget settings |
+| --- | --- |
+| <img src="previews/v1.3.1/widget-launcher.png" width="260" alt="Actual Android launcher showing WearCast widgets"> | <img src="previews/v1.3.1/widget-configuration.png" width="260" alt="Actual WearCast widget configuration"> |
+
+The screenshots show the v1.3.1 visual design inherited by v1.4. The illustrated board above is a design reference. Individual screenshots for all nine layouts are still being collected.
+
+- **Small and low clutter.** Choose Minimal or Transparent Compact and adjust text contrast against the wallpaper.
+- **At-a-glance day plan.** Use Daily Planner for period detail or Detailed Dashboard for a larger panel. Increase launcher space before increasing the font.
+- **Dark or transparent.** Choose AMOLED for a black presentation or reduce background opacity for wallpaper visibility. Check text readability against light sections of your wallpaper.
+- **Activity and multiple cities.** Configure Cycling and Hiking separately. Add a second widget and choose a different saved city to keep home and work forecasts visible together.
+- **Refresh and troubleshooting.** Tap the refresh icon for a check and the gear to change that instance. If the selected city was removed, choose a valid saved city and load its forecast in the app. If content is clipped, try larger launcher bounds or smaller text. Refresh timing depends on Android and the launcher.
+
+[All settings](SETTINGS.md) · [FAQ](FAQ.md) · [Historical gallery](SCREENSHOT_ARCHIVE.md).

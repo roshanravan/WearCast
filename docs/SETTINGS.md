@@ -1,0 +1,21 @@
+# Settings reference
+
+Open **Settings** from the top navigation. Changes affect the app unless the row specifies a widget or daily notification. Widget settings are opened with the widget’s gear.
+
+| Control | Choices and behavior | Practical starting point |
+| --- | --- | --- |
+| Location | Search for a city or use approximate current location. Saved cities open from Today, can be moved up or removed and keep separate cached forecasts. | Save home and work to compare both before leaving. |
+| Default city | Set one saved city as the default. Switching the visible city need not change it. Daily clothing advice uses the default city or last known live coordinates. | Set the location where you usually start the day. |
+| Temperature units | Fahrenheit or Celsius. The app also displays wind in mph or km/h with this setting. Widgets have independent units. | Match the local forecast service. |
+| Temperature sensitivity | Feel Cold suggests warmer layers. Normal is the baseline. Feel Warm suggests lighter layers. | Try Normal first, then change one step and compare the same forecast. |
+| Dashboard detail | Simple shows essentials. Balanced adds metrics and outfit detail. Detailed adds advice in the expanded day periods. | Use Detailed before a long day away from home. |
+| Appearance | Follow system, Day/light, Night/dark or AMOLED black. Wallpaper colors require Android 12 or newer. | Choose AMOLED and disable wallpaper colors if an all-black look is the priority. |
+| Weather Intelligence | Set a global source, or choose **This location** for a saved-place override. **Use global preference** removes the override. Show individual models to see all eight. | Start with Automatic · Best Match. Choose a local NWS override if eligible and useful. |
+| Independent fallback | Allows an eligible alternate provider when the selected service fails. Check the label for the source that supplied the data. | Enable when continuity matters and both services cover the location. |
+| Official NWS warnings | Opt in to available alerts for eligible US points. Review the source and expiration. | Keep device emergency alerts enabled separately. |
+| Morning notification | Optional daily advice at your chosen time. Android may require notifications permission and can delay delivery. | Choose a time before departure and check Android notification settings if it does not appear. |
+| Widget appearance and data | Each widget can select layout, place, activity, units, recommendation detail, background/opacity, text color and 10–24 sp font size. | Try Minimal on a small home screen and select a specific city to keep it fixed. |
+| Privacy and licenses | Read provider and data-use details. Change location and notification permissions in Android settings. | Use a saved city if you prefer to keep device location off. |
+| Check for updates / About | Open the official release check or read the installed version and creator credit. | Compare the installed version with the latest stable release before sideloading. |
+
+[Weather coverage and caching](WEATHER_INTELLIGENCE.md) · [Widget configuration](WIDGET_GUIDE.md) · [Troubleshooting](FAQ.md)

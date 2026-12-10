@@ -1,0 +1,9 @@
+# Documentation and archive policy
+
+A feature is complete when its user-facing documentation explains how to find, use and troubleshoot it. Update the relevant guide, settings reference, scenario, FAQ, capability matrix, changelog and roadmap in the same milestone. Record compatibility, costs, privacy behavior, licensing and limitations when they change.
+
+Keep stable descriptions tied to the latest official release. Keep preview screenshots and experimental claims in the appropriate development branch until verified and released. Use genuine screenshots from a named build and Android version, record fixture context, redact private data and label illustrations as artwork. Store historic screenshots under permanent paths or link the historical tag. Reuse images through links instead of duplicating binaries. Preserve existing releases, screenshots, notes and illustrations.
+
+For each approved release, prepare the README stable block and badge, APK and checksum links, What's New and comparison, user and technical guides, privacy and dependencies, a verified screenshot gallery, and a new release history row. When available, archive the publication date, code, test evidence and previous stable guide. Mark unavailable historical details as such. Update the creator story only with explicit owner approval.
+
+Run the repository documentation checks, then review the rendered homepage and guides on GitHub. These checks validate documentation and cannot publish a release. [Release checklist](../RELEASING.md) · [Release history](RELEASE_HISTORY.md)

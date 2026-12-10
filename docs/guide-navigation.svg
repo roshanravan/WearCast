@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="370" viewBox="0 0 1120 370" role="img" aria-labelledby="title desc">
+<title id="title">Navigate WearCast</title>
+<desc id="desc">Today shows weather and outfits. Activities plans a selected window. Settings controls sources, comfort and appearance.</desc>
+<rect width="1120" height="370" rx="28" fill="#f0f7f3"/>
+<g font-family="system-ui,sans-serif" fill="#173730">
+<text x="38" y="67" font-size="40" font-weight="700">Navigate WearCast</text>
+<text x="40" y="110" font-size="21" fill="#3b5c52">Three starting points and what to do next</text>
+<g transform="translate(40 156)"><rect width="328" height="170" rx="22" fill="#d6eee3"/><path d="M29 47h61M55 30v35" stroke="#236653" stroke-width="5" stroke-linecap="round"/><text x="30" y="107" font-size="28" font-weight="700">Today</text><text x="30" y="143" font-size="18">Select a city and expand a date.</text></g>
+<g transform="translate(396 156)"><rect width="328" height="170" rx="22" fill="#dcebe8"/><path d="M27 65l32-35 28 35" fill="none" stroke="#236653" stroke-width="5" stroke-linejoin="round"/><text x="30" y="107" font-size="28" font-weight="700">Activities</text><text x="30" y="143" font-size="18">Choose an outing and a window.</text></g>
+<g transform="translate(752 156)"><rect width="328" height="170" rx="22" fill="#e9ede0"/><path d="M28 32h63M28 48h63M28 64h63" stroke="#236653" stroke-width="4" stroke-linecap="round"/><path d="M43 26v12m28 4v12M54 58v12" stroke="#236653" stroke-width="5" stroke-linecap="round"/><text x="30" y="107" font-size="28" font-weight="700">Settings</text><text x="30" y="143" font-size="18">Set sources, comfort and theme.</text></g>
+</g></svg>
