@@ -76,7 +76,7 @@ You don't need to understand meteorology, interpret complicated charts, or calcu
 
 ### From Everyday Clothing to Outdoor Activity Intelligence
 
-As WearCast evolved, I realized that knowing what to wear is only part of the question. My friend Sia, an enthusiastic cyclist, asked whether WearCast could help him prepare for his rides. His suggestion inspired me to think beyond everyday clothing recommendations and explore activity-specific clothing, equipment, and preparation advice. So, in a way, Sia deserves a little credit for inspiring WearCast's Outdoor Activity Intelligence. 😉
+As WearCast evolved, I realized that knowing what to wear is only part of the question. My friend Sia, an enthusiastic motorcyclist, asked whether WearCast could help him prepare for his motorcycle rides. His suggestion inspired me to think beyond everyday clothing recommendations and explore activity-specific clothing, equipment, and preparation advice. So, in a way, Sia deserves a little credit for inspiring WearCast's Outdoor Activity Intelligence. 😉
 
 A cyclist, a runner, a hiker and someone standing beside a lake fishing can experience the same temperature in completely different ways. Physical exertion, wind exposure, moisture, duration and rest periods all matter.
 

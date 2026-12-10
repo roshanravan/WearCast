@@ -9,7 +9,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 STORY_START = "## Why I Created WearCast\n"
 STORY_END = "## The Evolution of WearCast\n"
-STORY_DIGEST = "ae84ccccbc003630c3f82348a60196f6c54572d2024c23227b8e7afaa128e66c"
+STORY_DIGEST = "5362f868770bfbc6abf47bf3b254b6bb28db262ee45c97c6bb566cfba7841516"
 LINK = re.compile(r"!?\[[^]\n]+\]\((?:<([^>]+)>|([^)\s]+))(?:\s+[\"'][^)]*)?\)|\b(?:src|href)=[\"']([^\"']+)[\"']")
 FENCE = re.compile(r"^\s*(" + chr(96) * 3 + r"|~~~).*?^\s*\1[^\n]*$", re.M | re.S)
 HEADING = re.compile(r"^#{1,6}\s+(.+?)\s*#*$", re.M)
