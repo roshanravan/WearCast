@@ -2,6 +2,14 @@
 
 [Documentation index](README.md) · [Release history](RELEASE_HISTORY.md) · [Return to WearCast](../README.md)
 
+The v1.5 screenshot and marketing production scope is documented separately. The release gallery will be populated from the accepted application build. [v1.5 visual production](V1.5_VISUAL_PRODUCTION.md)
+
+## Version 1.5.0 development evidence
+
+These receiver captures use an Android 15 emulator and intentionally synthetic wardrobe data. [KWGT favorite visible](screenshots/v1.5/kustom-private-favorite-preview.png) · [Same formula after clearing](screenshots/v1.5/kustom-private-favorite-cleared.png).
+
+[Phone and tablet development captures and editable feature graphic](screenshots/v1.5/development/README.md) · [Illustrated v1.5 quick start](V1.5_QUICK_START.md).
+
 ## Version 1.4.0
 
 These are actual WearCast screens captured with the v1.4.0 code on Android 15. They show recorded example forecasts for public locations.

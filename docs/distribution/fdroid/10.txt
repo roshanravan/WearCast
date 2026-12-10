@@ -1,0 +1,5 @@
+Manage a private wardrobe with local profiles, favorites, availability and saved outfits. Read English labels and receipts with offline SmartScan, or enter clothing manually. Back up inventory, optional photos and selected profile settings.
+
+Plan daily outings, motorcycling and multi-city trips with activity-specific clothing and equipment. Build packing lists by destination and traveler. Keep using nine native widgets, with optional data sharing to KWGT when installed.
+
+The F-Droid edition uses local recognition and receives updates through its distribution channel.

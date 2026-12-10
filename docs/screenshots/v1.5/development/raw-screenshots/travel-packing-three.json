@@ -1,0 +1,26 @@
+{
+  "filename": "travel-packing-three.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "aeb1127976411865f206a6197b4845216303691c53d30981a3af03e556402993"
+  },
+  "apk_sha256": "aeb1127976411865f206a6197b4845216303691c53d30981a3af03e556402993",
+  "edition": "github",
+  "source_commit": "94c83101177e8ca81874d08a5facbdda1c00b9ba",
+  "feature": "Travel packing destination setup",
+  "device_profile": "Android 15 x86_64 phone emulator, 16 KiB",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-10T19:24:24+00:00",
+  "data": "Synthetic trip profile with public cities",
+  "platform": "development documentation",
+  "verification": "visually-verified",
+  "png_sha256": "f0f260325d4a9056a9337793fa0c144556d0ee67e388c01c7dbd823ed4b536c9"
+}

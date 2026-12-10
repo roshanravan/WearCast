@@ -1,0 +1,26 @@
+{
+  "filename": "today-responsive.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "94c1a048a81ca09159a582f44aa457d56a74a8a621992d150dc240123bb902f1"
+  },
+  "apk_sha256": "94c1a048a81ca09159a582f44aa457d56a74a8a621992d150dc240123bb902f1",
+  "edition": "github",
+  "source_commit": "a3aea294545594a9a610e6cd6fcef6aed6444390",
+  "feature": "Navigation stays visible at font scale 1.0",
+  "device_profile": "Android 15 x86_64 phone emulator, 16 KiB",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-10T19:32:34+00:00",
+  "data": "Public example city and isolated synthetic wardrobe",
+  "platform": "development documentation",
+  "verification": "visually-verified",
+  "png_sha256": "e167d796d675fe5111ac9e666b1bcc2e18cfbbc062eff5cf4efd94c019efed7d"
+}

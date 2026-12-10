@@ -1,0 +1,30 @@
+Categories:
+  - Science & Education
+License: Apache-2.0
+AuthorName: Farshid Roshanravan
+AuthorEmail: roshanravan@omg.lol
+AuthorWebSite: https://github.com/roshanravan
+WebSite: https://github.com/roshanravan/WearCast
+SourceCode: https://github.com/roshanravan/WearCast
+IssueTracker: https://github.com/roshanravan/WearCast/issues
+AutoName: WearCast
+RepoType: git
+Repo: https://github.com/roshanravan/WearCast.git
+
+Binaries: https://github.com/roshanravan/WearCast/releases/download/v%v/WearCast-FOSS-v%v.apk
+AllowedAPKSigningKeys: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb
+
+Builds:
+  - versionName: 1.5.0
+    versionCode: 10
+    disable: Draft. Requires an approved tag, a matching signed FOSS asset and successful fdroidserver verification.
+    commit: v1.5.0
+    subdir: app
+    gradle:
+      - foss
+    antifeatures:
+      NonFreeNet:
+        en-US: Live forecasts use hosted Open-Meteo and optional US National Weather Service endpoints. Saved wardrobe data and local calculations remain on the device.
+
+AutoUpdateMode: None
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$

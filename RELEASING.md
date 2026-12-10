@@ -18,9 +18,14 @@ A debug-signed installation may require uninstalling once before switching to th
 - [ ] Confirm explicit publication authorization and the reviewed release commit. Keep development candidates on their branch.
 - [ ] Verify version name/code, package ID, supported Android versions and preference migration. Run debug and release compilation, lint, automated tests and available device checks.
 - [ ] Verify the signing certificate against the preceding official APK and test an in-place upgrade with retained settings.
+- [ ] Build and inspect the GitHub, FOSS, Galaxy Store and Play editions. Verify installer permission and the APK updater are limited to GitHub. For a store artifact, verify fresh installation, same-signer cross-channel upgrades, scheduler migration, offline features and the store-managed update path.
+- [ ] Record resolved runtime, test and build-tool dependencies and their licenses. Review new SDKs, native libraries, network services, attribution and platform policy changes. Verify APK alignment and document size deltas.
+- [ ] Rebuild the FOSS candidate from two clean checkouts of the same commit. Compare unsigned artifacts, record the toolchain and validate a developer-signed FOSS binary with fdroidserver before proposing publication. See the [distribution gates](docs/distribution/READINESS.md).
+- [ ] Update Fastlane listing text, genuine store screenshots and the changelog named for the official version code. Confirm channel, compatibility, feature and signing claims against this release. Keep previous screenshots and changelogs archived.
 - [ ] Prepare the README stable release block, APK/checksum links, badges, compatibility, change summary and prior-release comparison.
 - [ ] Update affected guides, settings, feature matrix, examples, FAQ, widget reference, roadmap, changelog, technical docs, and privacy and license notices.
 - [ ] Capture and label app screenshots. Promote verified preview material, preserve previous versions in the archive and update the release history. Preserve the original creator story.
+- [ ] Review feature, settings, theme, widget and device screenshot coverage on the accepted build. Verify original captures against their provenance, review derived graphics at their target sizes, and update the visual manifest and regeneration instructions. [Visual production workflow](docs/V1.5_VISUAL_PRODUCTION.md)
 - [ ] Run `python tools/check_docs.py`. Review the rendered GitHub homepage, guide links, screenshots and documentation.
 - [ ] After approval, publish using the existing production-signing workflow. Verify workflow success and download the public APK to verify its metadata, signature and published checksum.
 - [ ] Verify the public release date and history row after publication. Record unresolved limitations alongside release evidence.

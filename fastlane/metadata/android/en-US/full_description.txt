@@ -1,0 +1,13 @@
+WearCast turns forecasts into clothing and equipment recommendations. See what to wear today, prepare for an outdoor activity and compare weather for the same time window.
+
+• Save cities and review current conditions, hourly forecasts and clothing advice for different parts of the day.
+• Use Open-Meteo Best Match, choose an available model or use NOAA/NWS for eligible U.S. locations.
+• Plan activities such as walking, cycling or hiking with clothing and equipment suited to the outing.
+• Compare forecast sources, see available ensemble ranges and opt in to eligible U.S. weather warnings.
+• Add native Android widgets and personalize units, temperature sensitivity and appearance.
+
+WearCast is open source, free, ad-free and subscription-free. The core app needs no account or API key. A connection is needed for fresh forecasts; previously saved forecasts and the bundled clothing catalog can be used offline. Weather and air-quality fields vary by location and provider.
+
+Requires Android 10 or later. Forecasts and recommendations support preparation; follow official alerts and local conditions.
+
+Developed by Farshid Roshanravan (roshanravan). Support: roshanravan@omg.lol.

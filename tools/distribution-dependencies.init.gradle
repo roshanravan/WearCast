@@ -1,0 +1,33 @@
+// Run with gradle -I tools/distribution-dependencies.init.gradle :app:distributionDependencies.
+gradle.afterProject { project ->
+    if (project.path != ":app") return
+    project.tasks.register("distributionDependencies") {
+        doLast {
+            def configurations = [
+                github: "githubReleaseRuntimeClasspath",
+                foss: "fossReleaseRuntimeClasspath",
+                play: "playReleaseRuntimeClasspath",
+                samsung: "samsungReleaseRuntimeClasspath",
+                unitTest: "githubDebugUnitTestRuntimeClasspath",
+                instrumentation: "githubDebugAndroidTestRuntimeClasspath"
+            ]
+            configurations.each { scope, name ->
+                configurations[scope] = project.configurations.getByName(name)
+            }
+            configurations.buildPlugins = project.buildscript.configurations.getByName("classpath")
+            configurations.each { scope, config ->
+                def result = config.incoming.resolutionResult
+                def failed = result.allDependencies.findAll {
+                    it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult
+                }
+                if (failed) throw new GradleException("Unresolved dependencies in ${scope}: ${failed}")
+                def direct = result.root.dependencies.collect { it.selected.id }.toSet()
+                result.allComponents.findAll {
+                    it.id instanceof org.gradle.api.artifacts.component.ModuleComponentIdentifier
+                }.sort { it.id.displayName }.each {
+                    println("WEARCAST_DEP\t${scope}\t${direct.contains(it.id) ? 'direct' : 'transitive'}\t${it.id.displayName}")
+                }
+            }
+        }
+    }
+}

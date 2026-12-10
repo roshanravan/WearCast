@@ -19,6 +19,45 @@ class PlaceMigrationTest {
         prefs.edit().clear().commit()
     }
 
+    @Test fun savedPlannerDefaultsStayWithinTheSelectedWardrobeProfile() {
+        val first = PlannerPreferences(context, "fixture-${java.util.UUID.randomUUID()}")
+        val second = PlannerPreferences(context, "fixture-${java.util.UUID.randomUUID()}")
+        val bike = PlannerDefaults(ActivityProfile.CYCLING, "Road", Exertion.INTENSE, 120)
+        val walk = PlannerDefaults(ActivityProfile.WALKING, "Casual", Exertion.LIGHT, 30)
+        try {
+            first.save(bike)
+            assertNull(second.read())
+            second.save(walk)
+            assertEquals(bike, first.read())
+            assertEquals(walk, second.read())
+            first.clear()
+            assertNull(first.read())
+            assertEquals(walk, second.read())
+        } finally {
+            first.clear()
+            second.clear()
+        }
+    }
+
+    @Test fun namedMotorcyclesKeepLegacyAndOtherVariantSettingsIndependent() {
+        prefs.edit().putInt("Urban.speed", 47).commit()
+        val bikes = MotorcycleSetups(prefs)
+        assertEquals(47, bikes.read("Urban").speedKmh)
+        val city = bikes.create("City bike")
+        val trip = bikes.create("Touring bike")
+        bikes.save("Urban", city, MotorcycleSetup(51))
+        val touring = MotorcycleSetup(86, restMinutes = 45, luggageLiters = 32, elevationGainMeters = 550)
+        bikes.save("Highway", city, touring)
+        bikes.save("Urban", trip, MotorcycleSetup(36))
+        assertEquals(36, bikes.read("Urban").speedKmh)
+        assertEquals(touring, bikes.read("Highway"))
+        assertEquals(51, bikes.read("Urban", city).speedKmh)
+        bikes.delete(trip)
+        assertEquals(47, bikes.read("Urban").speedKmh)
+        assertEquals(86, bikes.read("Highway").speedKmh)
+        assertFalse(trip in bikes.profiles())
+    }
+
     @Test fun testOfficialReleaseGlobalCacheStaysWithSelectedCity() {
         prefs.edit().putString("lat", "40.71").putString("lon", "-74.01")
             .putString("savedCity", "New York").putString("city", "New York")
@@ -31,7 +70,11 @@ class PlaceMigrationTest {
         assertEquals(39, store.cache(place.id).aqi)
         assertEquals(1000L, store.cache(place.id).updated)
         assertFalse(store.prefs.getBoolean("fahrenheit", true))
+        assertEquals(-1, store.prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0))
+        assertEquals(0, store.prefs.getInt(temperatureSensitivityKey("named-profile"), 0))
+        store.prefs.edit().putInt(temperatureSensitivityKey("named-profile"), 1).commit()
         assertEquals(-1, store.prefs.getInt("sensitivity", 0))
+        assertEquals(1, store.prefs.getInt(temperatureSensitivityKey("named-profile"), 0))
         assertEquals(store.places(), PlaceStore(prefs).places())
     }
 

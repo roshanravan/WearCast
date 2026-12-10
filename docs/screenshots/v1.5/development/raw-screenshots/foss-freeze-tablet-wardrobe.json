@@ -1,0 +1,26 @@
+{
+  "filename": "foss-freeze-tablet-wardrobe.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "c2fac31003f83ba9b5af3004aeff87600e1949e85e76d2938997ec41c8e2b82e"
+  },
+  "apk_sha256": "c2fac31003f83ba9b5af3004aeff87600e1949e85e76d2938997ec41c8e2b82e",
+  "edition": "foss",
+  "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+  "feature": "foss on-device wardrobe and SmartScan",
+  "device_profile": "Android 15 Pixel Tablet emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-10T22:00:29+00:00",
+  "data": "Public-city forecast and synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "3fedbce1ac145b2ebd72f0426a52a8978afae8aaf2d9e0679d3c05f2bdffd90f"
+}

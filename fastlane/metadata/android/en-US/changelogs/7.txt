@@ -1,0 +1,1 @@
+Adds saved cities, activity-specific clothing and gear, outdoor planning, and expanded native widget layouts.

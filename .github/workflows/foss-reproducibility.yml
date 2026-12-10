@@ -1,0 +1,58 @@
+name: Verify unsigned FOSS reproducibility
+
+on:
+  pull_request:
+    paths: ['app/**', 'gradle/**', 'gradlew', '*.gradle.kts', 'gradle.properties', '.github/workflows/foss-reproducibility.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Build independent clean checkouts
+        shell: bash
+        run: |
+          source_revision="$(git rev-parse HEAD)"
+          for run in first second; do
+            source_dir="$RUNNER_TEMP/wearcast-$run"
+            git worktree add --detach "$source_dir" "$source_revision"
+            (
+              cd "$source_dir"
+              bash ./gradlew --no-build-cache --no-daemon :app:assembleFossRelease
+              cp app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk "$RUNNER_TEMP/$run.apk"
+            )
+          done
+          sha256sum "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/second.apk"
+          cmp "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/second.apk"
+      - name: Stage unsigned replay input
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        run: |
+          if "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$RUNNER_TEMP/first.apk"; then
+            echo 'Refusing to export a signed APK' >&2
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/foss-replay-input"
+          cp "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/foss-replay-input/WearCast-FOSS-unsigned.apk"
+          git rev-parse HEAD > "$RUNNER_TEMP/foss-replay-input/SOURCE_REVISION.txt"
+          cd "$RUNNER_TEMP/foss-replay-input"
+          sha256sum WearCast-FOSS-unsigned.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          name: foss-unsigned-replay-input
+          path: ${{ runner.temp }}/foss-replay-input/
+          retention-days: 1
+          if-no-files-found: error

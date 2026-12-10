@@ -45,7 +45,7 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
 }
 
 @Composable
-private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
+private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = Int.MAX_VALUE, owned: List<WardrobeItem>? = null) {
     val groups = outfit.items.groupBy { it.category }
     outfit.rows().take(limit).forEach { (category, text) ->
         val colors = MaterialTheme.colorScheme
@@ -60,8 +60,18 @@ private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
                 Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
                     WearIcon(item.icon(), tint = tint)
                 }
-                Text(item.name + if (item.role == EquipmentRole.ESSENTIAL) " (essential)" else "",
-                    style = MaterialTheme.typography.bodyMedium)
+                val matched = owned?.let { wardrobeMatch(item, it, catalog) }
+                val label = when {
+                    matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
+                    matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"
+                    matched != null && matched.garment.catalogId == null ->
+                        "${item.name} · possible owned option: ${matched.garment.name} (your subtype and insulation)"
+                    matched != null -> "${item.name} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
+                    owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
+                    item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
+                    else -> item.name
+                }
+                Text(label, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -111,7 +121,7 @@ private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, 
 }
 
 @Composable
-fun TodayForecast(
+internal fun TodayForecast(
     root: JSONObject,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -119,6 +129,7 @@ fun TodayForecast(
     fahrenheit: Boolean,
     aqi: Int,
     detail: DisplayMode,
+    owned: List<WardrobeItem>? = null,
     onShare: (String) -> Unit
 ) {
     val current = root.optJSONObject("current")
@@ -168,7 +179,7 @@ fun TodayForecast(
         if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     ForecastCard("What to wear") {
-        OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE)
+        OutfitRows(outfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { onShare(outfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
     }
@@ -220,7 +231,7 @@ fun TodayForecast(
                     ForecastCard(label) {
                         if (period.isEmpty()) Text("Forecast unavailable") else {
                             Text("Feels like ${temperature(period.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
-                            OutfitRows(wear, if (detail == DisplayMode.SIMPLE) 2 else 8)
+                            OutfitRows(wear, catalog, if (detail == DisplayMode.SIMPLE) 2 else 8, owned)
                             if (detail == DisplayMode.DETAILED) wear.advice.forEach { Text(it) }
                         }
                     }
@@ -232,7 +243,7 @@ fun TodayForecast(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ActivityForecast(
+internal fun ActivityForecast(
     context: Context,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -241,15 +252,26 @@ fun ActivityForecast(
     fahrenheit: Boolean,
     alerts: List<OfficialAlert> = emptyList(),
     aqi: Int? = null,
+    owned: List<WardrobeItem>? = null,
+    comfortHistory: ComfortHistory? = null,
+    plannerPreferences: PlannerPreferences? = null,
     onCompare: (Instant, Duration) -> Unit
 ) {
-    var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
-    var variant by rememberSaveable(profile) { mutableStateOf(profile.variants.first()) }
-    var exertion by rememberSaveable(profile) { mutableStateOf(Exertion.MODERATE) }
-    var minutes by rememberSaveable { mutableIntStateOf(60) }
+    val defaults = remember(initial, plannerPreferences) {
+        if (initial == ActivityProfile.EVERYDAY) plannerPreferences?.read() else null
+    }
+    var profile by rememberSaveable(initial) { mutableStateOf(defaults?.activity ?: initial.takeUnless {
+        it == ActivityProfile.EVERYDAY
+    } ?: ActivityProfile.WALKING) }
+    var variant by rememberSaveable(profile) { mutableStateOf(defaults?.takeIf { it.activity == profile }?.variant ?: profile.variants.first()) }
+    var exertion by rememberSaveable(profile) { mutableStateOf(defaults?.takeIf { it.activity == profile }?.exertion ?: Exertion.MODERATE) }
+    var minutes by rememberSaveable { mutableIntStateOf(defaults?.minutes ?: 60) }
+    var savedDefaults by remember(plannerPreferences) { mutableStateOf(plannerPreferences?.read()) }
     var start by rememberSaveable(forecast.zone) { mutableStateOf(LocalDateTime.now(forecast.zone).withSecond(0).withNano(0)) }
     var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
-    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity)
+    var storedMotorcycle by remember(variant, context) { mutableStateOf(readMotorcycleSetup(context, variant)) }
+    val motorcycle = storedMotorcycle.takeIf { profile == ActivityProfile.MOTORCYCLING }
+    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle)
     val offsets = forecast.zone.rules.getValidOffsets(start)
     val instant = offsets.getOrNull(if (laterOffset) 1 else 0)?.let(start::toInstant)
     val now = Instant.now()
@@ -286,8 +308,21 @@ fun ActivityForecast(
     }
     Text("Duration")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(30, 60, 120, 240, 480, 720, 1440).forEach { option ->
+        plannerDurations.forEach { option ->
             FilterChip(minutes == option, { minutes = option }, { Text(if (option < 60) "$option min" else "${option / 60} hr") })
+        }
+    }
+    if (plannerPreferences != null) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val selection = PlannerDefaults(profile, variant, exertion, minutes)
+            TextButton(enabled = savedDefaults != selection, onClick = {
+                plannerPreferences.save(selection)
+                savedDefaults = selection
+            }) { Text("Save as profile default") }
+            if (savedDefaults != null) TextButton(onClick = {
+                plannerPreferences.clear()
+                savedDefaults = null
+            }) { Text("Clear saved default") }
         }
     }
     Text("Start time · ${forecast.zone.id}")
@@ -302,14 +337,42 @@ fun ActivityForecast(
     }
     if (offsets.size == 2) FilterChip(laterOffset, { laterOffset = !laterOffset }, { Text("Use second occurrence after clock change") })
     if (instant != null) TextButton(onClick = { onCompare(instant, request.duration) }) { Text("Compare for this activity") }
+    if (motorcycle != null) ForecastCard("Riding exposure") {
+        MotorcycleSetupControl(context, variant, motorcycle) { storedMotorcycle = it }
+        val airflows = hours.mapNotNull { hour ->
+            hour.wind?.takeIf { it.isFinite() && it >= 0 }?.let {
+                estimatedRidingAirflow(motorcycle.speedKmh.toDouble(), it, motorcycle.heading, hour.windDirection)
+            }
+        }
+        val ambient = hours.mapNotNull { it.temperature }.minOrNull()
+        Text("Lowest air temperature · ${temperature(ambient, fahrenheit)}")
+        if (airflows.isEmpty()) Text("Airflow estimate unavailable. Wind data are missing.")
+        else {
+            Text("Estimated open-air airflow · ${wind(airflows.minOf { it.low }, fahrenheit)}–${wind(airflows.maxOf { it.high }, fahrenheit)}")
+            airflows.mapNotNull { it.crosswind }.maxOrNull()?.let { Text("Highest estimated crosswind · ${wind(it, fahrenheit)}") }
+            if (motorcycle.heading == null) Text("Range covers possible wind directions. Add a heading if known.")
+            Text("Setup · ${motorcycle.windshield.label} windshield · ${motorcycle.fairing.label} fairing")
+            Text("The estimate describes open air. Local shielding depends on the motorcycle, equipment and riding position.")
+        }
+    }
     ForecastCard("Outfit and equipment") {
         when {
             offsets.isEmpty() -> Text("This local time is skipped by a clock change. Choose another time.")
             hours.isEmpty() -> Text("Hourly forecast coverage is unavailable for the full duration. General equipment guidance follows.")
             else -> Text("Feels like ${temperature(hours.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
         }
-        OutfitRows(outfit)
+        if (motorcycle == null) OutfitRows(outfit, catalog, owned = owned)
+        else {
+            Text("Essential protective equipment", style = MaterialTheme.typography.titleMedium)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }), catalog, owned = owned)
+            Text("Weather and trip preparation", style = MaterialTheme.typography.titleMedium)
+            OutfitRows(outfit.copy(items = outfit.items.filter { it.role != EquipmentRole.ESSENTIAL }), catalog, owned = owned)
+        }
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (comfortHistory != null) {
+            val conditions = if (forecast.isStale(now)) null else comfortContext(request, hours, outfit.items)
+            ComfortFeedbackControls(comfortHistory, conditions)
+        }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             WeatherDetail(R.drawable.wc_sunrise, "Sunrise ${sunrise.atZone(forecast.zone).format(clock)}")
@@ -349,5 +412,54 @@ fun ActivityForecast(
             if (window.incomplete) Text("Some forecast fields are unavailable.")
         }
         Text("Forecast comparisons are general guidance. Check official weather warnings and local conditions.")
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ComfortFeedbackControls(history: ComfortHistory, conditions: String?) {
+    var enabled by remember(history) { mutableStateOf(history.enabled) }
+    var revision by remember(history) { mutableIntStateOf(0) }
+    var confirmation by remember(history, conditions) { mutableStateOf<ComfortVote?>(null) }
+    var recorded by remember(history, conditions) { mutableStateOf(false) }
+    FilterChip(enabled, { enabled = !enabled; history.enabled = enabled }, { Text("Learn from comfort feedback") })
+    if (enabled) {
+        val suggestion = remember(history, conditions, revision) { conditions?.let(history::suggestion) }
+        when (suggestion) {
+            ComfortVote.COLD -> Text("You often felt cold in similar conditions. Consider carrying an extra removable layer.")
+            ComfortVote.WARM -> Text("You often felt warm in similar conditions. Consider ventilating removable layers when safe.")
+            else -> Unit
+        }
+        Text("Feedback stays on this device for this wardrobe profile. Only report on an outfit you wore in similar conditions.")
+        if (conditions == null) Text("A current forecast window is needed to match a comfort report.")
+        else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ComfortVote.entries.forEach { vote ->
+                    TextButton(onClick = { confirmation = vote }, enabled = !recorded) { Text(vote.label) }
+                }
+            }
+        }
+        val count = remember(history, revision) { history.count() }
+        Text("$count saved comfort reports")
+        if (count > 0) {
+            val totals = remember(history, revision) { history.voteCounts() }
+            Text(ComfortVote.entries.joinToString(" · ") { "${it.label}: ${totals[it] ?: 0}" },
+                style = MaterialTheme.typography.bodySmall)
+        }
+        TextButton(enabled = count > 0, onClick = { history.reset(); revision++; recorded = false }) {
+            Text("Reset comfort history")
+        }
+    }
+    if (confirmation != null && conditions != null) confirmation?.let { vote ->
+        AlertDialog(onDismissRequest = { confirmation = null }, title = { Text("Save comfort report?") },
+            text = { Text("Report: ${vote.label} for this activity, outfit and forecast conditions.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    history.record(conditions, vote)
+                    revision++
+                    recorded = true
+                    confirmation = null
+                }) { Text("Save") }
+            }, dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Cancel") } })
     }
 }

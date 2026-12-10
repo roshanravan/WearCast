@@ -4,4 +4,14 @@ Maintain the stable application guides and the v1.5 development materials on the
 
 Preserve the original **Why I Created WearCast** story in the README byte for byte unless the project owner explicitly approves text changes. Write updates to the project narrative under **The Evolution of WearCast**. Preserve Farshid Roshanravan’s creator and developer credit and the motto **Know the weather. Dress accordingly.**
 
+Maintain [Fastlane store metadata](fastlane/metadata/android/en-US) and the [distribution audit](docs/distribution/READINESS.md). For each release, verify edition builds, update-channel isolation, dependency compliance, reproducibility, official signing continuity and upgrade compatibility. Keep store copy, genuine screenshots and version-code changelogs aligned with the approved public version.
+
+Use Farshid Roshanravan as the public developer name, `roshanravan` as the username and [roshanravan@omg.lol](mailto:roshanravan@omg.lol) as the support and privacy contact. Prioritize Samsung Galaxy Store and F-Droid while maintaining GitHub Releases and Obtainium. Google Play and IzzyOnDroid submissions are deferred.
+
 Keep versioned screenshots, previous release notes, official releases and historical artwork. Add a new version entry and refer to previous stable tags instead of overwriting old evidence. Check links, version references, screenshot provenance and renderer output before publishing documentation. Use the [release checklist](RELEASING.md) for every release. Publication still requires the owner's explicit release authorization.
+
+Maintain the visual coverage inventory, repeatable capture commands, fixture notes and editable marketing originals. Capture the validated app on its actual device profiles, archive untouched screenshots with provenance, and keep promotional derivatives separate. Recheck platform requirements and regenerate affected assets with each approved release. See the [visual production requirements](docs/V1.5_VISUAL_PRODUCTION.md).
+
+WearCast v1.5.0 is in feature freeze after the approved support and reporting additions. Keep diagnostics opt-in, editable and limited to documented fields. Use the verified voluntary Ko-fi account and review channel policy before enabling donation links in a newly supported edition. [Help & Support](docs/V1.5_HELP_SUPPORT.md).
+
+Keep v1.5 GitHub release evidence separate from store acceptance. Record public APK verification in the release report and preserve the original screenshot hashes and signed artifact provenance.

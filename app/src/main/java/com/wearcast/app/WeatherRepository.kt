@@ -16,7 +16,7 @@ data class WeatherSnapshot(val cached: CachedWeather, val choice: WeatherChoice,
 private fun ttl(choice: WeatherChoice) = if (choice.vendor == WeatherVendor.NWS || choice.regional) 60 * 60 * 1000L else WeatherService.STALE_MILLIS
 data class AlertReading(val alerts: List<OfficialAlert>, val available: Boolean, val fetched: Long = 0)
 
-class WeatherRepository private constructor(private val store: PlaceStore) {
+class WeatherRepository private constructor(private val store: PlaceStore, private val context: Context) {
     private val transport = WeatherHttp()
     private val providers = listOf(OpenMeteoProvider(transport), NwsProvider(transport)).associateBy(WeatherProvider::vendor)
     private val alerts: AlertProvider = NwsAlerts(transport)
@@ -82,6 +82,7 @@ class WeatherRepository private constructor(private val store: PlaceStore) {
         root.put("wc_fallback", fallback).put("wc_requested_source", primary.id)
         val snapshot = withAir.copy(cached = withAir.cached.copy(json = root.toString()))
         store.write(place, snapshot.cached, live)
+        if (!live) runCatching { updateKustomFromCache(context, place, store.cache(place.id)) }
         return snapshot
     }
 
@@ -179,7 +180,7 @@ class WeatherRepository private constructor(private val store: PlaceStore) {
     companion object {
         @Volatile private var instance: WeatherRepository? = null
         fun get(context: Context): WeatherRepository = instance ?: synchronized(this) {
-            instance ?: WeatherRepository(PlaceStore(context.applicationContext)).also { instance = it }
+            instance ?: WeatherRepository(PlaceStore(context.applicationContext), context.applicationContext).also { instance = it }
         }
     }
 }

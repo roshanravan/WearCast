@@ -1,0 +1,26 @@
+{
+  "filename": "samsung-tablet-wardrobe-sources.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2"
+  },
+  "apk_sha256": "0889b8312651c0585efb52c930354e509add851af0139fd8eecd02c2aa3182a2",
+  "edition": "samsung",
+  "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+  "feature": "Catalog and manually entered garment sources",
+  "device_profile": "Pixel Tablet emulator, Android 15, landscape",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-10T20:36:50+00:00",
+  "data": "Bundled Fleece midlayer and synthetic Demo Outdoor brand, unsaved Quick Add",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "90c3799ca9212eca9278fd91b582dc3a723a409fbc77b5374a947c578739e610"
+}

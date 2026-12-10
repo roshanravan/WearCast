@@ -2,6 +2,7 @@ name: Build WearCast APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,9 +21,34 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
-      - run: gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest --stacktrace
+      - run: >-
+          gradle
+          :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest
+          :app:assembleFossDebug :app:lintFossDebug :app:testFossDebugUnitTest
+          :app:assemblePlayDebug :app:lintPlayDebug :app:testPlayDebugUnitTest
+          :app:assembleSamsungDebug :app:lintSamsungDebug :app:testSamsungDebugUnitTest
+          --stacktrace
+      - name: Verify APK alignment and debug signatures
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          for flavor in github foss play samsung; do
+            apk="app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk"
+            "$tools/zipalign" -c -P 16 4 "$apk"
+            "$tools/apksigner" verify "$apk"
+            "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/$flavor-badging.txt"
+            grep -F "package: name='com.wearcast.app'" "$RUNNER_TEMP/$flavor-badging.txt"
+            grep -Fx "sdkVersion:'29'" "$RUNNER_TEMP/$flavor-badging.txt"
+            grep -Fx "targetSdkVersion:'35'" "$RUNNER_TEMP/$flavor-badging.txt"
+            if [[ "$flavor" == github ]]; then
+              grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt"
+            elif grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt"; then
+              echo "Unexpected package installation permission in $flavor"
+              exit 1
+            fi
+          done
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: WearCast-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/github/debug/*.apk
           if-no-files-found: error

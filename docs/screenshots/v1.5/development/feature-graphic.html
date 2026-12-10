@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>WearCast 1.5 development feature graphic</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    width: 1024px;
+    height: 500px;
+    overflow: hidden;
+    color: #f7f9ff;
+    background: radial-gradient(ellipse at 83% 50%, #2b5278, transparent 58%), #101e32;
+    font: 18px/1.45 "Segoe UI", sans-serif;
+  }
+  main { display: flex; align-items: center; justify-content: space-between; height: 100%; padding: 38px 52px }
+  header { width: 446px }
+  .brand { display: flex; align-items: center; gap: 13px; font-size: 24px; font-weight: 650 }
+  .brand img { width: 48px; height: 48px; border-radius: 12px }
+  h1 { margin: 26px 0 16px; font-size: 49px; line-height: 1.05; letter-spacing: -2px }
+  h1 span { color: #b8e2ff }
+  p { color: #dce8f5; margin: 0; max-width: 370px }
+  .status { display: block; margin-top: 33px; color: #c3d8ed; font-size: 13px; letter-spacing: .07em; text-transform: uppercase }
+  .screens { display: flex; align-items: center; gap: 20px }
+  .screen { border: 5px solid #546982; border-radius: 25px; overflow: hidden; box-shadow: 0 16px 32px #0006 }
+  .screen img { display: block; width: 177px; aspect-ratio: 1080 / 2400 }
+  .screen:nth-child(2) { transform: translateY(13px) }
+</style>
+<main>
+  <header>
+    <div class="brand">
+      <img src="../../../../fastlane/metadata/android/en-US/images/icon.png" alt="">
+      WearCast
+    </div>
+    <h1>Know the weather.<br><span>Dress accordingly.</span></h1>
+    <p>Forecasts, what to wear, and a private wardrobe for the days you plan.</p>
+    <small class="status">v1.5 development preview</small>
+  </header>
+  <div class="screens">
+    <div class="screen"><img src="raw-screenshots/today-responsive.png" alt="WearCast Today with a New York forecast"></div>
+    <div class="screen"><img src="raw-screenshots/wardrobe-responsive.png" alt="My Wardrobe with local profiles and inventory controls"></div>
+  </div>
+</main>
+</html>

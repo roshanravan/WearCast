@@ -16,6 +16,66 @@ class CatalogTest {
     private fun hour(temp: Double, rain: Double? = 0.0, uv: Double? = 0.0) =
         ForecastHour(Instant.EPOCH, temp, temp, rain, 10.0, uv = uv)
 
+    @Test fun motorcycleTripInputsAddRemindersWithoutReplacingProtectiveEquipment() {
+        val baseline = ActivityRequest(ActivityProfile.MOTORCYCLING)
+        val setup = suggestedMotorcycleSetup(baseline.variant).copy(restMinutes = 45, luggageLiters = 28, elevationGainMeters = 500)
+        val weather = listOf(hour(10.0))
+        val unconfigured = engine.recommend(baseline, weather)
+        val configured = engine.recommend(baseline.copy(motorcycle = setup), weather)
+        assertEquals(unconfigured.items, configured.items)
+        assertTrue(configured.advice.any { "45 min" in it })
+        assertTrue(configured.advice.any { "28 L" in it })
+        assertTrue(configured.advice.any { "500 m" in it })
+    }
+
+    @Test fun wetTouringKeepsProtectionAndAddsLuggageAndHazardAdvice() {
+        val request = ActivityRequest(ActivityProfile.MOTORCYCLING, "Long-distance touring",
+            duration = Duration.ofHours(4), motorcycle = MotorcycleSetup(85, luggageLiters = 35))
+        val wet = hour(1.0, rain = 90.0).copy(gusts = 45.0, visibility = 700.0, code = 66)
+        val storm = wet.copy(start = Instant.EPOCH.plusSeconds(3600), code = 95)
+        val outfit = engine.recommend(request, listOf(wet, storm))
+        val ids = outfit.items.map { it.id }.toSet()
+        assertTrue(ids.containsAll(setOf("moto-full-face-motorcycle-helmet", "moto-waterproof-riding-gloves",
+            "moto-one-piece-rain-oversuit", "moto-motorcycle-dry-bag", "moto-spare-dry-clothing")))
+        assertTrue(outfit.advice.any { "Freezing" in it })
+        assertTrue(outfit.advice.any { "Strong gusts" in it })
+        assertTrue(outfit.advice.any { "Low visibility" in it })
+        assertTrue(outfit.advice.any { "Thunderstorms" in it })
+    }
+
+    @Test fun onlyReadyCatalogLinkedComfortLayersCanBeShownAsAlternatives() {
+        val layer = catalog.item("fleece-midlayer")
+        val alternate = layer.copy(id = "alternate-fleece", name = "Alternate fleece")
+        val examples = object : ClothingCatalog {
+            override val items = catalog.items + alternate
+            override fun item(id: String) = items.first { it.id == id }
+        }
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = alternate.id,
+            name = alternate.name, category = alternate.category)
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(garment), examples))
+        assertEquals(null, wardrobeMatch(layer, listOf(garment.copy(availability = GarmentAvailability.LAUNDRY)), examples))
+        assertEquals(null, wardrobeMatch(layer.copy(role = EquipmentRole.ESSENTIAL), listOf(garment), examples))
+        assertEquals(null, wardrobeMatch(layer.copy(properties = layer.properties + ("water" to "waterproof")),
+            listOf(garment), examples))
+    }
+
+    @Test fun manualLayerCanBeSuggestedOnlyForMatchingNonProtectiveProperties() {
+        val layer = catalog.item("fleece-midlayer")
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, name = "My fleece",
+            category = layer.category, fields = mapOf("subcategory" to layer.subcategory, "insulation" to "Warm"))
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer.copy(properties = layer.properties + ("wind" to "resistant")), listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer.copy(uses = setOf("HIKING")), listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = garment.fields + ("insulation" to "light"))), catalog))
+    }
+
+    @Test fun csvEscapesColumnsAndPrefixesFormulaLikeText() {
+        assertEquals("\"Blue, \"\"warm\"\"\"", wardrobeCsvCell("Blue, \"warm\""))
+        assertEquals("\"' =1+1\"", wardrobeCsvCell(" =1+1"))
+        assertEquals("\"'\ttext\"", wardrobeCsvCell("\ttext"))
+        assertEquals("\"3\"", wardrobeCsvCell("3"))
+    }
+
     @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
         assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
         ActivityProfile.entries.forEach { profile ->
@@ -24,7 +84,11 @@ class CatalogTest {
                 val essentials = catalog.items.filter { it.role == EquipmentRole.ESSENTIAL && it.matches(request) }
                 for (hours in listOf(emptyList(), listOf(hour(-32.0)), listOf(hour(13.0, 90.0)), listOf(hour(39.0, 0.0, 8.0)))) {
                     val items = engine.recommend(request, hours).items
-                    assertTrue("$profile / $variant", items.containsAll(essentials))
+                    if (profile == ActivityProfile.MOTORCYCLING) {
+                        val required = setOf("helmet", "eye-protection", "protective-jacket",
+                            "protective-trousers", "gloves", "protective-footwear")
+                        assertEquals(required, items.filter { it.role == EquipmentRole.ESSENTIAL }.map { it.subcategory }.toSet())
+                    } else assertTrue("$profile / $variant", items.containsAll(essentials))
                     assertTrue(items.any { it.category == ClothingCategory.FOOTWEAR })
                     assertTrue(items.any { it.category == ClothingCategory.LOWER })
                     assertEquals(items.size, items.distinctBy { it.id }.size)

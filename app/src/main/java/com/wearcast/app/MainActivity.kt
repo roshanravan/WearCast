@@ -23,10 +23,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
@@ -46,6 +48,7 @@ class MainActivity : ComponentActivity() {
  private var displayedLive by mutableStateOf(false)
  private var page by mutableStateOf("Today")
  private var activity by mutableStateOf(ActivityProfile.EVERYDAY)
+ private var appUpdates by mutableStateOf(false)
  private var mode by mutableStateOf("city")
  private var requestId = 0
  private var locationSignal: CancellationSignal? = null
@@ -129,19 +132,6 @@ class MainActivity : ComponentActivity() {
  }
  } catch(e:Exception){accept(cached,true)}
  }
- private fun checkUpdates(){
- thread {
- val message=runCatching{
- val release=request("https://api.github.com/repos/roshanravan/WearCast/releases/latest")
- val tag=release.getString("tag_name")
- val parts=tag.removePrefix("v").split(".").map{it.toIntOrNull()?:0}
- val current=packageManager.getPackageInfo(packageName,0).versionName.orEmpty().split(".").map{it.toIntOrNull()?:0}
- val newer=(0..2).map{parts.getOrElse(it){0}.compareTo(current.getOrElse(it){0})}.firstOrNull{it!=0}==1
- if(newer)"Update available: "+tag else "You have the latest published version."
- }.getOrDefault("Unable to check for updates. The repository may still be private or no release is published.")
- runOnUiThread{if(!isFinishing && !isDestroyed)android.app.AlertDialog.Builder(this).setTitle("WearCast updates").setMessage(message).setPositiveButton("Open releases"){_,_->startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/roshanravan/WearCast/releases")))}.setNegativeButton("Close",null).show()}
- }
- }
  private fun request(url:String)=WeatherService.request(url)
  private fun search(q:String) {
  val token=++searchId
@@ -203,6 +193,7 @@ class MainActivity : ComponentActivity() {
  savedPlaces=savedPlaces.filter { it.id!=place.id }
  store.savePlaces(savedPlaces)
  store.remove(place)
+ clearKustomPlace(applicationContext, place.id)
  if(defaultCity==place.id){
  defaultCity=savedPlaces.firstOrNull()?.id.orEmpty()
  prefs.edit().putString("defaultPlace",defaultCity).apply()
@@ -242,6 +233,7 @@ class MainActivity : ComponentActivity() {
  override fun onNewIntent(intent: Intent) {
  super.onNewIntent(intent)
  setIntent(intent)
+ if(intent.getBooleanExtra("openAppUpdates",false)) appUpdates=true
  openWidget(intent)
  }
  override fun onSaveInstanceState(outState: Bundle) {
@@ -260,6 +252,8 @@ class MainActivity : ComponentActivity() {
  }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
+ scheduleAppUpdates(this)
+ appUpdates=intent.getBooleanExtra("openAppUpdates",false)
  mode=prefs.getString("mode","city") ?: "city"
  savedPlaces=store.places()
  defaultCity=store.default()?.id.orEmpty()
@@ -274,10 +268,9 @@ class MainActivity : ComponentActivity() {
  val root=remember(data){runCatching{JSONObject(data)}.getOrNull()}
  val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
- var sensitivity by remember { mutableIntStateOf(prefs.getInt("sensitivity",0)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
- var settings by remember { mutableStateOf(false) }
- var weatherSettings by remember { mutableStateOf(false) }
+ var settings by rememberSaveable { mutableStateOf(false) }
+ var weatherSettings by rememberSaveable { mutableStateOf(false) }
  var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
@@ -285,6 +278,32 @@ class MainActivity : ComponentActivity() {
  var minute by remember { mutableIntStateOf(prefs.getInt("notifyMinute",420).coerceIn(0,1439)) }
  var display by remember { mutableStateOf(DisplayMode.entries.firstOrNull { it.name==prefs.getString("displayMode",null) } ?: DisplayMode.BALANCED) }
  var about by remember { mutableStateOf(false) }
+ var helpSupport by rememberSaveable { mutableStateOf(false) }
+ val wardrobeStore = remember { WardrobeStore(applicationContext) }
+ androidx.compose.runtime.DisposableEffect(wardrobeStore) {
+     onDispose { wardrobeStore.close() }
+ }
+ var wardrobeOpen by rememberSaveable { mutableStateOf(false) }
+ var packingOpen by remember { mutableStateOf(false) }
+ var kustomOpen by remember { mutableStateOf(false) }
+ var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
+ val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
+ val plannerPreferences = remember(wardrobeProfile) { PlannerPreferences(applicationContext, wardrobeProfile) }
+ val sensitivityKey = temperatureSensitivityKey(wardrobeProfile)
+ var sensitivity by remember(sensitivityKey) { mutableIntStateOf(prefs.getInt(sensitivityKey, 0)) }
+ var wardrobeRevision by remember { mutableStateOf(0) }
+ var personalize by remember { mutableStateOf(prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)) }
+ var owned by remember { mutableStateOf(emptyList<WardrobeItem>()) }
+ androidx.compose.runtime.LaunchedEffect(personalize, wardrobeProfile, wardrobeRevision) {
+     owned = emptyList()
+     if (personalize) owned = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+         try {
+             wardrobeStore.items(wardrobeProfile)
+         } catch (_: android.database.sqlite.SQLiteException) {
+             emptyList()
+         }
+     }
+ }
  WearTheme(theme,dynamic){
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
@@ -295,9 +314,10 @@ class MainActivity : ComponentActivity() {
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
  }
- Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
+ FlowRow(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
- FilterChip(page=="Activities",{page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
+ FilterChip(page=="Activities",{activity=ActivityProfile.EVERYDAY;page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
+ TextButton(onClick={wardrobeOpen=true}){Text("Wardrobe")}
  TextButton(onClick={settings=true}){WearIcon(R.drawable.wc_settings);Spacer(Modifier.width(6.dp));Text("Settings")}
  }
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
@@ -373,24 +393,115 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  SettingsHeading("Temperature sensitivity", R.drawable.wc_cold)
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
- listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply();WearWidget.updateAll(this@MainActivity)},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})});Text(when(s){-1->"For those who get cold easily and generally prefer warmer clothing or additional layers.";1->"For those who naturally feel warmer and prefer lighter clothing or fewer layers.";else->"Balanced clothing recommendations for average temperature sensitivity."},style=MaterialTheme.typography.bodySmall)}
+ Text("Applies to the selected wardrobe profile in Today and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
+ listOf(-1, 0, 1).forEach { value ->
+     FilterChip(selected = sensitivity == value, onClick = {
+         sensitivity = value
+         prefs.edit().putInt(sensitivityKey, value).apply()
+         if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
+     }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
+ }
  Text(status)
  TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
- TextButton(onClick={checkUpdates()}){Text("Check for updates")}
+ TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
+ TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}
+ TextButton(onClick={settings=false;helpSupport=true}){Text("Help & Support")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
+ if(appUpdates) AppUpdateDialog{appUpdates=false}
+ if(helpSupport) HelpSupportDialog(theme, fahrenheit) { helpSupport=false }
+ if(kustomOpen) KustomBridgeDialog(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
  val comparisonPlace=displayedPlace
  val comparisonWindow=comparison
  if(comparisonPlace!=null && comparisonWindow!=null) WeatherComparisonDialog(weather,comparisonPlace,displayedLive,
  comparisonWindow.first,comparisonWindow.second,forecast?.zone ?: ZoneId.systemDefault(),fahrenheit){comparison=null}
- if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Forecast coordinates go to the chosen weather service and authorized fallback. Official alerts, when enabled, use NOAA/NWS. City search uses Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
- if(about) AlertDialog(onDismissRequest={about=false},icon={WearIcon(R.drawable.wc_info)},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
+ if (privacy) AlertDialog(
+     onDismissRequest = { privacy = false },
+     title = { Text("Privacy and licenses") },
+     confirmButton = { TextButton(onClick = { privacy = false }) { Text("Close") } },
+     text = {
+         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+             Text("Forecast coordinates go to the selected weather service and any enabled fallback. Optional US alerts use NOAA/NWS. City search sends your query to Open-Meteo or Android Geocoder.")
+             Text("Settings, cached forecasts and wardrobe records stay on your device. You can manage these records in WearCast and clear app data in Android settings. Files you export are managed separately. WearCast has no advertising or analytics.")
+             Text("Open-Meteo data: CC BY 4.0. AndroidX, Compose and WorkManager: Apache 2.0.")
+             DeveloperContact()
+             TextButton(onClick = {
+                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/roshanravan/WearCast/blob/main/PRIVACY.md")))
+             }) { Text("Privacy policy") }
+             TextButton(onClick = {
+                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://open-meteo.com/en/terms")))
+             }) { Text("Weather data terms") }
+             TextButton(onClick = {
+                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))
+             }) { Text("Apache license") }
+         }
+     }
+ )
+ if (about) AlertDialog(
+     onDismissRequest = { about = false },
+     icon = { WearIcon(R.drawable.wc_info) },
+     title = { Text("About WearCast") },
+     confirmButton = { TextButton(onClick = { about = false }) { Text("Close") } },
+     text = {
+         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+             Text("WearCast ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE} · ${BuildConfig.DISTRIBUTION_CHANNEL}")
+             SupportWearCastCard()
+             TextButton(onClick = { about = false; helpSupport = true }) { Text("Help & Support") }
+             DeveloperContact()
+             Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.")
+             Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.")
+             Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.")
+             Text("Clothing advice is general guidance.")
+         }
+     }
+ )
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
+ if (packingOpen) TravelPackingDialog(store, wardrobeStore, wardrobeProfile) { packingOpen = false }
+ if (wardrobeOpen) AlertDialog(onDismissRequest={wardrobeOpen=false}, title={Text("My Wardrobe")},
+     confirmButton={TextButton(onClick={wardrobeOpen=false}){Text("Done")}}, text={
+         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+             TextButton(onClick = { wardrobeOpen = false; packingOpen = true }) { Text("Travel packing") }
+             FilterChip(personalize, {
+                 personalize = !personalize
+                 prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
+             }, {Text("Use owned clothing in forecasts")})
+             androidx.compose.runtime.key(wardrobeProfile) {
+                 WardrobeScreen(wardrobeStore, catalog, wardrobeProfile, prefs,
+                     onProfile = { profile ->
+                         owned = emptyList()
+                         if (wardrobeProfile != profile) clearKustomWardrobe(applicationContext)
+                         wardrobeProfile = profile
+                         personalize = prefs.getBoolean("personalizeWardrobe.$profile", false)
+                         prefs.edit().putString("wardrobeProfile", profile).apply()
+                     },
+                     onProfileDeleted = { profile ->
+                         ComfortHistory(applicationContext, profile).removeProfile()
+                         PlannerPreferences(applicationContext, profile).clear()
+                         prefs.edit()
+                             .remove(temperatureSensitivityKey(profile))
+                             .remove("personalizeWardrobe.$profile")
+                             .apply()
+                     },
+                     onChanged = {
+                         clearKustomWardrobe(applicationContext)
+                         val restoredSensitivity = prefs.getInt(sensitivityKey, 0)
+                         if (sensitivity != restoredSensitivity) {
+                             sensitivity = restoredSensitivity
+                             if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
+                         }
+                         personalize = prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)
+                         wardrobeRevision++
+                     }
+                 )
+             }
+         }
+     })
+
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
  if(root!=null){
  val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
@@ -402,12 +513,14 @@ class MainActivity : ComponentActivity() {
  }
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
+ key(wardrobeProfile) {
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
+ }
  }else if(root!=null && forecast!=null){
  if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
- TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display){summary->
+ TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
@@ -421,6 +534,19 @@ class MainActivity : ComponentActivity() {
  }
 }
 
+
+@Composable
+private fun DeveloperContact() {
+    Column {
+        Text("Developed by Farshid Roshanravan (roshanravan)")
+        SelectionContainer {
+            Text("Support email: $SUPPORT_EMAIL")
+        }
+    }
+}
+
+internal fun temperatureSensitivityKey(profileId: String): String =
+    if (profileId == WardrobeStore.DEFAULT_PROFILE) "sensitivity" else "sensitivity.$profileId"
 
 @Composable
 private fun SettingsHeading(label: String, icon: Int) {

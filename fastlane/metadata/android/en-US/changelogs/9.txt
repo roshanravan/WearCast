@@ -1,0 +1,1 @@
+Adds selectable weather models and eligible NOAA/NWS forecasts, per-location preferences, optional fallback and warnings, and forecast comparisons with optional ECMWF ensemble ranges.

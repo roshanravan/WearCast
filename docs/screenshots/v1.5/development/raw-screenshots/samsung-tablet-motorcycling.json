@@ -1,0 +1,26 @@
+{
+  "filename": "samsung-tablet-motorcycling.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "298588d8a1bc884c9f204527e835f8a0d0a788fa16a1180f175f7026fe64c355"
+  },
+  "apk_sha256": "298588d8a1bc884c9f204527e835f8a0d0a788fa16a1180f175f7026fe64c355",
+  "edition": "samsung",
+  "source_commit": "94c83101177e8ca81874d08a5facbdda1c00b9ba",
+  "feature": "Motorcycling planner on a tablet",
+  "device_profile": "Android 15 Pixel Tablet emulator, landscape",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-10T19:30:56+00:00",
+  "data": "No city configured on isolated emulator",
+  "platform": "development documentation",
+  "verification": "visually-verified",
+  "png_sha256": "2e153e65d6b3c20112bbc22385bfd686c10e9fb2e908226cd79775cab0670100"
+}

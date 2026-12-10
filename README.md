@@ -12,11 +12,11 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.4.0 — Multi-Source Weather Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.4.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/WearCast-v1.4.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/SHA256SUMS.txt)
+> **WearCast v1.5.0 — Personal Wardrobe and Motorcycling Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.5.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.5.0/WearCast-v1.5.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.5.0/SHA256SUMS.txt)
 
-[![Three WearCast screens showing the Today forecast, cycling planner and clothing layers](docs/screenshots/v1.4.0/homepage-preview.webp)](docs/SCREENSHOT_ARCHIVE.md#version-140)
+[![WearCast v1.5 Today and local wardrobe on Android](docs/screenshots/v1.5/homepage-preview.webp)](docs/screenshots/v1.5/development/README.md)
 
-*WearCast v1.4.0 on Android 15 with recorded example weather. [Full-size screenshots](docs/SCREENSHOT_ARCHIVE.md#version-140).*
+*Genuine v1.5 app captures with example weather and synthetic wardrobe records. [Screenshot gallery](docs/screenshots/v1.5/development/README.md) · [Historical archive](docs/SCREENSHOT_ARCHIVE.md).*
 
 [**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
 
@@ -121,9 +121,20 @@ Creator of WearCast
 
 ## The Evolution of WearCast
 
-The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? The next development branch explores private wardrobes and optional clothing entry tools. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
+The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
 
-## What's new in v1.4.0
+## What's new in v1.5.0
+
+- **My Wardrobe** · Keep local household profiles, garment photos, quantities, availability and outfits. Turn on owned-item matching for Today and Activities. Export or restore JSON backups. [Wardrobe guide](docs/WARDROBE_USER_GUIDE.md)
+- **SmartScan** · Scan English clothing labels or receipt lines offline. Review batch proposals before saving. Use supported on-device voice, barcode recognition or structured product-page import. Optional OpenRouter recognition is experimental and off by default. [SmartScan walkthrough](docs/V1.5_QUICK_START.md)
+- **Travel and comfort** · Pack across saved cities and profiles, include planned activities and laundry, edit and export checklists, and use local comfort feedback to tune layer suggestions. [Travel and comfort](docs/WARDROBE_USER_GUIDE.md#travel-packing-and-comfort)
+- **Motorcycling** · Select a riding variant and named motorcycle, then review preparation, clothing, protective gear, luggage and wind or precipitation concerns. [Motorcycling guide](docs/MOTORCYCLING_GUIDE.md)
+- **Launcher and updates** · Configure nine native layouts or share selected advice with KWGT. The GitHub edition can check and verify official updates. [Widgets](docs/WIDGET_GUIDE.md) · [KWGT](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Updates](docs/APP_UPDATE_MANAGER.md)
+- **Help & Support** · Open a local feedback draft, preview optional diagnostics, contact the developer or follow the voluntary Ko-fi link. [Support](docs/V1.5_HELP_SUPPORT.md)
+
+[Illustrated tutorials and example scenarios](docs/V1.5_QUICK_START.md) · [Release notes](docs/RELEASE_NOTES_1.5.0.md) · [Appearance and native widget gallery](docs/screenshots/v1.5/development/README.md) · [Known limitations and verification](docs/V1.5_RELEASE_READINESS.md)
+
+## Weather intelligence introduced in v1.4.0
 
 - Ten selectable weather choices: Open-Meteo Best Match, direct NOAA/NWS and eight individual models.
 - Global and per-location source preferences, with optional independent provider fallback for eligible locations.
@@ -213,7 +224,7 @@ Configure each widget independently with a location, activity, layout, backgroun
 
 [Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
 
-A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. My Wardrobe is in v1.5 development and is not included in the current release. Planned features also include optional AI-assisted entry, family profiles, comfort feedback, travel packing and a configurable KWGT data bridge, subject to validation.
+A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. Version 1.5 includes local wardrobe profiles, comfort feedback, travel packing and an opt-in KWGT bridge. OpenRouter is experimental in eligible editions.
 
 See the [roadmap](ROADMAP.md), [master specification](AI_DEVELOPMENT_PLAN.md) and [future architecture proposals](SUGGESTIONS.md).
 
@@ -247,6 +258,7 @@ GitHub Actions builds debug artifacts. Official tagged releases require a persis
 [Contributing guide](CONTRIBUTING.md) · [Report a bug or request a feature](https://github.com/roshanravan/WearCast/issues/new/choose) · [Security reporting](SECURITY.md)
 
 - [Verified app capability inventory](docs/APP_CAPABILITIES.md)
+- [v1.5 features and release verification](docs/V1.5_RELEASE_READINESS.md)
 - [v1.3.1 visual changes, icon inventory and verification](docs/V1.3.1_UI_CANDIDATE.md)
 - [Multi-source weather research for v1.4.0 review](docs/research/MULTI_SOURCE_WEATHER_AUDIT.md)
 
@@ -260,6 +272,12 @@ Clothing advice is general guidance, not an official severe-weather warning or m
 
 ## Creator and license
 
-Farshid Roshanravan — [GitHub](https://github.com/roshanravan).
+Farshid Roshanravan — [@roshanravan](https://github.com/roshanravan).
+
+Public support is available by [email](mailto:roshanravan@omg.lol) or through [GitHub Issues](https://github.com/roshanravan/WearCast/issues).
+
+WearCast is independently developed and free for everyone. You can optionally [support its development on Ko-fi](https://ko-fi.com/roshanravan).
+
+For v1.5, see the [Help & Support guide](docs/V1.5_HELP_SUPPORT.md) for bug reports, feedback and optional diagnostics.
 
 Apache License 2.0. See [LICENSE](LICENSE).

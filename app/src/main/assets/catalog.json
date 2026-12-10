@@ -2470,6 +2470,1816 @@
       "intensity": null,
       "exposure": null,
       "weather": "cold"
+    },
+    {
+      "id": "moto-wicking-riding-shirt",
+      "name": "Wicking riding shirt",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-thermal-riding-shirt",
+      "name": "Thermal riding shirt",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-merino-riding-base-layer",
+      "name": "Merino riding base layer",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-synthetic-riding-base-layer",
+      "name": "Synthetic riding base layer",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-compression-riding-base",
+      "name": "Compression riding base",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-thermal-riding-leggings",
+      "name": "Thermal riding leggings",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-wicking-underwear",
+      "name": "Wicking underwear",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-cooling-base-layer",
+      "name": "Cooling base layer",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-summer-riding-undersuit",
+      "name": "Summer riding undersuit",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-winter-riding-undersuit",
+      "name": "Winter riding undersuit",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-heated-base-layer",
+      "name": "Heated base layer",
+      "category": "BASE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "base"
+    },
+    {
+      "id": "moto-lightweight-riding-fleece",
+      "name": "Lightweight riding fleece",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-heavyweight-riding-fleece",
+      "name": "Heavyweight riding fleece",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-merino-riding-sweater",
+      "name": "Merino riding sweater",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-insulated-riding-liner",
+      "name": "Insulated riding liner",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-thermal-jacket-liner",
+      "name": "Thermal jacket liner",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-riding-softshell",
+      "name": "Riding softshell",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-synthetic-insulated-jacket",
+      "name": "Synthetic insulated jacket",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-packable-riding-insulation",
+      "name": "Packable riding insulation",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-heated-vest",
+      "name": "Heated vest",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-heated-jacket",
+      "name": "Heated jacket",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-heated-liner-trousers",
+      "name": "Heated liner trousers",
+      "category": "MIDDLE",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "insulation"
+    },
+    {
+      "id": "moto-armored-motorcycle-jacket",
+      "name": "Armored motorcycle jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-leather-riding-jacket",
+      "name": "Leather riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-textile-riding-jacket",
+      "name": "Textile riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-ventilated-armored-jacket",
+      "name": "Ventilated armored jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-waterproof-motorcycle-jacket",
+      "name": "Waterproof motorcycle jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-windproof-riding-jacket",
+      "name": "Windproof riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-insulated-protective-jacket",
+      "name": "Insulated protective jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-four-season-riding-jacket",
+      "name": "Four-season riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-adventure-riding-jacket",
+      "name": "Adventure riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-touring-jacket",
+      "name": "Touring jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-sport-riding-jacket",
+      "name": "Sport riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-cruiser-riding-jacket",
+      "name": "Cruiser riding jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-off-road-protective-jacket",
+      "name": "Off-road protective jacket",
+      "category": "OUTER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-jacket"
+    },
+    {
+      "id": "moto-one-piece-leather-riding-suit",
+      "name": "One-piece leather riding suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-two-piece-leather-riding-suit",
+      "name": "Two-piece leather riding suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-textile-touring-suit",
+      "name": "Textile touring suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-adventure-riding-suit",
+      "name": "Adventure riding suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-waterproof-riding-suit",
+      "name": "Waterproof riding suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-insulated-winter-riding-suit",
+      "name": "Insulated winter riding suit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-suit"
+    },
+    {
+      "id": "moto-motorcycle-rain-shell",
+      "name": "Motorcycle rain shell",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "rain-overlayer"
+    },
+    {
+      "id": "moto-one-piece-rain-oversuit",
+      "name": "One-piece rain oversuit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "rain-overlayer"
+    },
+    {
+      "id": "moto-two-piece-rain-oversuit",
+      "name": "Two-piece rain oversuit",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "rain-overlayer"
+    },
+    {
+      "id": "moto-removable-waterproof-liner",
+      "name": "Removable waterproof liner",
+      "category": "OUTER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "rain-overlayer"
+    },
+    {
+      "id": "moto-armored-motorcycle-trousers",
+      "name": "Armored motorcycle trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-armored-motorcycle-jeans",
+      "name": "Armored motorcycle jeans",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-textile-riding-trousers",
+      "name": "Textile riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-leather-riding-trousers",
+      "name": "Leather riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-waterproof-riding-trousers",
+      "name": "Waterproof riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-insulated-armored-trousers",
+      "name": "Insulated armored trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-ventilated-armored-trousers",
+      "name": "Ventilated armored trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-adventure-riding-trousers",
+      "name": "Adventure riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-touring-riding-trousers",
+      "name": "Touring riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-off-road-riding-trousers",
+      "name": "Off-road riding trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-motocross-trousers",
+      "name": "Motocross trousers",
+      "category": "LOWER",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-trousers"
+    },
+    {
+      "id": "moto-motorcycle-overpants",
+      "name": "Motorcycle overpants",
+      "category": "LOWER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "overlayer"
+    },
+    {
+      "id": "moto-thermal-trouser-liner",
+      "name": "Thermal trouser liner",
+      "category": "LOWER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "overlayer"
+    },
+    {
+      "id": "moto-heated-riding-trousers",
+      "name": "Heated riding trousers",
+      "category": "LOWER",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "overlayer"
+    },
+    {
+      "id": "moto-protective-riding-boots",
+      "name": "Protective riding boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-touring-boots",
+      "name": "Touring boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-adventure-boots",
+      "name": "Adventure boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-sport-riding-boots",
+      "name": "Sport riding boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-cruiser-boots",
+      "name": "Cruiser boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-off-road-boots",
+      "name": "Off-road boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-motocross-boots",
+      "name": "Motocross boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-waterproof-riding-boots",
+      "name": "Waterproof riding boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-insulated-winter-boots",
+      "name": "Insulated winter boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-ventilated-riding-boots",
+      "name": "Ventilated riding boots",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-protective-riding-shoes",
+      "name": "Protective riding shoes",
+      "category": "FOOTWEAR",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "protective-footwear"
+    },
+    {
+      "id": "moto-wicking-riding-socks",
+      "name": "Wicking riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-merino-riding-socks",
+      "name": "Merino riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-thermal-riding-socks",
+      "name": "Thermal riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-lightweight-riding-socks",
+      "name": "Lightweight riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-long-riding-boot-socks",
+      "name": "Long riding boot socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-waterproof-riding-socks",
+      "name": "Waterproof riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-heated-riding-socks",
+      "name": "Heated riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-spare-dry-riding-socks",
+      "name": "Spare dry riding socks",
+      "category": "SOCKS",
+      "role": "COMFORT",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "riding-socks"
+    },
+    {
+      "id": "moto-full-face-motorcycle-helmet",
+      "name": "Full-face motorcycle helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-modular-motorcycle-helmet",
+      "name": "Modular motorcycle helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-adventure-helmet",
+      "name": "Adventure helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-dual-sport-helmet",
+      "name": "Dual-sport helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-motocross-helmet",
+      "name": "Motocross helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-open-face-motorcycle-helmet",
+      "name": "Open-face motorcycle helmet",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "helmet"
+    },
+    {
+      "id": "moto-clear-visor-or-compatible-eye-protection",
+      "name": "Clear visor or compatible eye protection",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "eye-protection"
+    },
+    {
+      "id": "moto-motorcycle-goggles",
+      "name": "Motorcycle goggles",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "eye-protection"
+    },
+    {
+      "id": "moto-off-road-goggles",
+      "name": "Off-road goggles",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "eye-protection"
+    },
+    {
+      "id": "moto-prescription-compatible-eye-protection",
+      "name": "Prescription-compatible eye protection",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "eye-protection"
+    },
+    {
+      "id": "moto-protective-riding-gloves",
+      "name": "Protective riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-ventilated-riding-gloves",
+      "name": "Ventilated riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-leather-riding-gloves",
+      "name": "Leather riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-textile-riding-gloves",
+      "name": "Textile riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-short-cuff-motorcycle-gloves",
+      "name": "Short-cuff motorcycle gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-gauntlet-motorcycle-gloves",
+      "name": "Gauntlet motorcycle gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-waterproof-riding-gloves",
+      "name": "Waterproof riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-windproof-riding-gloves",
+      "name": "Windproof riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-insulated-riding-gloves",
+      "name": "Insulated riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-heated-riding-gloves",
+      "name": "Heated riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-adventure-gloves",
+      "name": "Adventure gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-touring-gloves",
+      "name": "Touring gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-sport-riding-gloves",
+      "name": "Sport riding gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-off-road-gloves",
+      "name": "Off-road gloves",
+      "category": "ACCESSORY",
+      "role": "ESSENTIAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "gloves"
+    },
+    {
+      "id": "moto-wicking-skull-cap",
+      "name": "Wicking skull cap",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-thermal-helmet-liner",
+      "name": "Thermal helmet liner",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-balaclava",
+      "name": "Balaclava",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-windproof-neck-gaiter",
+      "name": "Windproof neck gaiter",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-tinted-visor",
+      "name": "Tinted visor",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-photochromic-visor",
+      "name": "Photochromic visor",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-anti-fog-visor-insert",
+      "name": "Anti-fog visor insert",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-anti-fog-treatment",
+      "name": "Anti-fog treatment",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-visor-rain-treatment",
+      "name": "Visor rain treatment",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-spare-clear-visor",
+      "name": "Spare clear visor",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-thermal-glove-liner",
+      "name": "Thermal glove liner",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-waterproof-overgloves",
+      "name": "Waterproof overgloves",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-spare-riding-gloves",
+      "name": "Spare riding gloves",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-waterproof-boot-covers",
+      "name": "Waterproof boot covers",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-cooling-neck-accessory",
+      "name": "Cooling neck accessory",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-sun-protection",
+      "name": "Sun protection",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-insect-protection",
+      "name": "Insect protection",
+      "category": "ACCESSORY",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "weather-accessory"
+    },
+    {
+      "id": "moto-back-protector",
+      "name": "Back protector",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-chest-protector",
+      "name": "Chest protector",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-shoulder-armor",
+      "name": "Shoulder armor",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-elbow-armor",
+      "name": "Elbow armor",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-hip-armor",
+      "name": "Hip armor",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-knee-armor",
+      "name": "Knee armor",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-knee-braces",
+      "name": "Knee braces",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-shin-protection",
+      "name": "Shin protection",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-protective-armor-shirt",
+      "name": "Protective armor shirt",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-motorcycle-airbag-vest",
+      "name": "Motorcycle airbag vest",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-integrated-airbag-system",
+      "name": "Integrated airbag system",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-off-road-body-armor",
+      "name": "Off-road body armor",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-neck-protection-system",
+      "name": "Neck protection system",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "impact-protection"
+    },
+    {
+      "id": "moto-heated-grips",
+      "name": "Heated grips",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-heated-seat",
+      "name": "Heated seat",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-battery-powered-heated-garment",
+      "name": "Battery-powered heated garment",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-motorcycle-powered-heated-garment",
+      "name": "Motorcycle-powered heated garment",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-heating-controller",
+      "name": "Heating controller",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-spare-compatible-battery",
+      "name": "Spare compatible battery",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-cooling-vest",
+      "name": "Cooling vest",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-evaporative-cooling-garment",
+      "name": "Evaporative cooling garment",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-hydration-pack",
+      "name": "Hydration pack",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-drinking-water",
+      "name": "Drinking water",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-electrolyte-supplies",
+      "name": "Electrolyte supplies",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "heat-and-hydration"
+    },
+    {
+      "id": "moto-high-visibility-riding-gear",
+      "name": "High-visibility riding gear",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-reflective-vest",
+      "name": "Reflective vest",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-reflective-accessories",
+      "name": "Reflective accessories",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-helmet-intercom",
+      "name": "Helmet intercom",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-hearing-protection",
+      "name": "Hearing protection",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-navigation-device",
+      "name": "Navigation device",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-motorcycle-phone-mount",
+      "name": "Motorcycle phone mount",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-charging-cable",
+      "name": "Charging cable",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-portable-power-bank",
+      "name": "Portable power bank",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-emergency-satellite-communicator",
+      "name": "Emergency satellite communicator",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "visibility-and-navigation"
+    },
+    {
+      "id": "moto-roadside-first-aid-kit",
+      "name": "Roadside first-aid kit",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-emergency-contact-information",
+      "name": "Emergency contact information",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-emergency-blanket",
+      "name": "Emergency blanket",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-flashlight",
+      "name": "Flashlight",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-headlamp",
+      "name": "Headlamp",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-motorcycle-tool-kit",
+      "name": "Motorcycle tool kit",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-tire-pressure-gauge",
+      "name": "Tire pressure gauge",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-compatible-tire-repair-kit",
+      "name": "Compatible tire repair kit",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-portable-tire-inflator",
+      "name": "Portable tire inflator",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-compatible-jump-starter",
+      "name": "Compatible jump starter",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-roadside-assistance-information",
+      "name": "Roadside assistance information",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-compatible-spare-fuses",
+      "name": "Compatible spare fuses",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-emergency-food-supplies",
+      "name": "Emergency food supplies",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "roadside"
+    },
+    {
+      "id": "moto-saddlebags",
+      "name": "Saddlebags",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-panniers",
+      "name": "Panniers",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-top-case",
+      "name": "Top case",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-tank-bag",
+      "name": "Tank bag",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-waterproof-luggage",
+      "name": "Waterproof luggage",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-motorcycle-dry-bag",
+      "name": "Motorcycle dry bag",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-luggage-straps",
+      "name": "Luggage straps",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-waterproof-document-pouch",
+      "name": "Waterproof document pouch",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-waterproof-luggage-cover",
+      "name": "Waterproof luggage cover",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-spare-dry-clothing",
+      "name": "Spare dry clothing",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-camping-equipment",
+      "name": "Camping equipment",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-travel-documents",
+      "name": "Travel documents",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-motorcycle-lock",
+      "name": "Motorcycle lock",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-motorcycle-cover",
+      "name": "Motorcycle cover",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
+    },
+    {
+      "id": "moto-personal-hygiene-supplies",
+      "name": "Personal hygiene supplies",
+      "category": "EQUIPMENT",
+      "role": "CONDITIONAL",
+      "uses": [
+        "MOTORCYCLING"
+      ],
+      "subcategory": "luggage"
     }
   ]
 }

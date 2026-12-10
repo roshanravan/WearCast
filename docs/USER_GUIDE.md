@@ -2,7 +2,7 @@
 
 ![From forecast to outfit](guide-workflow.svg)
 
-**Know the weather. Dress accordingly.** This guide describes the released v1.4.0 app. Illustrations are educational concepts, not screenshots.
+**Know the weather. Dress accordingly.** This guide describes the core WearCast interface. Illustrations are educational concepts, not screenshots.
 
 | Start here | Learn more |
 |---|---|
@@ -59,3 +59,6 @@ See the [full weather source comparison and tutorials](WEATHER_INTELLIGENCE.md),
 ## Not yet released
 
 Personal wardrobe, SmartScan AI, family profiles, dedicated travel packing and KWGT integration are v1.5 development goals, not features of v1.4.0.
+## WearCast v1.5 guide links
+
+For new v1.5 features, start with the [illustrated quick start](V1.5_QUICK_START.md). See [Wardrobe and SmartScan](WARDROBE_USER_GUIDE.md), [motorcycling](MOTORCYCLING_GUIDE.md), [native widgets](WIDGET_GUIDE.md), [KWGT](KUSTOM_INTEGRATION_GUIDE.md), [updates](APP_UPDATE_MANAGER.md) and [Help & Support](V1.5_HELP_SUPPORT.md) for settings and examples.
