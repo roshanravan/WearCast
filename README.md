@@ -14,13 +14,9 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 > **WearCast v1.4.0 — Multi-Source Weather Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.4.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/WearCast-v1.4.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/SHA256SUMS.txt)
 
-| Today | Activity planning | Outfit details |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/v1.4.0/today-light.png" width="250" alt="WearCast Today with the current weather and environmental cards"> | <img src="docs/screenshots/v1.4.0/cycling-planner.png" width="250" alt="WearCast activity cards and Cycling controls"> | <img src="docs/screenshots/v1.4.0/outfit.png" width="250" alt="Garment-specific icons alongside outfit recommendations"> |
+[![Three WearCast screens showing the Today forecast, cycling planner and clothing layers](docs/screenshots/v1.4.0/homepage-preview.webp)](docs/SCREENSHOT_ARCHIVE.md#version-140)
 
-*Screenshots from the v1.4.0 Android 15 build using recorded example weather. [More screenshots](docs/SCREENSHOT_ARCHIVE.md#version-140).*
-
-![Original WearCast dashboard, activity and planner concept](docs/v13-dashboard-concept.svg)
+*WearCast v1.4.0 on Android 15 with recorded example weather. [Full-size screenshots](docs/SCREENSHOT_ARCHIVE.md#version-140).*
 
 **Android 10 or later.** [Install and verify the APK](docs/GETTING_STARTED.md), then save a city, refresh **Today**, and open **What to wear**. Expand a date for four periods of clothing advice, or open **Activities** to plan a specific outing.
 
@@ -37,8 +33,6 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 | 🚴 | [Cycling tutorial](docs/activities/CYCLING.md) | Plan a real-world ride |
 | 🥾 | [Activity guide](docs/activities/README.md) | Twelve practical scenarios |
 | 🧩 | [Widget guide](docs/WIDGET_GUIDE.md) | Customize your home screen |
-
-![WearCast recommendation workflow](docs/guide-workflow.svg)
 
 ## Why I Created WearCast
 
@@ -164,7 +158,7 @@ For example, compare Best Match with eligible direct NOAA/NWS for a two-hour New
 
 ### Twelve activity profiles
 
-![Twelve illustrated activity profiles](docs/v13-activity-gallery.svg)
+[Twelve illustrated activity profiles](docs/v13-activity-gallery.svg)
 
 The offline catalog contains **131 unique entries** across **12 activity profiles** and **35 subtypes**. It includes 75 clothing and footwear entries, 19 accessories and 37 equipment entries. Across all categories, 14 entries are designated essential, 39 conditional and 78 comfort. [Catalog coverage and rules](docs/CATALOG.md)
 
@@ -183,32 +177,21 @@ The offline catalog contains **131 unique entries** across **12 activity profile
 | Photography | Walking, Stationary, Night |
 | Outdoor leisure | Casual, Picnic, Spectating |
 
-![Examples of cycling, hiking and winter sports clothing and equipment](docs/v13-gear-gallery.svg)
+[Examples of cycling, hiking and winter sports clothing and equipment](docs/v13-gear-gallery.svg)
 
 ### Outdoor activity planner
 
 The planner compares contiguous forecast windows that fit the selected duration. It explains daylight, precipitation, gusts, visibility and temperature factors, and flags missing or stale data. Optional details include wind direction, dew point, elevation, snow depth, freezing level and sunrise and sunset.
 
-![Illustrative forecast graph and favorable cycling window](docs/v13-planner-graph.svg)
+[Illustrative forecast graph and favorable cycling window](docs/v13-planner-graph.svg)
 
 ### One shared recommendation engine
 
-```mermaid
-flowchart TD
-    W[Weather and forecast] --> E[WearCast recommendation engine]
-    C[Offline clothing and gear catalog] --> E
-    P[Personal comfort preferences] --> E
-    A[Activity, intensity and duration] --> E
-    E --> D[Today dashboard]
-    E --> R[Activity recommendations]
-    E --> L[Outdoor planner]
-    E --> G[Android widgets]
-    M[Future personal wardrobe] -.-> E
-```
+See [the recommendation data-flow diagram](docs/HOW_IT_WORKS.md#recommendation-data-flow) for the inputs and the app surfaces that share the engine.
 
 ### Nine native widget layouts
 
-![Eight WearCast widget design concepts](docs/v13-widget-concepts.svg)
+[Eight WearCast widget design concepts](docs/v13-widget-concepts.svg)
 
 | Widget | Approximate launcher size |
 | --- | --- |
@@ -226,7 +209,7 @@ Configure each widget independently with a location, activity, layout, backgroun
 
 ### Future: My Wardrobe
 
-![Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
+[Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
 
 A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. My Wardrobe is in v1.5 development and is not included in the current release. Planned features also include optional AI-assisted entry, family profiles, comfort feedback, travel packing and a configurable KWGT data bridge, subject to validation.
 
