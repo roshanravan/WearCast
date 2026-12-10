@@ -6,6 +6,7 @@ Open **Wardrobe** in the navigation row. Select a local profile before adding it
 - Use **Describe several garments** for typed suggestions. Separate items with commas or line breaks, and review every suggestion before saving it.
 - Mark an item as a favorite or set it to Laundry or Unavailable. Choose **Create outfit** to save a combination of garments for this profile.
 - For an existing item, open **Photos**, choose a label such as Front or Care label, and select or take a photo. Open a stored photo and choose **Read barcode or QR**. Confirm the result in the garment editor. A scanned identifier is plain text, and product information is entered separately.
+- WearCast applies the camera or gallery photo's saved orientation before storing a private JPEG. It leaves out the original image metadata, including location.
 - Turn on **Use owned clothing in forecasts** for the selected profile. Eligible catalog-linked items can appear as owned in Today and Activities, while the existing weather and equipment guidance remains visible.
 - Use **Export JSON** to save garments and saved outfits from the selected profile. Switch to the intended profile before importing. Existing IDs are skipped. Photo files and profile settings are outside this backup format.
 
