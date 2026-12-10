@@ -11,11 +11,15 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. No account, advertising or subscription is implemented.
 
-> **WearCast v1.3.0 — Outdoor & Activity Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.3.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.3.0/WearCast-v1.3.0.apk)
+> **WearCast v1.3.1 — Visual Refresh** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.3.1) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.3.1/WearCast-v1.3.1.apk)
 
-![WearCast dashboard, activity and planner preview](docs/v13-dashboard-concept.svg)
+| Today | Activity planning | Outfit details |
+| :---: | :---: | :---: |
+| <img src="docs/previews/v1.3.1/today-light.png" width="250" alt="WearCast Today with the current weather and environmental cards"> | <img src="docs/previews/v1.3.1/activities.png" width="250" alt="WearCast activity cards and Cycling controls"> | <img src="docs/previews/v1.3.1/outfit-detail.png" width="250" alt="Garment-specific icons alongside outfit recommendations"> |
 
-*Original concept illustration. The screenshot archive documents earlier Android builds.*
+*Screenshots from the tested v1.3.1 Android build using cached example weather. [More screenshots](docs/SCREENSHOT_ARCHIVE.md#version-131).*
+
+![Original WearCast dashboard, activity and planner concept](docs/v13-dashboard-concept.svg)
 
 ## Explore WearCast
 
@@ -113,7 +117,15 @@ Know the weather. Dress accordingly.
 — **Farshid Roshanravan**  
 Creator of WearCast
 
-## What ships in v1.3.0
+## What’s new in v1.3.1
+
+- **82 original vector icons** cover conditions, apparel, gear, activities and controls. Outfit rows select garment artwork by catalog item or category.
+- The redesigned Today dashboard emphasizes current conditions and outfit advice. It adds compact environmental metrics, a scrollable forecast of up to 24 hours, and clearer expandable daily forecasts.
+- Activity cards, saved-place controls, organized settings and vector widget actions use a shared Material 3 palette. The interface supports light, dark, AMOLED and Android wallpaper colors where available.
+
+[Complete v1.3.1 release notes](docs/RELEASE_NOTES_1.3.1.md)
+
+## Core features
 
 - **Multiple locations** · Search for cities and neighborhoods, save and reorder tabs, choose a default, or follow approximate live location. Each location has its own offline forecast and refresh time.
 - **Today dashboard** · Current and apparent temperature, conditions, wind, rain probability, UV and US AQI where available. Expand seven local calendar days into morning, afternoon, evening and night advice. Choose Simple, Balanced or Detailed display, Celsius or Fahrenheit, and Feel Cold, Normal or Feel Warm.
@@ -186,7 +198,7 @@ Configure each widget independently with a location, activity, layout, backgroun
 
 ![Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
 
-A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. This feature is beyond the v1.3.0 release scope.
+A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. My Wardrobe remains a future development proposal.
 
 See the [roadmap](ROADMAP.md), [master specification](AI_DEVELOPMENT_PLAN.md) and [future architecture proposals](SUGGESTIONS.md).
 
@@ -218,7 +230,7 @@ GitHub Actions builds debug artifacts. Official tagged releases require a persis
 ## Development reference
 
 - [Verified app capability inventory](docs/APP_CAPABILITIES.md)
-- [v1.3.1 visual candidate and emulator previews](docs/V1.3.1_UI_CANDIDATE.md)
+- [v1.3.1 visual changes, icon inventory and verification](docs/V1.3.1_UI_CANDIDATE.md)
 - [Multi-source weather research for v1.4.0 review](docs/research/MULTI_SOURCE_WEATHER_AUDIT.md)
 
 ## Privacy and acknowledgments

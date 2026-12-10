@@ -1,11 +1,11 @@
 # WearCast application capabilities
 
-Verified December 10, 2026 against the v1.3.1 development branch. The public release is v1.3.0. This inventory describes implemented behavior. Use the visual candidate when illustrating the redesigned interface.
+Verified December 10, 2026 against the v1.3.1 implementation. This inventory describes implemented behavior. Use the v1.3.1 screenshots when illustrating the redesigned interface.
 
 ## Today and locations
 
 - Today displays current temperature, feels-like temperature and a condition from Open-Meteo. Balanced and Detailed show wind, today's maximum hourly precipitation probability and UV, and available US AQI. They also include a horizontally scrollable hourly timeline of up to 24 forecast samples with local time, condition, temperature and available rain probability.
-- The outfit card lists recommended garments and equipment by role. In the visual candidate, the illustration follows each item's stable catalog ID or category. Advice can be shared via Android's share sheet. Simple limits the visible outfit category groups. Balanced adds weather and outfit details. Detailed includes additional advice in expanded day periods.
+- The outfit card lists recommended garments and equipment by role. In v1.3.1, the illustration follows each item's stable catalog ID or category. Advice can be shared via Android's share sheet. Simple limits the visible outfit category groups. Balanced adds weather and outfit details. Detailed includes additional advice in expanded day periods.
 - Up to seven local calendar dates expand into morning, afternoon, evening and night. Daily cards show the dominant available condition and temperature range. Clock labels use the selected location's timezone, including DST transitions.
 - Search resolves place names via Open-Meteo geocoding with Android Geocoder as an additional source where available. Save locations, select them from tabs, choose a separate default, move a location up or remove it. Approximate device location is optional.
 - The refresh action and pull to refresh use the selected location. City caches use coordinate keys. The live cache has its own namespace. Saved forecast data remain available offline, with an update time and stale indicator. Removing a city removes its cache. Existing v1.0.1 data migrate into the current schema.

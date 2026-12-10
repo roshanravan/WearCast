@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.3.1 — Visual Refresh
+
+- **Original icon system.** The app ships 82 original vector drawables for weather, garments, footwear, accessories, equipment, activities and controls. Outfit illustrations follow stable catalog IDs, with category illustrations for other items.
+- **Today dashboard.** A prominent condition and temperature card leads into compact wind, rain, UV and AQI indicators. The outfit shows distinct items. A horizontally scrollable timeline shows up to 24 hours of available forecasts, and seven-day cards show local dates, conditions and temperature ranges with clear expansion controls.
+- **Activities and locations.** Illustrated activity cards and subtype controls make the planner easier to scan. Weather concerns have distinct emphasis. The header, saved-city controls and forecast status distinguish loading, cached weather and errors.
+- **Appearance and settings.** Shared Material 3 styling covers light, dark, AMOLED and Android wallpaper colors where available. Settings are grouped by purpose, and system bar contrast follows the active theme.
+- **Widgets.** All nine layouts use labeled refresh and settings icons in the chosen foreground color. Per-widget configuration, saved settings and update restoration carry forward.
+
+[Complete v1.3.1 release notes](docs/RELEASE_NOTES_1.3.1.md)
+
 ## 1.3.0 — Outdoor & Activity Intelligence
 
 - **Multiple locations.** Search for cities and neighborhoods, reorder or remove saved tabs, select a default independently from your current selection, and follow optional approximate live location. Location IDs and caches are coordinate-based. Existing city and display preferences migrate in place.
