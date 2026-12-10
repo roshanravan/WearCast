@@ -1,14 +1,15 @@
 # Changelog
 
-## 1.5.0 — Development preview
+## 1.5.0 — Personal Wardrobe and Motorcycling Intelligence
 
 - Added local wardrobe profiles, saved outfits, optional photo backups and owned-item suggestions.
 - Added offline SmartScan with label and receipt OCR, batch review, optional on-device voice entry and structured product page import. Eligible editions include an opt-in OpenRouter preview constrained to free vision routes.
 - Added travel packing, five-level local comfort feedback and a separate Motorcycling activity with named motorcycle setups and weather-related equipment guidance.
 - Added opt-in KWGT city, forecast and general outfit variables, with a separate one-time confirmation for sharing favorite item names.
+- Added Help & Support, optional editable diagnostic drafts and voluntary Ko-fi support in eligible editions.
 - Added GitHub edition update checks and verification. The Samsung, FOSS and Play editions use their distribution channels.
 
-[Draft v1.5.0 release notes](docs/RELEASE_NOTES_1.5.0.md) · [Development and verification status](docs/V1.5_MASTER_COMPLETION.md)
+[Complete v1.5.0 release notes](docs/RELEASE_NOTES_1.5.0.md) · [Development and verification status](docs/V1.5_MASTER_COMPLETION.md)
 
 ## 1.4.0 — Multi-Source Weather Intelligence
 

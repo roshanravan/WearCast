@@ -21,4 +21,7 @@ Actual WearCast debug builds on Android emulators. New York and Oslo are public 
 | [AMOLED](raw-screenshots/widget-freeze-amoled.png), [Transparent Compact](raw-screenshots/widget-freeze-transparent.png), [Cycling](raw-screenshots/widget-freeze-cycling.png), [Hiking](raw-screenshots/widget-freeze-hiking.png), [Configuration](raw-screenshots/widget-freeze-configuration.png) | Four additional layouts and their configuration screen, showing Celsius, detailed advice and an Oslo override. Layouts were switched in one slot so the captures do not validate every recommended grid size. |
 | [Earlier Today](raw-screenshots/today-new-york.png) and [earlier wardrobe](raw-screenshots/wardrobe-local-profiles.png) | Comparison captures from before navigation wrapping and wardrobe spacing improvements. |
 
+| [Saved-city dashboard](raw-screenshots/today-city-tabs.png), [Oslo](raw-screenshots/today-oslo.png), [forecast comparison](raw-screenshots/weather-comparison.png) | Switching public example cities and selecting two forecast sources. |
+| [Settings](raw-screenshots/settings-overview.png), [Activities](raw-screenshots/activities-profile-chooser.png), [SmartScan](raw-screenshots/wardrobe-smartscan-entry.png) | City management, walking controls and offline recognition options. |
+
 [Capture manifest](manifest.json) · [Feature graphic PNG](feature-graphic.png) · [Editable HTML](feature-graphic.html) · [Campaign media](../../../media/v1.5/README.md) · [Illustrated quick start](../../../V1.5_QUICK_START.md).

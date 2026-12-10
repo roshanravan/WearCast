@@ -26,6 +26,32 @@
     "png_sha256": "ae67d5cdf9976646afe148d724fedd8f9fbb486d30bdfc630537a53ecfc086a6"
   },
   {
+    "filename": "activities-profile-chooser.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "Activity selection and planner entry",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:22:47+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "0b7f6d3122db763a62bee882d6bcaf382c94a01537148d6558b2df33f196884e"
+  },
+  {
     "filename": "foss-freeze-tablet-today.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",
@@ -312,6 +338,58 @@
     "png_sha256": "90c3799ca9212eca9278fd91b582dc3a723a409fbc77b5374a947c578739e610"
   },
   {
+    "filename": "settings-overview.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "Temperature, appearance and Settings navigation",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:21:01+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "eb4e928c44a04907ab812b64cdeb82e9190ffa06cf099bf2575c6d48d9ef07a0"
+  },
+  {
+    "filename": "today-city-tabs.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "Today with two saved cities and a cached public forecast",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:20:49+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "3465770d6e36d2eecbad01e97ebfc13bcdd1566190fb2aac8dbeaf0781a4661b"
+  },
+  {
     "filename": "today-freeze-amoled.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",
@@ -520,6 +598,32 @@
     "png_sha256": "be7f4c173b955353c2dba0819499bd25667bbfd1561ea1df7d5eccf7fd51ffdc"
   },
   {
+    "filename": "today-oslo.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "Switching to a second saved city",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:20:53+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "d84172c930a8254289e0c914dde5d73a07c2e5b18fd9cf7168eac79d8a35233d"
+  },
+  {
     "filename": "today-responsive.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",
@@ -648,6 +752,58 @@
     "platform": "development documentation",
     "verification": "visually-verified",
     "png_sha256": "36f90ded46da40aec2f6b1d831182e93e140df59274b28e26f1600c57b85a53e"
+  },
+  {
+    "filename": "wardrobe-smartscan-entry.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "SmartScan capture and recognition choices",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:23:15+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "bede792a4bb0b8c1c325b104d3bbe2a452911e82887b9455cf72f06866d1a529"
+  },
+  {
+    "filename": "weather-comparison.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+    },
+    "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+    "edition": "github",
+    "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+    "feature": "Forecast source comparison",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T22:20:57+00:00",
+    "data": "Public-city forecast and synthetic wardrobe profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "a6497c69a7bec796d92b664065a5541f5f37a012a33fa0b232cdacbb795c4a62"
   },
   {
     "filename": "widget-freeze-amoled.png",

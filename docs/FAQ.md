@@ -2,7 +2,7 @@
 
 **Is WearCast free?** Yes. It is Apache-2.0 licensed, ad-free, subscription-free, and its core features require no account.
 
-**Do I need a weather API key?** No. Stable v1.4 uses keyless Open-Meteo and eligible NOAA/NWS endpoints. See their service terms before reusing the app commercially. [Sources and attribution](WEATHER_INTELLIGENCE.md)
+**Do I need a weather API key?** No. WearCast uses keyless Open-Meteo and eligible NOAA/NWS endpoints. See their service terms before reusing the app commercially. [Sources and attribution](WEATHER_INTELLIGENCE.md)
 
 **Can I use it offline?** Refresh the places you need before going offline. WearCast can use cached forecasts and the bundled clothing catalog. If a city has never loaded, it has no cache. Check the timestamp before acting on stale weather.
 
@@ -25,3 +25,10 @@
 **How can I get help or contribute?** For installation issues, check the version, signing channel and checksum first. For bugs and ideas, use the issue templates or contact developer Farshid Roshanravan (`roshanravan)). Include a version and steps, and remove private locations and credentials from attachments. [Public support email](mailto:roshanravan@omg.lol) · [Installation](GETTING_STARTED.md) · [Issues](https://github.com/roshanravan/WearCast/issues/new/choose) · [Contributing](../CONTRIBUTING.md)
 
 **Why does Android show the icon and then say “App not installed”?** Android can parse the icon before checking the signer, version, installer policy and device compatibility. Check the official checksum, Samsung Auto Blocker if applicable, and any WearCast copy in another profile. [Troubleshooting and exact ADB codes](INSTALL_TROUBLESHOOTING.md)
+## Do I need a cloud account or API key?
+
+Local wardrobe, SmartScan, packing, forecast sources and core recommendations work without a WearCast account. Optional OpenRouter image recognition is experimental and requires a user-supplied key and consent for each photo. [Wardrobe guide](WARDROBE_USER_GUIDE.md).
+
+## Can I upgrade from an older GitHub APK?
+
+Install the signed v1.5 APK over the official app to retain settings and locations. Direct upgrades from all five previous releases passed on the acceptance emulator. [Upgrade evidence](distribution/OFFICIAL_UPGRADE_MATRIX.md) · [Installer troubleshooting](INSTALL_COMPATIBILITY_V1.4.0.md).

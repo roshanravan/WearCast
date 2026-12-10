@@ -13,3 +13,5 @@ Keep versioned screenshots, previous release notes, official releases and histor
 Maintain the visual coverage inventory, repeatable capture commands, fixture notes and editable marketing originals. Capture the validated app on its actual device profiles, archive untouched screenshots with provenance, and keep promotional derivatives separate. Recheck platform requirements and regenerate affected assets with each approved release. See the [visual production requirements](docs/V1.5_VISUAL_PRODUCTION.md).
 
 WearCast v1.5.0 is in feature freeze after the approved support and reporting additions. Keep diagnostics opt-in, editable and limited to documented fields. Use the verified voluntary Ko-fi account and review channel policy before enabling donation links in a newly supported edition. [Help & Support](docs/V1.5_HELP_SUPPORT.md).
+
+Keep v1.5 GitHub release evidence separate from store acceptance. Record public APK verification in the release report and preserve the original screenshot hashes and signed artifact provenance.

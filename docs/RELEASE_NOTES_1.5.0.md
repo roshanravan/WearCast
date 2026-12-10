@@ -1,6 +1,6 @@
 # WearCast v1.5.0 — Personal Wardrobe and Motorcycling Intelligence
 
-Draft for the development branch. The public release remains v1.4.0. See the [completion checklist](V1.5_MASTER_COMPLETION.md) for candidate acceptance.
+WearCast 1.5.0 adds a private wardrobe, offline clothing recognition, multi-stop packing and motorcycling advice. The official release includes the signed GitHub APK and SHA-256 file. [Upgrade instructions](GETTING_STARTED.md).
 
 ## Help and developer support
 
@@ -19,7 +19,7 @@ Draft for the development branch. The public release remains v1.4.0. See the [co
 - Read English clothing labels and candidate apparel receipt lines with local OCR. Review proposals individually. Scan QR and EAN identifiers offline and use supported Android on-device speech recognition where available.
 - Import an individual structured item from supported public HTTPS manufacturer pages. No arbitrary web scraping or browser automation is built into this feature.
 - Open garment properties to see where recorded values came from, including WearCast's catalog, your entries, photo barcode scans, label and receipt OCR, structured product pages and optional AI suggestions.
-- Optional OpenRouter visual recognition in eligible editions is restricted to eligible free routes with a user key and per-photo consent. The FOSS edition omits cloud recognition. Gemini and Groq remain disabled.
+- Experimental, opt-in OpenRouter visual recognition in eligible editions is restricted to eligible free routes with a user key and per-photo consent. The FOSS edition omits cloud recognition. Gemini and Groq remain disabled.
 - Build editable packing lists across saved cities and local wardrobe profiles. Plan activities at one destination or throughout the trip, account for laundry and owned quantities, and share or export checklists. Forecast coverage and general preparation are labeled separately.
 
 ## Outdoor, weather and widgets
@@ -31,7 +31,11 @@ Draft for the development branch. The public release remains v1.4.0. See the [co
 ## Distribution and compatibility
 
 - The GitHub edition adds opt-in downloads for eligible official updates. Downloads are checked against their published SHA-256 and existing production certificate before Android opens its installer. Local history records verified downloads and installer handoff.
-- Samsung, FOSS and Play editions omit the GitHub updater. WearCast retains package `com.wearcast.app`, requires Android 10 or later, and targets Android 15 for this candidate. The version code is 10.
+- Samsung, FOSS and Play editions omit the GitHub updater. WearCast retains package `com.wearcast.app`, requires Android 10 or later, and targets Android 15. The version code is 10.
 - WearCast remains free, open source under Apache 2.0, ad-free and subscription-free. Created and developed by Farshid Roshanravan (`roshanravan`). **Know the weather. Dress accordingly.**
 
 [Wardrobe and SmartScan guide](WARDROBE_USER_GUIDE.md) · [Motorcycling guide](MOTORCYCLING_GUIDE.md) · [App updates](APP_UPDATE_MANAGER.md) · [Kustom variables](KUSTOM_VARIABLE_REFERENCE.md) · [Test results](V1.5_TEST_REPORT.md)
+
+## Known limitations
+
+English OCR results need review. Voice depends on the installed Android on-device service. Manufacturer imports depend on supported structured HTTPS metadata. OpenRouter live routing is unverified, and portable KWGT preset export remains open. Physical Samsung foldable testing and F-Droid distribution are separate from this GitHub release.
