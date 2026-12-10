@@ -2,7 +2,7 @@
 
 ![From forecast to outfit](guide-workflow.svg)
 
-**Know the weather. Dress accordingly.** This guide describes the released v1.3.0 app. Illustrations are educational concepts, not screenshots.
+**Know the weather. Dress accordingly.** This guide describes the released v1.4.0 app. Illustrations are educational concepts, not screenshots.
 
 | Start here | Learn more |
 |---|---|
@@ -17,3 +17,45 @@
 ## Weather Intelligence in v1.4
 
 Use [Weather Intelligence](WEATHER_INTELLIGENCE.md) for location preferences, comparing forecasts and optional US warnings.
+
+
+## Complete feature walkthrough
+
+| Feature | How to use it |
+|---|---|
+| Saved locations | Add a city or neighborhood, switch tabs, reorder saved places and choose a default in location settings. |
+| Live location | Choose Current location and grant approximate location permission if desired. |
+| Current conditions | Open Today for temperature, feels-like, weather, wind, precipitation, UV and AQI where available. |
+| Hourly forecast | Scroll the hourly forecast horizontally to see upcoming changes. |
+| Seven-day forecast | Expand a date for morning, afternoon, evening and night advice. |
+| Clothing layers | Read base, middle and outer layers, footwear, lower-body clothing, socks and accessories. |
+| Comfort preference | Settings → Feel Cold, Normal or Feel Warm; changes clothing advice, not weather data. |
+| Display detail | Choose Simple, Balanced or Detailed to control information density. |
+| Units | Choose Celsius or Fahrenheit in Settings. |
+| Appearance | Select light, dark, AMOLED or supported Android wallpaper colors. |
+| Weather sources | Settings → Weather Intelligence; choose global or current-location preference. |
+| Independent fallback | Opt in under Weather Intelligence; available where the other provider covers the location. |
+| Forecast comparison | Use Compare forecasts on Today or within an activity plan. |
+| Official US warnings | Enable official NWS warnings for eligible locations; read source instructions. |
+| Activity recommendations | Open Activities, select an activity and subtype, then set start and duration. |
+| Outdoor planner | Review suitable forecast windows, daylight, precipitation, wind and other available conditions. |
+| Equipment advice | Read activity-specific gear and precautions alongside clothing. |
+| Home screen widgets | Add WearCast from the launcher widget picker; configure each widget independently. |
+| Daily notification | Enable daily clothing advice and choose an approximate delivery time. |
+| Share advice | Use the sharing action on Today to send clothing advice through Android's share sheet. |
+| Offline cache | Reopen a previously loaded location; check the last refresh time before relying on it. |
+| App updates | Settings → Check for updates; use the official signed GitHub release. |
+| Privacy and credits | Settings → Privacy and licenses or About WearCast. |
+
+## Practical scenarios
+
+- **Commuting:** save home and work cities, review morning and evening layers, and use a daily planner widget.
+- **Cycling:** choose the ride subtype and duration, compare forecast wind and rain, and review clothing and equipment.
+- **Travel:** save the destination and review upcoming daily advice before packing.
+- **US weather changes:** enable NWS warnings and independent fallback if desired, then check actual source and freshness.
+
+See the [full weather source comparison and tutorials](WEATHER_INTELLIGENCE.md), [all activity scenarios](activities/README.md), and [widget setup](WIDGET_GUIDE.md).
+
+## Not yet released
+
+Personal wardrobe, SmartScan AI, family profiles, dedicated travel packing and KWGT integration are v1.5 development goals, not features of v1.4.0.
