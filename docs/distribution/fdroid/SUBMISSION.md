@@ -2,6 +2,8 @@
 
 ## Request for Packaging
 
+The draft listing media uses the installed FOSS edition. Review [Today](../../screenshots/v1.5/development/raw-screenshots/foss-freeze-tablet-today.png), [Wardrobe](../../screenshots/v1.5/development/raw-screenshots/foss-freeze-tablet-wardrobe.png) and the [1024 × 500 feature graphic](../../media/v1.5/draft/foss-feature.png). Stage accepted phone and tablet originals in the [Fastlane metadata](../../../fastlane/metadata/android/en-US) before submission.
+
 Use the [listing packet](../LISTING.md) for the title, descriptions, icon, graphic, phone and tablet captures, support, license, privacy, permissions and rating guidance. The proposed category in fdroiddata is **Science & Education**. F-Droid’s packaging workflow does not request a separate commercial store content rating.
 
 **Title** · WearCast — weather and activity clothing recommendations
@@ -11,6 +13,8 @@ WearCast is a free Android app by Farshid Roshanravan (`roshanravan`) for decidi
 The proposed F-Droid flavor uses the shared WearCast source and excludes the GitHub APK downloader, installer permission and updater worker. It uses AndroidX and ZXing. Live weather uses the hosted Open-Meteo API and optional NOAA/NWS forecasts in the United States. Please review the proposed `NonFreeNet` disclosure. No external AI client or proprietary OCR SDK ships in this build. Codex contributed application source and documentation under the creator's direction. The source history is public.
 
 We request a reproducible build review for the developer-signed FOSS APK so existing WearCast installations can retain their data when switching channels. We welcome feedback about the toolchain, network disclosures and packaging.
+
+The FOSS edition’s voluntary external Ko-fi link is recorded in the upstream README and GitHub funding metadata for maintainer review. Help & Support creates local drafts and only hands information to another app when the user asks. [Help & Support](../../V1.5_HELP_SUPPORT.md) · [F-Droid donation link policy](https://f-droid.org/docs/Inclusion_Policy/#security--legal-compliance).
 
 The FOSS debug edition displayed **Updates for this edition are managed through F-Droid** on the tablet emulator. [Managed update screen](../../screenshots/v1.5/development/raw-screenshots/foss-tablet-managed-updates.png).
 

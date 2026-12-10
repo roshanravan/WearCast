@@ -1,0 +1,26 @@
+{
+  "filename": "today-freeze-dark.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e"
+  },
+  "apk_sha256": "4cabae9c63db27510cd093bbb28f5df36c89f7d7f643ea8c520dc77b2cebda9e",
+  "edition": "github",
+  "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+  "feature": "Today dashboard in Dark",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Dark",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-10T21:56:21+00:00",
+  "data": "Public-city forecast and synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "b7cf10fba65321af673e90827e02e19dca1119f3cc7b29f292c38134bf1e2482"
+}

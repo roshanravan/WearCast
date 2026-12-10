@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WearCast v1.5 campaign artwork</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    color: #f4f8f5;
+    background: radial-gradient(ellipse at 86% 62%, var(--glow), transparent 62%), #102720;
+    font: 18px/1.35 "Segoe UI", sans-serif;
+  }
+  main {
+    height: 100vh;
+    display: grid;
+    grid-template-columns: 43% 57%;
+    align-items: center;
+    padding: 6vh 5.5vw;
+    gap: 2vw;
+  }
+  header { min-width: 0 }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 650; font-size: clamp(18px, 2vw, 25px) }
+  .brand img { width: clamp(33px, 4vw, 51px); border-radius: 12px }
+  h1 { margin: 4vh 0 1.8vh; font-size: clamp(35px, 5.15vw, 68px); line-height: 1.02; letter-spacing: -.055em; text-wrap: balance }
+  p { margin: 0; font-size: clamp(16px, 1.8vw, 23px); color: #d5e9df; max-width: 32ch }
+  .tag { margin-top: 4vh; color: #bce8cd; font-size: clamp(13px, 1.4vw, 18px); font-weight: 650 }
+  .screens { display: flex; align-items: center; justify-content: center; gap: 16px; min-width: 0 }
+  figure { margin: 0; border: 5px solid #6c887c; border-radius: 23px; overflow: hidden; background: #112820; box-shadow: 0 20px 42px #0007 }
+  figure img { display: block; width: 100%; height: auto; max-height: 79vh; object-fit: contain }
+  figure.wide { border-radius: 18px; width: 100% }
+  figure.phone { width: min(43%, 37vh) }
+  figure.phone:only-child { width: min(48%, 38vh) }
+  figure.phone:nth-child(2) { transform: translateY(13px) }
+</style>
+<main>
+  <header>
+    <div class="brand"><img src="../../../fastlane/metadata/android/en-US/images/icon.png" alt="">WearCast</div>
+    <h1></h1>
+    <p></p>
+    <p class="tag">Know the weather. Dress accordingly.</p>
+  </header>
+  <div class="screens"></div>
+</main>
+<script>
+const today = { file: "today-responsive", alt: "WearCast Today forecast and clothing recommendations" };
+const wardrobe = { file: "wardrobe-responsive", alt: "WearCast local wardrobe profiles and SmartScan entry" };
+const panels = {
+  overview: { title: "Dress for the day ahead.", text: "Weather, practical layers and a private wardrobe in one free Android app.", shots: [today, wardrobe] },
+  foss: { title: "A wardrobe that stays on your device.", text: "Organize what you own, scan labels offline and plan around cached forecasts.", shots: [{ file: "foss-freeze-tablet-wardrobe", alt: "F-Droid edition wardrobe and offline SmartScan", wide: true }] },
+  samsung: { title: "Get dressed for changing weather.", text: "Open your saved cities and see forecasts, layers and activities at a glance.", shots: [{ file: "samsung-freeze-tablet-today", alt: "Galaxy Store edition Today dashboard on a tablet emulator", wide: true }] },
+  weather: { title: "Plan around changing weather.", text: "Compare available forecasts and see what the conditions mean for your layers.", shots: [today] },
+  wardrobe: { title: "Make more of what you own.", text: "Keep track of garments on your device and review optional SmartScan suggestions.", shots: [wardrobe, { file: "samsung-tablet-wardrobe-sources", alt: "Garment sources review", wide: true }] },
+  motorcycle: { title: "Prepare for the ride.", text: "Plan around wind, rain and changing temperatures with riding-specific gear guidance.", shots: [{ file: "samsung-tablet-motorcycling", alt: "Motorcycling planner with riding variants", wide: true }] },
+  packing: { title: "Pack for more than one stop.", text: "Use forecast coverage and ready wardrobe items to make an editable trip checklist.", shots: [{ file: "travel-packing-three", alt: "Trip setup with multiple destinations" }, { file: "travel-packing-checklist", alt: "Generated trip checklist" }] },
+  widgets: { title: "Get ready from your launcher.", text: "Choose a native layout or use the optional Kustom bridge to show selected advice.", shots: [{ file: "kwgt-381-tablet-launcher", alt: "A real KWGT launcher widget displaying WearCast data", wide: true }] },
+  themes: { title: "Choose the look that suits you.", text: "See the same forecast in Light, Dark and AMOLED black.", shots: ["light", "dark", "amoled"].map(theme => ({ file: "today-freeze-" + theme, alt: "WearCast Today in " + theme })) },
+  support: { title: "Help when you need it.", text: "Find guides, reach the developer and review what goes into a feedback draft.", shots: [{ file: "help-v15-home", alt: "WearCast Help and Support menu" }, { file: "help-v15-diagnostics", alt: "Opt-in WearCast diagnostic preview" }] }
+};
+const panel = panels[new URLSearchParams(location.search).get("panel")] || panels.overview;
+document.body.style.setProperty("--glow", panel === panels.motorcycle ? "#425926" : "#296051");
+document.querySelector("h1").textContent = panel.title;
+document.querySelector("header p").textContent = panel.text;
+for (const shot of panel.shots) {
+  const frame = document.createElement("figure");
+  frame.className = shot.wide ? "wide" : "phone";
+  const image = document.createElement("img");
+  image.src = "../../screenshots/v1.5/development/raw-screenshots/" + shot.file + ".png";
+  image.alt = shot.alt;
+  frame.append(image);
+  document.querySelector(".screens").append(frame);
+}
+</script>
+</html>

@@ -14,6 +14,16 @@ The production GitHub workflow only runs on version tags and proceeds to public 
 
 The five downloaded official APKs from v1.0.0 through v1.4.0 were rechecked with Build Tools 35.0.0. All verified with APK Signature Scheme v2 and the fingerprint below. The production-signed v1.5.0 candidate and direct upgrades from all five baselines still await the existing signer.
 
+Run the upgrade check on a disposable emulator or spare test device. Start with the official v1.0.1 and v1.4.0 APKs, then repeat from v1.0.0, v1.3.0 and v1.3.1. For each independent baseline, install that official APK, launch it and record test preferences and saved locations. Seed settings that the baseline supports. Install the candidate in place and keep the installer output.
+
+```text
+adb -s <test-device> install <official-baseline.apk>
+adb -s <test-device> install -r <production-signed-candidate.apk>
+adb -s <test-device> shell dumpsys package com.wearcast.app
+```
+
+Verify version 1.5.0 (10), retained data, successful cold start and the edition's update channel. Capture any `INSTALL_FAILED_*` result before retrying. Repeat for the supported signed editions and check that synthetic wardrobe and packing data survive an in-place same-version channel switch where supported. The [distribution acceptance checklist](ACCEPTANCE.md) tracks the remaining physical and signer checks.
+
 The new store builds are unsigned. Sign only the approved reviewed candidate using the existing WearCast keystore in the owner’s secure environment. The registered package is `com.wearcast.app`. The fingerprint below is public. The GitHub v1.4.0 binary already has this certificate. Keep one monotonic version-code sequence across public channels.
 
 For Galaxy Store and F-Droid, after building the appropriate release APK, set `$sourceApk` and `$outputApk` locally. Keep the outputs in the ignored `dist/samsung/` and `dist/fdroid/` directories or an equivalent private workspace. The F-Droid draft expects the approved asset to be named `WearCast-FOSS-v1.5.0.apk`. Let `apksigner` prompt for passwords. Do not add keystore contents or passwords to shell arguments, repository files or upload packages. Sign once the [candidate meets the readiness checks](ACCEPTANCE.md).

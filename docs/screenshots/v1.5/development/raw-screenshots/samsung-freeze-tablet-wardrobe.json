@@ -1,0 +1,26 @@
+{
+  "filename": "samsung-freeze-tablet-wardrobe.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "34da78281c4b8d042c06cefc91f9dbd38bdb0a70bb4349cc097eadd04c93fa46"
+  },
+  "apk_sha256": "34da78281c4b8d042c06cefc91f9dbd38bdb0a70bb4349cc097eadd04c93fa46",
+  "edition": "samsung",
+  "source_commit": "0e6e14e6674adb730e4f9d6a21715c53a89e5f4e",
+  "feature": "samsung on-device wardrobe and SmartScan",
+  "device_profile": "Android 15 Pixel Tablet emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-10T22:00:44+00:00",
+  "data": "Public-city forecast and synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "58a5d538de4bfbcde827afa0a436b06ba1a3f22e1501c23fdffe8dc2bc7450b4"
+}
