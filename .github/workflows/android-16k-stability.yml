@@ -47,7 +47,19 @@ jobs:
         with:
           packages: "platform-tools emulator platforms;android-35 build-tools;35.0.0"
       - name: Build test APKs
-        run: bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest
+        shell: bash
+        run: |
+          build=(bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest)
+          log="$RUNNER_TEMP/wearcast-test-build.log"
+          if "${build[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          if ! grep -Fq 'Received status code 429' "$log"; then
+            exit 1
+          fi
+          echo '::warning::The package repository rate-limited Gradle. Retrying the same build once.'
+          sleep 10
+          "${build[@]}"
       - name: Enable KVM
         run: |
           test -c /dev/kvm
