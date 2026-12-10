@@ -1,0 +1,102 @@
+package com.wearcast.app
+
+import android.content.pm.ApplicationInfo
+import android.os.Build
+import androidx.test.platform.app.InstrumentationRegistry
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+
+class VisualFixtureProbe {
+    @Test fun generatedDemoForecastHasStableCoverage() {
+        val instant = Instant.parse("2026-12-10T15:00:00Z")
+        val zone = ZoneId.of("America/New_York")
+        val first = visualForecast(instant, zone, false)
+        assertEquals(first.toString(), visualForecast(instant, zone, false).toString())
+        val forecast = first.hourlyForecast(instant.toEpochMilli())
+        assertEquals(zone, forecast.zone)
+        assertEquals(7, forecast.byLocalDay().size)
+        assertTrue(forecast.hours.any { (it.rain ?: 0.0) >= 40 })
+    }
+
+    @Test fun seedEmptyDebugEmulator() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val arguments = InstrumentationRegistry.getArguments()
+        assumeTrue(arguments.getString("visualFixture") == "manual")
+        val context = instrumentation.targetContext
+        check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Use a dedicated Android emulator." }
+        val observed = Instant.parse(requireNotNull(arguments.getString("fixtureObservedAt")))
+        val store = PlaceStore(context)
+        val wardrobe = WardrobeStore(context)
+        wardrobe.use {
+            val default = WardrobeStore.DEFAULT_PROFILE
+            check(store.places().isEmpty() && it.profiles().size == 1 && it.items(default).isEmpty()) {
+                "The visual fixture requires an empty debug installation."
+            }
+            val newYork = Place("New York", 40.71, -74.01)
+            val oslo = Place("Oslo", 59.91, 10.75)
+            store.savePlaces(listOf(newYork, oslo))
+            store.write(newYork, CachedWeather(visualForecast(observed, ZoneId.of("America/New_York"), false)
+                .toString(), 39, observed.toEpochMilli()))
+            store.write(oslo, CachedWeather(visualForecast(observed, ZoneId.of("Europe/Oslo"), true)
+                .toString(), 21, observed.toEpochMilli()))
+            check(store.prefs.edit().putString("defaultPlace", newYork.id).putString("activePlace", newYork.id)
+                .putString("mode", "city").commit())
+
+            val catalog = MasterCatalog.get(context)
+            val garments = listOf("fleece-midlayer", "waterproof-shell", "warm-socks", "moto-protective-riding-gloves")
+                .mapIndexed { index, id ->
+                    val item = catalog.item(id)
+                    WardrobeItem(profileId = default, catalogId = id, name = item.name, category = item.category,
+                        availability = if (index == 2) GarmentAvailability.LAUNDRY else GarmentAvailability.READY, favorite = index == 0)
+                }
+            garments.forEach(it::save)
+            it.saveOutfit(default, "Cool morning layers", garments.take(2).map(WardrobeItem::id).toSet())
+            val traveler = it.addProfile("Jamie")
+            val socks = catalog.item("lightweight-socks")
+            it.save(WardrobeItem(profileId = traveler.id, catalogId = socks.id, name = socks.name, category = socks.category, quantity = 3))
+        }
+    }
+}
+
+private fun visualForecast(observed: Instant, zone: ZoneId, snowy: Boolean): JSONObject {
+    val today = observed.atZone(zone).toLocalDate()
+    val start = today.atStartOfDay(zone).toInstant()
+    val end = today.plusDays(7).atStartOfDay(zone).toInstant()
+    val times = generateSequence(start) { it.plus(1, ChronoUnit.HOURS).takeIf { next -> next < end } }.toList()
+    val localHours = times.map { it.atZone(zone).hour }
+    val warmest = if (snowy) 1 else 18
+    val coolest = if (snowy) -6 else 6
+    val temperature = localHours.map { if (it in 11..17) warmest else coolest }
+    val apparent = temperature.map { it - if (snowy) 4 else 2 }
+    val rain = localHours.map { if (it in 14..17) 80 else 10 }
+    val wind = localHours.map { if (it in 14..17) 31 else 12 }
+    val weather = localHours.map { if (it in 14..17) (if (snowy) 73 else 61) else 3 }
+    val daylight = localHours.map { if (it in 7..18) 1 else 0 }
+    val hour = times.indexOfLast { it <= observed }.coerceAtLeast(0)
+    val days = (0L..6L).map(today::plusDays)
+    return JSONObject().put("timezone", zone.id).put("elevation", if (snowy) 27 else 10)
+        .put("wc_source", WeatherRegistry.best.id).put("wc_issued", observed.toString())
+        .put("wc_aqi_updated", observed.toEpochMilli())
+        .put("current", JSONObject().put("temperature_2m", temperature[hour])
+            .put("apparent_temperature", apparent[hour]).put("weather_code", weather[hour])
+            .put("wind_speed_10m", wind[hour]).put("is_day", daylight[hour]))
+        .put("hourly", JSONObject().put("time", JSONArray(times.map { it.atZone(zone).toLocalDateTime().toString() }))
+            .put("epoch_time", JSONArray(times.map(Instant::getEpochSecond)))
+            .put("temperature_2m", JSONArray(temperature)).put("apparent_temperature", JSONArray(apparent))
+            .put("precipitation_probability", JSONArray(rain)).put("wind_speed_10m", JSONArray(wind))
+            .put("wind_gusts_10m", JSONArray(wind.map { it + 12 })).put("weather_code", JSONArray(weather))
+            .put("wind_direction_10m", JSONArray(times.map { 270 })).put("is_day", JSONArray(daylight))
+            .put("relative_humidity_2m", JSONArray(times.map { 73 })).put("uv_index", JSONArray(daylight.map { it * 4 })))
+        .put("daily", JSONObject().put("time", JSONArray(days.map { it.toString() }))
+            .put("temperature_2m_max", JSONArray(days.map { warmest })).put("temperature_2m_min", JSONArray(days.map { coolest }))
+            .put("sunrise", JSONArray(days.map { it.atTime(7, 0).atZone(zone).toEpochSecond() }))
+            .put("sunset", JSONArray(days.map { it.atTime(18, 0).atZone(zone).toEpochSecond() })))
+}

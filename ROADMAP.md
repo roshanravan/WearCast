@@ -29,3 +29,5 @@ Included in v1.4.0: Open-Meteo model selection, independent NOAA/NWS forecasts, 
 The development build isolates manual temperature sensitivity for local wardrobe profiles. The default profile keeps existing preference values for app advice, widgets and reminders. See the [feature implementation matrix](docs/V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) for open work and practical acceptance.
 
 Samsung Galaxy Store is the first distribution priority and F-Droid is second. GitHub Releases and Obtainium remain supported. Google Play and IzzyOnDroid submissions are deferred. [Distribution readiness and submission packages](DISTRIBUTION_READINESS.md)
+
+After v1.5 feature acceptance, capture the verified app across devices and themes, document all settings and widgets, produce illustrated walkthroughs and build the platform-specific media kit. [Visual production scope and regeneration workflow](docs/V1.5_VISUAL_PRODUCTION.md)

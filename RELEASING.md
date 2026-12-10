@@ -25,6 +25,7 @@ A debug-signed installation may require uninstalling once before switching to th
 - [ ] Prepare the README stable release block, APK/checksum links, badges, compatibility, change summary and prior-release comparison.
 - [ ] Update affected guides, settings, feature matrix, examples, FAQ, widget reference, roadmap, changelog, technical docs, and privacy and license notices.
 - [ ] Capture and label app screenshots. Promote verified preview material, preserve previous versions in the archive and update the release history. Preserve the original creator story.
+- [ ] Review feature, settings, theme, widget and device screenshot coverage on the accepted build. Verify original captures against their provenance, review derived graphics at their target sizes, and update the visual manifest and regeneration instructions. [Visual production workflow](docs/V1.5_VISUAL_PRODUCTION.md)
 - [ ] Run `python tools/check_docs.py`. Review the rendered GitHub homepage, guide links, screenshots and documentation.
 - [ ] After approval, publish using the existing production-signing workflow. Verify workflow success and download the public APK to verify its metadata, signature and published checksum.
 - [ ] Verify the public release date and history row after publication. Record unresolved limitations alongside release evidence.
