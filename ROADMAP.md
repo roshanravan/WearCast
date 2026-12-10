@@ -1,6 +1,6 @@
 # WearCast development roadmap
 
-Approved development scope, December 2026. This document describes planned features, not released functionality. Current official release: v1.0.1.
+Approved development scope, December 2026. Current official release is v1.0.1. The worktree contains the v1.3.0 implementation described in the [development checkpoint](DEVELOPMENT_CHECKPOINT.md). The phases below record the approved scope. The [acceptance checklist](docs/RELEASE_ACCEPTANCE.md) tracks release verification.
 
 ## Phase 1 — Multi-location and personalization (v1.1.0)
 - Complete saved city tabs, stable default location, reorder/remove, independent forecast caches and migration of existing preferences.

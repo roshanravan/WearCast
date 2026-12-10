@@ -1,30 +1,132 @@
 package com.wearcast.app
-import android.appwidget.AppWidgetProvider
-import android.appwidget.AppWidgetManager
+
 import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.util.TypedValue
 import android.widget.RemoteViews
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import org.json.JSONObject
-class WearWidget:AppWidgetProvider(){
- override fun onUpdate(context:Context,manager:AppWidgetManager,ids:IntArray){updateAll(context)}
- companion object {
- fun updateAll(context:Context){
- val p=context.getSharedPreferences("MainActivity",Context.MODE_PRIVATE)
- val text=runCatching{
- val root=JSONObject(p.getString("data","")!!)
- val c=root.getJSONObject("current")
- fun temp(t:Double)=if(p.getBoolean("fahrenheit",true))"%.0f°F".format(t*1.8+32) else "%.0f°C".format(t)
- p.getString("city","WearCast")+"\n"+temp(c.getDouble("temperature_2m"))+" · Feels "+temp(c.getDouble("apparent_temperature"))+"\n"+DailyAdvice.layers(c.getDouble("apparent_temperature")+p.getInt("sensitivity",0)*3)+"\nCached forecast · tap to refresh"
- }.getOrDefault("WearCast — open app to load forecast")
- val m=AppWidgetManager.getInstance(context)
- val v=RemoteViews(context.packageName,R.layout.wear_widget)
- v.setTextViewText(R.id.widget_text,text)
- v.setInt(R.id.widget_text,"setBackgroundColor",p.getInt("widgetBg",0xFF173B57.toInt()))
- v.setTextColor(R.id.widget_text,p.getInt("widgetFg",0xFFFFFFFF.toInt()))
- v.setTextViewTextSize(R.id.widget_text,android.util.TypedValue.COMPLEX_UNIT_SP,p.getFloat("widgetSize",14f))
- v.setOnClickPendingIntent(R.id.widget_text,PendingIntent.getActivity(context,0,Intent(context,MainActivity::class.java),PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
- m.updateAppWidget(android.content.ComponentName(context,WearWidget::class.java),v)
- }
- }
+
+class WearWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        ids.forEach { update(context, manager, it) }
+        WidgetRefresh.schedule(context)
+    }
+
+    override fun onDisabled(context: Context) { WidgetRefresh.cancel(context) }
+
+    override fun onDeleted(context: Context, ids: IntArray) {
+        val prefs = PlaceStore(context).prefs
+        val editor = prefs.edit()
+        for (id in ids) prefs.all.keys.filter { it.startsWith("widget:$id:") }.forEach(editor::remove)
+        editor.apply()
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == REFRESH) {
+            val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
+            val manager = AppWidgetManager.getInstance(context)
+            if (id in manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java))) WidgetRefresh.enqueue(context, id)
+        } else super.onReceive(context, intent)
+    }
+
+    companion object {
+        private const val REFRESH = "com.wearcast.app.REFRESH_WIDGET"
+        private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+        fun place(store: PlaceStore, config: WidgetConfig): Place? = when (config.location) {
+            WidgetConfig.LIVE -> store.live()
+            WidgetConfig.FOLLOW_APP -> if (isLive(store, config)) store.live() else store.active()
+            WidgetConfig.DEFAULT -> store.default()
+            else -> store.places().firstOrNull { it.id == config.location }
+        }
+
+        fun isLive(store: PlaceStore, config: WidgetConfig) =
+            config.location == WidgetConfig.LIVE ||
+                config.location == WidgetConfig.FOLLOW_APP && store.prefs.getString("mode", "city") == "live"
+
+        fun updateAll(context: Context) {
+            val manager = AppWidgetManager.getInstance(context)
+            manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java)).forEach { update(context, manager, it) }
+        }
+
+        fun update(context: Context, manager: AppWidgetManager, id: Int) {
+            val store = PlaceStore(context)
+            val config = WidgetConfig.read(store.prefs, id)
+            val place = place(store, config)
+            val cache = place?.let { store.cache(if (isLive(store, config)) "live:"+it.id else it.id) }
+            val layout = when (config.layout) {
+                WidgetLayout.LEGACY -> R.layout.wear_widget
+                WidgetLayout.MINIMAL -> R.layout.wear_widget_minimal
+                WidgetLayout.LAYERS -> R.layout.wear_widget_layers
+                WidgetLayout.PLANNER -> R.layout.wear_widget_planner
+                WidgetLayout.DASHBOARD -> R.layout.wear_widget_dashboard
+                WidgetLayout.AMOLED -> R.layout.wear_widget_amoled
+                WidgetLayout.TRANSPARENT -> R.layout.wear_widget_transparent
+                WidgetLayout.CYCLING -> R.layout.wear_widget_cycling
+                WidgetLayout.HIKING -> R.layout.wear_widget_hiking
+            }
+            val views = RemoteViews(context.packageName, layout)
+            views.setInt(R.id.widget_root, "setBackgroundColor", config.bg)
+            listOf(R.id.widget_text, R.id.widget_refresh, R.id.widget_settings).forEach { views.setTextColor(it, config.fg) }
+            views.setTextViewTextSize(R.id.widget_text, TypedValue.COMPLEX_UNIT_SP, config.font)
+            views.setTextViewText(R.id.widget_text, render(context, store, config, place, cache))
+            fun Intent.forWidget() = putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+            views.setOnClickPendingIntent(R.id.widget_text, PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java).forWidget(), FLAGS))
+            views.setOnClickPendingIntent(R.id.widget_settings, PendingIntent.getActivity(context, id, Intent(context, WidgetConfiguration::class.java).forWidget(), FLAGS))
+            views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(context, id, Intent(context, WearWidget::class.java).setAction(REFRESH).forWidget(), FLAGS))
+            manager.updateAppWidget(id, views)
+        }
+
+        private fun render(context: Context, store: PlaceStore, config: WidgetConfig, place: Place?, cache: CachedWeather?): String {
+            if (place == null) return "WearCast · Choose a location"
+            val root = runCatching { JSONObject(cache?.json.orEmpty()) }.getOrNull()
+                ?: return "${place.name}\nForecast unavailable"
+            val now = Instant.now()
+            val forecast = root.hourlyForecast(cache?.updated ?: 0)
+            val current = root.optJSONObject("current")
+            val temp = temperature(current?.number("temperature_2m"), config.fahrenheit)
+            val feels = temperature(current?.number("apparent_temperature"), config.fahrenheit)
+            val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+            val freshness = if (forecast.isStale(now)) "Stale" else "Updated"
+            val stamp = if (time == null) "Age unknown" else "$freshness $time"
+            val name = place.name.substringBefore(",")
+            if (config.layout == WidgetLayout.TRANSPARENT) return "$name · $temp · $stamp"
+            if (config.layout == WidgetLayout.MINIMAL) return "$name\n$temp\n$stamp"
+            val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
+            val hours = forecast.window(now, request.duration)
+            val outfit = RecommendationEngine(MasterCatalog.get(context)).recommend(request, hours)
+            val layers = outfit.lines().take(when (config.detail) {
+                DisplayMode.SIMPLE -> 2
+                DisplayMode.BALANCED -> 3
+                DisplayMode.DETAILED -> 6
+            })
+            val lines = when (config.layout) {
+                WidgetLayout.PLANNER -> {
+                    val date = now.atZone(forecast.zone).toLocalDate()
+                    val today = forecast.byLocalDay()[date].orEmpty()
+                    listOf(6..10 to "Morning", 11..15 to "Afternoon", 16..20 to "Evening", 0..5 to "Night").map { (range, label) ->
+                        val value = today.filter { it.start.atZone(forecast.zone).hour.let { hour -> hour in range || label == "Night" && hour >= 21 } }.mapNotNull { it.apparent }.minOrNull()
+                        "$label · ${temperature(value, config.fahrenheit)}"
+                    }
+                }
+                WidgetLayout.DASHBOARD -> listOf("Wind · ${current?.number("wind_speed_10m")?.toInt()?.let { "$it km/h" } ?: "Unavailable"}",
+                    "US AQI · ${cache?.aqi?.takeIf { it >= 0 } ?: "Unavailable"}") + layers
+                WidgetLayout.CYCLING, WidgetLayout.HIKING -> {
+                    val window = ActivityPlanner.assess(forecast, request, now, now)
+                    val equipment = outfit.lines().firstOrNull { it.startsWith("Equipment") }
+                    listOfNotNull(equipment, window?.concerns?.firstOrNull() ?: window?.reasons?.firstOrNull()) + layers.take(1)
+                }
+                else -> layers
+            }
+            val activity = if (config.activity == ActivityProfile.EVERYDAY) "" else " · ${config.activity.label}"
+            return (listOf("$name$activity · $temp", "Feels $feels · $stamp") + lines).joinToString("\n")
+        }
+    }
 }

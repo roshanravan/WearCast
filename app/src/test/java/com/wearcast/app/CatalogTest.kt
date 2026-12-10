@@ -1,0 +1,49 @@
+package com.wearcast.app
+
+import java.io.File
+import java.time.Duration
+import java.time.Instant
+import org.junit.Assert.*
+import org.junit.Test
+
+class CatalogTest {
+    private val catalog by lazy {
+        val file = listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json")).first { it.isFile }
+        MasterCatalog.read(file.readText())
+    }
+    private val engine by lazy { RecommendationEngine(catalog) }
+
+    private fun hour(temp: Double, rain: Double? = 0.0, uv: Double? = 0.0) =
+        ForecastHour(Instant.EPOCH, temp, temp, rain, 10.0, uv = uv)
+
+    @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
+        assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
+        ActivityProfile.entries.forEach { profile ->
+            profile.variants.forEach { variant ->
+                val request = ActivityRequest(profile, variant)
+                val essentials = catalog.items.filter { it.role == EquipmentRole.ESSENTIAL && it.matches(request) }
+                for (hours in listOf(emptyList(), listOf(hour(-32.0)), listOf(hour(13.0, 90.0)), listOf(hour(39.0, 0.0, 8.0)))) {
+                    val items = engine.recommend(request, hours).items
+                    assertTrue("$profile / $variant", items.containsAll(essentials))
+                    assertTrue(items.any { it.category == ClothingCategory.FOOTWEAR })
+                    assertTrue(items.any { it.category == ClothingCategory.LOWER })
+                    assertEquals(items.size, items.distinctBy { it.id }.size)
+                }
+            }
+        }
+    }
+
+    @Test fun protectionRespondsToRainSunAndDuration() {
+        val outing = ActivityRequest(ActivityProfile.HIKING, "Mountain", duration = Duration.ofHours(3))
+        val outfit = engine.recommend(outing, listOf(hour(12.0, 80.0, 5.0))).items.map { it.id }
+        assertTrue(outfit.containsAll(listOf("hiking-boots", "waterproof-shell", "waterproof-overtrousers", "sunscreen", "navigation")))
+    }
+
+    @Test fun sharedEngineDistinguishesSensitivityAndExertion() {
+        val easy = ActivityRequest(ActivityProfile.WALKING, sensitivity = -1)
+        val weather = listOf(hour(14.0))
+        assertTrue(engine.recommend(easy, weather).items.any { it.id == "fleece-midlayer" })
+        assertFalse(engine.recommend(easy.copy(exertion = Exertion.INTENSE), weather).items.any { it.id == "fleece-midlayer" })
+        assertFalse(engine.recommend(easy.copy(sensitivity = 1), weather).items.any { it.id == "fleece-midlayer" })
+    }
+}

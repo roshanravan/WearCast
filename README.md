@@ -92,6 +92,10 @@ Creator of WearCast
 - Optional daily notification (delivery time is approximate; live mode uses last known coordinates)
 - Share advice and check GitHub for updates
 
+## Development snapshot
+
+The 1.3.0 worktree includes coordinate-keyed city caches with migration, an offline clothing and gear catalog, activity-specific recommendations, a forecast window planner and independently configurable home screen widgets. See the [development checkpoint](DEVELOPMENT_CHECKPOINT.md), [catalog coverage](docs/CATALOG.md) and [release acceptance checks](docs/RELEASE_ACCEPTANCE.md) for implementation and verification status.
+
 ## Screenshots
 
 Actual WearCast v1.0.0 screenshots on Android.
@@ -113,7 +117,7 @@ Android 10 (API 29) or newer. Download the signed APK from [the latest official 
 Use JDK 17, Gradle 8.9, Android SDK 35 and build tools 35.0.0.
 
 ```sh
-gradle :app:assembleDebug :app:lintDebug
+gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
 ```
 
 GitHub Actions builds debug artifacts. Official tagged releases require a persistent signing key; see [release instructions](RELEASING.md).

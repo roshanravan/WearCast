@@ -1,0 +1,100 @@
+package com.wearcast.app
+
+import android.content.Context
+import android.content.SharedPreferences
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.roundToInt
+
+data class Place(val name: String, val lat: Double, val lon: Double) {
+    val id = "${(lat * 10000).roundToInt()}:${(lon * 10000).roundToInt()}"
+}
+
+data class CachedWeather(val json: String, val aqi: Int, val updated: Long)
+
+class PlaceStore internal constructor(val prefs: SharedPreferences) {
+    constructor(context: Context) : this(context.getSharedPreferences("MainActivity", Context.MODE_PRIVATE))
+
+    init {
+        synchronized(PlaceStore::class.java) { migrate() }
+    }
+
+    fun places(): List<Place> {
+        val array = runCatching { JSONArray(prefs.getString("places", "[]")) }.getOrElse { JSONArray() }
+        return (0 until array.length()).mapNotNull { index ->
+            val row = array.optJSONObject(index) ?: return@mapNotNull null
+            place(row.optString("name"), row.number("lat"), row.number("lon"))
+        }.distinctBy(Place::id)
+    }
+
+    fun savePlaces(places: List<Place>) {
+        val array = JSONArray(places.map { JSONObject().put("name", it.name).put("lat", it.lat).put("lon", it.lon) })
+        prefs.edit().putString("places", array.toString()).apply()
+    }
+
+    private fun place(name: String?, lat: Double?, lon: Double?): Place? {
+        if (name.isNullOrBlank() || lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return Place(name, lat, lon)
+    }
+
+    private fun storedPlace(name: String?, lat: String, lon: String) =
+        place(name, prefs.getString(lat, null)?.toDoubleOrNull(), prefs.getString(lon, null)?.toDoubleOrNull())
+
+    fun live(): Place? = storedPlace("Current location", "liveLat", "liveLon")
+    fun default(): Place? = places().firstOrNull { it.id == prefs.getString("defaultPlace", null) } ?: places().firstOrNull()
+    fun active(): Place? = places().firstOrNull { it.id == prefs.getString("activePlace", null) } ?: default()
+    fun cache(key: String): CachedWeather {
+        val prefix = "weather:$key"
+        return CachedWeather(prefs.getString(prefix, "") ?: "", prefs.getInt("$prefix:aqi", -1), prefs.getLong("$prefix:updated", 0))
+    }
+
+    fun write(place: Place, cached: CachedWeather, live: Boolean = false) = synchronized(PlaceStore::class.java) {
+        val key = "weather:${if (live) "live:${place.id}" else place.id}"
+        if (prefs.getLong("$key:updated", 0) > cached.updated) return@synchronized
+        prefs.edit().apply {
+            putString(key, cached.json)
+            putInt("$key:aqi", cached.aqi)
+            putLong("$key:updated", cached.updated)
+            if (live) {
+                val old = this@PlaceStore.live()?.id
+                if (old != null && old != place.id) {
+                    remove("weather:live:$old")
+                    remove("weather:live:$old:aqi")
+                    remove("weather:live:$old:updated")
+                }
+                putString("liveLat", place.lat.toString())
+                putString("liveLon", place.lon.toString())
+            }
+        }.apply()
+    }
+
+    fun remove(place: Place) {
+        val key = "weather:${place.id}"
+        prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").apply()
+    }
+
+    private fun migrate() {
+        if (prefs.getInt("placeSchema", 0) >= 1) return
+        val old = places()
+        val selected = storedPlace(prefs.getString("savedCity", null) ?: prefs.getString("city", null), "lat", "lon")
+        val all = (old + listOfNotNull(selected)).distinctBy(Place::id)
+        savePlaces(all)
+        val defaultName = prefs.getString("defaultCity", null)
+        val default = all.firstOrNull { it.name == defaultName } ?: selected ?: all.firstOrNull()
+        val globalName = prefs.getString("city", null)
+        val global = CachedWeather(prefs.getString("data", "") ?: "", prefs.getInt("aqi", -1), prefs.getLong("updated", 0))
+        all.forEach { place ->
+            val key = "forecast:${place.name}"
+            val json = prefs.getString(key, null)
+            val canUseGlobal = selected?.id == place.id && globalName == place.name
+            if (json != null && all.count { it.name == place.name } == 1) {
+                write(place, CachedWeather(json, prefs.getInt("$key:aqi", -1), prefs.getLong("$key:updated", 0)))
+            } else if (canUseGlobal && global.json.isNotBlank()) write(place, global)
+        }
+        val live = live()
+        if (live != null && globalName in setOf("Current location", "Last known location") && global.json.isNotBlank())
+            write(live, global, live = true)
+        prefs.edit().putString("defaultPlace", default?.id).putString("activePlace", selected?.id ?: default?.id)
+            .putInt("placeSchema", 1).apply()
+    }
+}

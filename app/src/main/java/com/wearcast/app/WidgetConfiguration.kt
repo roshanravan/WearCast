@@ -1,0 +1,157 @@
+package com.wearcast.app
+
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.content.SharedPreferences
+import android.graphics.Color as AndroidColor
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+
+enum class WidgetLayout(val label: String, val size: String) {
+    LEGACY("Original", "4×2"), MINIMAL("Minimal", "2×2"), LAYERS("Clothing Layers", "4×2"),
+    PLANNER("Daily Planner", "4×3"), DASHBOARD("Detailed Dashboard", "4×4"), AMOLED("AMOLED", "4×2"),
+    TRANSPARENT("Transparent Compact", "4×1"), CYCLING("Cycling", "4×2"), HIKING("Hiking", "4×2")
+}
+
+data class WidgetConfig(
+    val location: String,
+    val activity: ActivityProfile,
+    val layout: WidgetLayout,
+    val fahrenheit: Boolean,
+    val detail: DisplayMode,
+    val bg: Int,
+    val fg: Int,
+    val font: Float
+) {
+    fun save(prefs: SharedPreferences, id: Int) {
+        val key = "widget:$id:"
+        prefs.edit().putString(key+"location", location).putString(key+"activity", activity.name)
+            .putString(key+"layout", layout.name).putBoolean(key+"f", fahrenheit).putString(key+"detail", detail.name)
+            .putInt(key+"bg", bg).putInt(key+"fg", fg).putFloat(key+"font", font).apply()
+    }
+
+    companion object {
+        const val LIVE = "live"
+        const val DEFAULT = "default"
+        const val FOLLOW_APP = "follow-app"
+        fun read(prefs: SharedPreferences, id: Int): WidgetConfig {
+            val key = "widget:$id:"
+            return WidgetConfig(
+                prefs.getString(key+"location", FOLLOW_APP) ?: FOLLOW_APP,
+                ActivityProfile.entries.firstOrNull { it.name == prefs.getString(key+"activity", null) } ?: ActivityProfile.EVERYDAY,
+                WidgetLayout.entries.firstOrNull { it.name == prefs.getString(key+"layout", null) } ?: WidgetLayout.LEGACY,
+                prefs.getBoolean(key+"f", prefs.getBoolean("fahrenheit", true)),
+                DisplayMode.entries.firstOrNull { it.name == prefs.getString(key+"detail", null) } ?: DisplayMode.BALANCED,
+                prefs.getInt(key+"bg", prefs.getInt("widgetBg", 0xFF173B57.toInt())),
+                prefs.getInt(key+"fg", prefs.getInt("widgetFg", -1)),
+                prefs.getFloat(key+"font", prefs.getFloat("widgetSize", 14f)).coerceIn(10f, 24f)
+            )
+        }
+    }
+}
+
+class WidgetConfiguration : ComponentActivity() {
+    @OptIn(ExperimentalLayoutApi::class)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
+        setResult(Activity.RESULT_CANCELED, result)
+        val manager = AppWidgetManager.getInstance(this)
+        if (id == AppWidgetManager.INVALID_APPWIDGET_ID || manager.getAppWidgetInfo(id)?.provider?.packageName != packageName) {
+            finish()
+            return
+        }
+        val store = PlaceStore(this)
+        val initial = WidgetConfig.read(store.prefs, id)
+        val places = store.places()
+        setContent {
+            var config by remember { mutableStateOf(initial) }
+            fun hex(value: Int) = String.format(Locale.ROOT, "%08X", value)
+            var bg by remember { mutableStateOf(hex(initial.bg)) }
+            var fg by remember { mutableStateOf(hex(initial.fg)) }
+            fun color(value: String) = runCatching { AndroidColor.parseColor("#"+value.removePrefix("#")) }.getOrNull()
+            val background = color(bg)
+            val foreground = color(fg)
+            MaterialTheme {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("WearCast widget", style = MaterialTheme.typography.headlineMedium)
+                        Text("Location")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            (listOf(WidgetConfig.FOLLOW_APP to "Follow app selection", WidgetConfig.DEFAULT to "Default city", WidgetConfig.LIVE to "Last known live location") +
+                                places.map { it.id to it.name }).forEach { (value, label) ->
+                                FilterChip(config.location == value, { config = config.copy(location = value) }, { Text(label) })
+                            }
+                        }
+                        Text("Layout")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            WidgetLayout.entries.forEach { layout ->
+                                FilterChip(config.layout == layout, {
+                                    config = config.copy(layout = layout, activity = when (layout) {
+                                        WidgetLayout.CYCLING -> ActivityProfile.CYCLING
+                                        WidgetLayout.HIKING -> ActivityProfile.HIKING
+                                        else -> config.activity
+                                    })
+                                    if (layout == WidgetLayout.AMOLED) { bg = "FF000000"; fg = "FFFFFFFF" }
+                                    if (layout == WidgetLayout.TRANSPARENT) bg = "00000000"
+                                    if (layout == WidgetLayout.LEGACY) bg = "FF173B57"
+                                }, { Text("${layout.label} ${layout.size}") })
+                            }
+                        }
+                        Text("Activity")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            ActivityProfile.entries.forEach { activity ->
+                                FilterChip(config.activity == activity, { config = config.copy(activity = activity) }, { Text(activity.label) })
+                            }
+                        }
+                        Text("Units and detail")
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(true, false).forEach { f ->
+                                FilterChip(config.fahrenheit == f, { config = config.copy(fahrenheit = f) }, { Text(if (f) "°F" else "°C") })
+                            }
+                            DisplayMode.entries.forEach { detail ->
+                                FilterChip(config.detail == detail, { config = config.copy(detail = detail) }, { Text(detail.label) })
+                            }
+                        }
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("Blue" to "FF173B57", "Black" to "FF000000", "White" to "FFFFFFFF", "Clear" to "00000000")
+                                .forEach { (label, value) -> FilterChip(bg == value, { bg = value }, { Text(label) }) }
+                        }
+                        OutlinedTextField(bg, { bg = it }, label = { Text("Background RGB or ARGB") }, isError = background == null)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterChip(fg == "FFFFFFFF", { fg = "FFFFFFFF" }, { Text("White text") })
+                            FilterChip(fg == "FF000000", { fg = "FF000000" }, { Text("Black text") })
+                        }
+                        OutlinedTextField(fg, { fg = it }, label = { Text("Text RGB or ARGB") }, isError = foreground == null)
+                        Text("Font size · ${config.font.toInt()} sp")
+                        Slider(config.font, { config = config.copy(font = it) }, valueRange = 10f..24f)
+                        Surface(color = Color(background ?: initial.bg), modifier = Modifier.fillMaxWidth()) {
+                            Text("WearCast · ${config.layout.label}", color = Color(foreground ?: initial.fg), modifier = Modifier.padding(12.dp))
+                        }
+                        Button(enabled = background != null && foreground != null, onClick = {
+                            config.copy(bg = background!!, fg = foreground!!).save(store.prefs, id)
+                            WearWidget.update(this@WidgetConfiguration, manager, id)
+                            WidgetRefresh.schedule(this@WidgetConfiguration)
+                            WidgetRefresh.enqueue(this@WidgetConfiguration, id)
+                            setResult(Activity.RESULT_OK, result)
+                            finish()
+                        }) { Text("Save widget") }
+                    }
+                }
+            }
+        }
+    }
+}

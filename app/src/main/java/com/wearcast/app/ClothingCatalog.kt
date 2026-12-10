@@ -1,0 +1,198 @@
+package com.wearcast.app
+
+import android.content.Context
+import org.json.JSONObject
+
+enum class ClothingCategory { BASE, MIDDLE, OUTER, LOWER, FOOTWEAR, SOCKS, ACCESSORY, EQUIPMENT }
+enum class EquipmentRole { ESSENTIAL, CONDITIONAL, COMFORT }
+
+data class CatalogItem(
+    val id: String,
+    val name: String,
+    val category: ClothingCategory,
+    val subcategory: String,
+    val role: EquipmentRole,
+    val uses: Set<String>,
+    val properties: Map<String, String?>
+) {
+    fun matches(request: ActivityRequest) =
+        request.profile.name in uses || "${request.profile.name}/${request.variant}" in uses
+}
+
+interface ClothingCatalog {
+    val items: List<CatalogItem>
+    fun item(id: String): CatalogItem
+}
+
+private class OfflineCatalog(override val items: List<CatalogItem>) : ClothingCatalog {
+    private val byId = items.associateBy(CatalogItem::id)
+    init {
+        require(byId.size == items.size)
+        val validUses = ActivityProfile.entries.flatMap { p -> listOf(p.name) + p.variants.map { "${p.name}/$it" } }.toSet()
+        require(items.all { it.id.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")) && it.name.isNotBlank() && it.subcategory.isNotBlank() && it.uses.all(validUses::contains) })
+        require(ActivityProfile.entries.all { p -> p.variants.all { variant ->
+            val matches = items.filter { it.matches(ActivityRequest(p, variant)) }
+            listOf(ClothingCategory.BASE, ClothingCategory.LOWER, ClothingCategory.FOOTWEAR).all { category ->
+                matches.any { it.category == category }
+            }
+        } })
+    }
+    override fun item(id: String) = byId.getValue(id)
+}
+
+object MasterCatalog {
+    @Volatile private var loaded: ClothingCatalog? = null
+
+    fun get(context: Context): ClothingCatalog = loaded ?: synchronized(this) {
+        loaded ?: read(context.assets.open("catalog.json").bufferedReader().use { it.readText() }).also { loaded = it }
+    }
+
+    internal fun read(json: String): ClothingCatalog {
+        val root = JSONObject(json)
+        require(root.getInt("schema") == 1)
+        val items = root.getJSONArray("items")
+        return OfflineCatalog((0 until items.length()).map { index ->
+            val row = items.getJSONObject(index)
+            val uses = row.getJSONArray("uses")
+            CatalogItem(row.getString("id"), row.getString("name"),
+                ClothingCategory.valueOf(row.getString("category")), row.getString("subcategory"),
+                EquipmentRole.valueOf(row.getString("role")),
+                (0 until uses.length()).map(uses::getString).toSet(),
+                listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure", "weather")
+                    .associateWith { if (row.isNull(it)) null else row.getString(it) })
+        })
+    }
+}
+
+data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
+    fun lines(): List<String> = items.groupBy { it.category }.entries.sortedBy { it.key.ordinal }.map { (category, matches) ->
+        val label = when (category) {
+            ClothingCategory.BASE -> "Base"
+            ClothingCategory.MIDDLE -> "Middle"
+            ClothingCategory.OUTER -> "Outer"
+            ClothingCategory.LOWER -> "Lower body"
+            ClothingCategory.FOOTWEAR -> "Footwear"
+            ClothingCategory.SOCKS -> "Socks"
+            ClothingCategory.ACCESSORY -> "Accessories"
+            ClothingCategory.EQUIPMENT -> "Equipment"
+        }
+        "$label · " + matches.joinToString(", ") { it.name + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" }
+    }
+
+    fun summary() = (lines() + advice).joinToString("\n")
+}
+
+class RecommendationEngine(private val catalog: ClothingCatalog) {
+    fun recommend(request: ActivityRequest, hours: List<ForecastHour>): Outfit {
+        val temperatures = hours.mapNotNull { it.apparent ?: it.temperature }
+        val cold = temperatures.minOrNull()
+        val warm = temperatures.maxOrNull()
+        // This is a clothing preference threshold, independent of the provider's apparent temperature model.
+        val comfort = cold?.plus(request.sensitivity.coerceIn(-1, 1) * 3)
+        val extended = request.duration.toMinutes() >= 120
+        val moving = request.exertion != Exertion.LIGHT
+        val resting = request.variant in setOf("Stationary", "Spectating", "Overnight", "Cart", "Ice", "Shore")
+        val exposed = request.variant in setOf("Mountain", "Winter", "Boat", "Road", "Ice")
+        val coldWeather = comfort != null && comfort < 5
+        val freezing = comfort != null && comfort < 0
+        val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.code in setOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99) }
+        val wind = hours.any { (it.gusts ?: it.wind ?: 0.0) >= 25 }
+        val snow = hours.any { (it.snowDepth ?: 0.0) > 0.02 || it.code in setOf(71, 73, 75, 77, 85, 86) }
+        val sun = hours.any { (it.uv ?: 0.0) >= 3 }
+        val cycling = request.profile == ActivityProfile.CYCLING
+        val running = request.profile == ActivityProfile.RUNNING
+        val matched = catalog.items.filter { it.matches(request) && (it.uses.isNotEmpty()) }
+        val variantUse = "${request.profile.name}/${request.variant}"
+        val items = buildList {
+            for (category in listOf(ClothingCategory.BASE, ClothingCategory.LOWER, ClothingCategory.FOOTWEAR, ClothingCategory.SOCKS)) {
+                (matched.firstOrNull { it.category == category && variantUse in it.uses }
+                    ?: matched.firstOrNull { it.category == category })?.let { add(it) }
+            }
+            fun addItem(id: String) { add(catalog.item(id)) }
+            fun replace(category: ClothingCategory, id: String) {
+                removeAll { it.category == category }
+                addItem(id)
+            }
+            if (coldWeather && request.profile != ActivityProfile.WINTER_SPORTS) addItem("thermal-top")
+            if (request.profile == ActivityProfile.EVERYDAY && comfort != null && comfort >= 26) replace(ClothingCategory.LOWER, "shorts")
+            if (freezing) addItem("thermal-leggings")
+            if (comfort != null && comfort < (if (moving && !resting) 9 else 15)) addItem("fleece-midlayer")
+            if (comfort != null && comfort in 15.0..<20.0 && !moving) addItem("light-sweater")
+            if (freezing && request.profile != ActivityProfile.WINTER_SPORTS) addItem(if (moving && comfort!! > -15) "packable-insulated-jacket" else "insulated-coat")
+            if (cycling && comfort != null && comfort < 14) {
+                addItem("arm-warmers")
+                if (comfort < 8) replace(ClothingCategory.LOWER, "cycling-tights") else addItem("leg-warmers")
+                if (comfort < 5 || rain) addItem("shoe-covers")
+                addItem("cycling-gloves")
+            }
+            if (running && comfort != null && comfort < 12) replace(ClothingCategory.LOWER, "running-tights")
+            if (rain) {
+                addItem(when (request.profile) {
+                    ActivityProfile.CYCLING -> "cycling-rain-jacket"
+                    ActivityProfile.GOLF -> "breathable-waterproof-golf-jacket"
+                    ActivityProfile.OUTDOOR_WORK -> "work-rain-jacket"
+                    else -> "waterproof-shell"
+                })
+                if (extended) addItem("waterproof-overtrousers")
+            } else if (wind || (cycling && comfort != null && comfort < 18)) {
+                addItem(when {
+                    cycling -> "wind-vest"
+                    running -> "ventilated-running-shell"
+                    else -> "wind-resistant-shell"
+                })
+            } else if (comfort != null && comfort in 0.0..<16.0 && (!moving || exposed)) {
+                addItem("light-everyday-jacket")
+            }
+            if (rain && !snow && request.profile == ActivityProfile.HIKING &&
+                none { it.category == ClothingCategory.FOOTWEAR && variantUse in it.uses }) replace(ClothingCategory.FOOTWEAR, "water-resistant-trail-footwear")
+            if (request.profile == ActivityProfile.CAMPING && comfort != null && comfort >= 22 && !rain) addItem("camp-sandals")
+            if (snow && !cycling && !running && request.profile !in setOf(ActivityProfile.WINTER_SPORTS, ActivityProfile.OUTDOOR_WORK) &&
+                none { it.category == ClothingCategory.FOOTWEAR && variantUse in it.uses }) replace(ClothingCategory.FOOTWEAR, "insulated-winter-boots")
+            if (none { it.category == ClothingCategory.SOCKS }) addItem(if (coldWeather) "warm-socks" else "lightweight-socks")
+            if (coldWeather) {
+                addItem("warm-hat")
+                addItem(if (request.profile == ActivityProfile.OUTDOOR_WORK) "insulated-work-gloves" else "insulated-gloves")
+            }
+            if (sun) {
+                addItem("sun-hat")
+                addItem("sunglasses")
+                addItem("sunscreen")
+            }
+            addAll(matched.filter {
+                it.role == EquipmentRole.ESSENTIAL ||
+                    (it.category in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) &&
+                        it.id !in setOf("arm-warmers", "leg-warmers", "cycling-gloves", "camera-rain-cover") &&
+                        when (it.properties["weather"]) {
+                            "cold" -> coldWeather
+                            "wet" -> rain
+                            "sun" -> sun
+                            "dark" -> hours.any { hour -> hour.daylight == false }
+                            "insects" -> comfort != null && comfort >= 15 && extended
+                            else -> true
+                        } &&
+                        (extended || variantUse in it.uses || it.category == ClothingCategory.ACCESSORY)) ||
+                    (it.id == "camera-rain-cover" && rain) ||
+                    (variantUse in it.uses && it.category == ClothingCategory.OUTER) ||
+                    (request.profile == ActivityProfile.WINTER_SPORTS && it.category == ClothingCategory.OUTER)
+            })
+        }.distinctBy { it.id }
+        val advice = buildList {
+            if (cold == null) add("Forecast temperature unavailable. Check conditions before choosing layers.")
+            if (cold != null && warm != null && warm - cold >= 8) add("Use removable layers for the temperature swing.")
+            if (moving) add("Start in breathable layers and keep a dry layer for breaks.")
+            if (resting && (coldWeather || extended)) add("Keep insulation accessible for low-movement periods.")
+            if (exposed && wind) add("Choose layers for exposed sections and reassess conditions locally.")
+            if (request.variant in setOf("Winter", "Mountain", "Ice") || request.profile == ActivityProfile.WINTER_SPORTS)
+                add("Check local terrain, ice or snow reports and any applicable official advisories before setting out.")
+            if (extended && (coldWeather || rain)) add("Pack a dry change for a long outing.")
+            if (hours.any { (it.humidity ?: 0.0) >= 80 && (it.temperature ?: it.apparent ?: 0.0) >= 20 }) add("Humid conditions favor quick-drying, ventilated fabrics.")
+            if (cycling && (wind || coldWeather)) add("Pack a wind layer for exposed riding and descents.")
+            if (hours.any { it.daylight == false } && request.profile != ActivityProfile.EVERYDAY) add("Carry lighting and make yourself visible in low light.")
+            if (hours.any { (it.code ?: 0) >= 95 }) add("Thunderstorms forecast. Check official alerts and plan indoor shelter.")
+            if (cold != null && cold <= -20) add("Very cold conditions. Limit exposure and cover exposed skin.")
+            if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
+            if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")
+        }
+        return Outfit(items, advice)
+    }
+}
