@@ -24,6 +24,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
+internal fun scheduleAppUpdates(context: Context) = AppUpdateWorker.schedule(context, launch = true)
+
 internal enum class UpdateFrequency(val label: String, val hours: Long) {
     MANUAL("Manual only", 0), LAUNCH("On launch", 0), SIX("Every 6 hours", 6),
     TWELVE("Every 12 hours", 12), DAILY("Daily", 24), WEEKLY("Weekly", 168)

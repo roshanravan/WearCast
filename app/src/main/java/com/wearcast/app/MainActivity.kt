@@ -249,7 +249,7 @@ class MainActivity : ComponentActivity() {
  }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
- AppUpdateWorker.schedule(this, launch=true)
+ scheduleAppUpdates(this)
  appUpdates=intent.getBooleanExtra("openAppUpdates",false)
  mode=prefs.getString("mode","city") ?: "city"
  savedPlaces=store.places()

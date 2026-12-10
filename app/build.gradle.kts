@@ -1,11 +1,41 @@
 plugins { id("com.android.application") version "8.7.3"; id("org.jetbrains.kotlin.android") version "2.0.21"; id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" }
 android { namespace = "com.wearcast.app"; compileSdk = 35
  defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 10; versionName = "1.5.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
- if (System.getenv("WEARCAST_KEYSTORE") != null) {
- signingConfigs { create("persistent") { storeFile = file(System.getenv("WEARCAST_KEYSTORE")); storePassword = System.getenv("WEARCAST_STORE_PASSWORD"); keyAlias = "wearcast"; keyPassword = System.getenv("WEARCAST_STORE_PASSWORD") } }
- buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("persistent") } }
+ val productionKeystore = providers.environmentVariable("WEARCAST_KEYSTORE").orNull
+ val githubSigning = productionKeystore?.let { path ->
+     signingConfigs.create("persistent") {
+         storeFile = file(path)
+         storePassword = providers.environmentVariable("WEARCAST_STORE_PASSWORD").orNull
+         keyAlias = "wearcast"
+         keyPassword = storePassword
+     }
  }
- buildFeatures { compose = true }
+ flavorDimensions += "distribution"
+ productFlavors {
+     create("github") {
+         dimension = "distribution"
+         signingConfig = githubSigning
+         buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"GitHub\"")
+     }
+     create("foss") {
+         dimension = "distribution"
+         buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"F-Droid\"")
+     }
+     create("play") {
+         dimension = "distribution"
+         buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"Google Play\"")
+     }
+     create("samsung") {
+         dimension = "distribution"
+         buildConfigField("String", "DISTRIBUTION_CHANNEL", "\"Galaxy Store\"")
+     }
+ }
+ sourceSets {
+     named("foss") { java.srcDir("src/store/java") }
+     named("play") { java.srcDir("src/store/java") }
+     named("samsung") { java.srcDir("src/store/java") }
+ }
+ buildFeatures { compose = true; buildConfig = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
  kotlinOptions { jvmTarget = "17" }
 }

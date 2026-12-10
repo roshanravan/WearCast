@@ -1,0 +1,1 @@
+Refreshes the dashboard, activity cards and settings. Adds original weather and clothing illustrations and clearer widget controls.

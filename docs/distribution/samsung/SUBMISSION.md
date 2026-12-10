@@ -1,0 +1,25 @@
+# Galaxy Store submission package
+
+Use **WearCast**, English, free, with **Weather** if available in the dashboard or the closest general utility category. Select no exclusives category. The [listing packet](../LISTING.md) contains description, icon, graphics, screenshots, release notes, license, support, privacy, rating and permission declarations. Samsung’s published icon format is 512 × 512 PNG. Confirm the exact cover and image requirements in Seller Portal. Keep listing text and screenshots free of other store promotions. [Samsung metadata requirements](https://developer.samsung.com/galaxy-store/distribution-guide.html) · [Graphic sizes and fields](https://developer.samsung.com/galaxy-store/galaxy-store-developer-api/content-publish-api/reference.html)
+
+## Binary and Fold support
+
+The dedicated `samsung` flavor uses the common store implementation and adds no Samsung SDK or different application ID. APK is preferred because it lets WearCast sign the artifact with the existing permanent certificate without transferring the key to the store. Samsung’s AAB process requires store key management. The published FAQ specifies target API 33 or above and a 64-bit binary. The candidate targets 35 with ARM64 and x86-64 alongside the 32-bit ABIs. Confirm newer dashboard requirements before upload. [Samsung FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [APK/AAB registration](https://developer.samsung.com/galaxy-store/launch.html)
+
+Build with `gradle :app:assembleSamsungRelease :app:lintSamsungRelease :app:testSamsungDebugUnitTest`. The unsigned APK is in `app/build/outputs/apk/samsung/release/`. Use the [owner-side signing and verification steps](../SIGNING.md).
+
+The public v1.4 installation analysis verified production installs on an AOSP foldable profile and a separate 16 KiB system image. Neither proves compatibility on the reported Z Fold or current Samsung firmware. Before selecting models, test cold launch, installation and upgrade, compact cover screen, unfolded display, posture and rotation, state restoration, split screen, widgets and background refresh on physical Fold and Galaxy Tab hardware. If an installation fails, capture the exact package manager reason with the [existing ADB procedure](../../INSTALL_COMPATIBILITY_V1.4.0.md).
+
+## Owner upload sequence
+
+1. Log in to [Seller Portal](https://seller.samsungapps.com/). Confirm commercial seller status, identity and a public support email. Review and accept applicable agreements personally.
+2. Choose **Add New App**, Android. In **App Information**, enter the approved listing and language, upload the icon and representative screenshot set, add privacy and support information, select category and complete age rating. Save the tab.
+3. In **Binary**, choose APK. Upload the verified production-signed Samsung APK and confirm package, version, supported Android versions, device models and ARM64 compatibility. Select only device groups covered by the compatibility results. Save.
+4. Under **Country/Region & Price**, set Free and choose approved territories. In **Publication**, choose manual release to retain control, complete the data declarations and review the export acknowledgement. Save each tab.
+5. In **Review**, add the no-login reviewer steps below, attach compatibility notes if useful, and verify there are no advertisements or purchases. Review the final preview and submit for review only after owner approval. If desired, run Samsung’s closed beta first and record Fold/Tab results. Publish only after a separate owner decision.
+
+Reviewer instructions. Open the app, select a city manually or grant optional approximate location, review Today, then open Activities and select an activity and time. Open Settings to inspect units and provider choices. Android can add a WearCast widget from the launcher. No account is required. Forecast availability depends on network and location.
+
+**Prepared here** · Source flavor, build and inspection instructions, shared listing and compliance answers. **Owner** · Seller status, public email, production signing, physical-device acceptance, territories, final portal declarations, agreements, review submission and publication.
+
+[Seller workflow](https://developer.samsung.com/galaxy-store/launch.html) · [Commercial seller status](https://developer.samsung.com/galaxy-store/prepare.html) · [Self-check list](https://developer.samsung.com/galaxy-store/self-check-list-galaxy.html)

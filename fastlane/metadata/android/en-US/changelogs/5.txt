@@ -1,0 +1,1 @@
+First public release of WearCast for Android with weather-based clothing guidance and a home screen widget.

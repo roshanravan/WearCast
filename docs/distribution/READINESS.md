@@ -1,0 +1,69 @@
+# Distribution audit
+
+See the [account status and submission packages](../../DISTRIBUTION_READINESS.md). Policies reviewed December 10, 2026. Verify dashboard-only terms and regional availability at submission.
+
+## Eligibility and blockers
+
+| Channel | Assessment | Remaining work |
+| --- | --- | --- |
+| GitHub Releases | Existing official channel and compatible with Obtainium. The v1.5 GitHub flavor retains the opt-in APK downloader and system installer handoff. | Verify the next authorized release’s certificate and checksum using the existing workflow. |
+| Samsung Galaxy Store | Candidate meets the publicly documented API 33 and 64-bit baseline. Samsung prohibits app downloads from within distributed apps. The `samsung` flavor removes the GitHub downloader and installer permission. | Confirm Seller Portal commercial seller status, current model eligibility, physical Fold and tablet behavior, and the production-signed APK. |
+| F-Droid | Candidate has no identified proprietary APK dependency. Approval of hosted weather disclosures, FOSS build recipe and developer-signed reproducibility remains with maintainers. Public F-Droid inclusion guidance did not identify a blanket prohibition on externally developed AI-assisted source. Disclose Codex contributions in the request. | Confirm exact Linux build-tool versions and run fdroidserver against an immutable signed FOSS binary. Review optional network service declarations. |
+| IzzyOnDroid | Ineligible under the current published policy because WearCast includes application code produced or changed with Codex. Its restrictions also cover integrations with named major LLM platforms. Optional user keys or a separate flavor would not resolve the source provenance issue. | No application request prepared for this channel. |
+| Google Play | Future candidate only. As of December 2026, Google requires API 36 for new phone app submissions and updates. The current flavor targets API 35. App Bundles, Play App Signing, Data safety, account verification and the applicable testing gates also remain open. | Migrate and test API 36, validate 16 KiB compatibility, decide signing continuity before enrollment and complete the account-specific dashboard requirements. |
+
+[GitHub releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [Samsung distribution guide](https://developer.samsung.com/galaxy-store/distribution-guide.html) · [Samsung FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [F-Droid inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) · [IzzyOnDroid inclusion policy](https://izzyondroid.org/docs/general/AppInclusionPolicy/) · [Play API targets](https://support.google.com/googleplay/android-developer/answer/11926878) · [Play installer permission](https://support.google.com/googleplay/android-developer/answer/12085295) · [Play signing](https://support.google.com/googleplay/android-developer/answer/9842756)
+
+## Editions and dependency boundaries
+
+~~~mermaid
+flowchart TD
+  Shared["Shared app, settings, data and migrations"] --> Github["github"]
+  Shared --> Managed["Store-managed update screen"]
+  Github --> Updater["GitHub APK updater, verifier and installer permission"]
+  Managed --> Foss["foss"]
+  Managed --> Samsung["samsung"]
+  Managed --> Play["play"]
+~~~
+
+| Component | GitHub | F-Droid | Galaxy Store | Google Play |
+| --- | --- | --- | --- | --- |
+| Package and candidate version | `com.wearcast.app`, 1.5.0 / 10 | Same | Same | Same |
+| Minimum Android and target | API 29 / 35 | Same | Same | Same in local build |
+| Weather, activities, motorcycle planning, wardrobe foundation, native widgets | Shared | Shared | Shared | Shared |
+| Family profiles, travel packing, advanced wardrobe features | Development status applies equally in all editions | Same | Same | Same |
+| Update installer permission and GitHub background jobs | Included | Excluded | Excluded | Excluded |
+| Future cloud AI or proprietary OCR | Unimplemented | Exclude pending compliance review | Unimplemented | Unimplemented |
+
+The managed flavors cancel inherited GitHub update jobs after app launch and provide store-specific update guidance. Same-package switching requires a compatible signer and a new version the installed package will accept. Preserve a shared monotonic version-code sequence. Keep the source [feature matrix](../V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) as the authority on unfinished features.
+
+The [resolved dependency inventory](DEPENDENCIES.md) separates runtime, unit tests, instrumentation and build plugins. AndroidX, Kotlin and ZXing form the key on-device FOSS dependencies. The Android platform location/geocoder facility varies by device. Its presence does not imply a bundled Google Play Services SDK. The TensorFlow metadata component is tooling-only and requires exact upstream license confirmation. No OCR model, proprietary SDK or LLM dependency appeared in the release graph. There is no production Kustom sender in this checkpoint. Keep native widgets independent and treat Kustom as an optional external app whose future integration needs a separate protocol and compliance review.
+
+ZXing handles offline barcode decoding under Apache-2.0. A future OCR evaluation could compare Tesseract with separately audited traineddata against the proprietary terms and model delivery of ML Kit. For Gemini, OpenRouter or Groq, re-review the provider’s terms, selected model, jurisdiction, telemetry, retention, costs and redistribution. User-provided keys avoid a bundled credential, while requests still go to an external service. Keep such clients out of FOSS by default and require affirmative disclosure and opt-in in any future edition. [ZXing](https://github.com/zxing/zxing) · [Tesseract](https://github.com/tesseract-ocr/tesseract) · [ML Kit terms](https://developers.google.com/ml-kit/terms) · [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [OpenRouter terms](https://openrouter.ai/terms) · [Groq terms](https://groq.com/terms-of-use/)
+
+Open-Meteo data requires CC BY 4.0 attribution and its free hosted API has service and noncommercial conditions. An app’s free price alone does not settle endpoint-use eligibility. Keep attribution and reassess service terms if reach, monetization or traffic changes. Optional National Weather Service requests are limited to supported US locations. Weather and geocoding operations can transmit coordinates or query text. Local data and forecast cache do not constitute an analytics backend. The draft F-Droid recipe flags optional hosted services for maintainer review. [Open-Meteo terms](https://open-meteo.com/en/terms) · [NWS API](https://www.weather.gov/documentation/services-web-api) · [F-Droid Anti-Features](https://f-droid.org/docs/Anti-Features/)
+
+## Build size and verification
+
+| APK | Bytes | Status |
+| --- | ---: | --- |
+| Public GitHub v1.4.0 | 19,596,570 | Production signature independently verified |
+| v1.5 GitHub | 20,447,750 | Unsigned development build |
+| v1.5 FOSS | 20,365,362 | Unsigned development build |
+| v1.5 Play | 20,365,362 | Unsigned development build |
+| v1.5 Galaxy Store | 20,365,362 | Unsigned development build |
+| v1.5 Play AAB | 7,049,838 | Unsigned upload-format test bundle. Size is distinct from delivered or installed APK size. |
+
+The GitHub updater accounts for 82,388 bytes relative to the FOSS APK. Compressed DEX in the FOSS build accounts for 19,739,008 bytes. Compiled `res/` uses 69,723 bytes, the separate resource table uses 425,312 bytes, the whole bundled asset catalog uses 14,058 bytes, and the four stored copies of `libandroidx.graphics.path.so` total 37,392 bytes. The motorcycling addition includes source catalog records, Kotlin behavior and vector icons. The aggregate asset and compiled-resource increases from v1.4.0 were 2,912 and 2,635 bytes respectively. Those deltas include other changes. No precise motorcycle-specific DEX attribution or barcode code isolation was measured. OCR, AI SDKs and bundled models account for zero shipped bytes in this checkpoint. Their eventual cost depends on the selected library, model and delivery scheme.
+
+Preserve vector art and the compressed catalog. R8 has the largest likely opportunity because DEX dominates, but its benefit requires a controlled, tested comparison with keep rules for workers, widgets and reflection. Universal packaging is useful for direct APKs. An ABI split could save only the unused part of the 37,392 native bytes plus padding for this app. Keep native libraries page-aligned and resource table requirements intact. GitHub permits assets below 2 GiB and IzzyOnDroid ordinarily limits APKs to about 30 MB. Samsung documents large uploads and Google Play applies compressed delivery limits by module and delivery method. [GitHub limits](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) · [IzzyOnDroid limits](https://izzyondroid.org/docs/general/AppInclusionPolicy/) · [Samsung upload FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [Play size limits](https://support.google.com/googleplay/android-developer/answer/9859372) · [Android page size guidance](https://developer.android.com/guide/practices/page-sizes)
+
+All four editions passed release compilation, lint, debug unit tests and APK alignment checks. Binary manifests showed the same package, version, SDKs and ABIs. Installer permission and GitHub updater classes were present only in GitHub. All four native binaries inspected had 16 KiB ELF load-segment alignment. These checks complement the [official v1.4 installation audit](../INSTALL_COMPATIBILITY_V1.4.0.md).
+
+## Signing and reproducibility
+
+The public v1.4.0 APK verifies with certificate SHA-256 `478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb`. Its SHA-256 is `96cde403cb7496aa07c9707a253442e01d863579b12e6d35d9b33ed6bb03a4fd`. Use the established production key for the Samsung APK and the proposed reproducible FOSS APK. F-Droid default repository signing would block seamless upgrades from official GitHub APKs. Samsung’s AAB route requires Galaxy Store key management, so use a developer-signed APK. Play App Signing offers a route to provide an existing signing key before rollout. The owner must resolve Play key custody before authorizing that path.
+
+Two separately copied source trees without Git metadata completed unsigned FOSS builds from clean output directories on Windows using Temurin 17.0.21.1, Gradle 8.13, AGP 8.7.3, Kotlin 2.0.21 and Android SDK 35. Both used the same local dependency cache with build cache disabled. Both APKs were 20,365,362 bytes and matched at SHA-256 `89767b738f3e2730d0c1663ba5e51eabcf73e31548161b911e5d7124e651d2a6`. Comparing with the initial Git checkout build showed the only changed ZIP entry was `META-INF/version-control-info.textproto`. Keep the source commit and repository URL consistent and compare on Linux with the actual tagged source. The existing GitHub Actions toolchain uses Gradle 8.9. A clean Windows match does not establish a Linux match or signed F-Droid replay. The draft YAML was parsed with PyYAML. Native fdroidserver and WSL were unavailable on this Windows host.
+
+[F-Droid reproducibility](https://f-droid.org/docs/Reproducible_Builds/) · [Samsung binary registration](https://developer.samsung.com/galaxy-store/launch.html) · [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756)

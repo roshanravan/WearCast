@@ -1,0 +1,30 @@
+# F-Droid submission drafts
+
+## Request for Packaging
+
+Use the [listing packet](../LISTING.md) for the title, descriptions, icon, graphic, phone and tablet captures, support, license, privacy, permissions and rating guidance. The proposed category in fdroiddata is **Science & Education**. F-Droid’s packaging workflow does not request a separate commercial store content rating.
+
+**Title** · WearCast — weather and activity clothing recommendations
+
+WearCast is a free Android app by Farshid Roshanravan for deciding what to wear and what equipment to take based on forecast conditions and planned activities. It supports local settings, activity planning and native Android widgets. WearCast is licensed Apache-2.0. The public repository includes source, build instructions and release history. The Android application ID is `com.wearcast.app`.
+
+The proposed F-Droid flavor uses the shared WearCast source and excludes the GitHub APK downloader, installer permission and updater worker. It uses AndroidX and ZXing. Live weather uses the hosted Open-Meteo API and optional NOAA/NWS forecasts in the United States. Please review the proposed `NonFreeNet` disclosure. No external AI client or proprietary OCR SDK ships in this build. Codex contributed application source and documentation under the creator's direction. The source history is public.
+
+We request a reproducible build review for the developer-signed FOSS APK so existing WearCast installations can retain their data when switching channels. We welcome feedback about the toolchain, network disclosures and packaging.
+
+[Source code](https://github.com/roshanravan/WearCast) · [Issues](https://github.com/roshanravan/WearCast/issues) · [Official packaging guide](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/) · [RFP tracker](https://gitlab.com/fdroid/rfp/-/issues)
+
+## fdroiddata merge request
+
+**Title** · Add WearCast (`com.wearcast.app`)
+
+This adds the Apache-2.0 WearCast application using the store-managed `foss` flavor. The recipe uses the production public certificate fingerprint and a versioned FOSS APK asset. Please review the source, declared weather services and reproducible signature verification evidence attached to the merge request.
+
+1. After owner authorization, obtain a reviewed tag and separately signed, verified FOSS APK. Confirm the literal `Binaries` URL returns that artifact. Copy the YAML to `metadata/com.wearcast.app.yml` in an fdroiddata checkout. Update version and commit if they changed. Keep Fastlane text and screenshots tied to the actual tagged functionality.
+2. Use an F-Droid build environment. Resolve the Gradle 8.13 pin with the maintainer and remove the draft `disable` entry only when the tagged source and binary match. Run `fdroid readmeta`, `fdroid lint com.wearcast.app`, then `fdroid build --test com.wearcast.app:10` and `fdroid verify com.wearcast.app:10` in the appropriate repository workspace. Capture the upstream SHA-256, public certificate and reproducibility output. Follow the maintainer's verification instructions if the local layout requires different inputs.
+3. Test a fresh install and an in-place upgrade from the official GitHub APK, including persisted settings, wardrobe data and widgets. Record the exact SDK, Build Tools, JDK and Gradle versions.
+4. Ask maintainers to approve the Anti-Feature declaration, the signing strategy and automatic update configuration. The tag regex discovers stable-looking version tags. After the first reviewed build, enable `AutoUpdateMode: Version` only if an exact matching FOSS binary is produced for each scanned tag. `AutoUpdateMode: None` keeps recipe changes under review until then.
+
+[Draft metadata](com.wearcast.app.yml) · [Metadata reference](https://f-droid.org/docs/Build_Metadata_Reference/) · [Reproducible builds](https://f-droid.org/docs/Reproducible_Builds/) · [fdroiddata](https://gitlab.com/fdroid/fdroiddata)
+
+**Prepared here** · Shared listing, candidate flavor, build recipe, Request for Packaging and merge request text. **Owner** · Approve the exact signed FOSS binary, provide the approved signing environment, authorize the GitLab request and approve any declarations or distribution terms. See the [signing guide](../SIGNING.md).

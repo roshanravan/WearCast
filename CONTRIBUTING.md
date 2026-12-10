@@ -5,7 +5,7 @@ WearCast is an Android app written in Kotlin and Jetpack Compose. Read the [docu
 Use JDK 17, Gradle 8.9, Android SDK 35 and Android Build Tools 35.0.0. Run:
 
 ```sh
-gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
+gradle :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest
 ```
 
 Explain the intended behavior in your pull request, report verification, and update the relevant guide and release material. Preserve stable catalog IDs, existing preferences, prior assets and creator attribution. Illustrations should be original or appropriately licensed. Use public or labeled demonstration weather for screenshots.
