@@ -29,6 +29,8 @@ A second saved layout used `WearCast $br(wearcast1,temp_f)$ F - $br(wearcast1,ba
 
 For editor-only layout experiments, use a vertical stack with individual Text layers. The detailed outfit design can show `$br(wearcast1,base)$`, `$br(wearcast1,middle)$`, `$br(wearcast1,outer)$` and `$br(wearcast1,footwear)$`. The outdoor design can show `$br(wearcast1,activity)$`, `$br(wearcast1,equipment)$` and `$br(wearcast1,precautions)$`. A two-city design can use the `city` and `temp_c` fields from slots 1 and 2. Enable general advice for clothing and activity fields. These designs are editor recipes. Portable preset export/import and other layouts have not been verified.
 
+The emulator export retry used KWGT's **Main Storage** setting and Android's folder picker to grant access to a dedicated test directory. The editor returned from **Export Preset** without an export file in that directory or shared emulator storage. Test portability with a KWGT installation that produces a genuine `.kwgt` export, then import it in a separate installation. [Official preset import guidance](https://docs.kustom.rocks/docs/faq/faq_kwgt/).
+
 ### Private-variable receiver test
 
 On December 10, 2026, WearCast’s GitHub debug edition on Android 15 shared the synthetic favorite **Fleece midlayer** after the tester selected **Preview favorite wardrobe items → Share once**. KWGT 3.82b619510aosp displayed the name for `$br(wearcast_wardrobe,favorites)$`. After **Clear shared wardrobe items**, the same formula preview was empty. These screenshots show the receiver’s editor. They cover manual clearing on this version of KWGT. [Received name](screenshots/v1.5/kustom-private-favorite-preview.png) · [Cleared value](screenshots/v1.5/kustom-private-favorite-cleared.png).

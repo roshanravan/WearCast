@@ -39,6 +39,7 @@ The Samsung edition includes optional OpenRouter recognition. The user supplies 
 | Stable listing source | [Title](../../../fastlane/metadata/android/en-US/title.txt) · [Short](../../../fastlane/metadata/android/en-US/short_description.txt) · [Full](../../../fastlane/metadata/android/en-US/full_description.txt) |
 | Icon and promotional graphic | [512 × 512 icon](../../../fastlane/metadata/android/en-US/images/icon.png) · [1024 × 500 graphic](../../../fastlane/metadata/android/en-US/images/featureGraphic.png). Verify placement-specific dimensions in Seller Portal. |
 | Stable screenshots | [Phone](../../../fastlane/metadata/android/en-US/images/phoneScreenshots) · [Tablet](../../../fastlane/metadata/android/en-US/images/tenInchScreenshots) |
+| v1.5 media in review | [Samsung debug tablet capture](../../screenshots/v1.5/development/raw-screenshots/samsung-tablet-motorcycling.png) · [Development graphics and media](../../screenshots/v1.5/development/README.md). Use accepted edition-specific captures for submission. |
 | Development APK | `app/build/outputs/apk/samsung/release/app-samsung-release-unsigned.apk` |
 | Signed upload APK | Owner-only output `dist/samsung/WearCast-Samsung-v1.5.0.apk`. Pending acceptance and signing. |
 | Target release notes | [v1.5 draft release notes](../../RELEASE_NOTES_1.5.0.md). Use the final notes once the approved binary is signed. |

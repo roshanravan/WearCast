@@ -1,0 +1,26 @@
+{
+  "filename": "today-new-york.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "aeb1127976411865f206a6197b4845216303691c53d30981a3af03e556402993"
+  },
+  "apk_sha256": "aeb1127976411865f206a6197b4845216303691c53d30981a3af03e556402993",
+  "edition": "github",
+  "source_commit": "94c83101177e8ca81874d08a5facbdda1c00b9ba",
+  "feature": "Today and current local forecast",
+  "device_profile": "Android 15 x86_64 phone emulator, 16 KiB",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-10T19:23:25+00:00",
+  "data": "Public New York location in isolated visual profile",
+  "platform": "development documentation",
+  "verification": "visually-verified",
+  "png_sha256": "be7f4c173b955353c2dba0819499bd25667bbfd1561ea1df7d5eccf7fd51ffdc"
+}

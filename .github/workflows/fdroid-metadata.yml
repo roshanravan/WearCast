@@ -1,0 +1,29 @@
+name: Validate F-Droid metadata
+
+on:
+  pull_request:
+    paths: ['docs/distribution/fdroid/*.yml', '.github/workflows/fdroid-metadata.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install fdroidserver
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fdroidserver
+          dpkg-query -W fdroidserver
+      - name: Parse and lint the WearCast recipe
+        run: |
+          work="$(mktemp -d)"
+          mkdir "$work/metadata"
+          cp docs/distribution/fdroid/com.wearcast.app.yml "$work/metadata/"
+          cd "$work"
+          fdroid readmeta
+          fdroid lint com.wearcast.app

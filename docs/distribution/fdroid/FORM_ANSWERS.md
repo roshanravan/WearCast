@@ -25,11 +25,11 @@ Use these entries in the Request for Packaging and fdroiddata merge request afte
 | Material | Exact location |
 | --- | --- |
 | Recipe and request | [fdroiddata YAML](com.wearcast.app.yml) · [Request for Packaging and merge request text](SUBMISSION.md) |
-| Listing | [Title](../../../fastlane/metadata/android/en-US/title.txt) · [Short](../../../fastlane/metadata/android/en-US/short_description.txt) · [Full](../../../fastlane/metadata/android/en-US/full_description.txt) |
+| Listing | [Title](../../../fastlane/metadata/android/en-US/title.txt) · [Summary](../../../fastlane/metadata/android/en-US/short_description.txt) · [v1.5 full description draft](../LISTING.md#v15-listing-draft) |
 | Art and stable screenshots | [Icon](../../../fastlane/metadata/android/en-US/images/icon.png) · [Promotional graphic](../../../fastlane/metadata/android/en-US/images/featureGraphic.png) · [Phone](../../../fastlane/metadata/android/en-US/images/phoneScreenshots) · [Tablet](../../../fastlane/metadata/android/en-US/images/tenInchScreenshots) |
 | Development APK | `app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk` |
 | Signed upstream APK | Owner-only output `dist/fdroid/WearCast-FOSS-v1.5.0.apk`. Pending signed replay. Public artifact naming is defined in the YAML and the release requires separate authorization. |
-| Version notes | [Stable version-code changelogs](../../../fastlane/metadata/android/en-US/changelogs) · [v1.5 scope and draft notes](../LISTING.md). Prepare the final version-code entry after acceptance. |
+| Version notes | [Version code 10 draft](10.txt). After approval, copy it to `fastlane/metadata/android/en-US/changelogs/10.txt` in the tagged tree. [Historical changelogs](../../../fastlane/metadata/android/en-US/changelogs). |
 | Privacy, dependencies and acceptance | [Privacy policy source](../../../PRIVACY.md) · [Permissions and data use](../LISTING.md#permissions) · [Dependency inventory](../DEPENDENCIES.md) · [Signed verification](../ACCEPTANCE.md) |
 
 [Metadata field reference](https://f-droid.org/docs/Build_Metadata_Reference/) · [Quick start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/)
