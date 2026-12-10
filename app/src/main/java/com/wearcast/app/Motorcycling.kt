@@ -95,6 +95,9 @@ internal fun motorcycleOutfit(catalog: ClothingCatalog, request: ActivityRequest
         if (hot) add("Use ventilated protective gear and plan hydration and cooling breaks.")
         if (wet) add("Prepare rain protection, a clear visor and compatible anti-fog equipment. Forecasts cannot establish road grip.")
         if (iceConcern) add("Freezing or wintry precipitation is possible. Check road reports and consider postponing.")
+        if (hours.any { it.code in setOf(95, 96, 99) }) {
+            add("Thunderstorms are forecast. Check local alerts and plan to delay or stop somewhere sheltered.")
+        }
         if (hours.any { (it.gusts ?: it.wind ?: 0.0) >= 35 }) add("Strong gusts may affect exposed sections. Check local conditions.")
         if (hours.any { (it.visibility ?: Double.MAX_VALUE) < 1000 }) add("Low visibility is forecast. Check official guidance.")
         if (longRide) add("Plan rest stops and check that roadside equipment matches your motorcycle and tires.")

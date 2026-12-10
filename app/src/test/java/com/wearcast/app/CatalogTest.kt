@@ -32,13 +32,15 @@ class CatalogTest {
         val request = ActivityRequest(ActivityProfile.MOTORCYCLING, "Long-distance touring",
             duration = Duration.ofHours(4), motorcycle = MotorcycleSetup(85, luggageLiters = 35))
         val wet = hour(1.0, rain = 90.0).copy(gusts = 45.0, visibility = 700.0, code = 66)
-        val outfit = engine.recommend(request, listOf(wet))
+        val storm = wet.copy(start = Instant.EPOCH.plusSeconds(3600), code = 95)
+        val outfit = engine.recommend(request, listOf(wet, storm))
         val ids = outfit.items.map { it.id }.toSet()
         assertTrue(ids.containsAll(setOf("moto-full-face-motorcycle-helmet", "moto-waterproof-riding-gloves",
             "moto-one-piece-rain-oversuit", "moto-motorcycle-dry-bag", "moto-spare-dry-clothing")))
         assertTrue(outfit.advice.any { "Freezing" in it })
         assertTrue(outfit.advice.any { "Strong gusts" in it })
         assertTrue(outfit.advice.any { "Low visibility" in it })
+        assertTrue(outfit.advice.any { "Thunderstorms" in it })
     }
 
     @Test fun onlyReadyCatalogLinkedComfortLayersCanBeShownAsAlternatives() {

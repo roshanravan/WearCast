@@ -5,7 +5,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.floor
 
-internal enum class ComfortVote(val label: String) { COLD("Too cold"), COMFORTABLE("Comfortable"), WARM("Too warm") }
+internal enum class ComfortVote(val label: String) {
+    COLD("Too cold"),
+    SLIGHTLY_COLD("Slightly cold"),
+    COMFORTABLE("Comfortable"),
+    SLIGHTLY_WARM("Slightly warm"),
+    WARM("Too warm")
+}
 
 internal fun comfortContext(request: ActivityRequest, hours: List<ForecastHour>, items: List<CatalogItem>): String? {
     val apparent = hours.mapNotNull { it.apparent ?: it.temperature }.minOrNull() ?: return null
@@ -58,6 +64,11 @@ internal class ComfortHistory(context: Context, private val profile: String) {
 }
 
 internal fun comfortSuggestion(votes: List<ComfortVote>): ComfortVote? {
-    val top = votes.groupingBy { it }.eachCount().maxByOrNull { it.value } ?: return null
-    return top.key.takeIf { it != ComfortVote.COMFORTABLE && top.value >= 3 && top.value * 2 > votes.size }
+    val cold = votes.count { it == ComfortVote.COLD || it == ComfortVote.SLIGHTLY_COLD }
+    val warm = votes.count { it == ComfortVote.WARM || it == ComfortVote.SLIGHTLY_WARM }
+    return when {
+        cold >= 3 && cold * 2 > votes.size -> ComfortVote.COLD
+        warm >= 3 && warm * 2 > votes.size -> ComfortVote.WARM
+        else -> null
+    }
 }

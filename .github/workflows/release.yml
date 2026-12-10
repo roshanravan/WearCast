@@ -21,7 +21,9 @@ jobs:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Validate version
         run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -F "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
+          python3 tools/check_docs.py
       - name: Require signing credentials
         env:
           KEYSTORE_BASE64: ${{ secrets.WEARCAST_KEYSTORE_BASE64 }}
@@ -38,8 +40,14 @@ jobs:
       - name: Verify and checksum
         run: |
           mkdir dist
-          cp app/build/outputs/apk/github/release/app-github-release.apk "dist/WearCast-${GITHUB_REF_NAME}.apk"
-          signature="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "dist/WearCast-${GITHUB_REF_NAME}.apk")"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          apk="dist/WearCast-${GITHUB_REF_NAME}.apk"
+          cp app/build/outputs/apk/github/release/app-github-release.apk "$apk"
+          expected_code="$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+)[[:space:]]*$/\1/p' app/build.gradle.kts)"
+          [[ "$expected_code" =~ ^[0-9]+$ ]]
+          "$tools/aapt" dump badging "$apk" | grep -F "package: name='com.wearcast.app' versionCode='$expected_code' versionName='${GITHUB_REF_NAME#v}'"
+          "$tools/zipalign" -c -P 16 4 "$apk"
+          signature="$("$tools/apksigner" verify --verbose --print-certs "$apk")"
           printf '%s\n' "$signature"
           grep -Fx 'Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb' <<< "$signature"
           cd dist

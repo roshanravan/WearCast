@@ -2,6 +2,7 @@ name: Build WearCast APK
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,7 +28,16 @@ jobs:
           :app:assemblePlayDebug :app:lintPlayDebug :app:testPlayDebugUnitTest
           :app:assembleSamsungDebug :app:lintSamsungDebug :app:testSamsungDebugUnitTest
           --stacktrace
+      - name: Verify APK alignment and debug signatures
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          for flavor in github foss play samsung; do
+            apk="app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk"
+            "$tools/zipalign" -c -P 16 4 "$apk"
+            "$tools/apksigner" verify "$apk"
+          done
       - uses: actions/upload-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           name: WearCast-debug
           path: app/build/outputs/apk/github/debug/*.apk

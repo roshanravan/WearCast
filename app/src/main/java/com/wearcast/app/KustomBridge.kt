@@ -96,14 +96,26 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: Clothing
     }
 }
 
-private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) {
+private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) =
+    sendKustomVariables(context, "wearcast$slot", kustomFields, values)
+
+private fun sendKustomVariables(context: Context, namespace: String, fields: List<String>, values: Map<String, String>) {
     context.sendBroadcast(Intent(KUSTOM_ACTION + "SEND_VAR").setPackage(KWGT_PACKAGE)
-        .putExtra(KUSTOM_ACTION + "EXT_NAME", "wearcast$slot")
-        .putExtra(KUSTOM_ACTION + "VAR_NAME_ARRAY", kustomFields.toTypedArray())
-        .putExtra(KUSTOM_ACTION + "VAR_VALUE_ARRAY", kustomFields.map {
+        .putExtra(KUSTOM_ACTION + "EXT_NAME", namespace)
+        .putExtra(KUSTOM_ACTION + "VAR_NAME_ARRAY", fields.toTypedArray())
+        .putExtra(KUSTOM_ACTION + "VAR_VALUE_ARRAY", fields.map {
             // KWGT can interpret dollar-delimited formulas inside broadcast values.
             values[it].orEmpty().replace('$', '＄')
         }.toTypedArray()))
+}
+
+private val wardrobeFields = listOf("version", "favorites")
+
+internal fun clearKustomWardrobe(context: Context) = synchronized(bridgeLock) {
+    val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
+    if (!prefs.getBoolean("wardrobeShared", false)) return@synchronized
+    sendKustomVariables(context, "wearcast_wardrobe", wardrobeFields, emptyMap())
+    prefs.edit().remove("wardrobeShared").apply()
 }
 
 internal fun updateKustomFromCache(context: Context, place: Place, cache: CachedWeather) = synchronized(bridgeLock) {
@@ -138,7 +150,8 @@ internal fun clearKustomPlace(context: Context, placeId: String) = synchronized(
 }
 
 @Composable
-internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProfile, onClose: () -> Unit) {
+internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProfile,
+    wardrobe: WardrobeStore, wardrobeProfile: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     val cities = remember { places.places() }
@@ -154,6 +167,7 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
         mutableStateOf(ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") } ?: activeActivity)
     }
     var status by remember { mutableStateOf(prefs.getString("status", "").orEmpty()) }
+    var favoritesPreview by remember { mutableStateOf<String?>(null) }
     val city = cities.firstOrNull { it.id == prefs.getString("city.$slot", null) } ?: cities.firstOrNull()
     var chosen by remember(slot) { mutableStateOf(city) }
     fun clearSlots() {
@@ -166,14 +180,15 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (installed) "KWGT is installed." else "KWGT is unavailable in this Android profile.")
-                Text("Sends selected cached city weather and general advice. No wardrobe, profile, photo or key data is sent.")
+                Text("Sends selected cached city weather and general advice. Wardrobe sharing requires a separate confirmation each time.")
                 FilterChip(enabled, {
                     synchronized(bridgeLock) {
                         enabled = !enabled
                         prefs.edit().putBoolean("enabled", enabled).apply()
                         if (!enabled) {
                             clearSlots()
-                            status = "Requested clearing all three KWGT slots."
+                            clearKustomWardrobe(context)
+                            status = "Requested clearing the KWGT city and wardrobe variables."
                         }
                         prefs.edit().putString("status", status).apply()
                     }
@@ -235,8 +250,39 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                             else "Sent slot $slot at $now. Check the KWGT formula preview."
                         prefs.edit().putString("status", status).apply()
                     }) { Text("Send cached data") }
+                    TextButton(enabled = installed, onClick = {
+                        val favorites = wardrobe.items(wardrobeProfile).asSequence()
+                            .filter { it.favorite }
+                            .take(8)
+                            .joinToString(" · ") { it.name.take(80).replace('$', '＄') }
+                        if (favorites.isBlank()) status = "This profile has no favorite items to share."
+                        else favoritesPreview = favorites
+                    }) { Text("Preview favorite wardrobe items") }
+                    TextButton(onClick = {
+                        clearKustomWardrobe(context)
+                        status = "Requested clearing shared wardrobe variables."
+                    }) { Text("Clear shared wardrobe items") }
                 }
                 if (status.isNotBlank()) Text(status)
             }
         })
+    favoritesPreview?.let { favorites ->
+        AlertDialog(onDismissRequest = { favoritesPreview = null },
+            title = { Text("Share favorite item names with KWGT?") },
+            text = {
+                Text("$favorites\n\nKWGT and your launcher may display these names on your home screen. WearCast can clear the broadcast variables but cannot remove copies another app has saved.")
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    synchronized(bridgeLock) {
+                        sendKustomVariables(context, "wearcast_wardrobe", wardrobeFields,
+                            mapOf("version" to "1", "favorites" to favorites))
+                        prefs.edit().putBoolean("wardrobeShared", true).apply()
+                    }
+                    favoritesPreview = null
+                    status = "Sent favorite item names. Check the KWGT formula preview."
+                }) { Text("Share once") }
+            },
+            dismissButton = { TextButton(onClick = { favoritesPreview = null }) { Text("Cancel") } })
+    }
 }

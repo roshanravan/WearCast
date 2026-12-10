@@ -21,7 +21,7 @@ Open **Wardrobe → Travel packing**. Select each saved destination and its trav
 
 Refresh the selected destinations before you plan. The assistant uses any current cached forecast hours covering the selected dates and labels unforecast dates as general preparation. It does not estimate daily conditions beyond forecast coverage.
 
-In **Activities**, enable **Learn from comfort feedback** for the selected profile. Confirm a report only when you wore comparable clothing in similar conditions. Repeated agreement can suggest a removable layer or safe ventilation. You can disable learning and reset local feedback from the same controls.
+In **Activities**, enable **Learn from comfort feedback** for the selected profile. Choose **Too cold**, **Slightly cold**, **Comfortable**, **Slightly warm**, or **Too warm**. Confirm a report only when you wore comparable clothing in similar conditions. At least three reports in the same direction, making up a majority of the last five comparable reports, can suggest a removable layer or safe ventilation. You can disable learning and reset local feedback from the same controls.
 
 Use **Save as profile default** in Activities to remember the chosen activity variant, exertion and duration for the selected wardrobe profile. The planner still opens with a fresh start time. A widget can open the activity configured for that widget. **Clear saved default** removes the saved preferences.
 

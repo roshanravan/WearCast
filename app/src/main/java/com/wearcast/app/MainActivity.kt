@@ -409,7 +409,7 @@ class MainActivity : ComponentActivity() {
  })
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
- if(kustomOpen) KustomBridgeDialog(store, activity) { kustomOpen = false }
+ if(kustomOpen) KustomBridgeDialog(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
  val comparisonPlace=displayedPlace
@@ -468,6 +468,7 @@ class MainActivity : ComponentActivity() {
                  WardrobeScreen(wardrobeStore, catalog, wardrobeProfile,
                      onProfile = { profile ->
                          owned = emptyList()
+                         if (wardrobeProfile != profile) clearKustomWardrobe(applicationContext)
                          wardrobeProfile = profile
                          personalize = prefs.getBoolean("personalizeWardrobe.$profile", false)
                          prefs.edit().putString("wardrobeProfile", profile).apply()
@@ -480,7 +481,10 @@ class MainActivity : ComponentActivity() {
                              .remove("personalizeWardrobe.$profile")
                              .apply()
                      },
-                     onChanged = { wardrobeRevision++ }
+                     onChanged = {
+                         clearKustomWardrobe(applicationContext)
+                         wardrobeRevision++
+                     }
                  )
              }
          }
