@@ -21,6 +21,14 @@ Expected SHA-256:
 96cde403cb7496aa07c9707a253442e01d863579b12e6d35d9b33ed6bb03a4fd
 ```
 
+If **v1.0.1 works and v1.4.0 fails on the same device**, keep the working copy in place. Compare the actual downloaded file on each device before changing installation settings. If the file is in the standard Download folder and ADB is available:
+
+```sh
+adb shell toybox sha256sum /sdcard/Download/WearCast-v1.4.0.apk
+```
+
+Try a single direct in-place upgrade from the working official v1.0.1 through the same profile and capture the result below. If you are already testing on a separate clean device, the official v1.3.0 and v1.3.1 APKs can help locate the first failing release. Use the same installer and profile, stop at the first failure, and avoid repeated uninstalling. If v1.3.1 works but v1.4.0 fails, their embedded resources and native libraries are byte-identical, so the exact error is especially useful. [Official older builds and checksums](RELEASE_HISTORY.md) · [Comparative APK audit](INSTALL_COMPATIBILITY_V1.4.0.md).
+
 ## Get the exact Android failure code
 
 Use [Android SDK Platform Tools](https://developer.android.com/tools/releases/platform-tools) on a trusted computer. This procedure assumes you control the phone and that your device policy permits debugging and installation. Authorize only your own computer. If multiple devices appear in `adb devices`, add `-s SERIAL` immediately after `adb` in each command. Keep the device serial and any profile names private.
@@ -70,6 +78,7 @@ Share the relevant failure line only, along with the model, Android and One UI v
 | `INSTALL_FAILED_OLDER_SDK` | The device OS is below WearCast's minimum, Android 10/API 29. The target SDK is API 35 and does not require Android 15 to install. |
 | `INSTALL_FAILED_NO_MATCHING_ABIS` | Compare `ro.product.cpu.abilist` with the four ABIs in the official APK. Verify that the file hash still matches the official release. |
 | `INSTALL_FAILED_INVALID_APK`, `INSTALL_PARSE_FAILED_…`, or native-library extraction error | Compare the checksum, preserve the full failure line and collect the ABI and page-size value. ZIP integrity, signing and alignment checks passed for the published file. |
+| `INSTALL_FAILED_DEXOPT` or an Android Runtime compiler failure | Save the exact failure line and device build. The two DEX files in all five official APKs passed their embedded integrity checks. Device compiler logs can distinguish a storage issue from a code-verification failure. |
 | `INSTALL_FAILED_INSUFFICIENT_STORAGE` | Check free internal storage. Installation can require more space than the file's displayed size. |
 
 For binary inspection details and emulator results, see the [official v1.4.0 compatibility audit](INSTALL_COMPATIBILITY_V1.4.0.md).
