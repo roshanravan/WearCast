@@ -8,7 +8,10 @@ import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
@@ -17,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import java.util.Locale
+import kotlin.math.roundToInt
 
 enum class WidgetLayout(val label: String, val size: String) {
     LEGACY("Original", "4×2"), MINIMAL("Minimal", "2×2"), LAYERS("Clothing Layers", "4×2"),
@@ -128,9 +132,21 @@ class WidgetConfiguration : ComponentActivity() {
                         }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Blue" to "FF173B57", "Black" to "FF000000", "White" to "FFFFFFFF", "Clear" to "00000000")
-                                .forEach { (label, value) -> FilterChip(bg == value, { bg = value }, { Text(label) }) }
+                                .forEach { (label, value) ->
+                                    FilterChip(bg == value, { bg = value }, { Text(label) }, leadingIcon = {
+                                        Box(Modifier.size(16.dp).background(Color(color(value)!!), CircleShape)
+                                            .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape))
+                                    })
+                                }
                         }
                         OutlinedTextField(bg, { bg = it }, label = { Text("Background RGB or ARGB") }, isError = background == null)
+                        if (background != null) {
+                            val alpha = AndroidColor.alpha(background)
+                            Text("Background opacity · ${(alpha * 100f / 255f).roundToInt()}%")
+                            Slider(alpha / 255f, { value ->
+                                bg = hex((background and 0x00ffffff) or ((value * 255).roundToInt() shl 24))
+                            })
+                        }
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             FilterChip(fg == "FFFFFFFF", { fg = "FFFFFFFF" }, { Text("White text") })
                             FilterChip(fg == "FF000000", { fg = "FF000000" }, { Text("Black text") })

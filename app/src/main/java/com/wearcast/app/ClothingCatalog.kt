@@ -65,7 +65,7 @@ object MasterCatalog {
 }
 
 data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
-    fun lines(): List<String> = items.groupBy { it.category }.entries.sortedBy { it.key.ordinal }.map { (category, matches) ->
+    fun rows(): List<Pair<ClothingCategory, String>> = items.groupBy { it.category }.entries.sortedBy { it.key.ordinal }.map { (category, matches) ->
         val label = when (category) {
             ClothingCategory.BASE -> "Base"
             ClothingCategory.MIDDLE -> "Middle"
@@ -76,8 +76,10 @@ data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
             ClothingCategory.ACCESSORY -> "Accessories"
             ClothingCategory.EQUIPMENT -> "Equipment"
         }
-        "$label · " + matches.joinToString(", ") { it.name + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" }
+        category to ("$label · " + matches.joinToString(", ") { it.name + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" })
     }
+
+    fun lines() = rows().map { it.second }
 
     fun summary() = (lines() + advice).joinToString("\n")
 }
@@ -117,7 +119,8 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (request.profile == ActivityProfile.EVERYDAY && comfort != null && comfort >= 26) replace(ClothingCategory.LOWER, "shorts")
             if (freezing) addItem("thermal-leggings")
             if (comfort != null && comfort < (if (moving && !resting) 9 else 15)) addItem("fleece-midlayer")
-            if (comfort != null && comfort in 15.0..<20.0 && !moving) addItem("light-sweater")
+            if (comfort != null && comfort in 15.0..<20.0 && (!moving || request.profile == ActivityProfile.GOLF))
+                addItem(if (request.profile == ActivityProfile.GOLF) "golf-vest" else "light-sweater")
             if (freezing && request.profile != ActivityProfile.WINTER_SPORTS) addItem(if (moving && comfort!! > -15) "packable-insulated-jacket" else "insulated-coat")
             if (cycling && comfort != null && comfort < 14) {
                 addItem("arm-warmers")

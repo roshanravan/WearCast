@@ -13,6 +13,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.location.Geocoder
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.graphics.Color
@@ -43,9 +47,9 @@ class MainActivity : ComponentActivity() {
  private var mode by mutableStateOf("city")
  private var requestId = 0
  private var locationSignal: CancellationSignal? = null
- private var aqi by mutableStateOf(-1)
+ private var aqi by mutableIntStateOf(-1)
  private var savedPlaces by mutableStateOf<List<Place>>(emptyList())
- private var lastRefresh by mutableStateOf(0L)
+ private var lastRefresh by mutableLongStateOf(0L)
  private var defaultCity by mutableStateOf("")
  private var activeCity by mutableStateOf("")
  private fun showCache(place: Place?, live: Boolean = false) {
@@ -65,11 +69,17 @@ class MainActivity : ComponentActivity() {
  if(mode=="live") locate()
  else store.active()?.let { load(it.lat,it.lon,it.name) } ?: run { status="Choose a city in Settings." }
  }
- override fun onStart(){ super.onStart(); if(!status.startsWith("Refreshing") && !status.startsWith("Finding") && System.currentTimeMillis()-lastRefresh>WeatherService.STALE_MILLIS) refresh() }
+ override fun onStart() {
+ super.onStart()
+ WearWidget.updateAll(this)
+ if (!status.startsWith("Refreshing") && !status.startsWith("Finding") &&
+ System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) refresh()
+ }
  override fun onStop(){ requestId++; locationSignal?.cancel(); if(status.startsWith("Refreshing") || status.startsWith("Finding"))status="Refresh paused"; super.onStop() }
  private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
  if(granted && mode=="live") locate() else status="Location unavailable; choose a city in Settings."
  }
+ @Suppress("DEPRECATION")
  private fun locate() {
  if(checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)!=PackageManager.PERMISSION_GRANTED){status="Allow location in Settings.";return}
  locationSignal?.cancel()
@@ -213,7 +223,16 @@ class MainActivity : ComponentActivity() {
  }catch(_:Exception){runOnUiThread{if(token==requestId)status="Refresh failed. Check your connection."}}
  }
  }
- override fun onNewIntent(intent:Intent){super.onNewIntent(intent);openWidget(intent)}
+ override fun onNewIntent(intent: Intent) {
+ super.onNewIntent(intent)
+ setIntent(intent)
+ openWidget(intent)
+ }
+ override fun onSaveInstanceState(outState: Bundle) {
+ outState.putString("page", page)
+ outState.putString("activity", activity.name)
+ super.onSaveInstanceState(outState)
+ }
  private fun openWidget(intent:Intent){
  val id=intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
  if(id<0)return
@@ -230,17 +249,22 @@ class MainActivity : ComponentActivity() {
  defaultCity=store.default()?.id.orEmpty()
  activeCity=store.active()?.id.orEmpty()
  if(mode=="live")showCache(store.live(),true) else showCache(store.active())
- openWidget(intent)
+ if (savedInstanceState == null) openWidget(intent) else {
+ page = savedInstanceState.getString("page") ?: "Today"
+ activity = ActivityProfile.entries.firstOrNull { it.name == savedInstanceState.getString("activity") } ?: ActivityProfile.EVERYDAY
+ }
  setContent {
  var query by remember { mutableStateOf("") }
+ val root=remember(data){runCatching{JSONObject(data)}.getOrNull()}
+ val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
- var sensitivity by remember { mutableStateOf(prefs.getInt("sensitivity",0)) }
+ var sensitivity by remember { mutableIntStateOf(prefs.getInt("sensitivity",0)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
  var settings by remember { mutableStateOf(false) }
  var privacy by remember { mutableStateOf(false) }
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
  var notify by remember { mutableStateOf(prefs.getBoolean("notify",false)) }
- var minute by remember { mutableStateOf(prefs.getInt("notifyMinute",420)) }
+ var minute by remember { mutableIntStateOf(prefs.getInt("notifyMinute",420).coerceIn(0,1439)) }
  var display by remember { mutableStateOf(DisplayMode.entries.firstOrNull { it.name==prefs.getString("displayMode",null) } ?: DisplayMode.BALANCED) }
  var about by remember { mutableStateOf(false) }
  val dark=theme=="dark" || theme=="amoled" || (theme=="system" && isSystemInDarkTheme())
@@ -265,7 +289,12 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={settings=true}){Text("+ Add city")}
  }
  Text(status)
- if(lastRefresh>0) Text((if(System.currentTimeMillis()-lastRefresh>WeatherService.STALE_MILLIS)"Stale forecast. " else "")+"Last successful update: "+java.text.DateFormat.getDateTimeInstance().format(java.util.Date(lastRefresh)),style=MaterialTheme.typography.bodySmall)
+ if (lastRefresh > 0) {
+ val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
+ val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
+ val label = if (System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) "Stale forecast" else "Updated"
+ Text("$label - $formatted", style=MaterialTheme.typography.bodySmall)
+ }
  if(settings){
  AlertDialog(onDismissRequest={settings=false},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
  Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
@@ -320,8 +349,6 @@ class MainActivity : ComponentActivity() {
  }
  if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Location coordinates and city queries are sent to Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
  if(about) AlertDialog(onDismissRequest={about=false},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
- val root=remember(data){runCatching{JSONObject(data)}.getOrNull()}
- val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
  if(page=="Activities"){

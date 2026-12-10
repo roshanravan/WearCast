@@ -28,4 +28,12 @@ class ForecastDataTest {
         assertEquals(18.5, forecast.hours.single().apparent!!, 0.001)
         assertTrue(forecast.isStale(Instant.EPOCH))
     }
+    @Test fun skipsNonexistentSpringTimeWithoutBreakingElapsedCoverage() {
+        val root = JSONObject("""{"timezone":"America/New_York","hourly":{
+            "time":["2026-03-08T01:00","2026-03-08T02:00","2026-03-08T03:00"],
+            "apparent_temperature":[1,2,3]}}""")
+        val forecast = root.hourlyForecast(0)
+        val hours = forecast.window(Instant.parse("2026-03-08T06:00:00Z"), Duration.ofHours(2))
+        assertEquals(listOf(1, 3), hours.map { it.start.atZone(forecast.zone).hour })
+    }
 }

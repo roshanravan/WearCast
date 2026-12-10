@@ -46,4 +46,10 @@ class CatalogTest {
         assertFalse(engine.recommend(easy.copy(exertion = Exertion.INTENSE), weather).items.any { it.id == "fleece-midlayer" })
         assertFalse(engine.recommend(easy.copy(sensitivity = 1), weather).items.any { it.id == "fleece-midlayer" })
     }
+    @Test fun ridingWindProtectionIsClothingAndVisibilityEquipmentStaysEssential() {
+        val request = ActivityRequest(ActivityProfile.CYCLING)
+        val items = engine.recommend(request, listOf(hour(12.0))).items
+        assertEquals(ClothingCategory.OUTER, items.single { it.id == "wind-vest" }.category)
+        assertEquals(EquipmentRole.ESSENTIAL, items.single { it.id == "front-and-rear-lights" }.role)
+    }
 }

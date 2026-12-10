@@ -503,7 +503,7 @@
     {
       "id": "reflective-vest",
       "name": "Reflective vest",
-      "category": "EQUIPMENT",
+      "category": "ACCESSORY",
       "role": "CONDITIONAL",
       "uses": [
         "WALKING/Brisk",
@@ -716,7 +716,7 @@
     {
       "id": "wind-vest",
       "name": "Wind vest",
-      "category": "EQUIPMENT",
+      "category": "OUTER",
       "role": "CONDITIONAL",
       "uses": [
         "CYCLING"
@@ -726,7 +726,7 @@
       "moisture": null,
       "wind": "resistant",
       "water": null,
-      "layering": null,
+      "layering": "outer",
       "intensity": null,
       "exposure": "exposed",
       "weather": null,
@@ -1101,7 +1101,7 @@
     {
       "id": "gaiters",
       "name": "Gaiters",
-      "category": "EQUIPMENT",
+      "category": "ACCESSORY",
       "role": "CONDITIONAL",
       "uses": [
         "HIKING/Winter"
@@ -1115,7 +1115,7 @@
       "intensity": null,
       "exposure": null,
       "weather": null,
-      "subcategory": "equipment"
+      "subcategory": "gaiters"
     },
     {
       "id": "traction-suited-to-terrain",
@@ -1922,7 +1922,7 @@
     {
       "id": "golf-vest",
       "name": "Golf vest",
-      "category": "EQUIPMENT",
+      "category": "MIDDLE",
       "role": "CONDITIONAL",
       "uses": [
         "GOLF"
@@ -1932,7 +1932,7 @@
       "moisture": null,
       "wind": null,
       "water": null,
-      "layering": null,
+      "layering": "middle",
       "intensity": null,
       "exposure": null,
       "weather": null,

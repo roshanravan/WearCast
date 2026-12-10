@@ -29,7 +29,11 @@ class WearWidget : AppWidgetProvider() {
     }
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == REFRESH) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+            val manager = AppWidgetManager.getInstance(context)
+            val ids = manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java))
+            if (ids.isNotEmpty()) onUpdate(context, manager, ids)
+        } else if (intent.action == REFRESH) {
             val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
             val manager = AppWidgetManager.getInstance(context)
             if (id in manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java))) WidgetRefresh.enqueue(context, id)
@@ -78,7 +82,7 @@ class WearWidget : AppWidgetProvider() {
             views.setTextViewTextSize(R.id.widget_text, TypedValue.COMPLEX_UNIT_SP, config.font)
             views.setTextViewText(R.id.widget_text, render(context, store, config, place, cache))
             fun Intent.forWidget() = putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-            views.setOnClickPendingIntent(R.id.widget_text, PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java).forWidget(), FLAGS))
+            views.setOnClickPendingIntent(R.id.widget_text, PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).forWidget(), FLAGS))
             views.setOnClickPendingIntent(R.id.widget_settings, PendingIntent.getActivity(context, id, Intent(context, WidgetConfiguration::class.java).forWidget(), FLAGS))
             views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(context, id, Intent(context, WearWidget::class.java).setAction(REFRESH).forWidget(), FLAGS))
             manager.updateAppWidget(id, views)
@@ -120,8 +124,12 @@ class WearWidget : AppWidgetProvider() {
                     "US AQI · ${cache?.aqi?.takeIf { it >= 0 } ?: "Unavailable"}") + layers
                 WidgetLayout.CYCLING, WidgetLayout.HIKING -> {
                     val window = ActivityPlanner.assess(forecast, request, now, now)
-                    val equipment = outfit.lines().firstOrNull { it.startsWith("Equipment") }
-                    listOfNotNull(equipment, window?.concerns?.firstOrNull() ?: window?.reasons?.firstOrNull()) + layers.take(1)
+                    val gear = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }.take(2).joinToString(" · ") { it.name }
+                    val cue = if (config.detail == DisplayMode.DETAILED)
+                        window?.concerns?.firstOrNull() ?: window?.reasons?.firstOrNull() else null
+                    val middle = listOfNotNull(gear.takeIf(String::isNotBlank), cue).joinToString("\n")
+                    return listOf("$name · ${config.activity.label} · $temp", middle, stamp)
+                        .filter(String::isNotBlank).joinToString("\n")
                 }
                 else -> layers
             }

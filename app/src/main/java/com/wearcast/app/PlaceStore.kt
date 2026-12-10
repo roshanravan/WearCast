@@ -49,6 +49,7 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
     }
 
     fun write(place: Place, cached: CachedWeather, live: Boolean = false) = synchronized(PlaceStore::class.java) {
+        if (!live && places().none { it.id == place.id }) return@synchronized
         val key = "weather:${if (live) "live:${place.id}" else place.id}"
         if (prefs.getLong("$key:updated", 0) > cached.updated) return@synchronized
         prefs.edit().apply {
@@ -68,7 +69,7 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
         }.apply()
     }
 
-    fun remove(place: Place) {
+    fun remove(place: Place) = synchronized(PlaceStore::class.java) {
         val key = "weather:${place.id}"
         prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").apply()
     }

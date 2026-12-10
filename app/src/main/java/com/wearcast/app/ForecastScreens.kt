@@ -3,11 +3,14 @@ package com.wearcast.app
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
@@ -47,6 +50,24 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             content()
+        }
+    }
+}
+
+@Composable
+private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
+    outfit.rows().take(limit).forEach { (category, text) ->
+        val colors = MaterialTheme.colorScheme
+        val (icon, color) = when (category) {
+            ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.OUTER -> "\u25A4" to colors.primary
+            ClothingCategory.LOWER, ClothingCategory.FOOTWEAR, ClothingCategory.SOCKS -> "\u25A5" to colors.secondary
+            ClothingCategory.ACCESSORY -> "\u25C8" to colors.tertiary
+            ClothingCategory.EQUIPMENT -> "\u25A3" to colors.tertiary
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(icon, Modifier.clearAndSetSemantics {}.background(color.copy(alpha = 0.13f), RoundedCornerShape(6.dp))
+                .padding(horizontal = 6.dp), color = color)
+            Text(text)
         }
     }
 }
@@ -97,14 +118,13 @@ fun TodayForecast(
         }
     }
     ForecastCard("What to wear") {
-        val lines = if (detail == DisplayMode.SIMPLE) outfit.lines().take(3) else outfit.lines()
-        lines.forEach { Text(it) }
+        OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { onShare(outfit.summary()) }) { Text("Share advice") }
     }
     days.entries.filter { it.key >= today }.take(7).forEach { (date, hours) ->
         key(date) {
-            var expanded by remember { mutableStateOf(false) }
+            var expanded by rememberSaveable { mutableStateOf(false) }
             val values = hours.mapNotNull { it.temperature ?: it.apparent }
             val dominant = hours.mapNotNull { it.code }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
             OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
@@ -118,7 +138,7 @@ fun TodayForecast(
                     ForecastCard(label) {
                         if (period.isEmpty()) Text("Forecast unavailable") else {
                             Text("Feels like ${temperature(period.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
-                            wear.lines().take(if (detail == DisplayMode.SIMPLE) 2 else 8).forEach { Text(it) }
+                            OutfitRows(wear, if (detail == DisplayMode.SIMPLE) 2 else 8)
                             if (detail == DisplayMode.DETAILED) wear.advice.forEach { Text(it) }
                         }
                     }
@@ -138,12 +158,12 @@ fun ActivityForecast(
     initial: ActivityProfile,
     fahrenheit: Boolean
 ) {
-    var profile by remember(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
-    var variant by remember(profile) { mutableStateOf(profile.variants.first()) }
-    var exertion by remember(profile) { mutableStateOf(Exertion.MODERATE) }
-    var minutes by remember { mutableStateOf(60) }
-    var start by remember(forecast.zone) { mutableStateOf(LocalDateTime.now(forecast.zone).withSecond(0).withNano(0)) }
-    var laterOffset by remember(forecast.zone) { mutableStateOf(false) }
+    var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
+    var variant by rememberSaveable(profile) { mutableStateOf(profile.variants.first()) }
+    var exertion by rememberSaveable(profile) { mutableStateOf(Exertion.MODERATE) }
+    var minutes by rememberSaveable { mutableIntStateOf(60) }
+    var start by rememberSaveable(forecast.zone) { mutableStateOf(LocalDateTime.now(forecast.zone).withSecond(0).withNano(0)) }
+    var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
     val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity)
     val offsets = forecast.zone.rules.getValidOffsets(start)
     val instant = offsets.getOrNull(if (laterOffset) 1 else 0)?.let(start::toInstant)
@@ -192,7 +212,7 @@ fun ActivityForecast(
             hours.isEmpty() -> Text("Hourly forecast coverage is unavailable for the full duration. General equipment guidance follows.")
             else -> Text("Feels like ${temperature(hours.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
         }
-        outfit.lines().forEach { Text(it) }
+        OutfitRows(outfit)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
