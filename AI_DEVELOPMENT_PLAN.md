@@ -47,4 +47,4 @@ Preserve WearCast name, com.wearcast.app, Apache 2.0, creator Farshid Roshanrava
 
 ## Weather development checkpoint
 
-See [the candidate guide](docs/WEATHER_INTELLIGENCE.md) and [development checkpoint](DEVELOPMENT_CHECKPOINT.md). The original requirements remain here for reference.
+See [the Weather Intelligence guide](docs/WEATHER_INTELLIGENCE.md) and [development checkpoint](DEVELOPMENT_CHECKPOINT.md). The original requirements remain here for reference.

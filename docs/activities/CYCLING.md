@@ -32,6 +32,6 @@ Try Road, Mountain, Commuting or E-bike and compare the recommendations. Change 
 
 [All activities](README.md) · [User guide](../USER_GUIDE.md)
 
-## Weather comparisons in the v1.4 candidate
+## Weather comparisons in v1.4
 
 Compare wind and gust predictions in the same ride window before selecting an exposed route. See [Weather Intelligence](../WEATHER_INTELLIGENCE.md).

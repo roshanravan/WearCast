@@ -1,6 +1,6 @@
-# Weather Intelligence in the v1.4.0 candidate
+# Weather Intelligence in WearCast 1.4
 
-The stable release remains v1.3.1. The v1.4.0 development candidate includes source preferences, independent fallback, forecast comparison and US warnings.
+WearCast 1.4 includes source preferences, independent fallback, forecast comparison and US warnings.
 
 ## Choose a source
 
@@ -35,7 +35,7 @@ For eligible US points, opt into **Official NWS warnings** and read the effectiv
 | --- | --- | --- |
 | Open-Meteo | Keyless public endpoints with noncommercial and usage limits. Some individual models are regional. | Forecast, ensemble and CAMS AQ. Retain Open-Meteo and upstream source credits. |
 | NOAA/NWS | US eligible points and active warnings, identified HTTP requests, throttling and endpoint-dependent availability. | Independent forecast, US warnings; credit NOAA/NWS and follow NOAA usage guidance. |
-| MET Norway and additional public providers | Deferred pending policy, traffic management, payload and coverage assessment. | No traffic from this candidate. |
-| Commercial or credentialed providers | Deferred pending cost, free eligibility, distribution and key-storage review. | No keys or paid routes in this candidate. |
+| MET Norway and additional public providers | Deferred pending policy, traffic management, payload and coverage assessment. | No requests in this release. |
+| Commercial or credentialed providers | Deferred pending cost, free eligibility, distribution and key-storage review. | No keys or paid routes in this release. |
 
 No improvement in forecast accuracy has been established. The paired verification utility `tools/verify_forecasts.py` compares archived forecasts at the original issuance time against independent observations. Further evaluation needs source coverage, paired sample sizes, uncertainty and false favorable activity windows across regions and lead times. [Open-Meteo API](https://open-meteo.com/en/docs) · [Open-Meteo terms](https://open-meteo.com/en/terms) · [NOAA/NWS API](https://www.weather.gov/documentation/services-web-api) · [NOAA disclaimer](https://www.weather.gov/disclaimer).

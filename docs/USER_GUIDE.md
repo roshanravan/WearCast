@@ -14,6 +14,6 @@
 
 [Download WearCast](https://github.com/roshanravan/WearCast/releases/latest) · [Return home](../README.md)
 
-## Weather Intelligence candidate
+## Weather Intelligence in v1.4
 
 Use [Weather Intelligence](WEATHER_INTELLIGENCE.md) for location preferences, comparing forecasts and optional US warnings.

@@ -20,6 +20,6 @@ See the [changelog](CHANGELOG.md), [catalog coverage](docs/CATALOG.md) and [deve
 
 The [master development specification](AI_DEVELOPMENT_PLAN.md) records the original approved scope. [Suggestions and architectural tradeoffs](SUGGESTIONS.md) remain available for future decisions.
 
-## v1.4.0 candidate status
+## Released in v1.4.0
 
-Implemented on the development branch: Open-Meteo model selection, independent NOAA/NWS forecasts, optional fallback and warnings, forecast comparison and ECMWF ensemble spread. Further work includes broader regional providers, key handling subject to access terms and independent accuracy studies.
+Included in v1.4.0: Open-Meteo model selection, independent NOAA/NWS forecasts, optional fallback and warnings, forecast comparison and ECMWF ensemble spread. Further work includes broader regional providers, key handling subject to access terms and independent accuracy studies.
