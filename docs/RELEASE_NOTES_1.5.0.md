@@ -26,6 +26,6 @@ Draft for the development branch. The public release remains v1.4.0. See the [co
 
 - The GitHub edition adds opt-in downloads for eligible official updates. Downloads are checked against their published SHA-256 and existing production certificate before Android opens its installer. Local history records verified downloads and installer handoff.
 - Samsung, FOSS and Play editions omit the GitHub updater. WearCast retains package `com.wearcast.app`, requires Android 10 or later, and targets Android 15 for this candidate. The version code is 10.
-- WearCast remains free, open source under Apache 2.0, ad-free and subscription-free. Created and developed by Farshid Roshanravan (`roshanravan)). **Know the weather. Dress accordingly.**
+- WearCast remains free, open source under Apache 2.0, ad-free and subscription-free. Created and developed by Farshid Roshanravan (`roshanravan`). **Know the weather. Dress accordingly.**
 
 [Wardrobe and SmartScan guide](WARDROBE_USER_GUIDE.md) · [Motorcycling guide](MOTORCYCLING_GUIDE.md) · [App updates](APP_UPDATE_MANAGER.md) · [Kustom variables](KUSTOM_VARIABLE_REFERENCE.md) · [Test results](V1.5_TEST_REPORT.md)

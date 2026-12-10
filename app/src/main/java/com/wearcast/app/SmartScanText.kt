@@ -36,9 +36,12 @@ internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatal
         }
         val value = match.groupValues[2].trim()
         if (value.isNotEmpty()) fields.putIfAbsent(key, value)
-        if (key != "care" && value.isNotEmpty()) fields.putIfAbsent("${key}_source", "label_ocr")
+        if (value.isNotEmpty()) fields.putIfAbsent("${key}_source", "label_ocr")
     }
-    if (!identifier.isNullOrBlank()) fields["barcode"] = identifier.take(500)
+    if (!identifier.isNullOrBlank()) {
+        fields["barcode"] = identifier.take(500)
+        fields["barcode_source"] = "photo_barcode"
+    }
     val candidate = lines.firstOrNull { garmentWords.containsMatchIn(it) && labelField.matchEntire(it) == null && !receiptSensitive.containsMatchIn(it) }
     if (candidate == null && fields.size == 1) return emptyList()
     val name = candidate?.take(120) ?: listOfNotNull(fields["brand"], fields["model"]).joinToString(" ").take(120)

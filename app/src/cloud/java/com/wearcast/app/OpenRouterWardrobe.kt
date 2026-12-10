@@ -139,7 +139,10 @@ internal fun parseCloudGarments(response: JSONObject): List<WardrobeDraft> {
             color.length <= 64 && color.none(Char::isISOControl))
         WardrobeDraft(name, 1, null, buildMap {
             put("name_source", "openrouter_visual")
-            if (color.isNotBlank()) put("color", color)
+            if (color.isNotBlank()) {
+                put("color", color)
+                put("color_source", "openrouter_visual")
+            }
         })
     }.distinctBy { it.name.lowercase(java.util.Locale.ROOT) to it.fields["color"] }
 }

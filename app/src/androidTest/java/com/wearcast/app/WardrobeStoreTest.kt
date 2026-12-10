@@ -46,7 +46,9 @@ class WardrobeStoreTest {
                     val destination = target.addProfile("Destination")
                     val unrelated = target.addProfile("Unrelated")
                     val item = WardrobeItem(profileId = sourceProfile.id, name = "Rain shell",
-                        category = ClothingCategory.OUTER, favorite = true, quantity = 2)
+                        category = ClothingCategory.OUTER, favorite = true, quantity = 2,
+                        fields = mapOf("care" to "Hand wash", "care_source" to "label_ocr",
+                            "color" to "Blue", "color_source" to "product_page", "size" to "L"))
                     source.save(item)
                     source.saveOutfit(sourceProfile.id, "Rain setup", setOf(item.id))
                     val backup = source.export(sourceProfile.id)

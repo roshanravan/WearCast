@@ -12,9 +12,12 @@ class SmartScanTextTest {
     )
 
     @Test fun labelsCarryOnlyExtractedFieldsAndProvenance() {
-        val draft = scanTextDrafts("Hiking socks\nSize: L\nMaterial: Wool\nCare: Hand wash", ScanKind.LABEL, catalog).single()
+        val draft = scanTextDrafts("Hiking socks\nSize: L\nMaterial: Wool\nCare: Hand wash", ScanKind.LABEL,
+            catalog, identifier = "4006381333931").single()
         assertEquals("L", draft.fields["size"])
         assertEquals("label_ocr", draft.fields["material_source"])
+        assertEquals("label_ocr", draft.fields["care_source"])
+        assertEquals("photo_barcode", draft.fields["barcode_source"])
         assertFalse("water" in draft.fields)
         assertFalse("certification" in draft.fields)
     }

@@ -3,6 +3,7 @@
 Open **Wardrobe** in the navigation row. Select a local profile before adding items. To create another inventory, choose **Add local profile** and enter a nickname.
 
 - Choose **Quick Add** to search the bundled catalog, or **Manual entry** for a custom item. Name and category are enough to start. Open **Edit garment properties** for materials, size, care and other details.
+- The expanded properties show known sources for the name, category and populated properties. WearCast distinguishes your entries, catalog fields, label and receipt OCR, barcodes scanned from photos, imported product information and AI photo suggestions. Corrections are marked as user entered. Older values with no recorded source remain marked unknown.
 - Use **Describe several garments** for typed suggestions. Separate items with commas or line breaks, and review every suggestion before saving it.
 - In **Describe several garments**, choose **Dictate offline** if your Android 12+ device provides on-device speech recognition. Microphone permission is optional. Edit the transcript before selecting **Review suggestions**.
 - Mark an item as a favorite or set it to Laundry or Unavailable. Search by name, category, brand, material, color or subtype. Filter by availability and favorites, then sort by name or favorites first. Choose **Create outfit** to save a combination of garments for this profile.

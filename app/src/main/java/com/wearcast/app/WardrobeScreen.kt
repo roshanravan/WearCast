@@ -187,7 +187,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
         TextButton(onClick = {
-            draft = WardrobeItem(profileId = profileId, name = "New garment", category = ClothingCategory.BASE)
+            draft = WardrobeItem(profileId = profileId, name = "New garment", category = ClothingCategory.BASE,
+                fields = mapOf("name_source" to "user", "category_source" to "user"))
             duplicateAccepted = false
         }) { Text("Manual entry") }
     }
@@ -219,7 +220,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 openProposal = suggestion
                 draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
                     name = suggestion.name, category = suggestion.proposedCategory(),
-                    quantity = suggestion.quantity, fields = suggestion.fields)
+                    quantity = suggestion.quantity, fields = if (suggestion.template == null) suggestion.fields
+                    else suggestion.fields + ("category_source" to "catalog"))
                 duplicateAccepted = false
             }) { Text("${suggestion.quantity} � ${suggestion.name}") }
             TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
@@ -344,7 +346,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 results.take(5).forEach { template ->
                     TextButton(onClick = {
                         draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.name,
-                            category = template.category, fields = mapOf("name_source" to "catalog"))
+                            category = template.category, fields = mapOf("name_source" to "catalog", "category_source" to "catalog"))
                         addingTemplate = false
                         duplicateAccepted = false
                     }) { Text(template.name) }
@@ -443,32 +445,59 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                 Text(if (attributesOpen) "Hide garment properties" else "Edit garment properties")
             }
             if (attributesOpen) {
+                Text("Name · ${garmentSourceLabel(if (name.trim() != item.name) "user" else item.fields["name_source"])}",
+                    style = MaterialTheme.typography.bodySmall)
+                Text("Category · ${garmentSourceLabel(if (category != item.category) "user" else item.fields["category_source"])}",
+                    style = MaterialTheme.typography.bodySmall)
                 mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
                     "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
                     "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
                     "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier",
                     "certification" to "Certification shown on label")
                     .forEach { (key, label) ->
-                        OutlinedTextField(attributes[key].orEmpty(), { attributes = attributes + (key to it.take(500)) },
-                            modifier = Modifier.fillMaxWidth(), label = { Text(label) })
+                        val value = attributes[key].orEmpty()
+                        val source = if (value.trim() != item.fields[key].orEmpty()) "user" else item.fields["${key}_source"]
+                        OutlinedTextField(value, { attributes = attributes + (key to it.take(500)) },
+                            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
+                            supportingText = if (value.isBlank()) null else ({ Text(garmentSourceLabel(source)) }))
                     }
             }
             if (duplicate) Text("A similar item already exists. Save again to keep both.")
         }
     }, confirmButton = {
         TextButton(enabled = name.isNotBlank() && count != null && count in 1..99, onClick = {
-            val fields = attributes.filterValues { it.isNotBlank() }.toMutableMap()
-            listOf("brand", "model", "material", "size", "certification").forEach { key ->
-                if (fields[key] != item.fields[key]) {
-                    if (key in fields) fields["${key}_source"] = "user" else fields.remove("${key}_source")
+            val fields = attributes.toMutableMap()
+            fields["description"] = description
+            (garmentPropertyKeys + "description").forEach { key ->
+                val value = fields[key]?.trim().orEmpty()
+                when {
+                    value.isEmpty() -> {
+                        fields.remove(key)
+                        fields.remove("${key}_source")
+                    }
+                    value != item.fields[key] -> {
+                        fields[key] = value
+                        fields["${key}_source"] = "user"
+                    }
                 }
             }
-            fields["description"] = description.trim()
-            if (name.trim() != item.name || "name_source" !in fields) fields["name_source"] = "user"
+            if (name.trim() != item.name) fields["name_source"] = "user"
+            if (category != item.category) fields["category_source"] = "user"
             onSave(item.copy(name = name.trim(), category = category, quantity = requireNotNull(count),
                 favorite = favorite, availability = availability, fields = fields))
         }) { Text("Save") }
     }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
+}
+
+private fun garmentSourceLabel(source: String?): String = when (source) {
+    "user", "description" -> "User entered"
+    "photo_barcode" -> "Scanned from photo"
+    "label_ocr" -> "Clothing label OCR"
+    "receipt_ocr" -> "Receipt OCR"
+    "product_page" -> "Published product page"
+    "catalog" -> "WearCast catalog"
+    "openrouter_visual" -> "AI photo suggestion"
+    else -> "Source unknown"
 }
 
 private fun ClothingCategory.displayName() = name.lowercase().replaceFirstChar(Char::uppercase)

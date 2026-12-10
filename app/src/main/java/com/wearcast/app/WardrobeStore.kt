@@ -15,6 +15,9 @@ internal data class SavedWardrobeOutfit(val id: String, val name: String, val it
 
 internal enum class GarmentAvailability { READY, LAUNDRY, UNAVAILABLE }
 
+internal val garmentPropertyKeys = setOf("brand", "model", "subcategory", "material", "color", "pattern", "size",
+    "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification")
+
 internal data class WardrobeItem(
     val id: String = UUID.randomUUID().toString(),
     val profileId: String,
@@ -36,10 +39,8 @@ internal data class WardrobeItem(
     }
 
     private companion object {
-        val allowedFields = setOf("description", "brand", "model", "subcategory", "material", "color",
-            "pattern", "size", "season", "activities", "insulation", "water", "wind", "care", "barcode",
-            "source_url", "source_date", "name_source", "category_source", "brand_source", "model_source",
-            "size_source", "material_source", "description_source", "certification", "certification_source")
+        val allowedFields = garmentPropertyKeys + garmentPropertyKeys.map { "${it}_source" } +
+            setOf("description", "description_source", "source_url", "source_date", "name_source", "category_source")
     }
 }
 

@@ -148,7 +148,7 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
     )) {
         val detail = text(value) ?: continue
         fields[key] = detail
-        if (key != "color") fields["${key}_source"] = "product_page"
+        fields["${key}_source"] = "product_page"
     }
     return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, fields)
 }
