@@ -43,12 +43,19 @@ try {
         $signed = Join-Path $staging $filename
         & $aligner -c -P 16 4 $unsigned
         if ($LASTEXITCODE -ne 0) { throw "$edition unsigned alignment failed." }
-        & $signer sign --alignment-preserved --ks $keystorePath --ks-key-alias wearcast --out $signed $unsigned
+        # Build Tools may default to v3 only for this APK's minimum SDK. Keep v2 explicit.
+        & $signer sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true `
+            --v3-signing-enabled false --v4-signing-enabled false --ks $keystorePath --ks-key-alias wearcast --out $signed $unsigned
         if ($LASTEXITCODE -ne 0) { throw "$edition signing failed." }
-        $signature = & $signer verify --verbose --print-certs $signed
-        if ($LASTEXITCODE -ne 0 -or $signature -notcontains "Signer #1 certificate SHA-256 digest: $fingerprint" -or
-            $signature -notcontains 'Verified using v2 scheme (APK Signature Scheme v2): true') {
+        $verification = & $signer verify --verbose --print-certs $signed
+        if ($LASTEXITCODE -ne 0) { throw "$edition APK signature verification failed." }
+        $signature = @($verification | ForEach-Object { $_.Trim() })
+        if ($signature -cnotcontains "Signer #1 certificate SHA-256 digest: $fingerprint" -or
+            $signature -cnotcontains 'Number of signers: 1') {
             throw "$edition production signing identity verification failed."
+        }
+        if ($signature -cnotcontains 'Verified using v2 scheme (APK Signature Scheme v2): true') {
+            throw "$edition APK Signature Scheme v2 verification failed."
         }
         & $aligner -c -P 16 4 $signed
         if ($LASTEXITCODE -ne 0) { throw "$edition signed alignment failed." }

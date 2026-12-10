@@ -10,6 +10,8 @@ pwsh -File tools/sign_release_candidate.ps1 -Keystore '<existing permanent keyst
 
 The script builds the three unsigned APKs and future Play bundle, prompts locally for the existing key, verifies package and version, release certificate, signature schemes and 16 KiB ZIP alignment, and creates checksums. A package is moved into the requested output directory only after all three APK checks pass. A failed run may leave a private `.pending-` directory. The Play bundle is unsigned. For signed F-Droid replay, use a clean matching Linux build and the [F-Droid procedure](fdroid/SUBMISSION.md).
 
+The script explicitly requests APK Signature Scheme v2, matching the five official releases. Two initial partial runs produced valid GitHub APKs with the same production certificate and v3 only. The old verifier reported its v2 policy failure as a signing identity failure. Use a new private output directory with the corrected script. Keep previous partial APKs out of the acceptance and distribution folders.
+
 The production GitHub workflow only runs on version tags and proceeds to public release. A manually dispatched signer can use a separate, private GitHub Actions setup with privately scoped artifacts. See the [Actions signing decision and owner instructions](PRIVATE_ACTIONS_SIGNING.md).
 
 The five downloaded official APKs from v1.0.0 through v1.4.0 were rechecked with Build Tools 35.0.0. All verified with APK Signature Scheme v2 and the fingerprint below. The production-signed v1.5.0 candidate and direct upgrades from all five baselines still await the existing signer.
@@ -32,10 +34,12 @@ For Galaxy Store and F-Droid, after building the appropriate release APK, set `$
 $buildTools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
 & "$buildTools/zipalign.exe" -c -P 16 4 $sourceApk
 if ($LASTEXITCODE -ne 0) { throw 'Unsigned APK alignment failed; correct and rebuild before signing' }
-& "$buildTools/apksigner.bat" sign --alignment-preserved --ks $env:WEARCAST_KEYSTORE --ks-key-alias wearcast --out $outputApk $sourceApk
+& "$buildTools/apksigner.bat" sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled false --v4-signing-enabled false --ks $env:WEARCAST_KEYSTORE --ks-key-alias wearcast --out $outputApk $sourceApk
 if ($LASTEXITCODE -ne 0) { throw 'APK signing failed' }
 $signature = & "$buildTools/apksigner.bat" verify --verbose --print-certs $outputApk
-if ($LASTEXITCODE -ne 0 -or -not ($signature -match '^Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb$')) {
+if ($LASTEXITCODE -ne 0 -or -not ($signature -match '^Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb$') -or
+    $signature -notcontains 'Number of signers: 1' -or
+    $signature -notcontains 'Verified using v2 scheme (APK Signature Scheme v2): true') {
     throw 'APK signature or signing identity verification failed'
 }
 & "$buildTools/aapt.exe" dump badging $outputApk
