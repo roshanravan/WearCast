@@ -35,6 +35,8 @@ This adds the Apache-2.0 WearCast application using the store-managed `foss` fla
 
 ### Private Linux verification before submission
 
+The locally signed Windows FOSS APK passed byte-for-byte signature replay against its own unsigned Windows input. Two independent [Linux CI builds](https://github.com/roshanravan/WearCast/actions/runs/48663036606) matched each other at SHA-256 `00f18fcd22c51996fffa8ed7d6bd3f6aa57e78234e6394d21a629a85768a7809`. The Windows signature replay onto that Linux input failed Android's v2 `CHUNKED_SHA256` integrity check. ZIP entry comparison found CRLF differences in two assets plus differences in build provenance, baseline profile and `classes2.dex`. Keep the Windows-signed build for private testing. Before proposing F-Droid, independently reproduce the exact recipe output on Linux, sign those exact bytes with the permanent key in the private environment, then replay and compare against the second Linux output. Keep the signing key with the owner.
+
 The branch’s **Verify unsigned FOSS reproducibility** workflow compares bytes from two clean Linux checkouts without keys or uploaded APKs. For the reviewed candidate, run the F-Droid recipe on Linux and compare its unsigned output to the original upstream unsigned APK. After signing with the existing certificate and preserved alignment, replay that signature on the F-Droid rebuild in a private workspace:
 
 ```sh

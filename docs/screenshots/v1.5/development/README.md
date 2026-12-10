@@ -23,5 +23,6 @@ Actual WearCast debug builds on Android emulators. New York and Oslo are public 
 
 | [Saved-city dashboard](raw-screenshots/today-city-tabs.png), [Oslo](raw-screenshots/today-oslo.png), [forecast comparison](raw-screenshots/weather-comparison.png) | Switching public example cities and selecting two forecast sources. |
 | [Settings](raw-screenshots/settings-overview.png), [Activities](raw-screenshots/activities-profile-chooser.png), [SmartScan](raw-screenshots/wardrobe-smartscan-entry.png) | City management, walking controls and offline recognition options. |
+| [Signed About](raw-screenshots/signed-about.png) and [signed widget configuration](raw-screenshots/signed-widget-config.png) | Production-signed GitHub build 10, creator attribution and the Hiking widget settings retained after edition switches. |
 
 [Capture manifest](manifest.json) · [Feature graphic PNG](feature-graphic.png) · [Editable HTML](feature-graphic.html) · [Campaign media](../../../media/v1.5/README.md) · [Illustrated quick start](../../../V1.5_QUICK_START.md).

@@ -1,0 +1,26 @@
+{
+  "filename": "signed-about.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "77f232d5d0c69a8aefa6ae5cdb6f47d7ef6cffc402405631a7f49bb0d88136dc"
+  },
+  "apk_sha256": "77f232d5d0c69a8aefa6ae5cdb6f47d7ef6cffc402405631a7f49bb0d88136dc",
+  "edition": "github",
+  "source_commit": "7004d5f59c45d5539a93509dd5e1431e01862b51",
+  "feature": "Production-signed GitHub About and creator attribution",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-10T22:40:58+00:00",
+  "data": "Disposable signed installation, no private data",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "5789d8f432aa996a832ca0919c04848836ccf7ac62e09d9b1bff1c4e41440def"
+}

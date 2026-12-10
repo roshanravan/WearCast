@@ -1,0 +1,1 @@
+Adds private wardrobe profiles, owned-clothing suggestions, offline SmartScan for English clothing labels and receipts, and editable multi-stop packing lists. Includes motorcycling advice, local comfort feedback, native widgets, an optional Kustom bridge and Help & Support. This FOSS edition uses its distribution channel for updates and excludes cloud recognition.

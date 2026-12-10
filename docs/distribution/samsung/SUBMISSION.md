@@ -10,6 +10,8 @@ Samsung's published API reference, checked December 10, 2026, specifies 4–8 li
 
 ## Binary and Fold support
 
+The private `WearCast-Samsung-v1.5.0.apk` is production-signed and ready for the [physical-device checklist](../PHYSICAL_DEVICE_ACCEPTANCE.md). SHA-256 `da13dff3ad81eecc783fcb9ca29d4d57fb6acab7b762ef01b6b224fb3dd6fa81`. All five official-baseline upgrades, a fresh install and the 16 KiB emulator cold-start checks passed. Physical Galaxy/One UI acceptance and listing review remain open.
+
 The draft Galaxy Store media uses the Samsung edition on a landscape tablet emulator. Review [Today](../../screenshots/v1.5/development/raw-screenshots/samsung-freeze-tablet-today.png), [Wardrobe](../../screenshots/v1.5/development/raw-screenshots/samsung-freeze-tablet-wardrobe.png) and the [promotional banner](../../media/v1.5/draft/samsung-banner.png). The final listing still needs complete captures from the accepted build and Galaxy Fold/One UI evidence.
 
 The dedicated `samsung` flavor uses the common store implementation and adds no Samsung SDK or different application ID. APK is preferred because it lets WearCast sign the artifact with the existing permanent certificate without transferring the key to the store. Samsung’s AAB process requires store key management. The published FAQ specifies target API 33 or above and a 64-bit binary. The candidate targets 35 with ARM64 and x86-64 alongside the 32-bit ABIs. Confirm newer dashboard requirements before upload. [Samsung FAQ](https://developer.samsung.com/galaxy-store/faq.html) · [APK/AAB registration](https://developer.samsung.com/galaxy-store/launch.html)
