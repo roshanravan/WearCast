@@ -9,6 +9,8 @@
 5. Expand a forecast date to see morning, afternoon, evening and night advice.
 6. Open **Activities** for a specific outdoor plan.
 
+**Alternative:** [Install and automatically track WearCast GitHub releases using Obtainium](OBTAINIUM_SHIZUKU_GUIDE.md). The guide also documents the optional advanced Shizuku installation method.
+
 ## Make it yours
 
 | Setting | Purpose |

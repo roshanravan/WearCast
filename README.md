@@ -18,6 +18,8 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 *WearCast v1.4.0 on Android 15 with recorded example weather. [Full-size screenshots](docs/SCREENSHOT_ARCHIVE.md#version-140).*
 
+[**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
+
 **Android 10 or later.** [Install and verify the APK](docs/GETTING_STARTED.md), then save a city, refresh **Today**, and open **What to wear**. Expand a date for four periods of clothing advice, or open **Activities** to plan a specific outing.
 
 ## Explore WearCast
