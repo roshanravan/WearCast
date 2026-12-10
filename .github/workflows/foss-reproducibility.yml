@@ -36,3 +36,23 @@ jobs:
           done
           sha256sum "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/second.apk"
           cmp "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/second.apk"
+      - name: Stage unsigned replay input
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        shell: bash
+        run: |
+          if "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$RUNNER_TEMP/first.apk"; then
+            echo 'Refusing to export a signed APK' >&2
+            exit 1
+          fi
+          mkdir "$RUNNER_TEMP/foss-replay-input"
+          cp "$RUNNER_TEMP/first.apk" "$RUNNER_TEMP/foss-replay-input/WearCast-FOSS-unsigned.apk"
+          git rev-parse HEAD > "$RUNNER_TEMP/foss-replay-input/SOURCE_REVISION.txt"
+          cd "$RUNNER_TEMP/foss-replay-input"
+          sha256sum WearCast-FOSS-unsigned.apk > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          name: foss-unsigned-replay-input
+          path: ${{ runner.temp }}/foss-replay-input/
+          retention-days: 1
+          if-no-files-found: error
