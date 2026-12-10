@@ -1,0 +1,75 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string] $Keystore,
+    [Parameter(Mandatory)][string] $OutputDirectory
+)
+
+$ErrorActionPreference = 'Stop'
+$fingerprint = '478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb'
+$repository = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$keystorePath = (Resolve-Path -LiteralPath $Keystore).Path
+$destination = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
+if (-not $env:ANDROID_HOME) { throw 'Set ANDROID_HOME to the Android SDK directory.' }
+$tools = Join-Path $env:ANDROID_HOME 'build-tools/35.0.0'
+$signer = Join-Path $tools $(if ($IsWindows) { 'apksigner.bat' } else { 'apksigner' })
+$aligner = Join-Path $tools $(if ($IsWindows) { 'zipalign.exe' } else { 'zipalign' })
+$badging = Join-Path $tools $(if ($IsWindows) { 'aapt.exe' } else { 'aapt' })
+
+if (Test-Path -LiteralPath $destination) { throw 'Choose a new private output directory.' }
+if ($env:WEARCAST_KEYSTORE) { throw 'Unset WEARCAST_KEYSTORE so Gradle builds unsigned APKs.' }
+if (-not (Test-Path -LiteralPath $signer)) { throw 'Install Android SDK Build Tools 35.0.0.' }
+if ([IO.Path]::GetExtension($keystorePath) -eq '.apk') { throw 'Provide the permanent production keystore.' }
+
+Push-Location $repository
+try {
+    $changes = git status --porcelain
+    if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Use a clean, reviewed source checkout.' }
+    $revision = git rev-parse HEAD
+    if ($LASTEXITCODE -ne 0) { throw 'Could not identify the candidate revision.' }
+    $targets = @(':app:assembleGithubRelease', ':app:assembleSamsungRelease', ':app:assembleFossRelease', ':app:bundlePlayRelease')
+    if ($IsWindows) { & .\gradlew.bat @targets } else { & bash ./gradlew @targets }
+    if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed.' }
+
+    $staging = "$destination.pending-$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Path $staging | Out-Null
+    $report = @("WearCast 1.5.0 (10)", "Source revision $revision", "Production signer SHA-256 $fingerprint")
+    foreach ($edition in @('github', 'samsung', 'foss')) {
+        $unsigned = "app/build/outputs/apk/$edition/release/app-$edition-release-unsigned.apk"
+        $filename = switch ($edition) {
+            github { 'WearCast-v1.5.0.apk' }
+            samsung { 'WearCast-Samsung-v1.5.0.apk' }
+            foss { 'WearCast-FOSS-v1.5.0.apk' }
+        }
+        $signed = Join-Path $staging $filename
+        & $aligner -c -P 16 4 $unsigned
+        if ($LASTEXITCODE -ne 0) { throw "$edition unsigned alignment failed." }
+        & $signer sign --alignment-preserved --ks $keystorePath --ks-key-alias wearcast --out $signed $unsigned
+        if ($LASTEXITCODE -ne 0) { throw "$edition signing failed." }
+        $signature = & $signer verify --verbose --print-certs $signed
+        if ($LASTEXITCODE -ne 0 -or $signature -notcontains "Signer #1 certificate SHA-256 digest: $fingerprint" -or
+            $signature -notcontains 'Verified using v2 scheme (APK Signature Scheme v2): true') {
+            throw "$edition production signing identity verification failed."
+        }
+        & $aligner -c -P 16 4 $signed
+        if ($LASTEXITCODE -ne 0) { throw "$edition signed alignment failed." }
+        $metadata = & $badging dump badging $signed
+        if ($LASTEXITCODE -ne 0 -or -not ($metadata -match "^package: name='com\.wearcast\.app' versionCode='10' versionName='1\.5\.0'")) {
+            throw "$edition package metadata verification failed."
+        }
+        $hasInstaller = [bool]($metadata -match "uses-permission: name='android\.permission\.REQUEST_INSTALL_PACKAGES'")
+        if ($hasInstaller -ne ($edition -eq 'github')) { throw "$edition installer permission verification failed." }
+        $report += @('', $edition) + $signature
+    }
+    Copy-Item -LiteralPath 'app/build/outputs/bundle/playRelease/app-play-release.aab' -Destination (Join-Path $staging 'WearCast-play-v1.5.0-unsigned.aab')
+    Get-ChildItem -LiteralPath $staging -File | Where-Object Extension -In '.apk', '.aab' | Sort-Object Name |
+        ForEach-Object {
+            $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $($_.Name)"
+        } |
+        Set-Content -LiteralPath (Join-Path $staging 'SHA256SUMS.txt') -Encoding utf8
+    $report | Set-Content -LiteralPath (Join-Path $staging 'SIGNING-VERIFICATION.txt') -Encoding utf8
+    Move-Item -LiteralPath $staging -Destination $destination
+    Write-Output "Verified artifacts are in $destination"
+} finally {
+    Pop-Location
+}

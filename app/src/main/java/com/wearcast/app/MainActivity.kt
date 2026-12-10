@@ -278,6 +278,7 @@ class MainActivity : ComponentActivity() {
  var minute by remember { mutableIntStateOf(prefs.getInt("notifyMinute",420).coerceIn(0,1439)) }
  var display by remember { mutableStateOf(DisplayMode.entries.firstOrNull { it.name==prefs.getString("displayMode",null) } ?: DisplayMode.BALANCED) }
  var about by remember { mutableStateOf(false) }
+ var helpSupport by rememberSaveable { mutableStateOf(false) }
  val wardrobeStore = remember { WardrobeStore(applicationContext) }
  androidx.compose.runtime.DisposableEffect(wardrobeStore) {
      onDispose { wardrobeStore.close() }
@@ -405,11 +406,13 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
  TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}
+ TextButton(onClick={settings=false;helpSupport=true}){Text("Help & Support")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
+ if(helpSupport) HelpSupportDialog(theme, fahrenheit) { helpSupport=false }
  if(kustomOpen) KustomBridgeDialog(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
@@ -446,7 +449,9 @@ class MainActivity : ComponentActivity() {
      confirmButton = { TextButton(onClick = { about = false }) { Text("Close") } },
      text = {
          Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-             Text("WearCast " + packageManager.getPackageInfo(packageName, 0).versionName)
+             Text("WearCast ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE} · ${BuildConfig.DISTRIBUTION_CHANNEL}")
+             SupportWearCastCard()
+             TextButton(onClick = { about = false; helpSupport = true }) { Text("Help & Support") }
              DeveloperContact()
              Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.")
              Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.")
@@ -535,7 +540,7 @@ private fun DeveloperContact() {
     Column {
         Text("Developed by Farshid Roshanravan (roshanravan)")
         SelectionContainer {
-            Text("Support email: roshanravan@omg.lol")
+            Text("Support email: $SUPPORT_EMAIL")
         }
     }
 }

@@ -1,5 +1,19 @@
 # Owner-controlled signing and verification
 
+## Private v1.5 release candidate
+
+Use PowerShell 7 on the owner-controlled machine with JDK 17 and Android SDK Build Tools 35.0.0. From the clean, reviewed checkout, set `ANDROID_HOME` to the SDK and run:
+
+```powershell
+pwsh -File tools/sign_release_candidate.ps1 -Keystore '<existing permanent keystore path>' -OutputDirectory '<new private directory>'
+```
+
+The script builds the three unsigned APKs and future Play bundle, prompts locally for the existing key, verifies package and version, release certificate, signature schemes and 16 KiB ZIP alignment, and creates checksums. A package is moved into the requested output directory only after all three APK checks pass. A failed run may leave a private `.pending-` directory. The Play bundle is unsigned. For signed F-Droid replay, use a clean matching Linux build and the [F-Droid procedure](fdroid/SUBMISSION.md).
+
+The production GitHub workflow only runs on version tags and proceeds to public release. GitHub requires a new manually dispatched workflow to exist on the default branch, so adding one only on this development branch cannot activate it. Use the existing production key on a controlled machine for this candidate. [GitHub workflow dispatch requirements](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch).
+
+The five downloaded official APKs from v1.0.0 through v1.4.0 were rechecked with Build Tools 35.0.0. All verified with APK Signature Scheme v2 and the fingerprint below. The production-signed v1.5.0 candidate and direct upgrades from all five baselines still await the existing signer.
+
 The new store builds are unsigned. Sign only the approved reviewed candidate using the existing WearCast keystore in the owner’s secure environment. The registered package is `com.wearcast.app`. The fingerprint below is public. The GitHub v1.4.0 binary already has this certificate. Keep one monotonic version-code sequence across public channels.
 
 For Galaxy Store and F-Droid, after building the appropriate release APK, set `$sourceApk` and `$outputApk` locally. Keep the outputs in the ignored `dist/samsung/` and `dist/fdroid/` directories or an equivalent private workspace. The F-Droid draft expects the approved asset to be named `WearCast-FOSS-v1.5.0.apk`. Let `apksigner` prompt for passwords. Do not add keystore contents or passwords to shell arguments, repository files or upload packages. Sign once the [candidate meets the readiness checks](ACCEPTANCE.md).

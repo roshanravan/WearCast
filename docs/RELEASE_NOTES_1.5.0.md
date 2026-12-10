@@ -2,6 +2,11 @@
 
 Draft for the development branch. The public release remains v1.4.0. See the [completion checklist](V1.5_MASTER_COMPLETION.md) for candidate acceptance.
 
+## Help and developer support
+
+- Access Help & Support from Settings and About. Prepare local bug or feedback drafts, preview optional diagnostics and continue through email or GitHub.
+- Support independent development through a voluntary Ko-fi link in supported editions. [Help & Support guide](V1.5_HELP_SUPPORT.md).
+
 ## My Wardrobe
 
 - Keep separate local inventories for household members. Record garments and equipment, quantities, availability, favorites, properties and photos. Search and filter inventory, create saved outfits and export inventory records.

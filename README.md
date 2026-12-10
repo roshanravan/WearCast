@@ -265,4 +265,8 @@ Farshid Roshanravan — [@roshanravan](https://github.com/roshanravan).
 
 Public support is available by [email](mailto:roshanravan@omg.lol) or through [GitHub Issues](https://github.com/roshanravan/WearCast/issues).
 
+WearCast is independently developed and free for everyone. You can optionally [support its development on Ko-fi](https://ko-fi.com/roshanravan).
+
+For the v1.5 development edition, see the [Help & Support guide](docs/V1.5_HELP_SUPPORT.md) for bug reports, feedback and optional diagnostics.
+
 Apache License 2.0. See [LICENSE](LICENSE).

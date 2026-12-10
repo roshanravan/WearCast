@@ -9,8 +9,12 @@ about: Report a reproducible problem in WearCast
 
 **Steps to reproduce**
 
-**Expected and actual behavior**
+**Expected behavior**
+
+**Actual behavior**
+
+**Optional diagnostics from WearCast → Settings → Help & Support**
 
 **Weather source, activity or widget layout if relevant**
 
-Attach a screenshot only after removing private locations, credentials and personal details.
+Issues are public. Review diagnostics and screenshots for private locations, credentials, wardrobe details and personal information before posting.
