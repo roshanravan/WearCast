@@ -40,13 +40,16 @@ def run(args):
         return any(node.get("text") == label for node in nodes())
 
     def tap(label):
-        for node in nodes():
-            if node.get("text") == label and node.get("bounds"):
-                left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-                adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-                time.sleep(0.7)
-                return
-        raise RuntimeError(f"Missing control: {label}")
+        for _ in range(4):
+            hierarchy = nodes()
+            for node in hierarchy:
+                if node.get("text") == label and node.get("bounds"):
+                    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+                    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+                    time.sleep(0.7)
+                    return
+        visible = [node.get("text") for node in hierarchy if node.get("text")]
+        raise RuntimeError(f"Missing control {label!r}. Visible labels: {visible[:30]}")
 
     def pack():
         tap("Wardrobe")
