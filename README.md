@@ -17,6 +17,19 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 *Original concept illustration. The screenshot archive documents earlier Android builds.*
 
+## Explore WearCast
+
+| | Guide | What you will learn |
+|---|---|---|
+| 📖 | [User guide](docs/USER_GUIDE.md) | Start here |
+| 📱 | [Getting started](docs/GETTING_STARTED.md) | Install and personalize |
+| 👕 | [How it works](docs/HOW_IT_WORKS.md) | From weather to outfit |
+| 🚴 | [Cycling tutorial](docs/activities/CYCLING.md) | Plan a real-world ride |
+| 🥾 | [Activity guide](docs/activities/README.md) | Twelve practical scenarios |
+| 🧩 | [Widget guide](docs/WIDGET_GUIDE.md) | Customize your home screen |
+
+![WearCast recommendation workflow](docs/guide-workflow.svg)
+
 ## Why I Created WearCast
 
 For decades, I've used, purchased, and subscribed to countless weather applications. Many of them are incredibly sophisticated, offering advanced weather radar, wind maps, atmospheric data, detailed charts, and an overwhelming amount of meteorological information.
