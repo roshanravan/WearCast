@@ -260,7 +260,7 @@ Clothing advice is general guidance, not an official severe-weather warning or m
 
 ## Creator and license
 
-Farshid Roshanravan — [GitHub](https://github.com/roshanravan).
+Farshid Roshanravan — [@roshanravan](https://github.com/roshanravan).
 
 Public support is available by [email](mailto:roshanravan@omg.lol) or through [GitHub Issues](https://github.com/roshanravan/WearCast/issues).
 
