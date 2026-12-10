@@ -39,3 +39,63 @@ For eligible US points, opt into **Official NWS warnings** and read the effectiv
 | Commercial or credentialed providers | Deferred pending cost, free eligibility, distribution and key-storage review. | No keys or paid routes in this release. |
 
 No improvement in forecast accuracy has been established. The paired verification utility `tools/verify_forecasts.py` compares archived forecasts at the original issuance time against independent observations. Further evaluation needs source coverage, paired sample sizes, uncertainty and false favorable activity windows across regions and lead times. [Open-Meteo API](https://open-meteo.com/en/docs) · [Open-Meteo terms](https://open-meteo.com/en/terms) · [NOAA/NWS API](https://www.weather.gov/documentation/services-web-api) · [NOAA disclaimer](https://www.weather.gov/disclaimer).
+
+
+## Weather source comparison: all ten selectable choices
+
+These are practical selection suggestions, not measured accuracy rankings. All models except the direct NWS choice are delivered by Open-Meteo.
+
+| Choice | Coverage | When to try it |
+|---|---|---|
+| Automatic · Best Match | Global, location-specific selection | Everyday default; no meteorological expertise needed |
+| NOAA/NWS | Eligible US locations and territories | Independent US forecast and local planning |
+| ECMWF IFS | Global | Compare broader weather patterns and multi-day plans |
+| NOAA GFS | Global | Alternative global forecast for travel and outdoor plans |
+| NOAA HRRR | Contiguous US, short horizon | Near-term local conditions; check available hours |
+| DWD ICON Global | Global | Alternative model for forecast comparison |
+| Canadian GEM Global | Global | Another perspective on changing weather systems |
+| JMA GSM | Global | Alternative global forecast, including Asian destinations |
+| Météo-France ARPEGE World | Global | Alternative global forecast, including European destinations |
+| UK Met Office Global | Global | Alternative global forecast for daily and travel planning |
+
+Regional eligibility is approximate until the provider confirms coverage. Individual models may return fewer hours or fields than requested. A missing value is not zero. No model is guaranteed to be best for a particular city or activity.
+
+## Tutorial 1 — Set up everyday weather
+
+1. Save a city and select its tab on Today.
+2. Open Settings → Weather Intelligence.
+3. Start with Automatic · Best Match. Apply the preference globally, or choose a preference for the current location.
+4. Return to Today and refresh. Check the actual source label and forecast freshness.
+5. Expand a day to see clothing recommendations for morning, afternoon, evening and night.
+6. For an eligible US location, optionally enable independent fallback and official NWS warnings.
+
+A location-specific preference overrides the global preference. For example, keep Best Match globally and choose NOAA/NWS for New York. A city outside NWS coverage can still use Best Match.
+
+## Tutorial 2 — Compare forecasts before a cycling ride
+
+1. Select your saved city and open Activities → Cycling.
+2. Choose the subtype, planned start and duration (for example, a two-hour recreational ride).
+3. Review the suggested layers, gear and precautions.
+4. Open Compare forecasts and select eligible alternatives, such as Best Match, NOAA/NWS or HRRR for a US ride.
+5. Compare the same time window, paying attention to available apparent temperature, precipitation and wind/gust information.
+6. If one forecast suggests stronger wind or rain, consider carrying an extra protective layer or changing your plan. Recheck closer to departure.
+
+Illustrative example, not live weather: one forecast suggests 10 mph wind and another suggests 20 mph. The disagreement is a reason to prepare for stronger wind, not proof that either forecast is correct.
+
+## Tutorial 3 — Hiking and travel
+
+For hiking, select the trail activity subtype and duration, then compare rain, temperature and gusts for the planned window. Review daylight and visibility when available. A favorable forecast is not a guarantee of safe trail conditions; check local trail reports and official warnings.
+
+For travel, save the destination as a separate city. Compare global models if desired, review the seven-day forecast and expand each day for clothing advice. Forecast coverage varies. WearCast 1.4 does not yet have a dedicated personal wardrobe or packing-list generator.
+
+## Tutorial 4 — Understand uncertainty and fallback
+
+- Today also offers Compare forecasts for a 12-hour window.
+- ECMWF ensemble ranges describe the spread of available model members, not a calibrated probability or confidence guarantee.
+- Different models can share inputs; agreement does not guarantee accuracy.
+- Independent fallback is opt-in. For eligible locations it switches between Open-Meteo and NWS when the preferred service fails; switching Open-Meteo models alone is not independent fallback.
+- When offline or when requests fail, check the cached forecast timestamp and actual source label. Refresh when connectivity returns.
+- AQI is supplied separately through Open-Meteo/CAMS where available; changing the weather model does not change the AQI provider.
+- NWS warnings are supplementary; follow official emergency instructions and local authorities.
+
+[Return to the complete user guide](USER_GUIDE.md) · [Activity tutorials](activities/README.md) · [Widget setup](WIDGET_GUIDE.md)
