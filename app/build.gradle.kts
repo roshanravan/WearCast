@@ -1,6 +1,6 @@
 plugins { id("com.android.application") version "8.7.3"; id("org.jetbrains.kotlin.android") version "2.0.21"; id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" }
 android { namespace = "com.wearcast.app"; compileSdk = 35
- defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 8; versionName = "1.3.1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+ defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 9; versionName = "1.4.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
  if (System.getenv("WEARCAST_KEYSTORE") != null) {
  signingConfigs { create("persistent") { storeFile = file(System.getenv("WEARCAST_KEYSTORE")); storePassword = System.getenv("WEARCAST_STORE_PASSWORD"); keyAlias = "wearcast"; keyPassword = System.getenv("WEARCAST_STORE_PASSWORD") } }
  buildTypes { getByName("release") { signingConfig = signingConfigs.getByName("persistent") } }

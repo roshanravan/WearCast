@@ -64,7 +64,7 @@ class WearWidget : AppWidgetProvider() {
             val store = PlaceStore(context)
             val config = WidgetConfig.read(store.prefs, id)
             val place = place(store, config)
-            val cache = place?.let { store.cache(if (isLive(store, config)) "live:"+it.id else it.id) }
+            val cache = place?.let { WeatherRepository.get(context).cached(it, isLive(store, config)).cached }
             val layout = when (config.layout) {
                 WidgetLayout.LEGACY -> R.layout.wear_widget
                 WidgetLayout.MINIMAL -> R.layout.wear_widget_minimal
@@ -100,7 +100,8 @@ class WearWidget : AppWidgetProvider() {
             val feels = temperature(current?.number("apparent_temperature"), config.fahrenheit)
             val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             val freshness = if (forecast.isStale(now)) "Stale" else "Updated"
-            val stamp = if (time == null) "Age unknown" else "$freshness $time"
+            val source = WeatherRegistry.choice(root.optString("wc_source"))?.vendor?.label ?: WeatherVendor.OPEN_METEO.label
+            val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source
             val name = place.name.substringBefore(",")
             if (config.layout == WidgetLayout.TRANSPARENT) return "$name · $temp · $stamp"
             if (config.layout == WidgetLayout.MINIMAL) return "$name\n$temp\n$stamp"

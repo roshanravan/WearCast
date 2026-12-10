@@ -49,7 +49,8 @@ data class ForecastHour(
     val snowDepth: Double? = null,
     val freezingLevel: Double? = null,
     val daylight: Boolean? = null,
-    val code: Int? = null
+    val code: Int? = null,
+    val precipitationMm: Double? = null
 )
 
 data class HourlyForecast(
@@ -57,7 +58,8 @@ data class HourlyForecast(
     val hours: List<ForecastHour>,
     val updated: Instant?,
     val elevation: Double?,
-    val daylight: Map<java.time.LocalDate, Pair<Instant, Instant>> = emptyMap()
+    val daylight: Map<java.time.LocalDate, Pair<Instant, Instant>> = emptyMap(),
+    val freshSeconds: Long = 10800
 ) {
     fun window(start: Instant, duration: Duration): List<ForecastHour> {
         val end = start.plus(duration)
@@ -69,7 +71,7 @@ data class HourlyForecast(
         return selected
     }
 
-    fun isStale(now: Instant): Boolean = updated == null || updated.plusSeconds(10800) < now
+    fun isStale(now: Instant): Boolean = updated == null || updated.plusSeconds(freshSeconds) < now
 }
 
 data class ActivityWindow(
@@ -82,7 +84,7 @@ data class ActivityWindow(
 )
 
 object ActivityPlanner {
-    fun assess(forecast: HourlyForecast, request: ActivityRequest, start: Instant, now: Instant): ActivityWindow? {
+    fun assess(forecast: HourlyForecast, request: ActivityRequest, start: Instant, now: Instant, alerts: List<OfficialAlert> = emptyList(), aqi: Int? = null): ActivityWindow? {
         val hours = forecast.window(start, request.duration)
         if (hours.isEmpty()) return null
         val cycling = request.profile == ActivityProfile.CYCLING
@@ -92,7 +94,17 @@ object ActivityPlanner {
         val daylightBounds = forecast.daylight[start.atZone(forecast.zone).toLocalDate()]
         val wholeWindowDaylight = daylightBounds?.let { start >= it.first && end <= it.second }
             ?: hours.all { it.daylight == true }
+        val warnings = alerts.filter { it.expires > start && (it.effective == null || it.effective < end) }
         val concerns = buildList {
+            warnings.forEach { add("Official warning · " + it.title) }
+            if (aqi != null && aqi > 100) add("Recent US AQI is elevated. Check local guidance before prolonged exertion.")
+            if (hours.any { it.precipitationMm?.let { amount -> amount >= 2 } == true }) add("Rain accumulation may affect clothing and footing")
+            if (hours.any { it.snowDepth?.let { depth -> depth > .02 } == true }) add("Snow is present at the forecast grid")
+            if (hours.any { it.uv?.let { uv -> uv >= 6 } == true }) add("Strong UV exposure during the outing")
+            if (hours.any { (it.temperature ?: it.apparent)?.let { temperature -> temperature >= 24 } == true &&
+                    it.humidity?.let { humidity -> humidity >= 80 } == true }) add("Warm, humid conditions may increase discomfort")
+            val temperatures = hours.mapNotNull { it.apparent ?: it.temperature }
+            if (temperatures.isNotEmpty() && temperatures.max() - temperatures.min() >= 8) add("Temperature changes substantially across the outing")
             if (hours.any { (it.code ?: 0) >= 95 }) add("Thunderstorms in the forecast. Check official alerts and plan indoor shelter.")
             if (hours.any { (it.rain ?: 0.0) >= rainLimit }) add("Elevated precipitation chance")
             if (hours.any { (it.gusts ?: it.wind ?: 0.0) >= windLimit }) add("Exposed sections may be windy")
@@ -101,7 +113,9 @@ object ActivityPlanner {
             if (hours.any { (it.apparent ?: it.temperature ?: 0.0) <= -20 }) add("Very cold conditions")
             if ((daylightBounds != null && !wholeWindowDaylight || hours.any { it.daylight == false }) && request.variant != "Night" && request.variant != "Overnight") add("Part of the window is after dark")
         }
+        val stale = forecast.isStale(now)
         val reasons = buildList {
+            if (stale || warnings.isNotEmpty()) return@buildList
             if (wholeWindowDaylight) add("Daylight throughout")
             if (hours.all { it.rain != null && it.rain < rainLimit }) add("Lower forecast precipitation chance")
             if (hours.all { it.gusts != null && it.gusts < windLimit }) add("Lower forecast gusts")
@@ -110,12 +124,15 @@ object ActivityPlanner {
             it.gusts == null || it.rain == null || it.code == null || it.daylight == null ||
                 it.visibility == null || (it.apparent == null && it.temperature == null)
         }
-        return ActivityWindow(start, start.plus(request.duration), reasons, concerns, incomplete, forecast.isStale(now))
+        return ActivityWindow(start, start.plus(request.duration), reasons, concerns, incomplete, stale)
     }
 
-    fun suggest(forecast: HourlyForecast, request: ActivityRequest, now: Instant): List<ActivityWindow> {
+    fun suggest(forecast: HourlyForecast, request: ActivityRequest, now: Instant, alerts: List<OfficialAlert> = emptyList(), aqi: Int? = null): List<ActivityWindow> {
+        if (forecast.isStale(now)) return emptyList()
         val ranked = forecast.hours.asSequence().map { it.start }.filter { it >= now }
-            .mapNotNull { assess(forecast, request, it, now) }
+            .filter { start -> alerts.none { alert -> alert.expires > start &&
+                (alert.effective == null || alert.effective < start.plus(request.duration)) } }
+            .mapNotNull { assess(forecast, request, it, now, alerts, aqi) }
             .sortedWith(compareBy<ActivityWindow> { it.concerns.size }.thenBy { it.incomplete }
                 .thenByDescending { it.reasons.size }.thenBy { it.start })
         val selected = mutableListOf<ActivityWindow>()

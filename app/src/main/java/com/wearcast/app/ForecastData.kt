@@ -7,34 +7,10 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
-import org.json.JSONArray
 import org.json.JSONObject
 
 object WeatherService {
     const val STALE_MILLIS = 3 * 60 * 60 * 1000L
-    private const val CURRENT = "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation"
-    private const val HOURLY = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index,wind_gusts_10m,wind_direction_10m,visibility,dew_point_2m,snow_depth,freezing_level_height,is_day"
-
-    fun forecast(lat: Double, lon: Double, days: Int = 7): JSONObject {
-        val path = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon&timezone=auto&forecast_days=$days"
-        // Local dates remain available in the response metadata. Hourly epoch timestamps are unambiguous at DST transitions.
-        val raw = request("$path&timeformat=unixtime&current=$CURRENT&hourly=$HOURLY&daily=sunrise,sunset")
-        val zone = ZoneId.of(raw.getString("timezone"))
-        val current = raw.getJSONObject("current")
-        current.put("time", LocalDateTime.ofInstant(Instant.ofEpochSecond(current.getLong("time")), zone).toString())
-        val hourly = raw.getJSONObject("hourly")
-        val epoch = hourly.getJSONArray("time")
-        hourly.put("epoch_time", epoch)
-        hourly.put("time", JSONArray((0 until epoch.length()).map {
-            LocalDateTime.ofInstant(Instant.ofEpochSecond(epoch.getLong(it)), zone).toString()
-        }))
-        return raw
-    }
-
-    fun airQuality(lat: Double, lon: Double): Int =
-        request("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=$lat&longitude=$lon&current=us_aqi")
-            .optJSONObject("current")?.optInt("us_aqi", -1) ?: -1
-
     fun request(url: String): JSONObject {
         val connection = URL(url).openConnection() as HttpURLConnection
         try {
@@ -74,11 +50,11 @@ fun JSONObject.hourlyForecast(updated: Long): HourlyForecast {
             fun number(name: String) = hourly.optJSONArray(name)?.optDouble(index)?.takeIf(Double::isFinite)
             add(
                 ForecastHour(instant, number("apparent_temperature"), number("temperature_2m"),
-                    number("precipitation_probability"), number("wind_speed_10m"), number("wind_gusts_10m"),
+                    number("precipitation_probability")?.takeIf { it in 0.0..100.0 }, number("wind_speed_10m")?.takeIf { it >= 0 }, number("wind_gusts_10m")?.takeIf { it >= 0 },
                     number("wind_direction_10m"), number("visibility"), number("uv_index"),
                     number("relative_humidity_2m"), number("dew_point_2m"), number("snow_depth"),
                     number("freezing_level_height"), number("is_day")?.let { it == 1.0 },
-                    number("weather_code")?.toInt())
+                    number("weather_code")?.toInt(), number("precipitation")?.takeIf { it >= 0 })
             )
         }
     }.distinctBy { it.start }.sortedBy { it.start }
@@ -94,7 +70,7 @@ fun JSONObject.hourlyForecast(updated: Long): HourlyForecast {
             put(from.atZone(zone).toLocalDate(), from to to)
         }
     }
-    return HourlyForecast(zone, hours, updated.takeIf { it > 0 }?.let(Instant::ofEpochMilli), number("elevation"), daylight)
+    return HourlyForecast(zone, hours, updated.takeIf { it > 0 }?.let(Instant::ofEpochMilli), number("elevation"), daylight, if (optString("wc_source") in setOf("nws", "hrrr")) 3600 else 10800)
 }
 
 fun HourlyForecast.byLocalDay(): Map<LocalDate, List<ForecastHour>> = hours.groupBy { it.start.atZone(zone).toLocalDate() }

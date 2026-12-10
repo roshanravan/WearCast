@@ -40,6 +40,10 @@ class MainActivity : ComponentActivity() {
  private var city by mutableStateOf("")
  private val store by lazy { PlaceStore(this) }
  private val prefs get() = store.prefs
+ private val weather by lazy { WeatherRepository.get(this) }
+ private var alertReading by mutableStateOf(AlertReading(emptyList(), false))
+ private var displayedPlace by mutableStateOf<Place?>(null)
+ private var displayedLive by mutableStateOf(false)
  private var page by mutableStateOf("Today")
  private var activity by mutableStateOf(ActivityProfile.EVERYDAY)
  private var mode by mutableStateOf("city")
@@ -51,12 +55,18 @@ class MainActivity : ComponentActivity() {
  private var defaultCity by mutableStateOf("")
  private var activeCity by mutableStateOf("")
  private fun showCache(place: Place?, live: Boolean = false) {
- val cache = place?.let { store.cache(if (live) "live:"+it.id else it.id) }
- data=cache?.json.orEmpty()
- aqi=cache?.aqi ?: -1
- lastRefresh=cache?.updated ?: 0
- city=place?.name.orEmpty()
+ val snapshot = place?.let { weather.cached(it,live) }
+ applyWeather(place,live,snapshot)
+ alertReading = place?.let { weather.alertReading(it,false) } ?: AlertReading(emptyList(),false)
  status=if(data.isEmpty()) "Forecast unavailable" else "Cached forecast"
+ }
+ private fun applyWeather(place: Place?, live: Boolean, snapshot: WeatherSnapshot?) {
+ displayedPlace=place
+ displayedLive=live
+ data=snapshot?.cached?.json.orEmpty()
+ aqi=snapshot?.cached?.aqi ?: -1
+ lastRefresh=snapshot?.cached?.updated ?: 0
+ city=place?.name.orEmpty()
  }
  private var suggestions by mutableStateOf<List<Place>>(emptyList())
  private var searchStatus by mutableStateOf("")
@@ -71,7 +81,13 @@ class MainActivity : ComponentActivity() {
  super.onStart()
  WearWidget.updateAll(this)
  if (!status.startsWith("Refreshing") && !status.startsWith("Finding") &&
- System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) refresh()
+ displayedPlace?.let { !weather.cached(it, displayedLive).fresh(System.currentTimeMillis()) } != false) refresh()
+ else displayedPlace?.let { place ->
+ if(prefs.getBoolean("weatherAlerts",false)) thread {
+ val reading=weather.alertReading(place)
+ runOnUiThread{if(displayedPlace==place)alertReading=reading}
+ }
+ }
  }
  override fun onStop(){ requestId++; locationSignal?.cancel(); if(status.startsWith("Refreshing") || status.startsWith("Finding"))status="Refresh paused"; super.onStop() }
  private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -172,7 +188,7 @@ class MainActivity : ComponentActivity() {
  if(defaultCity.isBlank())defaultCity=place.id
  prefs.edit().putString("mode",mode).putString("activePlace",activeCity).putString("defaultPlace",defaultCity).apply()
  showCache(place)
- if(System.currentTimeMillis()-lastRefresh>WeatherService.STALE_MILLIS)refresh()
+ if(!weather.cached(place).fresh(System.currentTimeMillis()) || prefs.getBoolean("weatherAlerts",false))refresh()
  else WearWidget.updateAll(this)
  }
  private fun selectLive(){
@@ -202,22 +218,24 @@ class MainActivity : ComponentActivity() {
  val token=++requestId
  val place=Place(name,lat,lon)
  val live=mode=="live"
- val key=if(live)"live:"+place.id else place.id
  if(live && store.live()?.id!=place.id)showCache(place,true)
  status="Refreshing forecast..."
  thread {
  try {
- val result=WeatherService.forecast(lat,lon)
- val air=runCatching{WeatherService.airQuality(lat,lon)}.getOrDefault(-1)
- val cached=CachedWeather(result.toString(),air.takeIf{it>=0} ?: store.cache(key).aqi,System.currentTimeMillis())
+ val result=weather.update(place,live)
  runOnUiThread{
  if(token==requestId){
- store.write(place,cached,live)
- showCache(place,live)
- status="Forecast updated"
+ applyWeather(place,live,result)
+ status=when {
+ !result.available -> "Forecast unavailable. Check connection or source coverage."
+ !result.fresh(System.currentTimeMillis()) -> "Showing stale cached forecast"
+ else -> "Forecast updated"
+ }
  WearWidget.updateAll(this)
  }
  }
+ val alerts=weather.alertReading(place)
+ runOnUiThread{if(token==requestId)alertReading=alerts}
  }catch(_:Exception){runOnUiThread{if(token==requestId)status="Refresh failed. Check your connection."}}
  }
  }
@@ -259,6 +277,8 @@ class MainActivity : ComponentActivity() {
  var sensitivity by remember { mutableIntStateOf(prefs.getInt("sensitivity",0)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
  var settings by remember { mutableStateOf(false) }
+ var weatherSettings by remember { mutableStateOf(false) }
+ var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
  var notify by remember { mutableStateOf(prefs.getBoolean("notify",false)) }
@@ -355,24 +375,43 @@ class MainActivity : ComponentActivity() {
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
  listOf(-1,0,1).forEach{s->FilterChip(sensitivity==s,{sensitivity=s;prefs.edit().putInt("sensitivity",s).apply();WearWidget.updateAll(this@MainActivity)},{Text(when(s){-1->"Feel cold";1->"Feel warm";else->"Normal"})});Text(when(s){-1->"For those who get cold easily and generally prefer warmer clothing or additional layers.";1->"For those who naturally feel warmer and prefer lighter clothing or fewer layers.";else->"Balanced clothing recommendations for average temperature sensitivity."},style=MaterialTheme.typography.bodySmall)}
  Text(status)
+ TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={checkUpdates()}){Text("Check for updates")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
- if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Location coordinates and city queries are sent to Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
- if(about) AlertDialog(onDismissRequest={about=false},icon={WearIcon(R.drawable.wc_info)},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather and geocoding: Open-Meteo. Additional place search: Android Geocoder, when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
+ if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
+ onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
+ val comparisonPlace=displayedPlace
+ val comparisonWindow=comparison
+ if(comparisonPlace!=null && comparisonWindow!=null) WeatherComparisonDialog(weather,comparisonPlace,displayedLive,
+ comparisonWindow.first,comparisonWindow.second,forecast?.zone ?: ZoneId.systemDefault(),fahrenheit){comparison=null}
+ if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Forecast coordinates go to the chosen weather service and authorized fallback. Official alerts, when enabled, use NOAA/NWS. City search uses Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
+ if(about) AlertDialog(onDismissRequest={about=false},icon={WearIcon(R.drawable.wc_info)},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
+ if(root!=null){
+ val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
+ Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)
+ Text(source.vendor.attribution,style=MaterialTheme.typography.bodySmall)
+ root.optString("wc_issued").takeIf{it.isNotBlank() && it!="null"}?.let{issued->
+ parseInstant(issued)?.atZone(forecast?.zone ?: ZoneId.systemDefault())?.let { Text("Issued ${it.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))}",style=MaterialTheme.typography.bodySmall) }
+ }
+ }
+ if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
- ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit)
+ ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}
+ ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }else if(root!=null && forecast!=null){
+ if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display){summary->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
- Text("Forecast by Open-Meteo. Clothing advice is general guidance.",style=MaterialTheme.typography.bodySmall)
+ Text("Clothing advice is general guidance.",style=MaterialTheme.typography.bodySmall)
  }
  }
  }

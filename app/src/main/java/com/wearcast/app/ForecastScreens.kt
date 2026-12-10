@@ -141,6 +141,7 @@ fun TodayForecast(
             }
             Text(visual.label, style = MaterialTheme.typography.titleLarge, color = foreground)
             Text("Feels like ${temperature(current?.number("apparent_temperature"), fahrenheit)}", color = foreground)
+            root.optString("current_kind").takeIf { it.isNotBlank() }?.let { Text(it, color = foreground, style = MaterialTheme.typography.labelSmall) }
         }
     }
     if (detail != DisplayMode.SIMPLE) {
@@ -155,6 +156,15 @@ fun TodayForecast(
             WeatherMetric(R.drawable.wc_air, "US AQI", aqi.takeIf { it >= 0 }?.toString() ?: "Unavailable", Modifier.weight(1f))
         }
         if (uv != null && uv >= 3) Text("Use sun protection.", style = MaterialTheme.typography.bodySmall)
+        if (aqi >= 0) {
+            val stamp = root.optLong("wc_aqi_updated", 0)
+            val freshness = when {
+                stamp <= 0 -> "Age unknown"
+                System.currentTimeMillis() - stamp > WeatherService.STALE_MILLIS -> "Stale"
+                else -> Instant.ofEpochMilli(stamp).atZone(forecast.zone).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+            }
+            Text("US AQI · Open-Meteo / CAMS · $freshness", style = MaterialTheme.typography.bodySmall)
+        }
         if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     ForecastCard("What to wear") {
@@ -198,6 +208,11 @@ fun TodayForecast(
                 }
             }
             if (expanded) {
+                root.optJSONArray("nws_daily")?.objects()?.filter { it.optString("date") == date.toString() }
+                    ?.mapNotNull { it.optString("summary").takeIf(String::isNotBlank) }?.distinct()
+                    ?.takeIf { it.isNotEmpty() }?.let { summaries ->
+                        ForecastCard("NWS daily outlook") { summaries.forEach { Text(it) } }
+                    }
                 val periods = listOf("Morning" to 6..10, "Afternoon" to 11..15, "Evening" to 16..20, "Night" to (0..5))
                 periods.forEach { (label, range) ->
                     val period = hours.filter { it.start.atZone(forecast.zone).hour.let { hour -> hour in range || label == "Night" && hour >= 21 } }
@@ -223,7 +238,10 @@ fun ActivityForecast(
     catalog: ClothingCatalog,
     sensitivity: Int,
     initial: ActivityProfile,
-    fahrenheit: Boolean
+    fahrenheit: Boolean,
+    alerts: List<OfficialAlert> = emptyList(),
+    aqi: Int? = null,
+    onCompare: (Instant, Duration) -> Unit
 ) {
     var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
     var variant by rememberSaveable(profile) { mutableStateOf(profile.variants.first()) }
@@ -238,8 +256,8 @@ fun ActivityForecast(
     val hours = remember(forecast, instant, request.duration) { instant?.let { forecast.window(it, request.duration) }.orEmpty() }
     val engine = remember(catalog) { RecommendationEngine(catalog) }
     val outfit = remember(engine, request, hours) { engine.recommend(request, hours) }
-    val suggestions = remember(forecast, request) { ActivityPlanner.suggest(forecast, request, now) }
-    val selected = remember(forecast, request, instant) { instant?.let { ActivityPlanner.assess(forecast, request, it, now) } }
+    val suggestions = remember(forecast, request, alerts, aqi) { ActivityPlanner.suggest(forecast, request, now, alerts, aqi) }
+    val selected = remember(forecast, request, instant, alerts, aqi) { instant?.let { ActivityPlanner.assess(forecast, request, it, now, alerts, aqi) } }
     val format = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm z")
     Text("Plan an activity", style = MaterialTheme.typography.headlineMedium)
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -283,6 +301,7 @@ fun ActivityForecast(
         }) { Text(start.toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))) }
     }
     if (offsets.size == 2) FilterChip(laterOffset, { laterOffset = !laterOffset }, { Text("Use second occurrence after clock change") })
+    if (instant != null) TextButton(onClick = { onCompare(instant, request.duration) }) { Text("Compare for this activity") }
     ForecastCard("Outfit and equipment") {
         when {
             offsets.isEmpty() -> Text("This local time is skipped by a clock change. Choose another time.")
@@ -311,8 +330,8 @@ fun ActivityForecast(
         }
     }
     ForecastCard("Suggested weather windows") {
-        if (forecast.isStale(now)) Text("Cached forecast is stale. Refresh before relying on these comparisons.")
-        if (suggestions.isEmpty()) Text("No contiguous forecast windows fit this duration.")
+        if (forecast.isStale(now)) Text("Refresh for suggested weather windows. Forecast data are stale or unavailable.")
+        else if (suggestions.isEmpty()) Text("No contiguous forecast windows fit this duration.")
         suggestions.forEach { window ->
             val zoned = window.start.atZone(forecast.zone)
             TextButton(onClick = {
