@@ -16,6 +16,18 @@ class CatalogTest {
     private fun hour(temp: Double, rain: Double? = 0.0, uv: Double? = 0.0) =
         ForecastHour(Instant.EPOCH, temp, temp, rain, 10.0, uv = uv)
 
+    @Test fun motorcycleTripInputsAddRemindersWithoutReplacingProtectiveEquipment() {
+        val baseline = ActivityRequest(ActivityProfile.MOTORCYCLING)
+        val setup = suggestedMotorcycleSetup(baseline.variant).copy(restMinutes = 45, luggageLiters = 28, elevationGainMeters = 500)
+        val weather = listOf(hour(10.0))
+        val unconfigured = engine.recommend(baseline, weather)
+        val configured = engine.recommend(baseline.copy(motorcycle = setup), weather)
+        assertEquals(unconfigured.items, configured.items)
+        assertTrue(configured.advice.any { "45 min" in it })
+        assertTrue(configured.advice.any { "28 L" in it })
+        assertTrue(configured.advice.any { "500 m" in it })
+    }
+
     @Test fun allProfilesAndSubtypesCoverClothingAcrossForecastRanges() {
         assertEquals(catalog.items.size, catalog.items.map { it.id }.toSet().size)
         ActivityProfile.entries.forEach { profile ->

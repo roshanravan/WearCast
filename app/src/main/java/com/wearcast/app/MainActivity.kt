@@ -285,6 +285,7 @@ class MainActivity : ComponentActivity() {
  var kustomOpen by remember { mutableStateOf(false) }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
  val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
+ val plannerPreferences = remember(wardrobeProfile) { PlannerPreferences(applicationContext, wardrobeProfile) }
  val sensitivityKey = temperatureSensitivityKey(wardrobeProfile)
  var sensitivity by remember(sensitivityKey) { mutableIntStateOf(prefs.getInt(sensitivityKey, 0)) }
  var wardrobeRevision by remember { mutableStateOf(0) }
@@ -312,7 +313,7 @@ class MainActivity : ComponentActivity() {
  }
  Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
- FilterChip(page=="Activities",{page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
+ FilterChip(page=="Activities",{activity=ActivityProfile.EVERYDAY;page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
  TextButton(onClick={wardrobeOpen=true}){Text("Wardrobe")}
  TextButton(onClick={settings=true}){WearIcon(R.drawable.wc_settings);Spacer(Modifier.width(6.dp));Text("Settings")}
  }
@@ -472,6 +473,7 @@ class MainActivity : ComponentActivity() {
                      },
                      onProfileDeleted = { profile ->
                          ComfortHistory(applicationContext, profile).removeProfile()
+                         PlannerPreferences(applicationContext, profile).clear()
                          prefs.edit()
                              .remove(temperatureSensitivityKey(profile))
                              .remove("personalizeWardrobe.$profile")
@@ -494,9 +496,11 @@ class MainActivity : ComponentActivity() {
  }
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
+ key(wardrobeProfile) {
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
+ }
  }else if(root!=null && forecast!=null){
  if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->

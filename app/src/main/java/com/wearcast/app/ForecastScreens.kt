@@ -251,12 +251,19 @@ internal fun ActivityForecast(
     aqi: Int? = null,
     owned: List<WardrobeItem>? = null,
     comfortHistory: ComfortHistory? = null,
+    plannerPreferences: PlannerPreferences? = null,
     onCompare: (Instant, Duration) -> Unit
 ) {
-    var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
-    var variant by rememberSaveable(profile) { mutableStateOf(profile.variants.first()) }
-    var exertion by rememberSaveable(profile) { mutableStateOf(Exertion.MODERATE) }
-    var minutes by rememberSaveable { mutableIntStateOf(60) }
+    val defaults = remember(initial, plannerPreferences) {
+        if (initial == ActivityProfile.EVERYDAY) plannerPreferences?.read() else null
+    }
+    var profile by rememberSaveable(initial) { mutableStateOf(defaults?.activity ?: initial.takeUnless {
+        it == ActivityProfile.EVERYDAY
+    } ?: ActivityProfile.WALKING) }
+    var variant by rememberSaveable(profile) { mutableStateOf(defaults?.takeIf { it.activity == profile }?.variant ?: profile.variants.first()) }
+    var exertion by rememberSaveable(profile) { mutableStateOf(defaults?.takeIf { it.activity == profile }?.exertion ?: Exertion.MODERATE) }
+    var minutes by rememberSaveable { mutableIntStateOf(defaults?.minutes ?: 60) }
+    var savedDefaults by remember(plannerPreferences) { mutableStateOf(plannerPreferences?.read()) }
     var start by rememberSaveable(forecast.zone) { mutableStateOf(LocalDateTime.now(forecast.zone).withSecond(0).withNano(0)) }
     var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
     var storedMotorcycle by remember(variant, context) { mutableStateOf(readMotorcycleSetup(context, variant)) }
@@ -298,8 +305,21 @@ internal fun ActivityForecast(
     }
     Text("Duration")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        listOf(30, 60, 120, 240, 480, 720, 1440).forEach { option ->
+        plannerDurations.forEach { option ->
             FilterChip(minutes == option, { minutes = option }, { Text(if (option < 60) "$option min" else "${option / 60} hr") })
+        }
+    }
+    if (plannerPreferences != null) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val selection = PlannerDefaults(profile, variant, exertion, minutes)
+            TextButton(enabled = savedDefaults != selection, onClick = {
+                plannerPreferences.save(selection)
+                savedDefaults = selection
+            }) { Text("Save as profile default") }
+            if (savedDefaults != null) TextButton(onClick = {
+                plannerPreferences.clear()
+                savedDefaults = null
+            }) { Text("Clear saved default") }
         }
     }
     Text("Start time · ${forecast.zone.id}")

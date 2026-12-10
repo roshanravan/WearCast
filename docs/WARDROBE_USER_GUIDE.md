@@ -19,4 +19,6 @@ Refresh the selected destinations before you plan. The assistant uses any curren
 
 In **Activities**, enable **Learn from comfort feedback** for the selected profile. Confirm a report only when you wore comparable clothing in similar conditions. Repeated agreement can suggest a removable layer or safe ventilation. You can disable learning and reset local feedback from the same controls.
 
+Use **Save as profile default** in Activities to remember the chosen activity variant, exertion and duration for the selected wardrobe profile. The planner still opens with a fresh start time. A widget can open the activity configured for that widget. **Clear saved default** removes the saved preferences.
+
 These instructions describe the development build. Physical camera, gallery, and code recognition from real labels still require practical validation.

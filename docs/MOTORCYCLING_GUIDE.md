@@ -5,7 +5,7 @@ Motorcycling is an independent activity. Bicycle cycling continues to use its ex
 ## Set up a ride
 
 1. Open **Activities → Motorcycling** and choose Urban, Daily commuting, Highway, Long-distance touring, Sport, Cruiser, Adventure, Dual-sport, Off-road, Enduro, Motocross, Scooter commuting, Electric, Weekend riding or Passenger.
-2. Choose exertion, duration and departure time as for other activities. Open **Motorcycle setup** to adjust the estimated speed in km/h, optional heading measured clockwise from north, windshield, fairing and available heating. The current editor saves one setup per variant on this device.
+2. Choose exertion, duration and departure time as for other activities. In **Riding exposure**, tap the motorcycle name and speed to edit the setup. Enter estimated speed in km/h, optional heading measured clockwise from north, windshield, fairing and available heating. Optional rest minutes, luggage capacity and elevation gain add planning reminders. They do not change the wind calculation or predict road conditions.
 3. Review **Riding exposure**, the essential protection list and weather-dependent preparation. Compare data providers for the same activity window. Use official warnings and local road reports independently. Plan before departure.
 4. In **Wardrobe → Quick Add**, look up the protective item. Record label certification manually when available. If a matching, available catalog-linked item exists, the planner can mark it as owned. Verify fit, condition and the actual standard applicable to your jurisdiction directly on the label or manufacturer documentation.
 
@@ -20,7 +20,9 @@ Motorcycling is an independent activity. Bicycle cycling continues to use its ex
 | Naked versus touring setup | Record windshield and fairing independently. The current open-air estimate stays the same because actual shielding has not been measured. |
 | Touring, adventure or off-road | Review rest stops, documents and compatible roadside equipment. Off-road variants add protective gear appropriate to that riding style. |
 
-These are demonstration inputs. Forecasts at one point cannot establish road or trail conditions across a route. There is no route-tracking or physiologically calibrated temperature in this checkpoint. Integrated travel packing and named motorcycle profiles remain open.
+In **Riding exposure**, open the motorcycle setup, enter a name, and choose **Add motorcycle**. Choose **Save for** the current riding variant to use that bike's settings. Each bike can have different settings for Urban and Highway rides. The default motorcycle retains settings from earlier development builds. Travel packing can include motorcycle activities and essential gear.
+
+These are demonstration inputs. Forecasts at one point cannot establish road or trail conditions across a route. Route tracking and physiologically calibrated temperature are outside this checkpoint.
 
 [Android 15 planner and all variants](screenshots/v1.5/motorcycling-variants.png) · [Protective equipment with a cached New York example](screenshots/v1.5/motorcycling-exposure.png).
 

@@ -20,11 +20,17 @@ data class MotorcycleSetup(
     val fairing: MotorcycleFairing = MotorcycleFairing.NAKED,
     val heatedGrips: Boolean = false,
     val heatedSeat: Boolean = false,
-    val heatedClothing: Boolean = false
+    val heatedClothing: Boolean = false,
+    val restMinutes: Int? = null,
+    val luggageLiters: Int? = null,
+    val elevationGainMeters: Int? = null
 ) {
     init {
         require(speedKmh in 0..160)
         require(heading == null || heading in 0..359)
+        require(restMinutes == null || restMinutes in 0..1440)
+        require(luggageLiters == null || luggageLiters in 0..300)
+        require(elevationGainMeters == null || elevationGainMeters in 0..9000)
     }
 }
 
@@ -90,6 +96,15 @@ internal fun motorcycleOutfit(catalog: ClothingCatalog, request: ActivityRequest
         if (hours.any { (it.gusts ?: it.wind ?: 0.0) >= 35 }) add("Strong gusts may affect exposed sections. Check local conditions.")
         if (hours.any { (it.visibility ?: Double.MAX_VALUE) < 1000 }) add("Low visibility is forecast. Check official guidance.")
         if (longRide) add("Plan rest stops and check that roadside equipment matches your motorcycle and tires.")
+        setup.restMinutes?.takeIf { it > 0 }?.let {
+            add("Planned off-bike stops total $it min. Keep a removable layer accessible for breaks.")
+        }
+        setup.luggageLiters?.let {
+            add("Entered luggage capacity: $it L. Check packed volume, load limits and secure attachment before departure.")
+        }
+        setup.elevationGainMeters?.takeIf { it > 0 }?.let {
+            add("Entered elevation gain: $it m. Check an additional forecast for the higher sections of the ride.")
+        }
         if (cool && (setup.heatedGrips || setup.heatedSeat || setup.heatedClothing)) {
             add("Use only installed, compatible heating equipment and confirm the manufacturer's electrical limits.")
         }
