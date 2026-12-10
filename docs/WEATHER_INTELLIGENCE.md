@@ -19,11 +19,15 @@ flowchart LR
     C --> W[Native widgets]
 ```
 
+![Weather Intelligence source settings](screenshots/v1.4-sources.png)
+
 ## Compare an activity window
 
 Open the plan for your activity and choose **Compare forecasts**. Compare sources over the same local time window. For cycling, wind/gust differences can change the layers or wind protection you bring. For hiking, compare rain and apparent-temperature disagreement before planning layers. Some hourly fields may be unavailable, and two model runs may share underlying inputs. The optional ECMWF range shows member spread and has no calibrated confidence interpretation.
 
 For eligible US points, opt into **Official NWS warnings** and read the effective and expiration times and the linked source instructions. This in-app feature is supplementary to official emergency channels. Cached warnings only appear while still effective.
+
+![Forecast comparison source picker](screenshots/v1.4-compare.png)
 
 ## Access and limitations
 
