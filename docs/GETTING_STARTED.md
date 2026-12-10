@@ -39,3 +39,5 @@ Keep Automatic · Best Match to begin. Explore [Weather Intelligence](WEATHER_IN
 After your first refresh, use **Settings → Weather Intelligence** to review the source. In the launcher, long-press an empty space to add a [native widget](WIDGET_GUIDE.md). Enable daily advice in Settings if wanted and allow Android notifications when prompted.
 
 If installation fails, check the checksum, Android version, free storage, signature channel and whether a newer version is already installed. [Release history](RELEASE_HISTORY.md) · [FAQ](FAQ.md).
+
+For **App not installed** on Samsung or another Android device, see the [diagnostic steps and ADB failure codes](INSTALL_TROUBLESHOOTING.md). Keep any existing WearCast copy in place until the cause is known.
