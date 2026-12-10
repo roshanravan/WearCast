@@ -13,6 +13,10 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 > **Release status:** [v1.0.1 is the latest official release](https://github.com/roshanravan/WearCast/releases/tag/v1.0.1). The v1.3.0 Outdoor & Activity Intelligence update is in development. The previews below illustrate the approved design direction, not released functionality.
 
+![WearCast dashboard, activity and planner preview](docs/v13-dashboard-concept.svg)
+
+*Upcoming v1.3.0 design preview — illustrative, not a released screenshot.*
+
 ## Why I Created WearCast
 
 For decades, I've used, purchased, and subscribed to countless weather applications. Many of them are incredibly sophisticated, offering advanced weather radar, wind maps, atmospheric data, detailed charts, and an overwhelming amount of meteorological information.
@@ -112,9 +116,7 @@ Creator of WearCast
 
 The approved update brings together the multi-location dashboard, a comprehensive offline clothing and equipment catalog, activity-specific intelligence, an outdoor planner and redesigned native Android widgets.
 
-![Dashboard, activity and planner design concepts](docs/v13-dashboard-concept.svg)
-
-*Original design illustrations using fictional weather data. Actual UI may change.*
+*All design illustrations use fictional weather data. Actual UI may change.*
 
 ### Planned feature highlights
 
@@ -132,9 +134,15 @@ The approved update brings together the multi-location dashboard, a comprehensiv
 
 ### Twelve activity profiles
 
-![Activity profiles and examples of specialized gear](docs/v13-activity-profiles.svg)
+![Twelve illustrated activity profiles](docs/v13-activity-gallery.svg)
 
 The catalog separates clothing, accessories and equipment, with essential gear distinguished from weather-dependent and optional items. Cycling, hiking, running, camping, fishing and other activities receive distinct recommendations based on exertion, exposure and personal comfort.
+
+![Examples of cycling, hiking and winter sports clothing and equipment](docs/v13-gear-gallery.svg)
+
+### Outdoor activity planner
+
+![Illustrative forecast graph and favorable cycling window](docs/v13-planner-graph.svg)
 
 ### One shared recommendation engine
 
@@ -170,21 +178,15 @@ Planned independent widget settings include location, activity, layout, backgrou
 
 ### Future: My Wardrobe
 
+![Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
+
 A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. This feature is beyond the v1.3.0 release scope.
 
 See the [development roadmap](ROADMAP.md) and [master development specification](AI_DEVELOPMENT_PLAN.md) for the full approved scope. Release candidates require testing before official publication.
 
-## Screenshots
+## Historical screenshots
 
-Actual WearCast v1.0.0 screenshots on Android.
-
-| Daily dashboard and forecast | Personalization and settings | About WearCast |
-| :---: | :---: | :---: |
-| <img src="docs/screenshots/dashboard.jpg" width="220" alt="Daily weather, clothing layers and seven-day forecast"> | <img src="docs/screenshots/settings.jpg" width="220" alt="Location, appearance and notification settings"> | <img src="docs/screenshots/about.jpg" width="220" alt="Version, creator and data provider information"> |
-
-### Home screen widget
-
-<img src="docs/screenshots/widget.jpg" width="480" alt="WearCast home screen widget with temperature and clothing layers">
+The original Android v1.0.0 dashboard, settings, About screen and widget are preserved in the [screenshot archive](docs/SCREENSHOT_ARCHIVE.md).
 
 ## Install
 
