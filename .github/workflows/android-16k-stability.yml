@@ -7,6 +7,7 @@ on:
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
+      - 'tools/run_16k_stability.sh'
       - 'tools/verify_emulator_stability.py'
       - '.github/workflows/android-16k-stability.yml'
   workflow_dispatch:
@@ -34,37 +35,18 @@ jobs:
           packages: "platform-tools emulator platforms;android-35 build-tools;35.0.0"
       - name: Build test APKs
         run: bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest
-      - name: Start a clean 16 KiB emulator
-        env:
-          API_LEVEL: ${{ matrix.api }}
-        shell: bash
+      - name: Enable KVM
         run: |
           test -c /dev/kvm
-          sudo chmod a+rw /dev/kvm
-          system_image="system-images;android-$API_LEVEL;google_apis_ps16k;x86_64"
-          sdkmanager --install "$system_image"
-          printf 'no\n' | avdmanager create avd --name wearcast-16k --package "$system_image" --device pixel_6
-          "$ANDROID_HOME/emulator/emulator" -avd wearcast-16k -port 5554 -no-window -no-audio -no-snapshot \
-            -no-boot-anim -gpu swiftshader_indirect >"$RUNNER_TEMP/wearcast-emulator.log" 2>&1 &
-          timeout 300 bash -c 'until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 3; done'
-          adb -s emulator-5554 shell input keyevent 82
-          test "$(adb -s emulator-5554 shell getconf PAGE_SIZE | tr -d '\r')" = 16384
-      - name: Verify cold starts and interactive packing
-        shell: bash
-        run: |
-          adb -s emulator-5554 install app/build/outputs/apk/github/debug/app-github-debug.apk
-          adb -s emulator-5554 install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
-          observed="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          adb -s emulator-5554 shell am instrument -w -r \
-            -e class 'com.wearcast.app.VisualFixtureProbe#seedEmptyDebugEmulator' \
-            -e visualFixture manual -e fixtureObservedAt "$observed" \
-            com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/wearcast-fixture.log"
-          grep -F 'OK (1 test)' "$RUNNER_TEMP/wearcast-fixture.log"
-          ! grep -F 'INSTRUMENTATION_STATUS_CODE: -4' "$RUNNER_TEMP/wearcast-fixture.log"
-          python3 tools/verify_emulator_stability.py --serial emulator-5554 --require-16k
-      - name: Print diagnostics for failures
-        if: failure()
-        shell: bash
-        run: |
-          if [ -f "$RUNNER_TEMP/wearcast-emulator.log" ]; then tail -n 80 "$RUNNER_TEMP/wearcast-emulator.log"; fi
-          adb -s emulator-5554 logcat -b crash -d || true
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify a clean 16 KiB emulator
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          disable-linux-hw-accel: false
+          script: bash tools/run_16k_stability.sh
