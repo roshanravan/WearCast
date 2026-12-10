@@ -285,6 +285,25 @@ class MainActivity : ComponentActivity() {
  var minute by remember { mutableIntStateOf(prefs.getInt("notifyMinute",420).coerceIn(0,1439)) }
  var display by remember { mutableStateOf(DisplayMode.entries.firstOrNull { it.name==prefs.getString("displayMode",null) } ?: DisplayMode.BALANCED) }
  var about by remember { mutableStateOf(false) }
+ val wardrobeStore = remember { WardrobeStore(applicationContext) }
+ androidx.compose.runtime.DisposableEffect(wardrobeStore) {
+     onDispose { wardrobeStore.close() }
+ }
+ var wardrobeOpen by remember { mutableStateOf(false) }
+ var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
+ var wardrobeRevision by remember { mutableStateOf(0) }
+ var personalize by remember { mutableStateOf(prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)) }
+ var owned by remember { mutableStateOf(emptyList<WardrobeItem>()) }
+ androidx.compose.runtime.LaunchedEffect(personalize, wardrobeProfile, wardrobeRevision) {
+     owned = emptyList()
+     if (personalize) owned = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+         try {
+             wardrobeStore.items(wardrobeProfile)
+         } catch (_: android.database.sqlite.SQLiteException) {
+             emptyList()
+         }
+     }
+ }
  WearTheme(theme,dynamic){
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
@@ -298,6 +317,7 @@ class MainActivity : ComponentActivity() {
  Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
  FilterChip(page=="Activities",{page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
+ TextButton(onClick={wardrobeOpen=true}){Text("Wardrobe")}
  TextButton(onClick={settings=true}){WearIcon(R.drawable.wc_settings);Spacer(Modifier.width(6.dp));Text("Settings")}
  }
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
@@ -391,6 +411,24 @@ class MainActivity : ComponentActivity() {
  if(privacy) AlertDialog(onDismissRequest={privacy=false},title={Text("Privacy and licenses")},confirmButton={TextButton(onClick={privacy=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState())){Text("Forecast coordinates go to the chosen weather service and authorized fallback. Official alerts, when enabled, use NOAA/NWS. City search uses Open-Meteo and Android Geocoder. Settings and forecasts are stored locally. No advertising or analytics are implemented. Notifications use local scheduling. Open-Meteo data attribution: CC BY 4.0; AndroidX, Compose and WorkManager: Apache 2.0.");TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/terms")))}){Text("Weather data terms")};TextButton(onClick={startActivity(Intent(Intent.ACTION_VIEW,Uri.parse("https://www.apache.org/licenses/LICENSE-2.0")))}){Text("Apache license")}}})
  if(about) AlertDialog(onDismissRequest={about=false},icon={WearIcon(R.drawable.wc_info)},title={Text("About WearCast")},confirmButton={TextButton(onClick={about=false}){Text("Close")}},text={Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){Text("WearCast "+packageManager.getPackageInfo(packageName,0).versionName);Text("Created by Farshid Roshanravan");Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.");Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.");Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.");Text("Clothing advice is general guidance.")}})
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
+ if (wardrobeOpen) AlertDialog(onDismissRequest={wardrobeOpen=false}, title={Text("My Wardrobe")},
+     confirmButton={TextButton(onClick={wardrobeOpen=false}){Text("Done")}}, text={
+         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+             FilterChip(personalize, {
+                 personalize = !personalize
+                 prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
+             }, {Text("Use owned clothing in forecasts")})
+             androidx.compose.runtime.key(wardrobeProfile) {
+                 WardrobeScreen(wardrobeStore,catalog,wardrobeProfile, { profile ->
+                     owned = emptyList()
+                     wardrobeProfile = profile
+                     personalize = prefs.getBoolean("personalizeWardrobe.$profile", false)
+                     prefs.edit().putString("wardrobeProfile",profile).apply()
+                 }) { wardrobeRevision++ }
+             }
+         }
+     })
+
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
  if(root!=null){
  val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
@@ -403,11 +441,11 @@ class MainActivity : ComponentActivity() {
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }else if(root!=null && forecast!=null){
  if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
- TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display){summary->
+ TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }

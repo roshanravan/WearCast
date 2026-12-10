@@ -45,7 +45,7 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
 }
 
 @Composable
-private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
+private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE, owned: List<WardrobeItem>? = null) {
     val groups = outfit.items.groupBy { it.category }
     outfit.rows().take(limit).forEach { (category, text) ->
         val colors = MaterialTheme.colorScheme
@@ -60,8 +60,14 @@ private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
                 Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
                     WearIcon(item.icon(), tint = tint)
                 }
-                Text(item.name + if (item.role == EquipmentRole.ESSENTIAL) " (essential)" else "",
-                    style = MaterialTheme.typography.bodyMedium)
+                val matched = owned?.let { wardrobeMatch(item, it) }
+                val label = when {
+                    matched != null -> "${matched.name} (owned)"
+                    !owned.isNullOrEmpty() && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
+                    item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
+                    else -> item.name
+                }
+                Text(label, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -111,7 +117,7 @@ private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, 
 }
 
 @Composable
-fun TodayForecast(
+internal fun TodayForecast(
     root: JSONObject,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -119,6 +125,7 @@ fun TodayForecast(
     fahrenheit: Boolean,
     aqi: Int,
     detail: DisplayMode,
+    owned: List<WardrobeItem>? = null,
     onShare: (String) -> Unit
 ) {
     val current = root.optJSONObject("current")
@@ -168,7 +175,7 @@ fun TodayForecast(
         if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     ForecastCard("What to wear") {
-        OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE)
+        OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         TextButton(onClick = { onShare(outfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
     }
@@ -220,7 +227,7 @@ fun TodayForecast(
                     ForecastCard(label) {
                         if (period.isEmpty()) Text("Forecast unavailable") else {
                             Text("Feels like ${temperature(period.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
-                            OutfitRows(wear, if (detail == DisplayMode.SIMPLE) 2 else 8)
+                            OutfitRows(wear, if (detail == DisplayMode.SIMPLE) 2 else 8, owned)
                             if (detail == DisplayMode.DETAILED) wear.advice.forEach { Text(it) }
                         }
                     }
@@ -232,7 +239,7 @@ fun TodayForecast(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ActivityForecast(
+internal fun ActivityForecast(
     context: Context,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -241,6 +248,7 @@ fun ActivityForecast(
     fahrenheit: Boolean,
     alerts: List<OfficialAlert> = emptyList(),
     aqi: Int? = null,
+    owned: List<WardrobeItem>? = null,
     onCompare: (Instant, Duration) -> Unit
 ) {
     var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
@@ -308,7 +316,7 @@ fun ActivityForecast(
             hours.isEmpty() -> Text("Hourly forecast coverage is unavailable for the full duration. General equipment guidance follows.")
             else -> Text("Feels like ${temperature(hours.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
         }
-        OutfitRows(outfit)
+        OutfitRows(outfit, owned = owned)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)

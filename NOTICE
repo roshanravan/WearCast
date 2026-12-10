@@ -9,3 +9,5 @@ WeatherMaster: conceptual inspiration for clothing recommendations.
 v1.4 weather data
 
 NOAA/NWS US forecast and warning data: https://www.weather.gov/documentation/services-web-api . Open-Meteo forecast and CAMS air quality: https://open-meteo.com/en/docs and https://open-meteo.com/en/docs/air-quality-api .
+
+ZXing Core 3.5.3, Apache License 2.0: https://github.com/zxing/zxing/tree/zxing-3.5.3 .

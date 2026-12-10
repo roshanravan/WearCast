@@ -1,0 +1,378 @@
+package com.wearcast.app
+
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+@Composable
+internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String,
+    onProfile: (String) -> Unit, onChanged: () -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var savedOutfits by remember { mutableStateOf(emptyList<SavedWardrobeOutfit>()) }
+    var outfitName by remember { mutableStateOf("") }
+    var outfitItems by remember { mutableStateOf(emptySet<String>()) }
+    var pickingOutfit by remember { mutableStateOf(false) }
+    var deletingProfile by remember { mutableStateOf(false) }
+    var photosFor by remember { mutableStateOf<WardrobeItem?>(null) }
+    var removingOutfit by remember { mutableStateOf<SavedWardrobeOutfit?>(null) }
+    var profiles by remember { mutableStateOf(emptyList<WardrobeProfile>()) }
+    var items by remember { mutableStateOf(emptyList<WardrobeItem>()) }
+    var message by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    var favoriteOnly by remember { mutableStateOf(false) }
+    var addingProfile by remember { mutableStateOf(false) }
+    var profileName by remember { mutableStateOf("") }
+    var addingTemplate by remember { mutableStateOf(false) }
+    var templateSearch by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf<WardrobeItem?>(null) }
+    var deleting by remember { mutableStateOf<WardrobeItem?>(null) }
+    var duplicateAccepted by remember { mutableStateOf(false) }
+    var describing by remember { mutableStateOf(false) }
+    var descriptionInput by remember { mutableStateOf("") }
+    var proposed by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
+
+    suspend fun reload() {
+        val snapshot = withContext(Dispatchers.IO) { Triple(store.profiles(), store.items(profileId), store.outfits(profileId)) }
+        profiles = snapshot.first
+        items = snapshot.second
+        savedOutfits = snapshot.third
+    }
+
+    fun change(action: () -> String) {
+        scope.launch {
+            try {
+                message = withContext(Dispatchers.IO) { action() }
+                reload()
+                onChanged()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                message = "Could not complete this wardrobe operation. Check the file or try again."
+            }
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(profileId) {
+        draft = null
+        deleting = null
+        photosFor = null
+        proposed = emptyList()
+        items = emptyList()
+        savedOutfits = emptyList()
+        pickingOutfit = false
+        deletingProfile = false
+        removingOutfit = null
+        reload()
+    }
+    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+        if (uri != null) change {
+            val backup = store.export(profileId)
+            requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(backup) }
+            "Wardrobe inventory exported."
+        }
+    }
+    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) change {
+            val bytes = requireNotNull(context.contentResolver.openInputStream(uri)).use {
+                val output = java.io.ByteArrayOutputStream()
+                val buffer = ByteArray(8192)
+                while (true) {
+                    val size = it.read(buffer)
+                    if (size < 0) break
+                    require(output.size() + size <= WardrobeStore.MAX_BACKUP_CHARS)
+                    output.write(buffer, 0, size)
+                }
+                output.toByteArray()
+            }
+            "Imported ${store.restore(profileId, bytes.decodeToString())} items."
+        }
+    }
+
+    Text("Wardrobe", style = MaterialTheme.typography.headlineSmall)
+    Text("Private clothing and equipment inventory", style = MaterialTheme.typography.bodyMedium)
+    profiles.forEach { profile ->
+        FilterChip(profile.id == profileId, { onProfile(profile.id) }, { Text(profile.name) })
+    }
+    TextButton(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") }, singleLine = true)
+    FilterChip(favoriteOnly, { favoriteOnly = !favoriteOnly }, { Text("Favorites only") })
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
+        TextButton(onClick = {
+            draft = WardrobeItem(profileId = profileId, name = "New garment", category = ClothingCategory.BASE)
+            duplicateAccepted = false
+        }) { Text("Manual entry") }
+    }
+    TextButton(onClick = { describing = true }) { Text("Describe several garments") }
+    if (describing) AlertDialog(onDismissRequest = { describing = false }, title = { Text("Describe garments") },
+        text = {
+            OutlinedTextField(descriptionInput, { descriptionInput = it.take(2000) },
+                label = { Text("Use commas or new lines between items") }, minLines = 3)
+        }, confirmButton = {
+            TextButton(enabled = descriptionInput.isNotBlank(), onClick = {
+                proposed = wardrobeDrafts(descriptionInput, catalog)
+                describing = false
+                descriptionInput = ""
+            }) { Text("Review suggestions") }
+        }, dismissButton = { TextButton(onClick = { describing = false }) { Text("Cancel") } })
+    if (proposed.isNotEmpty()) Text("Review suggestions", style = MaterialTheme.typography.titleMedium)
+    proposed.forEachIndexed { index, suggestion ->
+        Row {
+            TextButton(onClick = {
+                draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
+                    name = suggestion.name, category = suggestion.template?.category ?: ClothingCategory.BASE,
+                    quantity = suggestion.quantity, fields = mapOf("name_source" to "description"))
+                duplicateAccepted = false
+                proposed = proposed.filterIndexed { current, _ -> current != index }
+            }) { Text("${suggestion.quantity} � ${suggestion.name}") }
+            TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
+        }
+    }
+    if (message.isNotBlank()) Text(message)
+    if (items.isEmpty()) Text("Add clothing from the catalog or enter your own.")
+    items.filter { (!favoriteOnly || it.favorite) && it.name.contains(query.trim(), ignoreCase = true) }.forEach { item ->
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                Text(item.name, style = MaterialTheme.typography.titleMedium)
+                Text("${item.category.displayName()} · ${item.availability.name.lowercase()} · Quantity ${item.quantity}")
+                Row {
+                    TextButton(onClick = { draft = item; duplicateAccepted = false }) { Text("Edit") }
+                    TextButton(onClick = { photosFor = item }) { Text("Photos") }
+                    TextButton(onClick = { deleting = item }) { Text("Delete") }
+                }
+            }
+        }
+    }
+
+    Text("Saved outfits", style = MaterialTheme.typography.titleMedium)
+    TextButton(enabled = items.isNotEmpty(), onClick = {
+        outfitName = ""
+        outfitItems = emptySet()
+        pickingOutfit = true
+    }) { Text("Create outfit") }
+    val namesById = items.associate { it.id to it.name }
+    savedOutfits.forEach { outfit ->
+        Text(outfit.name, style = MaterialTheme.typography.titleSmall)
+        Text(outfit.itemIds.mapNotNull(namesById::get).joinToString(", ").ifBlank { "No garments remain." })
+        TextButton(onClick = { removingOutfit = outfit }) { Text("Remove outfit") }
+    }
+    if (pickingOutfit) AlertDialog(onDismissRequest = { pickingOutfit = false }, title = { Text("New outfit") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(outfitName, { outfitName = it.take(100) }, label = { Text("Outfit name") })
+                items.forEach { item ->
+                    FilterChip(item.id in outfitItems, {
+                        outfitItems = if (item.id in outfitItems) outfitItems - item.id else outfitItems + item.id
+                    }, { Text(item.name) })
+                }
+            }
+        }, confirmButton = {
+            TextButton(enabled = outfitName.isNotBlank() && outfitItems.isNotEmpty(), onClick = {
+                val name = outfitName
+                val members = outfitItems
+                pickingOutfit = false
+                change { store.saveOutfit(profileId, name, members); "Outfit saved." }
+            }) { Text("Save outfit") }
+        }, dismissButton = { TextButton(onClick = { pickingOutfit = false }) { Text("Cancel") } })
+    removingOutfit?.let { outfit ->
+        AlertDialog(onDismissRequest = { removingOutfit = null }, title = { Text("Remove ${outfit.name}?") },
+            text = { Text("The garments stay in your wardrobe.") },
+            confirmButton = { TextButton(onClick = {
+                removingOutfit = null
+                change { store.deleteOutfit(profileId, outfit.id); "Outfit removed." }
+            }) { Text("Remove") } },
+            dismissButton = { TextButton(onClick = { removingOutfit = null }) { Text("Cancel") } })
+    }
+    if (profileId != WardrobeStore.DEFAULT_PROFILE) TextButton(onClick = { deletingProfile = true }) { Text("Delete this profile") }
+    if (deletingProfile) AlertDialog(onDismissRequest = { deletingProfile = false }, title = { Text("Delete local profile?") },
+        text = { Text("This permanently removes this profile�s wardrobe and saved outfits.") },
+        confirmButton = { TextButton(onClick = {
+            deletingProfile = false
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) { store.deleteProfile(profileId) }
+                    onProfile(WardrobeStore.DEFAULT_PROFILE)
+                    onChanged()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    message = "Could not remove the profile."
+                }
+            }
+        }) { Text("Delete profile") } },
+        dismissButton = { TextButton(onClick = { deletingProfile = false }) { Text("Cancel") } })
+
+    Text("Inventory files", style = MaterialTheme.typography.titleMedium)
+    Text("JSON files contain the selected profile’s garment records. Store them somewhere you trust.")
+    Row {
+        TextButton(onClick = { export.launch("WearCast-wardrobe.json") }) { Text("Export JSON") }
+        TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain")) }) { Text("Import JSON") }
+    }
+
+    if (addingProfile) AlertDialog(onDismissRequest = { addingProfile = false },
+        title = { Text("New local profile") },
+        text = { OutlinedTextField(profileName, { profileName = it.take(60) }, label = { Text("Name or nickname") }) },
+        confirmButton = {
+            TextButton(enabled = profileName.isNotBlank(), onClick = {
+                val name = profileName
+                addingProfile = false
+                change { store.addProfile(name); "Profile created." }
+            }) { Text("Create") }
+        })
+
+    if (addingTemplate) AlertDialog(onDismissRequest = { addingTemplate = false },
+        title = { Text("Quick Add from catalog") },
+        text = {
+            Column {
+                OutlinedTextField(templateSearch, { templateSearch = it }, label = { Text("Search templates") })
+                val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) }
+                results.take(5).forEach { template ->
+                    TextButton(onClick = {
+                        draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.name,
+                            category = template.category, fields = mapOf("name_source" to "catalog"))
+                        addingTemplate = false
+                        duplicateAccepted = false
+                    }) { Text(template.name) }
+                }
+                if (results.isEmpty()) Text("No matching templates.")
+                if (results.size > 5) Text("Refine your search to see more results.")
+            }
+        },
+        confirmButton = { TextButton(onClick = { addingTemplate = false }) { Text("Close") } })
+
+    draft?.let { item ->
+        WardrobeEditor(item, duplicateAccepted,
+            onDismiss = { draft = null },
+            onSave = { edited ->
+                val duplicate = items.any { existing -> existing.id != edited.id &&
+                    ((edited.catalogId != null && edited.catalogId == existing.catalogId) ||
+                        edited.category == existing.category && edited.name.equals(existing.name, ignoreCase = true)) }
+                if (duplicate && !duplicateAccepted) duplicateAccepted = true
+                else {
+                    draft = null
+                    change { store.save(edited); "Garment saved." }
+                }
+            })
+    }
+
+    photosFor?.let { item ->
+        WardrobePhotosDialog(item, store, onClose = { photosFor = null }) { identifier ->
+            photosFor = null
+            draft = item.copy(fields = item.fields + ("barcode" to identifier))
+            duplicateAccepted = false
+        }
+    }
+    deleting?.let { item ->
+        AlertDialog(onDismissRequest = { deleting = null }, title = { Text("Delete garment?") },
+            text = { Text("${item.name} will be permanently removed from this wardrobe.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    change { store.delete(item.profileId, item.id); "Garment deleted." }
+                }) { Text("Delete") }
+            }, dismissButton = { TextButton(onClick = { deleting = null }) { Text("Cancel") } })
+    }
+}
+
+@Composable
+private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: () -> Unit,
+    onSave: (WardrobeItem) -> Unit) {
+    var name by remember(item.id) { mutableStateOf(item.name) }
+    var description by remember(item.id) { mutableStateOf(item.fields["description"].orEmpty()) }
+    var category by remember(item.id) { mutableStateOf(item.category) }
+    var quantity by remember(item.id) { mutableStateOf(item.quantity.toString()) }
+    var favorite by remember(item.id) { mutableStateOf(item.favorite) }
+    var availability by remember(item.id) { mutableStateOf(item.availability) }
+    var categoryMenu by remember { mutableStateOf(false) }
+    var availabilityMenu by remember { mutableStateOf(false) }
+    var attributesOpen by remember { mutableStateOf(false) }
+    var attributes by remember(item.id) { mutableStateOf(item.fields) }
+    val count = quantity.toIntOrNull()
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Garment details") }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true)
+            OutlinedTextField(description, { description = it.take(500) }, label = { Text("Notes") }, maxLines = 2)
+            OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(2) }, label = { Text("Quantity") }, singleLine = true)
+            androidx.compose.foundation.layout.Box {
+                TextButton(onClick = { categoryMenu = true }, enabled = item.catalogId == null) { Text(category.displayName()) }
+                androidx.compose.material3.DropdownMenu(categoryMenu, { categoryMenu = false }) {
+                    ClothingCategory.entries.forEach { choice ->
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(choice.displayName()) }, onClick = {
+                            category = choice
+                            categoryMenu = false
+                        })
+                    }
+                }
+            }
+            androidx.compose.foundation.layout.Box {
+                TextButton(onClick = { availabilityMenu = true }) { Text(availability.name.lowercase().replaceFirstChar(Char::uppercase)) }
+                androidx.compose.material3.DropdownMenu(availabilityMenu, { availabilityMenu = false }) {
+                    GarmentAvailability.entries.forEach { choice ->
+                        androidx.compose.material3.DropdownMenuItem(text = { Text(choice.name.lowercase().replaceFirstChar(Char::uppercase)) }, onClick = {
+                            availability = choice
+                            availabilityMenu = false
+                        })
+                    }
+                }
+            }
+            FilterChip(favorite, { favorite = !favorite }, { Text("Favorite") })
+            TextButton(onClick = { attributesOpen = !attributesOpen }) {
+                Text(if (attributesOpen) "Hide garment properties" else "Edit garment properties")
+            }
+            if (attributesOpen) {
+                mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
+                    "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
+                    "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
+                    "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier")
+                    .forEach { (key, label) ->
+                        OutlinedTextField(attributes[key].orEmpty(), { attributes = attributes + (key to it.take(500)) },
+                            modifier = Modifier.fillMaxWidth(), label = { Text(label) })
+                    }
+            }
+            if (duplicate) Text("A similar item already exists. Save again to keep both.")
+        }
+    }, confirmButton = {
+        TextButton(enabled = name.isNotBlank() && count != null && count in 1..99, onClick = {
+            val fields = attributes.filterValues { it.isNotBlank() }.toMutableMap()
+            listOf("brand", "model", "material", "size").forEach { key ->
+                if (fields[key] != item.fields[key]) {
+                    if (key in fields) fields["${key}_source"] = "user" else fields.remove("${key}_source")
+                }
+            }
+            fields["description"] = description.trim()
+            if (name.trim() != item.name || "name_source" !in fields) fields["name_source"] = "user"
+            onSave(item.copy(name = name.trim(), category = category, quantity = requireNotNull(count),
+                favorite = favorite, availability = availability, fields = fields))
+        }) { Text("Save") }
+    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
+}
+
+private fun ClothingCategory.displayName() = name.lowercase().replaceFirstChar(Char::uppercase)
