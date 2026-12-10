@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0] — development candidate
+
+- Added global and saved-location selection of weather sources and models.
+- Added eligible NOAA/NWS forecasts and optional independent fallback and official warnings.
+- Added activity-window forecast comparisons and ECMWF ensemble spread.
+- Added provider provenance and separated CAMS air-quality attribution.
+
 ## 1.3.1 — Visual Refresh
 
 - **Original icon system.** The app ships 82 original vector drawables for weather, garments, footwear, accessories, equipment, activities and controls. Outfit illustrations follow stable catalog IDs, with category illustrations for other items.

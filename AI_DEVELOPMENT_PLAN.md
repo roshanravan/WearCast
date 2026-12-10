@@ -44,3 +44,7 @@ Other future proposals: KWGT/KLWP, Google Play, F-Droid, Wear OS, travel packing
 
 ## Verification and release
 Preserve WearCast name, com.wearcast.app, Apache 2.0, creator Farshid Roshanravan, Android 10+ compatibility, permanent signing identity, free/ad-free/account-free operation. No analytics, paid services, secret exposure or new cloud dependencies without approval. Verify API terms before distribution. Test upgrade from v1.0.1, preferences, city isolation, offline cache, timezones/DST, widget independence, all activity profiles and weather ranges, sensitivity/intensity/duration, gear essentials, missing data, extreme conditions, accessibility and background refresh. Run available unit/instrumentation tests, compilation and lint; report actual results and untested cases. Produce release candidate with versionName 1.3.0 and versionCode greater than all published versions; preserve signing workflow. Do not publish/tag official release before owner acceptance. Do not access or expose signing secrets unnecessarily. Provide device acceptance checklist, changelog, implementation summary and known limitations. Update README and roadmap to reflect actual completed work, not aspirations.
+
+## Weather development checkpoint
+
+See [the candidate guide](docs/WEATHER_INTELLIGENCE.md) and [development checkpoint](DEVELOPMENT_CHECKPOINT.md). The original requirements remain here for reference.

@@ -23,3 +23,7 @@
 Saved cities have independent cached forecasts. Check the update timestamp before relying on offline advice. Set a default city in location settings.
 
 [User guide](USER_GUIDE.md)
+
+## Optional weather source settings
+
+Keep Automatic · Best Match to begin. Explore [Weather Intelligence](WEATHER_INTELLIGENCE.md) after saving your first city.

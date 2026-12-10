@@ -23,3 +23,7 @@ Add multiple widgets with independent settings. Choose Follow app selection, Def
 Illustrations show design concepts, not exact rendered widgets.
 
 [User guide](USER_GUIDE.md)
+
+## Forecast source in v1.4
+
+Each widget uses the source preference and cache of its configured location. See [Weather Intelligence](WEATHER_INTELLIGENCE.md).

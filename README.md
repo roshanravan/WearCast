@@ -1,5 +1,9 @@
 <p align="center"><img src="docs/icon.svg" width="120" alt="WearCast icon"></p>
 
+## v1.4.0 development candidate
+
+The stable release is v1.3.1. The development branch adds selectable models, US NOAA/NWS forecasts, comparisons and optional independent fallback. See the [Weather Intelligence guide](docs/WEATHER_INTELLIGENCE.md).
+
 # WearCast
 
 **Know the weather. Dress accordingly.**

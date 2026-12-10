@@ -31,3 +31,7 @@ A 35% rain chance is not a promise of dry weather. Check gusts, visibility, dayl
 Try Road, Mountain, Commuting or E-bike and compare the recommendations. Change exertion and duration to see how the plan changes.
 
 [All activities](README.md) · [User guide](../USER_GUIDE.md)
+
+## Weather comparisons in the v1.4 candidate
+
+Compare wind and gust predictions in the same ride window before selecting an exposed route. See [Weather Intelligence](../WEATHER_INTELLIGENCE.md).
