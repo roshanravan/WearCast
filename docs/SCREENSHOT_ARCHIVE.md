@@ -2,6 +2,16 @@
 
 [Return to WearCast](../README.md)
 
+## Version 1.3.1
+
+Screenshots from the tested v1.3.1 Android builds. Forecast values come from cached example data.
+
+| Light Today | Dark Today | AMOLED Today |
+| :---: | :---: | :---: |
+| <img src="previews/v1.3.1/today-light.png" width="220" alt="Light theme dashboard"> | <img src="previews/v1.3.1/today-dark.png" width="220" alt="Dark theme dashboard"> | <img src="previews/v1.3.1/today-amoled.png" width="220" alt="AMOLED theme dashboard"> |
+
+[Activities](previews/v1.3.1/activities.png) · [Outfit details](previews/v1.3.1/outfit-detail.png) · [Settings](previews/v1.3.1/settings.png) · [Launcher widgets](previews/v1.3.1/widget-launcher.png) · [Widget configuration](previews/v1.3.1/widget-configuration.png) · [Large text](previews/v1.3.1/large-text.png)
+
 ## Version 1.0.0 — original Android screenshots
 
 

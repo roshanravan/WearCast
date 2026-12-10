@@ -4,15 +4,17 @@ import android.app.DatePickerDialog
 import android.app.TimePickerDialog
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
@@ -32,18 +34,6 @@ private fun wind(value: Double?, fahrenheit: Boolean): String = value?.let {
     if (fahrenheit) "${(it / 1.609344).roundToInt()} mph" else "${it.roundToInt()} km/h"
 } ?: "Unavailable"
 
-private fun condition(code: Int?): String = when (code) {
-    0 -> "Clear"
-    1, 2 -> "Partly cloudy"
-    3 -> "Overcast"
-    45, 48 -> "Fog"
-    in 51..57 -> "Drizzle"
-    in 61..67, in 80..82 -> "Rain"
-    in 71..77, 85, 86 -> "Snow"
-    95, 96, 99 -> "Thunderstorms"
-    else -> "Conditions unavailable"
-}
-
 @Composable
 private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
@@ -56,18 +46,66 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
 
 @Composable
 private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE) {
+    val groups = outfit.items.groupBy { it.category }
     outfit.rows().take(limit).forEach { (category, text) ->
         val colors = MaterialTheme.colorScheme
-        val (icon, color) = when (category) {
-            ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.OUTER -> "\u25A4" to colors.primary
-            ClothingCategory.LOWER, ClothingCategory.FOOTWEAR, ClothingCategory.SOCKS -> "\u25A5" to colors.secondary
-            ClothingCategory.ACCESSORY -> "\u25C8" to colors.tertiary
-            ClothingCategory.EQUIPMENT -> "\u25A3" to colors.tertiary
+        val tint = when (category) {
+            ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT -> colors.tertiary
+            ClothingCategory.LOWER, ClothingCategory.FOOTWEAR, ClothingCategory.SOCKS -> colors.secondary
+            else -> colors.primary
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(icon, Modifier.clearAndSetSemantics {}.background(color.copy(alpha = 0.13f), RoundedCornerShape(6.dp))
-                .padding(horizontal = 6.dp), color = color)
-            Text(text)
+        Text(text.substringBefore(" · "), style = MaterialTheme.typography.labelLarge, color = tint)
+        groups[category].orEmpty().forEach { item ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
+                    WearIcon(item.icon(), tint = tint)
+                }
+                Text(item.name + if (item.role == EquipmentRole.ESSENTIAL) " (essential)" else "",
+                    style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherMetric(icon: Int, label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(modifier, shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WearIcon(icon)
+            Column(Modifier.weight(1f)) {
+                Text(label, style = MaterialTheme.typography.labelMedium)
+                Text(value, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun WeatherDetail(icon: Int, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        WearIcon(icon, size = 18)
+        Text(text)
+    }
+}
+
+@Composable
+private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, fahrenheit: Boolean) {
+    val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+    ForecastCard("Next 24 hours") {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(hours, key = { it.start.epochSecond }) { hour ->
+                val visual = weatherVisual(hour.code, hour.daylight)
+                Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Column(Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(hour.start.atZone(forecast.zone).format(format), style = MaterialTheme.typography.labelMedium)
+                        WearIcon(visual.icon, visual.label)
+                        Text(temperature(hour.temperature ?: hour.apparent, fahrenheit))
+                        hour.rain?.let { Text("${it.roundToInt()}% rain", style = MaterialTheme.typography.labelSmall) }
+                    }
+                }
+            }
         }
     }
 }
@@ -91,44 +129,73 @@ fun TodayForecast(
     val request = remember(sensitivity) { ActivityRequest(sensitivity = sensitivity) }
     val outfit = remember(engine, request, todayHours) { engine.recommend(request, todayHours) }
     val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-    ForecastCard(today.format(dateFormat)) {
-        Text(temperature(current?.number("temperature_2m"), fahrenheit), style = MaterialTheme.typography.displayMedium)
-        val code = current?.number("weather_code")?.toInt()
-        val symbol = when (code) {
-            0 -> if (current?.number("is_day") == 0.0) "\u263E" else "\u2600"
-            1, 2, 3, 45, 48 -> "\u2601"
-            71, 73, 75, 77, 85, 86 -> "\u2744"
-            95, 96, 99 -> "\u26A1"
-            null -> ""
-            else -> "\u2614"
+    val visual = weatherVisual(current?.number("weather_code")?.toInt(), current?.number("is_day")?.let { it == 1.0 })
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val foreground = MaterialTheme.colorScheme.onPrimaryContainer
+            Text(today.format(dateFormat), style = MaterialTheme.typography.labelLarge, color = foreground)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                WearIcon(visual.icon, size = 58, tint = foreground)
+                Text(temperature(current?.number("temperature_2m"), fahrenheit), Modifier.weight(1f),
+                    style = MaterialTheme.typography.displaySmall, color = foreground)
+            }
+            Text(visual.label, style = MaterialTheme.typography.titleLarge, color = foreground)
+            Text("Feels like ${temperature(current?.number("apparent_temperature"), fahrenheit)}", color = foreground)
+        }
+    }
+    if (detail != DisplayMode.SIMPLE) {
+        val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
+        val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.number("wind_speed_10m"), fahrenheit), Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_umbrella, "Rain today", rain?.roundToInt()?.let { "$it%" } ?: "Unavailable", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (symbol.isNotBlank()) Text(symbol, Modifier.clearAndSetSemantics {}, color = MaterialTheme.colorScheme.primary)
-            Text(condition(code))
+            WeatherMetric(R.drawable.wc_uv, "Peak UV", uv?.roundToInt()?.toString() ?: "Unavailable", Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_air, "US AQI", aqi.takeIf { it >= 0 }?.toString() ?: "Unavailable", Modifier.weight(1f))
         }
-        Text("Feels like ${temperature(current?.number("apparent_temperature"), fahrenheit)}")
-        if (detail != DisplayMode.SIMPLE) {
-            Text("Wind · ${wind(current?.number("wind_speed_10m"), fahrenheit)}")
-            val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
-            val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
-            Text("Today's precipitation chance · ${rain?.roundToInt()?.let { "$it%" } ?: "Unavailable"}")
-            Text("Peak UV · ${uv?.roundToInt() ?: "Unavailable"} · US AQI · ${aqi.takeIf { it >= 0 } ?: "Unavailable"}")
-            if (uv != null && uv >= 3) Text("Use sun protection.")
-            if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.")
-        }
+        if (uv != null && uv >= 3) Text("Use sun protection.", style = MaterialTheme.typography.bodySmall)
+        if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     ForecastCard("What to wear") {
         OutfitRows(outfit, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE)
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = { onShare(outfit.summary()) }) { Text("Share advice") }
+        TextButton(onClick = { onShare(outfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
     }
+    if (detail != DisplayMode.SIMPLE) {
+        val now = Instant.now()
+        val upcoming = remember(forecast, now.epochSecond / 3600) {
+            forecast.hours.asSequence().filter { it.start.plusSeconds(3600) > now }.take(24).toList()
+        }
+        if (upcoming.isNotEmpty()) HourlyTimeline(upcoming, forecast, fahrenheit)
+    }
+    Text("Seven-day forecast", style = MaterialTheme.typography.titleLarge)
     days.entries.filter { it.key >= today }.take(7).forEach { (date, hours) ->
         key(date) {
             var expanded by rememberSaveable { mutableStateOf(false) }
             val values = hours.mapNotNull { it.temperature ?: it.apparent }
             val dominant = hours.mapNotNull { it.code }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
-            OutlinedButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
-                Text("${date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))} · ${temperature(values.minOrNull(), fahrenheit)} / ${temperature(values.maxOrNull(), fahrenheit)} · ${condition(dominant)}")
+            val dayVisual = weatherVisual(dominant)
+            val relative = when (date) {
+                today -> "Today"
+                today.plusDays(1) -> "Tomorrow"
+                else -> date.format(DateTimeFormatter.ofPattern("EEEE"))
+            }
+            Card(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth().semantics {
+                stateDescription = if (expanded) "Expanded" else "Collapsed"
+            }) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    WearIcon(dayVisual.icon, size = 26)
+                    Column(Modifier.weight(1f)) {
+                        Text(relative, style = MaterialTheme.typography.titleMedium)
+                        Text(date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), style = MaterialTheme.typography.bodySmall)
+                        Text(dayVisual.label, style = MaterialTheme.typography.bodySmall)
+                        Text("${temperature(values.minOrNull(), fahrenheit)} / ${temperature(values.maxOrNull(), fahrenheit)}",
+                            style = MaterialTheme.typography.labelLarge)
+                    }
+                    WearIcon(if (expanded) R.drawable.wc_up else R.drawable.wc_chevron)
+                }
             }
             if (expanded) {
                 val periods = listOf("Morning" to 6..10, "Afternoon" to 11..15, "Evening" to 16..20, "Night" to (0..5))
@@ -172,16 +239,26 @@ fun ActivityForecast(
     val engine = remember(catalog) { RecommendationEngine(catalog) }
     val outfit = remember(engine, request, hours) { engine.recommend(request, hours) }
     val suggestions = remember(forecast, request) { ActivityPlanner.suggest(forecast, request, now) }
-    val selected = instant?.let { ActivityPlanner.assess(forecast, request, it, now) }
+    val selected = remember(forecast, request, instant) { instant?.let { ActivityPlanner.assess(forecast, request, it, now) } }
     val format = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm z")
     Text("Plan an activity", style = MaterialTheme.typography.headlineMedium)
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        ActivityProfile.entries.forEach { option ->
-            FilterChip(profile == option, { profile = option }, { Text(option.label) })
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(ActivityProfile.entries, key = { it.name }) { option ->
+            val selectedProfile = profile == option
+            val colors = MaterialTheme.colorScheme
+            Card(onClick = { profile = option }, modifier = Modifier.semantics {
+                stateDescription = if (selectedProfile) "Selected" else "Available"
+            }, colors = CardDefaults.cardColors(containerColor = if (selectedProfile) colors.primaryContainer else colors.surfaceVariant)) {
+                Column(Modifier.widthIn(min = 88.dp, max = 160.dp).padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    WearIcon(option.icon(), size = 24)
+                    Text(option.label, style = MaterialTheme.typography.labelLarge)
+                }
+            }
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        profile.variants.forEach { option -> FilterChip(variant == option, { variant = option }, { Text(option) }) }
+        profile.variants.forEach { option -> FilterChip(variant == option, { variant = option }, { Text(option) }, leadingIcon = { WearIcon(profile.icon(option), size = 17) }) }
     }
     Text("Exertion")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -216,15 +293,17 @@ fun ActivityForecast(
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            Text("Sunrise ${sunrise.atZone(forecast.zone).format(clock)} · Sunset ${sunset.atZone(forecast.zone).format(clock)}")
+            WeatherDetail(R.drawable.wc_sunrise, "Sunrise ${sunrise.atZone(forecast.zone).format(clock)}")
+            WeatherDetail(R.drawable.wc_sunset, "Sunset ${sunset.atZone(forecast.zone).format(clock)}")
         }
         selected?.concerns?.forEach { Text(it) }
         if (selected?.incomplete == true) Text("Some forecast fields are unavailable.")
         val first = hours.firstOrNull()
         if (first != null) {
-            first.gusts?.let { Text("Gusts · ${wind(it, fahrenheit)}") }
+            first.gusts?.let { WeatherDetail(R.drawable.wc_gust, "Gusts · ${wind(it, fahrenheit)}") }
             first.windDirection?.let { Text("Wind direction · ${it.roundToInt()}°") }
-            first.visibility?.let { Text("Visibility · ${"%.1f".format(it / 1000)} km") }
+            first.visibility?.let { WeatherDetail(R.drawable.wc_eye, "Visibility · ${"%.1f".format(it / 1000)} km") }
+            first.humidity?.let { WeatherDetail(R.drawable.wc_drop, "Humidity · ${it.roundToInt()}%") }
             first.dewPoint?.let { Text("Dew point · ${temperature(it, fahrenheit)}") }
             first.snowDepth?.let { Text("Snow depth at forecast grid · ${(it * 100).roundToInt()} cm") }
             first.freezingLevel?.let { Text("Freezing level · ${it.roundToInt()} m") }
@@ -240,7 +319,14 @@ fun ActivityForecast(
                 start = zoned.toLocalDateTime()
                 laterOffset = forecast.zone.rules.getValidOffsets(start).getOrNull(1) == zoned.offset
             }) { Text("${zoned.format(format)} – ${window.end.atZone(forecast.zone).format(format)}") }
-            (window.reasons + window.concerns).forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            window.reasons.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            window.concerns.forEach { concern ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WearIcon(R.drawable.wc_info, size = 17, tint = MaterialTheme.colorScheme.error)
+                    Text(concern, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            HorizontalDivider()
             if (window.incomplete) Text("Some forecast fields are unavailable.")
         }
         Text("Forecast comparisons are general guidance. Check official weather warnings and local conditions.")

@@ -88,19 +88,19 @@ class WidgetConfiguration : ComponentActivity() {
             fun color(value: String) = runCatching { AndroidColor.parseColor("#"+value.removePrefix("#")) }.getOrNull()
             val background = color(bg)
             val foreground = color(fg)
-            MaterialTheme {
+            WearTheme(store.prefs.getString("theme", "system") ?: "system", store.prefs.getBoolean("dynamic", false)) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("WearCast widget", style = MaterialTheme.typography.headlineMedium)
-                        Text("Location")
+                        Text("Location", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             (listOf(WidgetConfig.FOLLOW_APP to "Follow app selection", WidgetConfig.DEFAULT to "Default city", WidgetConfig.LIVE to "Last known live location") +
                                 places.map { it.id to it.name }).forEach { (value, label) ->
                                 FilterChip(config.location == value, { config = config.copy(location = value) }, { Text(label) })
                             }
                         }
-                        Text("Layout")
+                        Text("Layout", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             WidgetLayout.entries.forEach { layout ->
                                 FilterChip(config.layout == layout, {
@@ -115,13 +115,13 @@ class WidgetConfiguration : ComponentActivity() {
                                 }, { Text("${layout.label} ${layout.size}") })
                             }
                         }
-                        Text("Activity")
+                        Text("Activity", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ActivityProfile.entries.forEach { activity ->
-                                FilterChip(config.activity == activity, { config = config.copy(activity = activity) }, { Text(activity.label) })
+                                FilterChip(config.activity == activity, { config = config.copy(activity = activity) }, { Text(activity.label) }, leadingIcon = { WearIcon(activity.icon(), size = 18) })
                             }
                         }
-                        Text("Units and detail")
+                        Text("Units and detail", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(true, false).forEach { f ->
                                 FilterChip(config.fahrenheit == f, { config = config.copy(fahrenheit = f) }, { Text(if (f) "°F" else "°C") })

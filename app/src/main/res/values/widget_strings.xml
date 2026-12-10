@@ -1,6 +1,4 @@
 <resources>
-    <string name="widget_refresh_icon">&#x21bb;</string>
-    <string name="widget_settings_icon">&#x2699;</string>
     <string name="widget_refresh">Refresh WearCast widget</string>
     <string name="widget_settings">Configure WearCast widget</string>
 </resources>
