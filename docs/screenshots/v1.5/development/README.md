@@ -8,6 +8,7 @@ Actual WearCast debug builds on Android emulators. New York and Oslo are public 
 | [Today with larger text](raw-screenshots/today-large-text.png) | Navigation and Settings at Android text scale 1.35. |
 | [My Wardrobe](raw-screenshots/wardrobe-responsive.png) | Local profiles, availability filters, inventory entry and SmartScan access. |
 | [Travel setup](raw-screenshots/travel-packing-three.png) | Selecting test cities and assigning trip dates and activities. |
+| [Generated travel checklist](raw-screenshots/travel-packing-checklist.png) | New York and Oslo forecast coverage, layers and wardrobe quantities in dark mode on Android 16. |
 | [Motorcycling on a tablet](raw-screenshots/samsung-tablet-motorcycling.png) | All 15 variants in the Samsung debug flavor on the landscape Pixel Tablet emulator. |
 | [Earlier Today](raw-screenshots/today-new-york.png) and [earlier wardrobe](raw-screenshots/wardrobe-local-profiles.png) | Comparison captures from before navigation wrapping and wardrobe spacing improvements. |
 

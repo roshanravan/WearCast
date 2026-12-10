@@ -104,6 +104,32 @@
     "png_sha256": "e167d796d675fe5111ac9e666b1bcc2e18cfbbc062eff5cf4efd94c019efed7d"
   },
   {
+    "filename": "travel-packing-checklist.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "94c1a048a81ca09159a582f44aa457d56a74a8a621992d150dc240123bb902f1"
+    },
+    "apk_sha256": "94c1a048a81ca09159a582f44aa457d56a74a8a621992d150dc240123bb902f1",
+    "edition": "github",
+    "source_commit": "a3aea294545594a9a610e6cd6fcef6aed6444390",
+    "feature": "Two-destination generated checklist",
+    "device_profile": "Android 16 x86_64 emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "16",
+    "theme": "Dark",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-10T20:05:21+00:00",
+    "data": "Public New York and Oslo, synthetic saved wardrobe and recorded forecasts",
+    "platform": "development documentation",
+    "verification": "visually-verified",
+    "png_sha256": "e9be53f096eb3ff89b47b1a2c4e5f41d5f1739fc8c325679beacd63f70f4184e"
+  },
+  {
     "filename": "travel-packing-three.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",
