@@ -281,7 +281,10 @@ class MainActivity : ComponentActivity() {
      onDispose { wardrobeStore.close() }
  }
  var wardrobeOpen by remember { mutableStateOf(false) }
+ var packingOpen by remember { mutableStateOf(false) }
+ var kustomOpen by remember { mutableStateOf(false) }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
+ val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
  val sensitivityKey = temperatureSensitivityKey(wardrobeProfile)
  var sensitivity by remember(sensitivityKey) { mutableIntStateOf(prefs.getInt(sensitivityKey, 0)) }
  var wardrobeRevision by remember { mutableStateOf(0) }
@@ -398,11 +401,13 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
+ TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
+ if(kustomOpen) KustomBridgeDialog(store, activity) { kustomOpen = false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
  val comparisonPlace=displayedPlace
@@ -448,9 +453,11 @@ class MainActivity : ComponentActivity() {
      }
  )
  val catalog=remember{MasterCatalog.get(this@MainActivity)}
+ if (packingOpen) TravelPackingDialog(store, wardrobeStore, wardrobeProfile) { packingOpen = false }
  if (wardrobeOpen) AlertDialog(onDismissRequest={wardrobeOpen=false}, title={Text("My Wardrobe")},
      confirmButton={TextButton(onClick={wardrobeOpen=false}){Text("Done")}}, text={
          Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(8.dp)) {
+             TextButton(onClick = { wardrobeOpen = false; packingOpen = true }) { Text("Travel packing") }
              FilterChip(personalize, {
                  personalize = !personalize
                  prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
@@ -464,6 +471,7 @@ class MainActivity : ComponentActivity() {
                          prefs.edit().putString("wardrobeProfile", profile).apply()
                      },
                      onProfileDeleted = { profile ->
+                         ComfortHistory(applicationContext, profile).removeProfile()
                          prefs.edit()
                              .remove(temperatureSensitivityKey(profile))
                              .remove("personalizeWardrobe.$profile")
@@ -487,7 +495,7 @@ class MainActivity : ComponentActivity() {
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }else if(root!=null && forecast!=null){
  if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}

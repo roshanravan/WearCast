@@ -4,6 +4,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import android.graphics.BitmapFactory
+import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
@@ -238,7 +240,7 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         writableDatabase.delete("garment", "id = ? AND profile_id = ?", arrayOf(itemId, profileId))
     }
 
-    fun export(profileId: String): String {
+    fun export(profileId: String, includePhotos: Boolean = false): String {
         val items = items(profileId).map { item ->
             JSONObject().put("id", item.id).put("catalogId", item.catalogId ?: JSONObject.NULL)
                 .put("name", item.name).put("category", item.category.name).put("availability", item.availability.name)
@@ -247,14 +249,35 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         val outfits = outfits(profileId).map { outfit ->
             JSONObject().put("id", outfit.id).put("name", outfit.name).put("garments", JSONArray(outfit.itemIds))
         }
-        return JSONObject().put("schema", 2).put("garments", JSONArray(items)).put("outfits", JSONArray(outfits)).toString(2)
+        val backup = JSONObject().put("schema", if (includePhotos) 3 else 2)
+            .put("garments", JSONArray(items)).put("outfits", JSONArray(outfits))
+        if (includePhotos) {
+            val photos = JSONArray()
+            var encodedLength = 0L
+            readableDatabase.rawQuery("""
+                SELECT p.id, g.id, p.kind FROM garment_photo p JOIN garment g ON g.id = p.garment_id
+                WHERE g.profile_id = ? ORDER BY p.id
+            """.trimIndent(), arrayOf(profileId)).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val id = cursor.getString(0)
+                    val jpeg = photo(profileId, id) ?: continue
+                    val encoded = Base64.encodeToString(jpeg, Base64.NO_WRAP)
+                    encodedLength += encoded.length
+                    require(encodedLength <= MAX_BACKUP_CHARS) { "Photo backup exceeds the file size limit" }
+                    photos.put(JSONObject().put("id", id).put("garment", cursor.getString(1))
+                        .put("label", cursor.getString(2)).put("jpeg", encoded))
+                }
+            }
+            backup.put("photos", photos)
+        }
+        return backup.toString(2).also { require(it.toByteArray(Charsets.UTF_8).size <= MAX_BACKUP_CHARS) }
     }
 
     fun restore(profileId: String, raw: String): Int {
         require(raw.length <= MAX_BACKUP_CHARS)
         val root = JSONObject(raw)
         val schema = root.getInt("schema")
-        require(schema == 1 || schema == 2)
+        require(schema in 1..3)
         val rows = root.getJSONArray("garments")
         require(rows.length() <= 2_000)
         val imported = (0 until rows.length()).map { index ->
@@ -267,7 +290,7 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
         }
         val sourceGarments = imported.map { it.id }.toSet()
         require(sourceGarments.size == imported.size)
-        val outfits = if (schema == 2) {
+        val outfits = if (schema >= 2) {
             val values = root.getJSONArray("outfits")
             require(values.length() <= 2_000)
             (0 until values.length()).map { index ->
@@ -282,6 +305,7 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
                 SavedWardrobeOutfit(id, name, memberIds)
             }.also { require(it.map(SavedWardrobeOutfit::id).toSet().size == it.size) }
         } else emptyList()
+        val photos = if (schema == 3) readBackupPhotos(root.getJSONArray("photos"), sourceGarments) else emptyList()
         val db = writableDatabase
         db.beginTransaction()
         try {
@@ -302,10 +326,45 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
                     db.execSQL("INSERT INTO outfit_garment(outfit_id, garment_id) VALUES (?, ?)", arrayOf(outfit.id, itemId))
                 }
             }
+            for (photo in photos.filter { it.garment in owned }) {
+                if (photoLabels(profileId, photo.garment).size >= 8) continue
+                db.insertWithOnConflict("garment_photo", null, ContentValues().apply {
+                    put("id", photo.id)
+                    put("garment_id", photo.garment)
+                    put("kind", photo.label)
+                    put("jpeg", photo.jpeg)
+                }, SQLiteDatabase.CONFLICT_IGNORE)
+            }
             db.setTransactionSuccessful()
             return newItems.size
         } finally {
             db.endTransaction()
+        }
+    }
+
+    private data class BackupPhoto(val id: String, val garment: String, val label: String, val jpeg: ByteArray)
+
+    private fun readBackupPhotos(rows: JSONArray, garments: Set<String>): List<BackupPhoto> {
+        require(rows.length() <= garments.size * 8)
+        val ids = mutableSetOf<String>()
+        val perGarment = mutableMapOf<String, Int>()
+        return (0 until rows.length()).map { index ->
+            val row = rows.getJSONObject(index)
+            val id = row.getString("id")
+            val garment = row.getString("garment")
+            val label = row.getString("label")
+            val count = perGarment.getOrDefault(garment, 0) + 1
+            require(UUID.fromString(id).toString() == id && ids.add(id))
+            require(garment in garments && label in photoKinds && count <= 8)
+            perGarment[garment] = count
+            val encoded = row.getString("jpeg")
+            require(encoded.length <= 1_333_336)
+            val jpeg = Base64.decode(encoded, Base64.NO_WRAP)
+            require(jpeg.size in 1..1_000_000)
+            val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size, options)
+            require(options.outMimeType == "image/jpeg" && options.outWidth in 1..2048 && options.outHeight in 1..2048)
+            BackupPhoto(id, garment, label, jpeg)
         }
     }
 

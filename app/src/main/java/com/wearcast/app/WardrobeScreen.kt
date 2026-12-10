@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -58,6 +59,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var describing by remember { mutableStateOf(false) }
     var descriptionInput by remember { mutableStateOf("") }
     var proposed by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
+    var includeBackupPhotos by rememberSaveable { mutableStateOf(false) }
 
     suspend fun reload() {
         val snapshot = withContext(Dispatchers.IO) { Triple(store.profiles(), store.items(profileId), store.outfits(profileId)) }
@@ -94,7 +96,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri != null) change {
-            val backup = store.export(profileId)
+            val backup = store.export(profileId, includePhotos = includeBackupPhotos)
             requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(backup) }
             "Wardrobe inventory exported."
         }
@@ -232,7 +234,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         dismissButton = { TextButton(onClick = { deletingProfile = false }) { Text("Cancel") } })
 
     Text("Inventory files", style = MaterialTheme.typography.titleMedium)
-    Text("JSON files contain the selected profile’s garment records. Store them somewhere you trust.")
+    Text("JSON files contain the selected profile’s garments and outfits. Include photos only when saving to a destination you trust.")
+    FilterChip(includeBackupPhotos, { includeBackupPhotos = !includeBackupPhotos }, { Text("Include photos in export") })
     Row {
         TextButton(onClick = { export.launch("WearCast-wardrobe.json") }) { Text("Export JSON") }
         TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain")) }) { Text("Import JSON") }

@@ -62,8 +62,9 @@ private fun OutfitRows(outfit: Outfit, limit: Int = Int.MAX_VALUE, owned: List<W
                 }
                 val matched = owned?.let { wardrobeMatch(item, it) }
                 val label = when {
+                    matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.name} (essential · owned)"
                     matched != null -> "${matched.name} (owned)"
-                    !owned.isNullOrEmpty() && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
+                    owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
                     else -> item.name
                 }
@@ -249,6 +250,7 @@ internal fun ActivityForecast(
     alerts: List<OfficialAlert> = emptyList(),
     aqi: Int? = null,
     owned: List<WardrobeItem>? = null,
+    comfortHistory: ComfortHistory? = null,
     onCompare: (Instant, Duration) -> Unit
 ) {
     var profile by rememberSaveable(initial) { mutableStateOf(initial.takeUnless { it == ActivityProfile.EVERYDAY } ?: ActivityProfile.WALKING) }
@@ -344,6 +346,10 @@ internal fun ActivityForecast(
             OutfitRows(outfit.copy(items = outfit.items.filter { it.role != EquipmentRole.ESSENTIAL }), owned = owned)
         }
         outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+        if (comfortHistory != null) {
+            val conditions = if (forecast.isStale(now)) null else comfortContext(request, hours, outfit.items)
+            ComfortFeedbackControls(comfortHistory, conditions)
+        }
         forecast.daylight[start.toLocalDate()]?.let { (sunrise, sunset) ->
             val clock = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             WeatherDetail(R.drawable.wc_sunrise, "Sunrise ${sunrise.atZone(forecast.zone).format(clock)}")
@@ -383,5 +389,49 @@ internal fun ActivityForecast(
             if (window.incomplete) Text("Some forecast fields are unavailable.")
         }
         Text("Forecast comparisons are general guidance. Check official weather warnings and local conditions.")
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ComfortFeedbackControls(history: ComfortHistory, conditions: String?) {
+    var enabled by remember(history) { mutableStateOf(history.enabled) }
+    var revision by remember(history) { mutableIntStateOf(0) }
+    var confirmation by remember(history, conditions) { mutableStateOf<ComfortVote?>(null) }
+    var recorded by remember(history, conditions) { mutableStateOf(false) }
+    FilterChip(enabled, { enabled = !enabled; history.enabled = enabled }, { Text("Learn from comfort feedback") })
+    if (enabled) {
+        val suggestion = remember(history, conditions, revision) { conditions?.let(history::suggestion) }
+        when (suggestion) {
+            ComfortVote.COLD -> Text("You often felt cold in similar conditions. Consider carrying an extra removable layer.")
+            ComfortVote.WARM -> Text("You often felt warm in similar conditions. Consider ventilating removable layers when safe.")
+            else -> Unit
+        }
+        Text("Feedback stays on this device for this wardrobe profile. Only report on an outfit you wore in similar conditions.")
+        if (conditions == null) Text("A current forecast window is needed to match a comfort report.")
+        else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                ComfortVote.entries.forEach { vote ->
+                    TextButton(onClick = { confirmation = vote }, enabled = !recorded) { Text(vote.label) }
+                }
+            }
+        }
+        val count = remember(history, revision) { history.count() }
+        Text("$count saved comfort reports")
+        TextButton(enabled = count > 0, onClick = { history.reset(); revision++; recorded = false }) {
+            Text("Reset comfort history")
+        }
+    }
+    if (confirmation != null && conditions != null) confirmation?.let { vote ->
+        AlertDialog(onDismissRequest = { confirmation = null }, title = { Text("Save comfort report?") },
+            text = { Text("Report: ${vote.label} for this activity, outfit and forecast conditions.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    history.record(conditions, vote)
+                    revision++
+                    recorded = true
+                    confirmation = null
+                }) { Text("Save") }
+            }, dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Cancel") } })
     }
 }

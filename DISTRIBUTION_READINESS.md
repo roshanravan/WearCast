@@ -9,7 +9,7 @@ Official public developer identity · **Farshid Roshanravan** · **`roshanravan`
 | GitHub / Obtainium | Existing `roshanravan` account and official GitHub Releases feed. Obtainium follows that feed. | Approve the next stable release after candidate verification. |
 | Codeberg | Registered as `roshanravan`. | Decide whether to authorize a mirror and choose its role. The canonical source remains GitHub. |
 | GitLab / F-Droid | Registered and able to access Requests for Packaging. | Review the draft disclosure and authorize filing after signed reproducibility checks. |
-| Samsung Galaxy Store | First priority. Seller Portal registration completed under Farshid Roshanravan. | Confirm commercial seller status. Approve the signed binary, declarations and eventual submission separately. |
+| Samsung Galaxy Store | First priority. Corporate Commercial Distribution Seller application under Rayan Gems Inc. is pending. | Once Samsung responds and v1.5 is ready, confirm the approved corporate status and review the binary, declarations and eventual store submission separately. |
 | Google Play | Submission deferred. Developer registration pending. | Revisit on explicit owner direction. |
 | IzzyOnDroid | Submission deferred. The audit records the published policy blocker. | Revisit on explicit owner direction if eligibility changes. |
 

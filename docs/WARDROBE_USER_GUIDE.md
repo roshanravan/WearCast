@@ -9,6 +9,14 @@ Open **Wardrobe** in the navigation row. Select a local profile before adding it
 - WearCast applies the camera or gallery photo's saved orientation before storing a private JPEG. It leaves out the original image metadata, including location.
 - Turn on **Use owned clothing in forecasts** for the selected profile. Eligible catalog-linked items can appear as owned in Today and Activities, while the existing weather and equipment guidance remains visible.
 - Choose a profile in **Wardrobe**, then use **Settings → Temperature sensitivity** to set its comfort preference for Today and Activities. New profiles start at Normal. Widgets and daily reminders use the default profile, which retains the sensitivity set in earlier releases.
-- Use **Export JSON** to save garments and saved outfits from the selected profile. Switch to the intended profile before importing. Existing IDs are skipped. Photo files and profile settings are outside this backup format.
+- Use **Export JSON** to save garments and saved outfits from the selected profile. Enable **Include photos in export** before choosing a trusted destination if you want photos included. Switch to the intended profile before importing. Existing garment and photo IDs are retained, and a backup cannot move records still owned by another profile. The backup has an 8 MB file limit. Profile settings are outside this backup format.
+
+## Travel packing and comfort
+
+Open **Wardrobe → Travel packing**. Select each saved destination and its travel dates, then tap **Add destination dates**. Choose the travelers, add any planned activity variants and indicate whether laundry is available. **Generate checklist** groups suggestions by traveler and garment category. Each row shows the suggested quantity and how many more ready wardrobe items are needed. Check items off, adjust quantities, save the list, or share or export its text.
+
+Refresh the selected destinations before you plan. The assistant uses any current cached forecast hours covering the selected dates and labels unforecast dates as general preparation. It does not estimate daily conditions beyond forecast coverage.
+
+In **Activities**, enable **Learn from comfort feedback** for the selected profile. Confirm a report only when you wore comparable clothing in similar conditions. Repeated agreement can suggest a removable layer or safe ventilation. You can disable learning and reset local feedback from the same controls.
 
 These instructions describe the development build. Physical camera, gallery, and code recognition from real labels still require practical validation.

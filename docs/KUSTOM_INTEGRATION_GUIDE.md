@@ -16,3 +16,5 @@ adb shell am instrument -w -e class com.wearcast.app.KustomReceptionProbe \
 The editor displayed `4.1` from the cached response. [Verified formula preview](screenshots/v1.5/kustom-option-a-formula.png).
 
 This test establishes package-targeted variable reception for one build and one field. It does not establish multi-city, automatic refresh, battery or reboot behavior, revoked sharing, other KWGT editions, preset import compatibility or a production integration. [Kustom official broadcasts](https://docs.kustom.rocks/docs/developers/send_variables_broadcast/) · [Official downloads](https://docs.kustom.rocks/docs/downloads/download-kwgt/).
+
+See the [draft variable reference](KUSTOM_VARIABLE_REFERENCE.md) for the opt-in manual bridge in the development app. The receiving-widget result above applies only to the Option A probe.
