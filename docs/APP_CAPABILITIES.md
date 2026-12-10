@@ -1,10 +1,10 @@
 # WearCast application capabilities
 
-Verified December 10, 2026 against the v1.3.1 implementation. This inventory describes implemented behavior. Use the v1.3.1 screenshots when illustrating the redesigned interface.
+Verified against stable v1.4.0, with v1.3.1 screenshots retained to show the visual refresh. See the current [screenshot index](SCREENSHOT_ARCHIVE.md).
 
 ## Today and locations
 
-- Today displays current temperature, feels-like temperature and a condition from Open-Meteo. Balanced and Detailed show wind, today's maximum hourly precipitation probability and UV, and available US AQI. They also include a horizontally scrollable hourly timeline of up to 24 forecast samples with local time, condition, temperature and available rain probability.
+- Today displays current temperature, feels-like temperature and a condition from the chosen forecast source. Balanced and Detailed show wind, today's maximum hourly precipitation probability and UV, and available US AQI. They also include a horizontally scrollable hourly timeline of up to 24 forecast samples with local time, condition, temperature and available rain probability.
 - The outfit card lists recommended garments and equipment by role. In v1.3.1, the illustration follows each item's stable catalog ID or category. Advice can be shared via Android's share sheet. Simple limits the visible outfit category groups. Balanced adds weather and outfit details. Detailed includes additional advice in expanded day periods.
 - Up to seven local calendar dates expand into morning, afternoon, evening and night. Daily cards show the dominant available condition and temperature range. Clock labels use the selected location's timezone, including DST transitions.
 - Search resolves place names via Open-Meteo geocoding with Android Geocoder as an additional source where available. Save locations, select them from tabs, choose a separate default, move a location up or remove it. Approximate device location is optional.
@@ -58,7 +58,7 @@ App preferences include Fahrenheit/Celsius, Feel Cold/Normal/Feel Warm, dashboar
 ## Tutorial boundaries
 
 - Forecast and AQ field availability varies by region and upstream model. Offline advice can become stale. Weather conditions and planning indicators are general guidance and do not replace official alerts.
-- Catalog properties are qualitative and item types are generic. Roof, shade, trail and exact terrain conditions can differ from a forecast grid. My Wardrobe, clothing photo identification, OCR, optional AI and additional providers are proposals.
+- Catalog properties are qualitative and item types are generic. Roof, shade, trail and exact terrain conditions can differ from a forecast grid. My Wardrobe and optional clothing-entry features are in separate v1.5 development. Additional weather providers remain subject to feasibility and approval.
 - Widget sizes, refresh timing and scheduled notification delivery vary by Android device and launcher. An unconfigured or removed city can leave a widget without weather until a valid location is selected.
 - The app supports Android 10 and newer. Full physical-device, TalkBack and all launcher combinations are outside the verification performed for this inventory.
 

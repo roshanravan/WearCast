@@ -99,3 +99,11 @@ For travel, save the destination as a separate city. Compare global models if de
 - NWS warnings are supplementary; follow official emergency instructions and local authorities.
 
 [Return to the complete user guide](USER_GUIDE.md) · [Activity tutorials](activities/README.md) · [Widget setup](WIDGET_GUIDE.md)
+
+## Time coverage, fields and refresh behavior
+
+WearCast requests up to seven days from Open-Meteo. The dashboard shows up to seven local calendar dates and an hourly strip of up to 24 samples. Direct NWS and HRRR can return fewer usable hours. The planner needs contiguous coverage for the chosen duration. Check the returned coverage before assuming a model can compare an entire trip.
+
+Open-Meteo’s model list identifies the ECMWF IFS choice used here as the 0.25° feed. The GFS global feed exposes 0.11°/0.25° grids. HRRR is a short-range regional model whose upstream availability can change. Grid spacing, upstream model issuance and WearCast refresh are different measures. See the provider’s model-specific tables for current resolution and issuance. [Open-Meteo model documentation](https://open-meteo.com/en/docs#models) · [Ensemble API](https://open-meteo.com/en/docs/ensemble-api) · [NWS API](https://www.weather.gov/documentation/services-web-api).
+
+WearCast treats direct NWS and regional HRRR forecasts as fresh for roughly one hour after a fetch, and its other forecast choices for roughly three hours. That is a cache age policy. It does not imply that a model issues a new run at that interval. Current and apparent temperature, wind, gusts, precipitation probability, humidity, visibility, UV, snow and daylight information depend on the selected source and location. AQI and active alerts come from separate feeds. When comparison coverage is incomplete, act on the available context and review the limitations of each source.

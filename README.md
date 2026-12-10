@@ -7,6 +7,7 @@
 Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Farshid Roshanravan**.
 
 [![Build](https://github.com/roshanravan/WearCast/actions/workflows/build.yml/badge.svg)](https://github.com/roshanravan/WearCast/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/roshanravan/WearCast)](https://github.com/roshanravan/WearCast/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
@@ -15,13 +16,17 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 | Today | Activity planning | Outfit details |
 | :---: | :---: | :---: |
-| <img src="docs/previews/v1.3.1/today-light.png" width="250" alt="WearCast Today with the current weather and environmental cards"> | <img src="docs/previews/v1.3.1/activities.png" width="250" alt="WearCast activity cards and Cycling controls"> | <img src="docs/previews/v1.3.1/outfit-detail.png" width="250" alt="Garment-specific icons alongside outfit recommendations"> |
+| <img src="docs/screenshots/v1.4.0/today-light.png" width="250" alt="WearCast Today with the current weather and environmental cards"> | <img src="docs/screenshots/v1.4.0/cycling-planner.png" width="250" alt="WearCast activity cards and Cycling controls"> | <img src="docs/screenshots/v1.4.0/outfit.png" width="250" alt="Garment-specific icons alongside outfit recommendations"> |
 
-*Screenshots from the tested v1.3.1 Android build using cached example weather. [More screenshots](docs/SCREENSHOT_ARCHIVE.md#version-131).*
+*Screenshots from the v1.4.0 Android 15 build using recorded example weather. [More screenshots](docs/SCREENSHOT_ARCHIVE.md#version-140).*
 
 ![Original WearCast dashboard, activity and planner concept](docs/v13-dashboard-concept.svg)
 
+**Android 10 or later.** [Install and verify the APK](docs/GETTING_STARTED.md), then save a city, refresh **Today**, and open **What to wear**. Expand a date for four periods of clothing advice, or open **Activities** to plan a specific outing.
+
 ## Explore WearCast
+
+[Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Real-life examples](docs/SCENARIOS.md) · [FAQ](docs/FAQ.md)
 
 | | Guide | What you will learn |
 |---|---|---|
@@ -118,6 +123,10 @@ Know the weather. Dress accordingly.
 — **Farshid Roshanravan**  
 Creator of WearCast
 
+## The Evolution of WearCast
+
+The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? The next development branch explores private wardrobes and optional clothing entry tools. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
+
 ## What's new in v1.4.0
 
 - Ten selectable weather choices: Open-Meteo Best Match, direct NOAA/NWS and eight individual models.
@@ -129,13 +138,22 @@ Creator of WearCast
 
 [Full weather source comparison, setup and practical tutorials](docs/WEATHER_INTELLIGENCE.md) · [Complete feature walkthrough](docs/USER_GUIDE.md)
 
-## What’s new in v1.3.1
+For example, compare Best Match with eligible direct NOAA/NWS for a two-hour New York ride, then check gust disagreement before choosing wind protection. For a weekday commute, expand the four periods and bring a layer you can remove later.
+
+[Comparison with v1.3.1 and all earlier releases](docs/RELEASE_HISTORY.md)
+
+<details>
+<summary>Visual refresh in v1.3.1</summary>
+
+
 
 - **82 original vector icons** cover conditions, apparel, gear, activities and controls. Outfit rows select garment artwork by catalog item or category.
 - The redesigned Today dashboard emphasizes current conditions and outfit advice. It adds compact environmental metrics, a scrollable forecast of up to 24 hours, and clearer expandable daily forecasts.
 - Activity cards, saved-place controls, organized settings and vector widget actions use a shared Material 3 palette. The interface supports light, dark, AMOLED and Android wallpaper colors where available.
 
 [Complete v1.3.1 release notes](docs/RELEASE_NOTES_1.3.1.md)
+
+</details>
 
 ## Core features
 
@@ -221,9 +239,9 @@ See the [roadmap](ROADMAP.md), [master specification](AI_DEVELOPMENT_PLAN.md) an
 - Widget dimensions and background refresh timing depend on the launcher and Android battery controls. Live widgets use last known coordinates. Daily notification times are approximate.
 - The catalog describes generic clothing and gear with qualitative properties. Personal wardrobes and camera-based identification remain future work.
 
-## Historical screenshots
+## Screenshots and release archive
 
-The original Android v1.0.0 dashboard, settings, About screen and widget are preserved in the [screenshot archive](docs/SCREENSHOT_ARCHIVE.md).
+See the [current and historical screenshot gallery](docs/SCREENSHOT_ARCHIVE.md) and [release history](docs/RELEASE_HISTORY.md). The archive includes the original dashboard, settings, About screen and widget.
 
 ## Install
 
@@ -239,7 +257,9 @@ gradle :app:assembleDebug :app:lintDebug :app:testDebugUnitTest
 
 GitHub Actions builds debug artifacts. Official tagged releases require a persistent signing key; see [release instructions](RELEASING.md).
 
-## Development reference
+## Contributing and development reference
+
+[Contributing guide](CONTRIBUTING.md) · [Report a bug or request a feature](https://github.com/roshanravan/WearCast/issues/new/choose) · [Security reporting](SECURITY.md)
 
 - [Verified app capability inventory](docs/APP_CAPABILITIES.md)
 - [v1.3.1 visual changes, icon inventory and verification](docs/V1.3.1_UI_CANDIDATE.md)

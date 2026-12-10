@@ -27,3 +27,15 @@ Saved cities have independent cached forecasts. Check the update timestamp befor
 ## Optional weather source settings
 
 Keep Automatic · Best Match to begin. Explore [Weather Intelligence](WEATHER_INTELLIGENCE.md) after saving your first city.
+
+## Install or upgrade an official APK
+
+1. Check that your device runs Android 10 or later. Download the [stable APK](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/WearCast-v1.4.0.apk) and its [checksums](https://github.com/roshanravan/WearCast/releases/download/v1.4.0/SHA256SUMS.txt) from GitHub.
+2. On Windows run `Get-FileHash -Algorithm SHA256 .\WearCast-v1.4.0.apk`. On Linux use `sha256sum WearCast-v1.4.0.apk`; on macOS use `shasum -a 256 WearCast-v1.4.0.apk`. Compare all 64 characters with the published line.
+3. Open the file on Android. If Android blocks the installer, grant **Install unknown apps** to the browser or file manager you deliberately used. Turn that permission off again after installation if desired.
+4. To update a previous official WearCast installation, open the newer official APK and select **Update**. The official v1.3.1-to-v1.4.0 upgrade was verified on Android 15. Leave the prior official app installed for an in-place update.
+5. Debug APKs use a different signing certificate. Android can reject an update between debug and production APKs. Only remove a debug installation if its on-device data can be lost, or use a dedicated test device.
+
+After your first refresh, use **Settings → Weather Intelligence** to review the source. In the launcher, long-press an empty space to add a [native widget](WIDGET_GUIDE.md). Enable daily advice in Settings if wanted and allow Android notifications when prompted.
+
+If installation fails, check the checksum, Android version, free storage, signature channel and whether a newer version is already installed. [Release history](RELEASE_HISTORY.md) · [FAQ](FAQ.md).
