@@ -25,8 +25,8 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 | | Guide | What you will learn |
 |---|---|---|
-| 🌦️ | [Weather Intelligence](docs/WEATHER_INTELLIGENCE.md) | Choose sources, compare forecasts and check US warnings |
-| 📖 | [User guide](docs/USER_GUIDE.md) | Start here |
+| 🌦️ | [Weather Intelligence](docs/WEATHER_INTELLIGENCE.md) | Compare all ten choices, configure sources, fallback and US warnings |
+| 📖 | [User guide](docs/USER_GUIDE.md) | Complete feature walkthrough |
 | 📱 | [Getting started](docs/GETTING_STARTED.md) | Install and personalize |
 | 👕 | [How it works](docs/HOW_IT_WORKS.md) | From weather to outfit |
 | 🚴 | [Cycling tutorial](docs/activities/CYCLING.md) | Plan a real-world ride |
@@ -118,6 +118,17 @@ Know the weather. Dress accordingly.
 — **Farshid Roshanravan**  
 Creator of WearCast
 
+## What's new in v1.4.0
+
+- Ten selectable weather choices: Open-Meteo Best Match, direct NOAA/NWS and eight individual models.
+- Global and per-location source preferences, with optional independent provider fallback for eligible locations.
+- Forecast comparison for Today and activity windows, including optional ECMWF ensemble spread.
+- Optional official NWS warnings for eligible US locations.
+- Actual forecast source and freshness information; shared cached weather for native widgets.
+- No API keys required. No accuracy improvement has yet been established.
+
+[Full weather source comparison, setup and practical tutorials](docs/WEATHER_INTELLIGENCE.md) · [Complete feature walkthrough](docs/USER_GUIDE.md)
+
 ## What’s new in v1.3.1
 
 - **82 original vector icons** cover conditions, apparel, gear, activities and controls. Outfit rows select garment artwork by catalog item or category.
@@ -199,7 +210,7 @@ Configure each widget independently with a location, activity, layout, backgroun
 
 ![Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
 
-A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. My Wardrobe remains a future development proposal.
+A private personal clothing inventory, linked to the master catalog, could eventually support manual entry, camera/gallery recognition, clothing-label OCR and optional AI providers. User confirmation, offline access and privacy are central to this design. My Wardrobe is in v1.5 development and is not included in the current release. Planned features also include optional AI-assisted entry, family profiles, comfort feedback, travel packing and a configurable KWGT data bridge, subject to validation.
 
 See the [roadmap](ROADMAP.md), [master specification](AI_DEVELOPMENT_PLAN.md) and [future architecture proposals](SUGGESTIONS.md).
 
@@ -236,7 +247,7 @@ GitHub Actions builds debug artifacts. Official tagged releases require a persis
 
 ## Privacy and acknowledgments
 
-See [Privacy](PRIVACY.md) and [Notices](NOTICE). Weather and air quality data are provided by [Open-Meteo](https://open-meteo.com/); place search also uses Android Geocoder when available. WeatherMaster inspired the clothing advisor concept. WearCast's recommendation implementation is independently written.
+See [Privacy](PRIVACY.md) and [Notices](NOTICE). Weather forecasts are provided by [Open-Meteo](https://open-meteo.com/) and eligible direct [NOAA/NWS](https://www.weather.gov/documentation/services-web-api) forecasts. Air quality is provided separately by Open-Meteo/CAMS where available; place search also uses Android Geocoder when available. WeatherMaster inspired the clothing advisor concept. WearCast's recommendation implementation is independently written.
 
 The free Open-Meteo endpoint is subject to its noncommercial-use terms and usage limits. Review those terms before commercial deployment.
 
