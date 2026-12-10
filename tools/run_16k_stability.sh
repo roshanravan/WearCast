@@ -15,6 +15,18 @@ diagnose_failure() {
 }
 trap diagnose_failure EXIT
 
+if [[ "${1:-}" == 29 ]]; then
+  test "$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')" = 29
+  adb -s "$serial" install app/build/outputs/apk/github/debug/app-github-debug.apk
+  adb -s "$serial" install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
+  timeout 180 adb -s "$serial" shell am instrument -w -r \
+    com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$fixture_log"
+  grep -E '^OK \([1-9][0-9]* tests?\)' "$fixture_log"
+  grep -F 'INSTRUMENTATION_STATUS_CODE: 0' "$fixture_log" >/dev/null
+  timeout 45 adb -s "$serial" shell am start -W -n com.wearcast.app/.MainActivity | grep -F 'Status: ok'
+  exit 0
+fi
+
 test "$(adb -s "$serial" shell getconf PAGE_SIZE | tr -d '\r')" = 16384
 system_server="$(adb -s "$serial" shell pidof system_server)"
 test -n "$system_server"

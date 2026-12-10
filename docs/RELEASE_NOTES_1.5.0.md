@@ -13,6 +13,7 @@ Draft for the development branch. The public release remains v1.4.0. See the [co
 
 - Read English clothing labels and candidate apparel receipt lines with local OCR. Review proposals individually. Scan QR and EAN identifiers offline and use supported Android on-device speech recognition where available.
 - Import an individual structured item from supported public HTTPS manufacturer pages. No arbitrary web scraping or browser automation is built into this feature.
+- Open garment properties to see where recorded values came from, including WearCast's catalog, your entries, photo barcode scans, label and receipt OCR, structured product pages and optional AI suggestions.
 - Optional OpenRouter visual recognition in eligible editions is restricted to eligible free routes with a user key and per-photo consent. The FOSS edition omits cloud recognition. Gemini and Groq remain disabled.
 - Build editable packing lists across saved cities and local wardrobe profiles. Plan activities at one destination or throughout the trip, account for laundry and owned quantities, and share or export checklists. Forecast coverage and general preparation are labeled separately.
 
