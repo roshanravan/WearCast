@@ -36,15 +36,15 @@ def run(args):
             time.sleep(0.5)
         raise RuntimeError("The emulator did not return an accessibility hierarchy")
 
-    def has_text(label):
-        return any(node.get("text") == label for node in nodes())
+    def bounds(node):
+        return tuple(map(int, re.findall(r"\d+", node.get("bounds", ""))))
 
     def tap(label):
         for _ in range(4):
             hierarchy = nodes()
             for node in hierarchy:
                 if node.get("text") == label and node.get("bounds"):
-                    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+                    left, top, right, bottom = bounds(node)
                     adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
                     time.sleep(0.7)
                     return
@@ -57,12 +57,18 @@ def run(args):
         tap("Add destination dates")
         tap("Oslo")
         tap("Add destination dates")
-        width, height = map(int, re.findall(r"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
         for _ in range(4):
-            if has_text("Generate checklist"):
+            hierarchy = nodes()
+            if any(node.get("text") == "Generate checklist" for node in hierarchy):
                 break
-            adb("shell", "input", "swipe",
-                str(width // 2), str(height * 3 // 4), str(width // 2), str(height // 3), "350")
+            scroll = next((node for node in hierarchy if node.get("class") == "android.widget.ScrollView"
+                           and node.get("scrollable") == "true"), None)
+            if scroll is None:
+                raise RuntimeError("The travel packing dialog has no visible scroll container")
+            left, top, right, bottom = bounds(scroll)
+            x = str((left + right) // 2)
+            height = bottom - top
+            adb("shell", "input", "swipe", x, str(top + height * 4 // 5), x, str(top + height // 5), "350")
         tap("Generate checklist")
         text = [node.get("text", "") for node in nodes()]
         for city in ("New York", "Oslo"):

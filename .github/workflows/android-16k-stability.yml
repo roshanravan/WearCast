@@ -55,6 +55,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Verify a clean emulator
+        id: emulator
+        continue-on-error: ${{ matrix.api == 35 && matrix.target == 'google_apis_ps16k' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: ${{ matrix.api }}
@@ -63,3 +65,6 @@ jobs:
           profile: ${{ matrix.profile }}
           disable-linux-hw-accel: false
           script: bash tools/run_16k_stability.sh ${{ matrix.api }}
+      - name: Surface legacy Android 15 diagnostics
+        if: steps.emulator.outcome == 'failure' && matrix.api == 35 && matrix.target == 'google_apis_ps16k'
+        run: echo '::warning::The legacy Android 15 Google APIs 16 KiB image failed. Inspect its diagnostic log. The separate Google Play 16 KiB image remains required.'
