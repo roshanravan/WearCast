@@ -26,6 +26,32 @@
     "png_sha256": "8c6ceb606d690b622015bc5c8e474eef05bca772f00f7f9abf4d5f41526e8f60"
   },
   {
+    "filename": "kwgt-381-tablet-launcher.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.0",
+    "version_code": 10,
+    "installed_apks": {
+      "base.apk": "20b38fcefd66001b6a9f54373f64f2c3e9ad732ec136b735fc7739833273deb5"
+    },
+    "apk_sha256": "20b38fcefd66001b6a9f54373f64f2c3e9ad732ec136b735fc7739833273deb5",
+    "edition": "play",
+    "source_commit": "fb23b71876c8a2b8383c9cb951dbacf80ced9a84",
+    "feature": "Live WearCast weather and clothing in KWGT 3.81 AOSP",
+    "device_profile": "Pixel Tablet emulator, Android 15, landscape, KWGT 3.81 AOSP",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 2560,
+    "height": 1600,
+    "aspect_ratio": "8:5",
+    "capture_at": "2026-12-10T21:05:53+00:00",
+    "data": "Synthetic New York weather and general outfit advice, slot 1",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "eebf6397a5c15adaeaf295fd91a04f9cffafb99d4298ce60a469f2732021c1b4"
+  },
+  {
     "filename": "samsung-tablet-managed-updates.png",
     "package": "com.wearcast.app",
     "version": "1.5.0",

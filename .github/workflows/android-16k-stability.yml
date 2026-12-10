@@ -20,6 +20,7 @@ jobs:
     name: Android ${{ matrix.api }} (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    continue-on-error: ${{ matrix.api == 35 && matrix.target == 'google_apis_ps16k' }}
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +46,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools emulator platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
       - name: Build test APKs
         shell: bash
         run: |
@@ -67,16 +68,15 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Verify a clean emulator
-        id: emulator
-        continue-on-error: ${{ matrix.api == 35 && matrix.target == 'google_apis_ps16k' }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: ${{ matrix.target }}
           profile: ${{ matrix.profile }}
+          ram-size: 4096M
           disable-linux-hw-accel: false
           script: bash tools/run_16k_stability.sh ${{ matrix.api }}
       - name: Surface legacy Android 15 diagnostics
-        if: steps.emulator.outcome == 'failure' && matrix.api == 35 && matrix.target == 'google_apis_ps16k'
+        if: failure() && matrix.api == 35 && matrix.target == 'google_apis_ps16k'
         run: echo '::warning::The legacy Android 15 Google APIs 16 KiB image failed. Inspect its diagnostic log. The separate Google Play 16 KiB image remains required.'
