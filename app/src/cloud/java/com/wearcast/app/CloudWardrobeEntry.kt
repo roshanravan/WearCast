@@ -15,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,7 +39,7 @@ internal fun CloudWardrobeEntry(onDrafts: (List<WardrobeDraft>) -> Unit) = Wardr
 @Composable
 private fun WardrobeAiEntry(onDrafts: ((List<WardrobeDraft>) -> Unit)?) {
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) {
+    OutlinedButton(onClick = { open = true }) {
         Text(if (onDrafts == null) "AI Intelligence" else "Optional AI recognition")
     }
     if (open) WardrobeAiDialog(onDrafts) { open = false }
@@ -124,6 +125,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 when {
                     provider == WardrobeAiProvider.LOCAL -> Text("Use an HTTPS server on this device or your private network with a trusted certificate. WearCast blocks public addresses in this mode. Verify your server runs locally and does not forward prompts.")
                     provider == WardrobeAiProvider.OPENROUTER && !mayCharge -> Text("Only eligible free routes are requested. Quotas and model availability may change.")
+                    provider == WardrobeAiProvider.OPENAI -> Text("Requires your own OpenAI API account and a restricted project key. Recognition may incur API charges. For a server-held key, use a gateway through Custom HTTPS instead.")
                     else -> Text("Use your own account and API key. The chosen endpoint may bill each recognition request. Image support, output format, access and retention depend on its model and terms.")
                 }
                 if (provider.terms.isNotEmpty()) TextButton(onClick = {

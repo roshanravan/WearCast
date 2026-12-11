@@ -67,7 +67,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `PLAN-WATCH` | Wear OS companion, weather, apparent temperature, clothing, preparation, alerts, complications, tiles and appearance | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
 | `PLAN-SYNC` | Optional encrypted wardrobe, settings and family sync, local transfer and backups | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
 | `PLAN-PORT` | iPhone/iPad, shared logic and data formats, desktop and web feasibility | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
-| `AI-OPENAI` | OpenAI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-OPENAI` | OpenAI | v1.5.1 | Experimental | Synthetic fixture passed | Development documented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-CLAUDE` | Anthropic Claude | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-GROK` | xAI Grok | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-DEEPSEEK` | DeepSeek | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |

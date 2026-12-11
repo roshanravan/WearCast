@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Added experimental direct OpenAI vision through the Responses API. Photo upload requires a restricted personal project key and explicit billing consent. The contract was verified with synthetic responses.
+
 - Corrected KWGT refresh detection so an unchanged cache can still clear expired air-quality readings and stale outfit advice.
 
 - Added compact weather-source selectors, a cached-only comparison option, source timestamps and per-metric paired-hour coverage.

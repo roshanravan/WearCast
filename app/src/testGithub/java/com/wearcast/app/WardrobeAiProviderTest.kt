@@ -77,23 +77,25 @@ class WardrobeAiProviderTest {
         }
     }
 
-    @Test fun grokResponsesContractDisablesConversationStorageAndRefusesRefusals() {
-        val output = JSONObject().put("type", "message").put("role", "assistant")
-            .put("content", listOf(mapOf("type" to "output_text", "text" to fixtureGarments)))
-        val response = JSONObject().put("status", "completed").put("output", listOf(output))
-        assertEquals("Blue", runFixture(WardrobeAiProvider.GROK, response) { request, body, local ->
-            assertFalse(local)
-            assertEquals("https://api.x.ai/v1/responses", request.url.toString())
-            assertEquals("Bearer fixture", request.header("Authorization"))
-            assertFalse(body.getBoolean("store"))
-            assertFalse(body.has("previous_response_id"))
-            assertFalse(body.has("tools"))
-            val parts = body.getJSONArray("input").getJSONObject(0).getJSONArray("content")
-            assertEquals("data:image/jpeg;base64,AQID", parts.getJSONObject(1).getString("image_url"))
-        }.single().fields["color"])
-        output.put("content", listOf(mapOf("type" to "refusal", "refusal" to "fixture")))
-        assertThrows(IllegalStateException::class.java) {
-            runFixture(WardrobeAiProvider.GROK, response.put("output", listOf(output))) { _, _, _ -> }
+    @Test fun responsesContractDisablesConversationStorageAndRejectsRefusals() {
+        for ((provider, host) in listOf(WardrobeAiProvider.GROK to "api.x.ai", WardrobeAiProvider.OPENAI to "api.openai.com")) {
+            val output = JSONObject().put("type", "message").put("role", "assistant")
+                .put("content", listOf(mapOf("type" to "output_text", "text" to fixtureGarments)))
+            val response = JSONObject().put("status", "completed").put("output", listOf(output))
+            assertEquals("Blue", runFixture(provider, response) { request, body, local ->
+                assertFalse(local)
+                assertEquals("https://$host/v1/responses", request.url.toString())
+                assertEquals("Bearer fixture", request.header("Authorization"))
+                assertFalse(body.getBoolean("store"))
+                assertFalse(body.has("previous_response_id"))
+                assertFalse(body.has("tools"))
+                val parts = body.getJSONArray("input").getJSONObject(0).getJSONArray("content")
+                assertEquals("data:image/jpeg;base64,AQID", parts.getJSONObject(1).getString("image_url"))
+            }.single().fields["color"])
+            output.put("content", listOf(mapOf("type" to "refusal", "refusal" to "fixture")))
+            assertThrows(IllegalStateException::class.java) {
+                runFixture(provider, response.put("output", listOf(output))) { _, _, _ -> }
+            }
         }
     }
 

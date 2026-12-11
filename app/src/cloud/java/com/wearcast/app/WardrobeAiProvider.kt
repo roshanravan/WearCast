@@ -22,6 +22,7 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
     MISTRAL("Mistral AI", "https://api.mistral.ai/v1", "https://mistral.ai/terms/privacy-policy"),
     CLAUDE("Anthropic Claude", "https://api.anthropic.com/v1", "https://www.anthropic.com/legal/privacy"),
     GROK("xAI Grok", "https://api.x.ai/v1", "https://x.ai/legal/privacy-policy"),
+    OPENAI("OpenAI", "https://api.openai.com/v1", "https://platform.openai.com/pricing/"),
     CUSTOM("Custom HTTPS", null, ""),
     LOCAL("Local network HTTPS", null, "");
 
@@ -125,7 +126,8 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
             provider.request(endpoint, key, "models", "$model:generateContent") to geminiWardrobePayload(jpeg)
         }
         WardrobeAiProvider.CLAUDE -> provider.request(endpoint, key, "messages") to claudeWardrobePayload(model, jpeg)
-        WardrobeAiProvider.GROK -> provider.request(endpoint, key, "responses") to grokWardrobePayload(model, jpeg)
+        WardrobeAiProvider.GROK, WardrobeAiProvider.OPENAI ->
+            provider.request(endpoint, key, "responses") to responsesWardrobePayload(model, jpeg)
         else -> provider.request(endpoint, key, "chat", "completions") to compatibleVisionRequest(model, jpeg).apply {
             if (provider == WardrobeAiProvider.MISTRAL) {
                 put("response_format", JSONObject().put("type", "json_object"))
@@ -148,7 +150,7 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
             check(content.optString("type") == "text") { "Claude did not return garment details." }
             content.getString("text")
         }
-        WardrobeAiProvider.GROK -> readGrokWardrobeText(result)
+        WardrobeAiProvider.GROK, WardrobeAiProvider.OPENAI -> readWardrobeResponseText(result, provider.label)
         else -> return parseCloudGarments(result, "ai_visual")
     }
     return parseGarmentCandidates(text, "ai_visual")
@@ -164,7 +166,7 @@ private fun claudeWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
         .put("output_config", JSONObject().put("format", JSONObject().put("type", "json_schema").put("schema", garmentSchema())))
 }
 
-private fun grokWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
+private fun responsesWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
     val parts = JSONArray().put(JSONObject().put("type", "input_text").put("text", GARMENT_PROMPT))
         .put(JSONObject().put("type", "input_image")
             .put("image_url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg)))
@@ -175,15 +177,15 @@ private fun grokWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
         .put("text", JSONObject().put("format", format))
 }
 
-private fun readGrokWardrobeText(result: JSONObject): String {
-    check(result.optString("status") == "completed") { "Grok returned an incomplete result." }
+private fun readWardrobeResponseText(result: JSONObject, provider: String): String {
+    check(result.optString("status") == "completed") { "$provider returned an incomplete result." }
     val output = result.getJSONArray("output")
     val messages = (0 until output.length()).map { output.getJSONObject(it) }
         .filter { it.optString("type") == "message" && it.optString("role") == "assistant" }
     val content = messages.singleOrNull()?.getJSONArray("content")
-    check(content != null && content.length() == 1) { "Grok did not return one garment result." }
+    check(content != null && content.length() == 1) { "$provider did not return one garment result." }
     val part = content.getJSONObject(0)
-    check(part.optString("type") == "output_text") { "Grok did not return garment details." }
+    check(part.optString("type") == "output_text") { "$provider did not return garment details." }
     return part.getString("text")
 }
 
