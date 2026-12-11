@@ -3,16 +3,19 @@ package com.wearcast.app
 internal enum class ScanKind(val label: String) { LABEL("Clothing labels"), RECEIPT("Receipts") }
 
 private val garmentWords = Regex(
-    """\b(shirts?|tees?|tops?|jackets?|coats?|shells?|fleeces?|sweaters?|hoodies?|pants|trousers|jeans|shorts|leggings|dresses|skirts|socks|boots|shoes|gloves|hats?|helmets?|vests?)\b""",
+    """\b(shirts?|tees?|tops?|jackets?|coats?|shells?|fleeces?|sweaters?|hoodies?|pants|trousers|jeans|shorts|leggings|dresses|skirts|socks|boots|shoes|gloves|hats?|helmets?|vests?|vestes?|manteaux?|chemises?|pantalons?|robes?|jupes?|chaussettes?|chaussures?|bottes?|gants?|camisetas?|camisas?|chaquetas?|abrigos?|pantalones?|vestidos?|faldas?|calcetines?|botas?|zapatos?|guantes?)\b""",
     RegexOption.IGNORE_CASE
 )
 private val receiptSensitive = Regex(
-    """\b(total|subtotal|tax|vat|cash|change|credit|debit|visa|mastercard|amex|approval|transaction|terminal|loyalty|account|tel|phone|email|card|refund|balance|voucher|paid)\b|@|\*{3,}""",
+    """\b(total|subtotal|tax|vat|cash|change|credit|debit|visa|mastercard|amex|approval|transaction|terminal|loyalty|account|tel|phone|email|card|refund|balance|voucher|paid|tva|tél|téléphone|carte|fidélité|paiement|remboursement|iva|impuesto|teléfono|tarjeta|crédito|débito|efectivo|pago|devolución|fidelidad)\b|@|\*{3,}""",
     RegexOption.IGNORE_CASE
 )
-private val priceSuffix = Regex("""\s+[$€£]?\s*\d{1,6}[.,]\d{2}(?:\s+[A-Z])?\s*$""")
+private val priceSuffix = Regex("""\s+[$€£]?\s*\d{1,6}[.,]\d{2}\s*[$€£]?(?:\s+[A-Z])?\s*$""")
 private val longIdentifier = Regex("""(?:\d[ -]?){10,}""")
-private val labelField = Regex("""^\s*(brand|model|size|materials?|composition|care)\s*[:|-]\s*(.{1,120})$""", RegexOption.IGNORE_CASE)
+private val labelField = Regex(
+    """^\s*(brand|model|size|materials?|composition|care|marque|modèle|taille|matière|entretien|marca|modelo|talla|composición|cuidado)\s*[:|-]\s*(.{1,120})$""",
+    RegexOption.IGNORE_CASE
+)
 
 internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatalog, identifier: String? = null): List<WardrobeDraft> {
     val lines = text.take(6000).lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
@@ -31,7 +34,11 @@ internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatal
     for (line in lines) {
         val match = labelField.matchEntire(line) ?: continue
         val key = when (val field = match.groupValues[1].lowercase(java.util.Locale.ROOT)) {
-            "materials", "composition" -> "material"
+            "marque", "marca" -> "brand"
+            "modèle", "modelo" -> "model"
+            "taille", "talla" -> "size"
+            "materials", "composition", "matière", "composición" -> "material"
+            "entretien", "cuidado" -> "care"
             else -> field
         }
         val value = match.groupValues[2].trim()

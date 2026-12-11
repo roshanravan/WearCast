@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.5.1 — In development
+
+- Added the optional AI Intelligence Center with per-photo consent, personal credentials, and separate free, potentially billable and local networking modes. Live provider validation is in progress.
+- Added English, French and Spanish offline SmartScan for labels and receipts with batch progress, localized field recognition and review before saving.
+- Added wardrobe category filters, garment illustrations, an adaptive inventory layout and clearer advice when matching garments are unavailable.
+- Added a first-run city action and a cached preview with contrast feedback in native widget configuration.
+
+[Development walkthrough](docs/V1.5.1_DEVELOPMENT.md) · [Completion scorecard](docs/V1.5.1_SCORECARD.md)
+
 ## 1.5.0 — Personal Wardrobe and Motorcycling Intelligence
 
 - Added local wardrobe profiles, saved outfits, optional photo backups and owned-item suggestions.

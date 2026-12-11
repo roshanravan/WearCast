@@ -212,7 +212,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     TextButton(onClick = { describing = true }) { Text("Describe several garments") }
     TextButton(onClick = { smartScan = true }) { Text("SmartScan") }
-    CloudWardrobeEntry { proposed = (proposed + it).take(40) }
+    CloudWardrobeEntry { drafts ->
+        val available = (40 - proposed.size).coerceAtLeast(0)
+        proposed = proposed + drafts.take(available)
+        if (drafts.size > available) message = "Review the current queue before adding more suggestions."
+    }
     TextButton(onClick = { productImport = true }) { Text("Import manufacturer page") }
     if (smartScan) SmartScanDialog(catalog, onDrafts = { drafts, note ->
         val shown = drafts.take((40 - proposed.size).coerceAtLeast(0))
@@ -222,7 +226,10 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             .filter(String::isNotBlank).joinToString(" ")
     }, onClose = { smartScan = false })
     if (productImport) ProductImportDialog(catalog,
-        onDraft = { proposed = (proposed + it).take(40) }, onClose = { productImport = false })
+        onDraft = { draft ->
+            if (proposed.size < 40) proposed = proposed + draft
+            else message = "Review the current queue before adding more suggestions."
+        }, onClose = { productImport = false })
     if (describing) AlertDialog(onDismissRequest = { describing = false }, title = { Text("Describe garments") },
         text = {
             Column {
@@ -232,9 +239,15 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             }
         }, confirmButton = {
             TextButton(enabled = descriptionInput.isNotBlank(), onClick = {
-                proposed = wardrobeDrafts(descriptionInput, catalog)
-                describing = false
-                descriptionInput = ""
+                val drafts = wardrobeDrafts(descriptionInput, catalog)
+                if (drafts.size <= (40 - proposed.size).coerceAtLeast(0)) {
+                    proposed = proposed + drafts
+                    describing = false
+                    descriptionInput = ""
+                } else {
+                    message = "Review the current queue before adding more suggestions. Your description is still available."
+                    describing = false
+                }
             }) { Text("Review suggestions") }
         }, dismissButton = { TextButton(onClick = { describing = false }) { Text("Cancel") } })
     if (proposed.isNotEmpty()) Text("Review suggestions", style = MaterialTheme.typography.titleMedium)

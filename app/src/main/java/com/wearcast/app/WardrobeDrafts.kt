@@ -7,13 +7,13 @@ internal data class WardrobeDraft(
     val fields: Map<String, String> = mapOf("name_source" to "description")
 ) {
     fun proposedCategory(): ClothingCategory = template?.category ?: when {
-        Regex("""\bsocks?\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.SOCKS
-        Regex("""\b(boots?|shoes?|sneakers?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.FOOTWEAR
-        Regex("""\b(jackets?|coats?|shells?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.OUTER
+        Regex("""\b(socks?|chaussettes?|calcetines?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.SOCKS
+        Regex("""\b(boots?|shoes?|sneakers?|bottes?|chaussures?|botas?|zapatos?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.FOOTWEAR
+        Regex("""\b(jackets?|coats?|shells?|vestes?|manteaux?|chaquetas?|abrigos?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.OUTER
         Regex("""\b(sweaters?|fleeces?|hoodies?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.MIDDLE
-        Regex("""\b(pants|trousers|jeans|shorts|skirts|leggings)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.LOWER
+        Regex("""\b(pants|trousers|jeans|shorts|skirts|leggings|pantalons?|jupes?|pantalones?|faldas?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.LOWER
         Regex("""\b(helmets?|goggles)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.EQUIPMENT
-        Regex("""\b(gloves|hats?|caps?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.ACCESSORY
+        Regex("""\b(gloves|hats?|caps?|gants?|guantes?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.ACCESSORY
         else -> ClothingCategory.BASE
     }
 }

@@ -277,3 +277,10 @@ All four release runtime graphs select identical dependencies. The edition split
 | `org.ow2.asm:asm:9.6` | buildPlugins transitive | BSD-3-Clause | FOSS, build only |
 | `org.slf4j:slf4j-api:1.7.30` | buildPlugins transitive | MIT License (inherited POM) | FOSS, build only |
 | `org.tensorflow:tensorflow-lite-metadata:0.1.0-rc2` | buildPlugins transitive | No license resolved from cached POM chain | Further investigation, build only |
+
+v1.5.1 SmartScan also bundles French and Spanish under Apache 2.0 from tessdata_fast 4.1.0 commit 65727574dfcd264acbb0c3e07860e4e9e9b22185. The models add 3,424,798 uncompressed bytes and use the existing OCR engine and packaged license. [Pinned model sources](https://github.com/tesseract-ocr/tessdata_fast/tree/65727574dfcd264acbb0c3e07860e4e9e9b22185)
+
+| Model | SHA-256 |
+| --- | --- |
+| French | ced037562e8c80c13122dece28dd477d399af80911a28791a66a63ac1e3445ca |
+| Spanish | 6f2e04d02774a18f01bed44b1111f2cd7f3ba7ac9dc4373cd3f898a40ea6b464 |

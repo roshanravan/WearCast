@@ -29,4 +29,12 @@ class SmartScanTextTest {
         assertEquals(2, draft.quantity)
         assertEquals("receipt_ocr", draft.fields["name_source"])
     }
+
+    @Test fun multilingualReceiptsKeepGarmentsAndDiscardPaymentLines() {
+        val text = "Veste de randonnée 45,00 €\nPaiement veste 45,00 €\nChaqueta de montaña 30,00 €\nTarjeta chaqueta 30,00 €"
+        assertEquals(
+            listOf("Veste de randonnée", "Chaqueta de montaña"),
+            scanTextDrafts(text, ScanKind.RECEIPT, catalog).map { it.name }
+        )
+    }
 }
