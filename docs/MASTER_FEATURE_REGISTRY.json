@@ -1246,9 +1246,9 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Experimental",
-      "testing": "Synthetic fixture passed; authenticated validation pending",
-      "documentation": "Development documented",
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",

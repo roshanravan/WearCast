@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Improved Travel setup with compact city and illustrated activity menus, visible checklist buttons, and accessible packing progress.
+
 - Added experimental direct OpenAI vision through the Responses API. Photo upload requires a restricted personal project key and explicit billing consent. The contract was verified with synthetic responses.
 
 - Corrected KWGT refresh detection so an unchanged cache can still clear expired air-quality readings and stale outfit advice.

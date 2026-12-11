@@ -7,7 +7,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -15,10 +18,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,7 +42,9 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Instant
@@ -47,6 +55,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 internal fun TravelPackingScreen(
     places: PlaceStore, wardrobe: WardrobeStore, activeProfile: String, modifier: Modifier = Modifier,
     onManageLocations: () -> Unit
@@ -64,6 +73,7 @@ internal fun TravelPackingScreen(
     var name by rememberSaveable { mutableStateOf("") }
     var cityId by rememberSaveable { mutableStateOf(places.active()?.id ?: cities.firstOrNull()?.id) }
     val city = cities.firstOrNull { it.id == cityId } ?: cities.firstOrNull()
+    var choosingCity by remember { mutableStateOf(false) }
     var from by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var through by rememberSaveable { mutableStateOf(from) }
     val stopSaver = listSaver<List<PackingStop>, String>(
@@ -146,6 +156,8 @@ internal fun TravelPackingScreen(
                 val current = result
                 if (current != null) {
                     Text(current.name, style = MaterialTheme.typography.titleMedium)
+                    Text("${current.rows.count { it.packed }} of ${current.rows.size} items packed",
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     Text("Forecast coverage and planning assumptions", style = MaterialTheme.typography.titleSmall)
                     current.notes.forEach { Text(it) }
                     var previous: Pair<String, ClothingCategory>? = null
@@ -181,7 +193,7 @@ internal fun TravelPackingScreen(
                         Text("Reusable combinations", style = MaterialTheme.typography.titleSmall)
                         current.combinations.forEach { Text(it) }
                     }
-                    TextButton(onClick = {
+                    Button(onClick = {
                         val otherLists = saved.filterNot { it.id == current.id }
                         if (otherLists.size >= 12) status = "Remove an old checklist before saving another."
                         else {
@@ -189,13 +201,13 @@ internal fun TravelPackingScreen(
                             status = "Packing list saved."
                         }
                     }) { Text("Save checklist") }
-                    TextButton(onClick = {
+                    OutlinedButton(onClick = {
                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, current.shareText())
                         }, "Share packing list"))
                     }) { Text("Share checklist") }
-                    TextButton(onClick = {
+                    OutlinedButton(onClick = {
                         pendingExport = current.shareText()
                         export.launch("WearCast-packing.txt")
                     }) { Text("Export text") }
@@ -213,11 +225,20 @@ internal fun TravelPackingScreen(
                     Text("Destinations", style = MaterialTheme.typography.titleSmall)
                     if (cities.isEmpty()) {
                         Text("Save a city in WearCast before planning a trip.")
-                        TextButton(onClick = onManageLocations) { Text("Open location settings") }
+                        OutlinedButton(onClick = onManageLocations) { Text("Open location settings") }
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        cities.forEach { place ->
-                            FilterChip(city == place, { cityId = place.id }, { Text(place.name) })
+                    if (city != null) Box(Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { choosingCity = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text("City · ${city.name}", Modifier.weight(1f))
+                            WearIcon(R.drawable.wc_chevron, size = 18)
+                        }
+                        DropdownMenu(expanded = choosingCity, onDismissRequest = { choosingCity = false }) {
+                            cities.forEach { place ->
+                                DropdownMenuItem(text = { Text(place.name) }, onClick = {
+                                    cityId = place.id
+                                    choosingCity = false
+                                })
+                            }
                         }
                     }
                     OutlinedTextField(from, { from = it.take(10) }, Modifier.fillMaxWidth(),
@@ -265,17 +286,13 @@ internal fun TravelPackingScreen(
                                 { Text("${stop.place.name} · ${stop.from}") })
                         }
                     }
-                    Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        ActivityProfile.entries.forEach { profile ->
-                            FilterChip(activity == profile, { activity = profile }, { Text(profile.label) })
-                        }
-                    }
-                    Row(Modifier.horizontalScroll(rememberScrollState())) {
+                    ActivityProfileSelector(activity, onSelect = { activity = it })
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         activity.variants.forEach { option ->
                             FilterChip(variant == option, { variant = option }, { Text(option) })
                         }
                     }
-                    TextButton(enabled = activities.size < 5, onClick = {
+                    FilledTonalButton(enabled = activities.size < 5, onClick = {
                         activities = (activities + PackingActivity(ActivityRequest(activity, variant), activityStop)).distinct()
                     }) { Text("Add activity") }
                     activities.forEach { plan ->
@@ -286,6 +303,10 @@ internal fun TravelPackingScreen(
                     }
                     FilterChip(laundry, { laundry = !laundry }, { Text("Laundry available") })
                     Text("The checklist uses current cached forecasts where they cover your dates. Dates beyond that window use planning assumptions.")
+                    if (stops.isEmpty()) Text("Add at least one destination to generate a checklist.",
+                        style = MaterialTheme.typography.bodySmall)
+                    else if (profiles.none { it.id in selected }) Text("Select at least one traveler.",
+                        style = MaterialTheme.typography.bodySmall)
                     Button(enabled = stops.isNotEmpty() && profiles.any { it.id in selected } && !generating,
                         onClick = {
                             val tripStops = stops
@@ -319,7 +340,7 @@ internal fun TravelPackingScreen(
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(if (generating) "Planning…" else "Generate checklist") }
                 }
-                if (status.isNotEmpty()) Text(status)
+                if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
     deleteRequest?.let { list ->
         AlertDialog(onDismissRequest = { deleteRequest = null }, title = { Text("Remove ${list.name}?") },

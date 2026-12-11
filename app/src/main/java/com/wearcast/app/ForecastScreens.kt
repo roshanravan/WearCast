@@ -297,24 +297,8 @@ internal fun ActivityForecast(
     val suggestions = remember(forecast, request, alerts, aqi) { ActivityPlanner.suggest(forecast, request, now, alerts, aqi) }
     val selected = remember(forecast, request, instant, alerts, aqi) { instant?.let { ActivityPlanner.assess(forecast, request, it, now, alerts, aqi) } }
     val format = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm z")
-    var choosingActivity by remember { mutableStateOf(false) }
     Text("Plan an activity", style = MaterialTheme.typography.headlineMedium)
-    Box(Modifier.fillMaxWidth()) {
-        FilledTonalButton(onClick = { choosingActivity = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            WearIcon(profile.icon(), size = 22, tint = LocalContentColor.current)
-            Spacer(Modifier.width(10.dp))
-            Text("Activity · ${profile.label}", Modifier.weight(1f))
-            WearIcon(R.drawable.wc_chevron, size = 18, tint = LocalContentColor.current)
-        }
-        DropdownMenu(expanded = choosingActivity, onDismissRequest = { choosingActivity = false },
-            modifier = Modifier.heightIn(max = 400.dp)) {
-            ActivityProfile.entries.forEach { option ->
-                DropdownMenuItem(text = { Text(option.label) }, leadingIcon = { WearIcon(option.icon(), size = 20) },
-                    trailingIcon = if (profile == option) {{ WearIcon(R.drawable.wc_star, "Selected", size = 16) }} else null,
-                    onClick = { profile = option; choosingActivity = false })
-            }
-        }
-    }
+    ActivityProfileSelector(profile, onSelect = { profile = it })
     Text("Activity type", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         profile.variants.forEach { option -> FilterChip(variant == option, { variant = option }, { Text(option) }, leadingIcon = { WearIcon(profile.icon(option), size = 17) }) }
@@ -480,5 +464,26 @@ private fun ComfortFeedbackControls(history: ComfortHistory, conditions: String?
                     confirmation = null
                 }) { Text("Save") }
             }, dismissButton = { TextButton(onClick = { confirmation = null }) { Text("Cancel") } })
+    }
+}
+
+@Composable
+internal fun ActivityProfileSelector(profile: ActivityProfile, onSelect: (ActivityProfile) -> Unit) {
+    var choosingActivity by remember { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        FilledTonalButton(onClick = { choosingActivity = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            WearIcon(profile.icon(), size = 22, tint = LocalContentColor.current)
+            Spacer(Modifier.width(10.dp))
+            Text("Activity · ${profile.label}", Modifier.weight(1f))
+            WearIcon(R.drawable.wc_chevron, size = 18, tint = LocalContentColor.current)
+        }
+        DropdownMenu(expanded = choosingActivity, onDismissRequest = { choosingActivity = false },
+            modifier = Modifier.heightIn(max = 400.dp)) {
+            ActivityProfile.entries.forEach { option ->
+                DropdownMenuItem(text = { Text(option.label) }, leadingIcon = { WearIcon(option.icon(), size = 20) },
+                    trailingIcon = if (profile == option) {{ WearIcon(R.drawable.wc_star, "Selected", size = 16) }} else null,
+                    onClick = { onSelect(option); choosingActivity = false })
+            }
+        }
     }
 }
