@@ -95,14 +95,17 @@ internal fun CatalogItem.icon(): Int = when (id) {
         "impact-protection", "protective-jacket", "protective-trousers", "riding-suit" -> R.drawable.wc_moto_armor
         "roadside", "luggage" -> R.drawable.wc_moto_luggage
         else -> R.drawable.wc_moto_shield
-    } else when (category) {
-        ClothingCategory.BASE -> R.drawable.wc_tee
-        ClothingCategory.MIDDLE -> R.drawable.wc_fleece
-        ClothingCategory.OUTER -> R.drawable.wc_jacket
-        ClothingCategory.LOWER -> R.drawable.wc_trousers
-        ClothingCategory.FOOTWEAR -> R.drawable.wc_shoe
-        ClothingCategory.SOCKS -> R.drawable.wc_sock
-        ClothingCategory.ACCESSORY -> R.drawable.wc_protection
-        ClothingCategory.EQUIPMENT -> R.drawable.wc_gear
-    }
+    } else category.icon()
+}
+
+@DrawableRes
+internal fun ClothingCategory.icon(): Int = when (this) {
+    ClothingCategory.BASE -> R.drawable.wc_tee
+    ClothingCategory.MIDDLE -> R.drawable.wc_fleece
+    ClothingCategory.OUTER -> R.drawable.wc_jacket
+    ClothingCategory.LOWER -> R.drawable.wc_trousers
+    ClothingCategory.FOOTWEAR -> R.drawable.wc_shoe
+    ClothingCategory.SOCKS -> R.drawable.wc_sock
+    ClothingCategory.ACCESSORY -> R.drawable.wc_protection
+    ClothingCategory.EQUIPMENT -> R.drawable.wc_gear
 }

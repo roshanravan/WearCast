@@ -7,10 +7,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -31,6 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
@@ -59,6 +63,9 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var alphabetical by rememberSaveable { mutableStateOf(false) }
     var availabilityFilter by rememberSaveable { mutableStateOf<GarmentAvailability?>(null) }
     var showAvailability by remember { mutableStateOf(false) }
+    var categoryFilter by rememberSaveable { mutableStateOf<ClothingCategory?>(null) }
+    var showCategories by remember { mutableStateOf(false) }
+    var preferGrid by rememberSaveable { mutableStateOf(true) }
     var addingProfile by remember { mutableStateOf(false) }
     var profileName by remember { mutableStateOf("") }
     var addingTemplate by remember { mutableStateOf(false) }
@@ -183,6 +190,17 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 }
             }
         }
+        Box {
+            TextButton(onClick = { showCategories = true }) { Text(categoryFilter?.displayName() ?: "All categories") }
+            DropdownMenu(expanded = showCategories, onDismissRequest = { showCategories = false }) {
+                (listOf(null) + ClothingCategory.entries).forEach { option ->
+                    DropdownMenuItem(text = { Text(option?.displayName() ?: "All categories") }, onClick = {
+                        categoryFilter = option
+                        showCategories = false
+                    })
+                }
+            }
+        }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
@@ -235,10 +253,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     if (message.isNotBlank()) Text(message)
     if (items.isEmpty()) Text("Add clothing from the catalog or enter your own.")
-    val filtered = remember(items, query, favoriteOnly, availabilityFilter, alphabetical) {
+    val filtered = remember(items, query, favoriteOnly, availabilityFilter, categoryFilter, alphabetical) {
         val search = query.trim()
         val matching = items.filter { item ->
             (!favoriteOnly || item.favorite) && (availabilityFilter == null || item.availability == availabilityFilter) &&
+                (categoryFilter == null || item.category == categoryFilter) &&
                 sequenceOf(item.name, item.category.displayName(), item.fields["brand"], item.fields["material"],
                     item.fields["color"], item.fields["subcategory"]).filterNotNull()
                     .any { it.contains(search, ignoreCase = true) }
@@ -246,15 +265,32 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         if (alphabetical) matching.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) else matching
     }
     if (items.isNotEmpty() && filtered.isEmpty()) Text("No wardrobe items match these filters.")
-    filtered.forEach { item ->
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
-            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                Text(item.name, style = MaterialTheme.typography.titleMedium)
-                Text("${item.category.displayName()} · ${item.availability.name.lowercase()} · Quantity ${item.quantity}")
-                Row {
-                    TextButton(onClick = { draft = item; duplicateAccepted = false }) { Text("Edit") }
-                    TextButton(onClick = { photosFor = item }) { Text("Photos") }
-                    TextButton(onClick = { deleting = item }) { Text("Delete") }
+    if (filtered.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gridFits = maxWidth >= 470.dp && LocalDensity.current.fontScale <= 1.25f
+        val columns = if (gridFits && preferGrid) 2 else 1
+        val matchedIcons = remember(catalog) { catalog.items.associate { it.id to it.icon() } }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (gridFits) FilterChip(preferGrid, { preferGrid = !preferGrid }, { Text("Two-column layout") })
+            filtered.chunked(columns).forEach { group ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    group.forEach { item ->
+                        Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surfaceVariant) {
+                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    WearIcon(matchedIcons[item.catalogId] ?: item.category.icon(), size = 28)
+                                    Text(item.name, style = MaterialTheme.typography.titleMedium)
+                                }
+                                Text("${item.category.displayName()} · ${item.availability.name.lowercase()} · Quantity ${item.quantity}")
+                                FlowRow {
+                                    TextButton(onClick = { draft = item; duplicateAccepted = false }) { Text("Edit") }
+                                    TextButton(onClick = { photosFor = item }) { Text("Photos") }
+                                    TextButton(onClick = { deleting = item }) { Text("Delete") }
+                                }
+                            }
+                        }
+                    }
+                    if (group.size < columns) Spacer(Modifier.weight(1f))
                 }
             }
         }
