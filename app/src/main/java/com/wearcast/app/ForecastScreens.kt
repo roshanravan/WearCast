@@ -297,32 +297,35 @@ internal fun ActivityForecast(
     val suggestions = remember(forecast, request, alerts, aqi) { ActivityPlanner.suggest(forecast, request, now, alerts, aqi) }
     val selected = remember(forecast, request, instant, alerts, aqi) { instant?.let { ActivityPlanner.assess(forecast, request, it, now, alerts, aqi) } }
     val format = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm z")
+    var choosingActivity by remember { mutableStateOf(false) }
     Text("Plan an activity", style = MaterialTheme.typography.headlineMedium)
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        items(ActivityProfile.entries, key = { it.name }) { option ->
-            val selectedProfile = profile == option
-            val colors = MaterialTheme.colorScheme
-            Card(onClick = { profile = option }, modifier = Modifier.semantics {
-                stateDescription = if (selectedProfile) "Selected" else "Available"
-            }, colors = CardDefaults.cardColors(containerColor = if (selectedProfile) colors.primaryContainer else colors.surfaceVariant)) {
-                Column(Modifier.widthIn(min = 88.dp, max = 160.dp).padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    WearIcon(option.icon(), size = 24)
-                    Text(option.label, style = MaterialTheme.typography.labelLarge)
-                }
+    Box(Modifier.fillMaxWidth()) {
+        FilledTonalButton(onClick = { choosingActivity = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            WearIcon(profile.icon(), size = 22, tint = LocalContentColor.current)
+            Spacer(Modifier.width(10.dp))
+            Text("Activity · ${profile.label}", Modifier.weight(1f))
+            WearIcon(R.drawable.wc_chevron, size = 18, tint = LocalContentColor.current)
+        }
+        DropdownMenu(expanded = choosingActivity, onDismissRequest = { choosingActivity = false },
+            modifier = Modifier.heightIn(max = 400.dp)) {
+            ActivityProfile.entries.forEach { option ->
+                DropdownMenuItem(text = { Text(option.label) }, leadingIcon = { WearIcon(option.icon(), size = 20) },
+                    trailingIcon = if (profile == option) {{ WearIcon(R.drawable.wc_star, "Selected", size = 16) }} else null,
+                    onClick = { profile = option; choosingActivity = false })
             }
         }
     }
+    Text("Activity type", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         profile.variants.forEach { option -> FilterChip(variant == option, { variant = option }, { Text(option) }, leadingIcon = { WearIcon(profile.icon(option), size = 17) }) }
     }
-    Text("Exertion")
+    Text("Exertion", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Exertion.entries.forEach { option ->
             FilterChip(exertion == option, { exertion = option }, { Text(option.name.lowercase().replaceFirstChar { it.titlecase() }) })
         }
     }
-    Text("Duration")
+    Text("Duration", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         plannerDurations.forEach { option ->
             FilterChip(minutes == option, { minutes = option }, { Text(if (option < 60) "$option min" else "${option / 60} hr") })
@@ -341,7 +344,7 @@ internal fun ActivityForecast(
             }) { Text("Clear saved default") }
         }
     }
-    Text("Start time · ${forecast.zone.id}")
+    Text("Start time · ${forecast.zone.id}", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedButton(onClick = {
             DatePickerDialog(context, { _, year, month, day -> laterOffset = false; start = start.withDayOfMonth(1).withYear(year).withMonth(month + 1).withDayOfMonth(day) },
@@ -352,7 +355,7 @@ internal fun ActivityForecast(
         }) { Text(start.toLocalTime().format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))) }
     }
     if (offsets.size == 2) FilterChip(laterOffset, { laterOffset = !laterOffset }, { Text("Use second occurrence after clock change") })
-    if (instant != null) TextButton(onClick = { onCompare(instant, request.duration) }) { Text("Compare for this activity") }
+    if (instant != null) OutlinedButton(onClick = { onCompare(instant, request.duration) }) { Text("Compare for this activity") }
     if (motorcycle != null) ForecastCard("Riding exposure") {
         MotorcycleSetupControl(context, variant, motorcycle) { storedMotorcycle = it }
         val airflows = hours.mapNotNull { hour ->

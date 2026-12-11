@@ -68,6 +68,7 @@ internal class WardrobeCloudKey(context: Context, private val scope: String = "o
 
 private const val OPENROUTER_API = "https://openrouter.ai/api/v1"
 private val modelId = Regex("[a-z0-9._-]+/[a-z0-9._-]+:free")
+internal fun isFreeRouterModelId(value: String): Boolean = value.length <= 160 && modelId.matches(value)
 private val cloudClient by lazy {
     OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).callTimeout(40, TimeUnit.SECONDS).build()
@@ -100,7 +101,7 @@ internal fun openRouterVisionModels(body: JSONObject, allowPaid: Boolean): List<
         val row = rows.optJSONObject(index) ?: return@mapNotNull null
         val id = row.optString("id")
         val price = row.optJSONObject("pricing") ?: return@mapNotNull null
-        val eligibleId = if (allowPaid) isWardrobeModelId(id) && '/' in id else modelId.matches(id)
+        val eligibleId = if (allowPaid) isWardrobeModelId(id) && '/' in id else isFreeRouterModelId(id)
         if (!eligibleId || !price.has("prompt") || !price.has("completion") || price.keys().asSequence().any {
                 val sign = price.optString(it).toBigDecimalOrNull()?.signum()
                 if (allowPaid) sign == null || sign < 0 else sign != 0
@@ -142,12 +143,12 @@ internal fun availableOpenRouterVisionModels(
 }
 
 internal fun freeVisionRequest(model: String, jpeg: ByteArray): JSONObject {
-    require(modelId.matches(model) && jpeg.size in 1..1_000_000)
+    require(isFreeRouterModelId(model) && jpeg.size in 1..1_000_000)
     return openRouterVisionRequest(model, jpeg, allowPaid = false)
 }
 
 internal fun openRouterVisionRequest(model: String, jpeg: ByteArray, allowPaid: Boolean): JSONObject {
-    require(if (allowPaid) isWardrobeModelId(model) && '/' in model else modelId.matches(model))
+    require(if (allowPaid) isWardrobeModelId(model) && '/' in model else isFreeRouterModelId(model))
     val keys = listOf("prompt", "completion", "request", "image")
     val provider = JSONObject().put("allow_fallbacks", false).put("require_parameters", true)
         .put("data_collection", "deny").put("zdr", true)

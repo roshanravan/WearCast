@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import java.time.Duration
@@ -15,8 +16,11 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import kotlin.concurrent.thread
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun WeatherPreferencesDialog(
@@ -81,14 +85,39 @@ internal fun WeatherComparisonDialog(
     zone: ZoneId, fahrenheit: Boolean, onClose: () -> Unit
 ) {
     val choices = remember(place) { WeatherRegistry.choices.filter { it.eligible(place) } }
-    var first by remember(place) { mutableStateOf(repository.primary(place)) }
-    var second by remember(place) { mutableStateOf(choices.firstOrNull { it != first && it.vendor != first.vendor } ?: choices.first { it != first }) }
+    val primary = remember(place) { repository.primary(place) }
+    var firstId by rememberSaveable(place.id) { mutableStateOf(primary.id) }
+    var secondId by rememberSaveable(place.id) {
+        mutableStateOf((choices.firstOrNull { it != primary && it.vendor != primary.vendor } ?: choices.first { it != primary }).id)
+    }
+    val first = choices.firstOrNull { it.id == firstId } ?: primary
+    val second = choices.firstOrNull { it.id == secondId && it != first } ?: choices.first { it != first }
     var loading by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<WeatherComparison?>(null) }
     var ensemble by remember { mutableStateOf<List<EnsembleRange>>(emptyList()) }
-    val dispatch = remember { android.os.Handler(android.os.Looper.getMainLooper()) }
-    val format = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
+    val scope = rememberCoroutineScope()
+    val format = remember { DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT) }
+    fun compare(cachedOnly: Boolean) {
+        loading = true
+        message = ""
+        result = null
+        ensemble = emptyList()
+        scope.launch {
+            try {
+                result = withContext(Dispatchers.IO) {
+                    repository.compare(place, live, first, second, start, duration, cachedOnly)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                message = if (cachedOnly) "Both sources need a usable cached forecast for this location."
+                else "Comparison unavailable. A source may have limited coverage or be cooling down."
+            } finally {
+                loading = false
+            }
+        }
+    }
     fun value(v: Double?, unit: String): String {
         if (unit == "°C") return temperature(v, fahrenheit)
         if (v == null) return "Unavailable"
@@ -99,51 +128,56 @@ internal fun WeatherComparisonDialog(
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(place.name, style = MaterialTheme.typography.titleMedium)
             Text("${start.atZone(zone).format(format)} – ${start.plus(duration).atZone(zone).format(format)}")
-            Text("Forecast A")
-            choices.forEach { item -> FilterChip(first == item, { first = item; result = null }, { Text(item.sourceLabel) }, enabled = !loading) }
-            Text("Forecast B")
-            choices.forEach { item -> FilterChip(second == item, { second = item; result = null }, { Text(item.sourceLabel) }, enabled = !loading) }
-            Button(enabled = !loading && first != second, onClick = {
-                val left = first
-                val right = second
-                loading = true
-                message = ""
+            ForecastSourcePicker("Forecast A", first, choices, second, !loading) {
+                firstId = it.id
                 result = null
-                ensemble = emptyList()
-                thread {
-                    val outcome = runCatching { repository.compare(place, live, left, right, start, duration) }
-                    dispatch.post {
-                        result = outcome.getOrNull()
-                        if (outcome.isFailure) message = "Comparison unavailable. A source may have limited coverage or be cooling down."
-                        loading = false
-                    }
-                }
-            }) { Text("Compare selected sources") }
+                message = ""
+            }
+            ForecastSourcePicker("Forecast B", second, choices, first, !loading) {
+                secondId = it.id
+                result = null
+                message = ""
+            }
+            Button(enabled = !loading, onClick = { compare(cachedOnly = false) }) { Text("Compare selected sources") }
+            OutlinedButton(enabled = !loading, onClick = { compare(cachedOnly = true) }) { Text("Compare cached forecasts") }
             OutlinedButton(enabled = !loading, onClick = {
                 loading = true
                 message = ""
                 result = null
                 ensemble = emptyList()
-                thread {
-                    val outcome = runCatching { repository.ensemble(place) }
-                    dispatch.post {
-                        ensemble = outcome.getOrDefault(emptyList())
+                scope.launch {
+                    try {
+                        ensemble = withContext(Dispatchers.IO) { repository.ensemble(place) }
                         if (ensemble.isEmpty()) message = "Ensemble member data is unavailable."
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        message = "Ensemble member data is unavailable."
+                    } finally {
                         loading = false
                     }
                 }
             }) { Text("Show ECMWF ensemble range") }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (message.isNotBlank()) Text(message)
+            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
             result?.let { comparison ->
-                Text("${comparison.overlap} shared hourly intervals · maxima across paired values")
-                Text("Sources may share model inputs. Differences are not calibrated confidence intervals. Issuance times are not always available.")
+                Text("Comparison coverage", style = MaterialTheme.typography.titleMedium)
+                Text("${comparison.overlap} shared hourly intervals. Each row shows the maximum across hours with values from both sources.")
+                comparison.firstSource?.let { ComparisonSourceDetails("A", comparison.first, it, zone, format) }
+                comparison.secondSource?.let { ComparisonSourceDetails("B", comparison.second, it, zone, format) }
+                Text("Sources may share model inputs. Differences do not establish forecast confidence.",
+                    style = MaterialTheme.typography.bodySmall)
                 comparison.fields.forEach { field ->
-                    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(10.dp)) {
+                    Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(field.label, style = MaterialTheme.typography.titleSmall)
-                        Text("${comparison.first} · ${value(field.first, field.unit)}")
-                        Text("${comparison.second} · ${value(field.second, field.unit)}")
-                        if (field.materialDifference) Text("Material disagreement", color = MaterialTheme.colorScheme.error)
+                        if (field.comparable) {
+                            Text("A · ${value(field.first, field.unit)}    B · ${value(field.second, field.unit)}")
+                            Text("${field.pairedHours} of ${comparison.overlap} shared hours",
+                                style = MaterialTheme.typography.bodySmall)
+                            if (field.materialDifference) Text("Material disagreement", color = MaterialTheme.colorScheme.error)
+                        } else {
+                            Text("No paired values", style = MaterialTheme.typography.bodySmall)
+                        }
                     } }
                 }
                 comparison.advice.forEach { Text(it) }
@@ -156,6 +190,37 @@ internal fun WeatherComparisonDialog(
             }
         }
     }, confirmButton = { TextButton(onClick = onClose) { Text("Close") } })
+}
+
+@Composable
+private fun ComparisonSourceDetails(label: String, name: String, source: ComparisonSource,
+                                    zone: ZoneId, format: DateTimeFormatter) {
+    Text("$label · $name", style = MaterialTheme.typography.titleSmall)
+    val fetched = source.fetched?.atZone(zone)?.format(format) ?: "Unavailable"
+    Text("Fetched · $fetched" + if (source.stale) " · Stale" else "",
+        style = MaterialTheme.typography.bodySmall)
+    Text("Issued · ${source.issued?.atZone(zone)?.format(format) ?: "Unavailable"}",
+        style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun ForecastSourcePicker(label: String, selected: WeatherChoice, choices: List<WeatherChoice>,
+                                 other: WeatherChoice, enabled: Boolean, onSelect: (WeatherChoice) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        OutlinedButton(enabled = enabled, onClick = { open = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text("$label · ${selected.sourceLabel}", Modifier.weight(1f))
+            WearIcon(R.drawable.wc_chevron, size = 18, tint = LocalContentColor.current)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.heightIn(max = 360.dp)) {
+            choices.forEach { choice ->
+                DropdownMenuItem(text = { Text(choice.sourceLabel) }, enabled = choice != other, onClick = {
+                    open = false
+                    onSelect(choice)
+                })
+            }
+        }
+    }
 }
 
 @Composable

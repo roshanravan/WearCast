@@ -613,7 +613,7 @@ class MainActivity : ComponentActivity() {
  }
  }else if(root!=null && forecast!=null){
  TextButton(onClick={page="Travel"}){WearIcon(R.drawable.wc_pack, size = 18); Spacer(Modifier.width(8.dp)); Text("Plan travel packing")}
- if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
+ if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }

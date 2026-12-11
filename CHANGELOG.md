@@ -2,6 +2,9 @@
 
 ## 1.5.1 — In development
 
+- Added compact weather-source selectors, a cached-only comparison option, source timestamps and per-metric paired-hour coverage.
+- Made all activity profiles accessible through one illustrated selector. Photo approval now resets when switching AI cost modes, and model selection applies the active route’s ID rules.
+
 - Added persistent Today, Activities, Wardrobe, Travel and Settings destinations. Wardrobe now has dedicated garment, outfit, profile and backup sections. Settings includes a searchable category directory.
 - Added a full-page trip planner with date pickers, retained in-progress selections, and explicit forecast coverage and planning assumptions.
 

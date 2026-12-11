@@ -26,7 +26,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
-For development changes and release gates, see the [v1.5.1 checkpoint](docs/V1.5.1_DEVELOPMENT.md).
+The v1.5.1 development branch has its own [illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md), [app captures](docs/screenshots/v1.5.1/development/README.md), and [release checks](docs/V1.5.1_DEVELOPMENT.md).
 
 | | Guide | What you will learn |
 |---|---|---|

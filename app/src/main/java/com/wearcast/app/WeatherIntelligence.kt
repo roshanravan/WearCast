@@ -54,9 +54,11 @@ class OpenMeteoAirQuality(private val http: WeatherHttp) : AirQualityProvider {
 }
 
 data class ComparisonField(val label: String, val unit: String, val first: Double?, val second: Double?, val comparable: Boolean,
-    val materialDifference: Boolean)
+    val materialDifference: Boolean, val pairedHours: Int = 0)
+data class ComparisonSource(val fetched: Instant?, val issued: Instant?, val stale: Boolean)
 data class WeatherComparison(val start: Instant, val overlap: Int, val first: String, val second: String,
-    val fields: List<ComparisonField>, val relatedModelsPossible: Boolean) {
+    val fields: List<ComparisonField>, val relatedModelsPossible: Boolean,
+    val firstSource: ComparisonSource? = null, val secondSource: ComparisonSource? = null) {
     val advice: List<String> get() = buildList {
         if (overlap == 0 || fields.none { it.comparable }) add("Insufficient comparable forecast data.")
         if (fields.any { it.label.startsWith("Rain") && it.materialDifference })
@@ -78,7 +80,8 @@ object ForecastComparisonEngine {
             val paired = hours.mapNotNull { (a, b) -> get(a)?.let { x -> get(b)?.let { y -> x to y } } }
             val left = paired.maxOfOrNull { it.first }
             val right = paired.maxOfOrNull { it.second }
-            return ComparisonField(label, unit, left, right, paired.isNotEmpty(), paired.any { abs(it.first - it.second) >= threshold })
+            return ComparisonField(label, unit, left, right, paired.isNotEmpty(),
+                paired.any { abs(it.first - it.second) >= threshold }, paired.size)
         }
         return WeatherComparison(start, hours.size, firstLabel, secondLabel, listOf(
             metric("Temperature", "°C", 4.0) { it.temperature },

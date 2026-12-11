@@ -152,13 +152,24 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
     }
 
     fun compare(place: Place, live: Boolean, first: WeatherChoice, second: WeatherChoice, start: Instant,
-        duration: Duration): WeatherComparison {
+        duration: Duration, cachedOnly: Boolean = false): WeatherComparison {
         require(first != second && first.eligible(place) && second.eligible(place))
-        val a = fetch(place, live, first, false)
-        val b = fetch(place, live, second, false)
-        val left = JSONObject(a.cached.json).hourlyForecast(a.cached.updated)
-        val right = JSONObject(b.cached.json).hourlyForecast(b.cached.updated)
-        return ForecastComparisonEngine.compare(left, right, start, start.plus(duration), first.sourceLabel, second.sourceLabel)
+        fun comparisonSnapshot(choice: WeatherChoice): WeatherSnapshot =
+            if (cachedOnly) stored(place, live, choice) else fetch(place, live, choice, false)
+        val a = comparisonSnapshot(first)
+        val b = comparisonSnapshot(second)
+        check(a.available && b.available) { "Both selected sources need a cached forecast." }
+        val firstRoot = JSONObject(a.cached.json)
+        val secondRoot = JSONObject(b.cached.json)
+        val now = System.currentTimeMillis()
+        fun metadata(snapshot: WeatherSnapshot, root: JSONObject) = ComparisonSource(
+            snapshot.cached.updated.takeIf { it > 0 }?.let(Instant::ofEpochMilli),
+            parseInstant(root.optString("wc_issued")), !snapshot.fresh(now)
+        )
+        return ForecastComparisonEngine.compare(
+            firstRoot.hourlyForecast(a.cached.updated), secondRoot.hourlyForecast(b.cached.updated),
+            start, start.plus(duration), first.sourceLabel, second.sourceLabel
+        ).copy(firstSource = metadata(a, firstRoot), secondSource = metadata(b, secondRoot))
     }
 
     fun ensemble(place: Place): List<EnsembleRange> = once("ensemble:${place.id}") {

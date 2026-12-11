@@ -47,8 +47,16 @@ class VisualFixtureProbe {
                 .toString(), 39, observed.toEpochMilli()))
             store.write(oslo, CachedWeather(visualForecast(observed, ZoneId.of("Europe/Oslo"), true)
                 .toString(), 21, observed.toEpochMilli()))
+            val alternate = WeatherRegistry.nws
+            val alternateKey = "weather:${newYork.id}:source:${alternate.id}"
+            val alternateForecast = visualForecast(observed, ZoneId.of("America/New_York"), true)
+                .put("wc_source", alternate.id).put("wc_issued", observed.minusSeconds(1800).toString())
+            check(store.prefs.edit().putString(alternateKey, alternateForecast.toString())
+                .putLong("$alternateKey:updated", observed.toEpochMilli()).commit())
             check(store.prefs.edit().putString("defaultPlace", newYork.id).putString("activePlace", newYork.id)
                 .putString("mode", "city").commit())
+            WidgetConfig.read(store.prefs, 90_999).copy(location = oslo.id, layout = WidgetLayout.HIKING,
+                fahrenheit = false, font = 19f).save(store.prefs, 90_999)
 
             val catalog = MasterCatalog.get(context)
             val garments = listOf("fleece-midlayer", "waterproof-shell", "warm-socks", "moto-protective-riding-gloves")
@@ -62,6 +70,30 @@ class VisualFixtureProbe {
             val traveler = it.addProfile("Jamie")
             val socks = catalog.item("lightweight-socks")
             it.save(WardrobeItem(profileId = traveler.id, catalogId = socks.id, name = socks.name, category = socks.category, quantity = 3))
+        }
+    }
+
+    @Test fun verifiesExistingFixtureAfterInPlaceUpgrade() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        assumeTrue(InstrumentationRegistry.getArguments().getString("visualFixture") == "verify-retention")
+        val context = instrumentation.targetContext
+        check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val places = PlaceStore(context)
+        assertEquals(setOf("New York", "Oslo"), places.places().map(Place::name).toSet())
+        assertEquals("New York", places.default()?.name)
+        assertEquals("New York", places.active()?.name)
+        val widget = WidgetConfig.read(places.prefs, 90_999)
+        assertEquals(places.places().single { it.name == "Oslo" }.id, widget.location)
+        assertEquals(WidgetLayout.HIKING, widget.layout)
+        assertEquals(false, widget.fahrenheit)
+        assertEquals(19f, widget.font)
+        WardrobeStore(context).use { store ->
+            val default = WardrobeStore.DEFAULT_PROFILE
+            assertEquals(4, store.items(default).size)
+            assertEquals("Cool morning layers", store.outfits(default).single().name)
+            val traveler = store.profiles().single { it.name == "Jamie" }
+            assertEquals(3, store.items(traveler.id).single().quantity)
         }
     }
 }

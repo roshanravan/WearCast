@@ -31,6 +31,14 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
         WardrobeAiMode.LOCAL_ONLY -> this == LOCAL
     }
 
+    fun acceptsModel(mode: WardrobeAiMode, id: String): Boolean = available(mode) && isWardrobeModelId(id) &&
+        when {
+            this == OPENROUTER && mode == WardrobeAiMode.FREE_ONLY -> isFreeRouterModelId(id)
+            this == OPENROUTER -> '/' in id
+            this == GEMINI -> '/' !in id
+            else -> true
+        }
+
     fun endpoint(input: String): HttpUrl? {
         base?.let { return it.toHttpUrl() }
         val url = input.trim().toHttpUrlOrNull() ?: return null
@@ -46,6 +54,14 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
         return name.lowercase() + "." + digest.joinToString("") { "%02x".format(it) }
     }
 }
+
+internal data class WardrobePhotoRoute(
+    val mode: WardrobeAiMode,
+    val provider: WardrobeAiProvider,
+    val endpoint: HttpUrl,
+    val model: String,
+    val photo: String
+)
 
 private val modelIdentifier = Regex("[A-Za-z0-9._:-]+(?:/[A-Za-z0-9._:-]+)*")
 internal fun isWardrobeModelId(value: String): Boolean = value.length in 1..160 && modelIdentifier.matches(value) &&
@@ -69,7 +85,7 @@ internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: Http
             entry.optJSONObject("capabilities")?.opt("vision") == false) return@mapNotNull null
         entry.optString(if (provider == WardrobeAiProvider.GEMINI) "name" else "id")
             .removePrefix(if (provider == WardrobeAiProvider.GEMINI) "models/" else "")
-            .takeIf(::isWardrobeModelId)
+            .takeIf { provider.acceptsModel(mode, it) }
     }.distinct().take(40)
 }
 
@@ -97,7 +113,7 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
                                        }): List<WardrobeDraft> {
     require(provider.available(mode) && provider.endpoint(endpoint.toString()) == endpoint)
     require(mode != WardrobeAiMode.PAID_ALLOWED || acceptsPossibleCharges && key.isNotBlank())
-    require(isWardrobeModelId(model) && jpeg.size in 1..1_000_000)
+    require(provider.acceptsModel(mode, model) && jpeg.size in 1..1_000_000)
     if (provider == WardrobeAiProvider.OPENROUTER) {
         return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED) { request, maximum ->
             exchange(request, maximum, false)

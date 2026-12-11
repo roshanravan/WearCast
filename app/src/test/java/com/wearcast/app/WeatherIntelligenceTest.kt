@@ -61,7 +61,9 @@ class WeatherIntelligenceTest {
         val result = ForecastComparisonEngine.compare(a, b, now, now.plusSeconds(7200), "A", "B")
         assertEquals(1, result.overlap)
         assertTrue(result.fields.single { it.label == "Rain probability" }.materialDifference)
+        assertEquals(1, result.fields.single { it.label == "Rain probability" }.pairedHours)
         assertFalse(result.fields.single { it.label == "Gusts" }.comparable)
+        assertEquals(0, result.fields.single { it.label == "Gusts" }.pairedHours)
         assertTrue(result.advice.any { "waterproof shell" in it })
     }
 

@@ -8,6 +8,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WardrobeAiProviderTest {
+    @Test fun photoAuthorizationIsSpecificToCostModeEndpointAndSelectedImage() {
+        val router = WardrobeAiProvider.OPENROUTER
+        val endpoint = requireNotNull(router.endpoint(""))
+        val free = WardrobePhotoRoute(WardrobeAiMode.FREE_ONLY, router, endpoint, "fixture/vision:free", "content://photo/1")
+        assertNotEquals(free, free.copy(mode = WardrobeAiMode.PAID_ALLOWED))
+        assertNotEquals(free, free.copy(photo = "content://photo/2"))
+        assertNotEquals(free, free.copy(model = "fixture/other:free"))
+        assertNotEquals(free, free.copy(endpoint = endpoint.newBuilder().addPathSegment("different").build()))
+        assertTrue(router.acceptsModel(free.mode, free.model))
+        assertFalse(router.acceptsModel(free.mode, "fixture/paid"))
+        assertTrue(router.acceptsModel(WardrobeAiMode.PAID_ALLOWED, "fixture/paid"))
+        assertFalse(WardrobeAiProvider.GEMINI.acceptsModel(WardrobeAiMode.PAID_ALLOWED, "models/gemini-fixture"))
+    }
+
     private val fixtureGarments = """{"garments":[{"name":"Jacket","color":"Blue"}]}"""
 
     private fun runFixture(
