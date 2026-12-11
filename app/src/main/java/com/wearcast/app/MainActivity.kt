@@ -343,6 +343,7 @@ class MainActivity : ComponentActivity() {
  color=if(error)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
  }
  }
+ if (savedPlaces.isEmpty() && !syncing) TextButton(onClick = { settings = true }) { Text("Add a city") }
  if (lastRefresh > 0) {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
  val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
@@ -403,6 +404,7 @@ class MainActivity : ComponentActivity() {
  }
  Text(status)
  TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
+ AiIntelligenceSettings()
  TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
  TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}

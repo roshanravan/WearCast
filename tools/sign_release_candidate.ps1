@@ -26,19 +26,25 @@ try {
     if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Use a clean, reviewed source checkout.' }
     $revision = git rev-parse HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Could not identify the candidate revision.' }
+    $gradleConfig = Get-Content -LiteralPath 'app/build.gradle.kts' -Raw
+    $versionMatch = [regex]::Match($gradleConfig, '\bversionName\s*=\s*"(\d+\.\d+\.\d+)"')
+    $codeMatch = [regex]::Match($gradleConfig, '\bversionCode\s*=\s*(\d+)\b')
+    if (-not $versionMatch.Success -or -not $codeMatch.Success) { throw 'Could not determine candidate version.' }
+    $version = $versionMatch.Groups[1].Value
+    $versionCode = $codeMatch.Groups[1].Value
     $targets = @(':app:assembleGithubRelease', ':app:assembleSamsungRelease', ':app:assembleFossRelease', ':app:bundlePlayRelease')
     if ($IsWindows) { & .\gradlew.bat @targets } else { & bash ./gradlew @targets }
     if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed.' }
 
     $staging = "$destination.pending-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Path $staging | Out-Null
-    $report = @("WearCast 1.5.0 (10)", "Source revision $revision", "Production signer SHA-256 $fingerprint")
+    $report = @("WearCast $version ($versionCode)", "Source revision $revision", "Production signer SHA-256 $fingerprint")
     foreach ($edition in @('github', 'samsung', 'foss')) {
         $unsigned = "app/build/outputs/apk/$edition/release/app-$edition-release-unsigned.apk"
         $filename = switch ($edition) {
-            github { 'WearCast-v1.5.0.apk' }
-            samsung { 'WearCast-Samsung-v1.5.0.apk' }
-            foss { 'WearCast-FOSS-v1.5.0.apk' }
+            github { "WearCast-v$version.apk" }
+            samsung { "WearCast-Samsung-v$version.apk" }
+            foss { "WearCast-FOSS-v$version.apk" }
         }
         $signed = Join-Path $staging $filename
         & $aligner -c -P 16 4 $unsigned
@@ -60,14 +66,14 @@ try {
         & $aligner -c -P 16 4 $signed
         if ($LASTEXITCODE -ne 0) { throw "$edition signed alignment failed." }
         $metadata = & $badging dump badging $signed
-        if ($LASTEXITCODE -ne 0 -or -not ($metadata -match "^package: name='com\.wearcast\.app' versionCode='10' versionName='1\.5\.0'")) {
+        if ($LASTEXITCODE -ne 0 -or -not ($metadata -match "^package: name='com\.wearcast\.app' versionCode='$versionCode' versionName='$([regex]::Escape($version))'")) {
             throw "$edition package metadata verification failed."
         }
         $hasInstaller = [bool]($metadata -match "uses-permission: name='android\.permission\.REQUEST_INSTALL_PACKAGES'")
         if ($hasInstaller -ne ($edition -eq 'github')) { throw "$edition installer permission verification failed." }
         $report += @('', $edition) + $signature
     }
-    Copy-Item -LiteralPath 'app/build/outputs/bundle/playRelease/app-play-release.aab' -Destination (Join-Path $staging 'WearCast-play-v1.5.0-unsigned.aab')
+    Copy-Item -LiteralPath 'app/build/outputs/bundle/playRelease/app-play-release.aab' -Destination (Join-Path $staging "WearCast-play-v$version-unsigned.aab")
     Get-ChildItem -LiteralPath $staging -File | Where-Object Extension -In '.apk', '.aab' | Sort-Object Name |
         ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

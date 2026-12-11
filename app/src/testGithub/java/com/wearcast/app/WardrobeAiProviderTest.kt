@@ -1,0 +1,39 @@
+package com.wearcast.app
+
+import org.junit.Assert.*
+import org.junit.Test
+
+class WardrobeAiProviderTest {
+    @Test fun routingModesAreDistinct() {
+        fun routes(mode: WardrobeAiMode) = WardrobeAiProvider.entries.filter { it.available(mode) }
+        assertEquals(listOf(WardrobeAiProvider.OPENROUTER), routes(WardrobeAiMode.FREE_ONLY))
+        assertEquals(listOf(WardrobeAiProvider.LOCAL), routes(WardrobeAiMode.LOCAL_ONLY))
+        assertTrue(WardrobeAiProvider.GROQ in routes(WardrobeAiMode.PAID_ALLOWED))
+        assertFalse(WardrobeAiProvider.LOCAL in routes(WardrobeAiMode.PAID_ALLOWED))
+    }
+
+    @Test fun credentialsCannotFollowEndpointEditsAndLocalRejectsRemoteHosts() {
+        val custom = WardrobeAiProvider.CUSTOM
+        assertNull(custom.endpoint("http://example.com/v1"))
+        assertNull(custom.endpoint("https://user:password@example.com/v1"))
+        assertNull(custom.endpoint("https://example.com/v1?key=bad"))
+        assertNull(custom.endpoint("https://example.com/v1#hidden"))
+        assertNull(WardrobeAiProvider.LOCAL.endpoint("https://localhost.example.com/v1"))
+        assertNotNull(WardrobeAiProvider.LOCAL.endpoint("https://127.0.0.1:8443/v1"))
+        val a = requireNotNull(custom.endpoint("https://example.com/v1"))
+        val b = requireNotNull(custom.endpoint("https://other.example.com/v1"))
+        assertNotEquals(custom.credentialScope(a), custom.credentialScope(b))
+        assertFalse(isWardrobeModelId("../other"))
+    }
+
+    @Test fun geminiRequestContainsOnlyTheProcessedImageAndBoundedSchema() {
+        val request = geminiWardrobePayload(byteArrayOf(1, 2, 3))
+        val parts = request.getJSONArray("contents").getJSONObject(0).getJSONArray("parts")
+        assertEquals(2, parts.length())
+        assertEquals("AQID", parts.getJSONObject(1).getJSONObject("inlineData").getString("data"))
+        assertEquals("application/json", request.getJSONObject("generationConfig").getString("responseMimeType"))
+        val draft = parseGarmentCandidates("""{"garments":[{"name":"Shell","color":"Blue","certification":"invented"}]}""", "ai_visual").single()
+        assertEquals("ai_visual", draft.fields["name_source"])
+        assertFalse(draft.fields.containsKey("certification"))
+    }
+}

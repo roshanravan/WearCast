@@ -1,0 +1,3 @@
+# Keep bundled text assets byte-identical in Windows and Linux checkouts.
+app/src/main/assets/catalog.json text eol=lf
+app/src/main/assets/ocr/libjpeg-README text eol=lf

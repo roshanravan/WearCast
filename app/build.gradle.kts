@@ -1,6 +1,6 @@
 plugins { id("com.android.application") version "8.7.3"; id("org.jetbrains.kotlin.android") version "2.0.21"; id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" }
 android { namespace = "com.wearcast.app"; compileSdk = 35
- defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 10; versionName = "1.5.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+ defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 11; versionName = "1.5.1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
  val productionKeystore = providers.environmentVariable("WEARCAST_KEYSTORE").orNull
  val githubSigning = productionKeystore?.let { path ->
      signingConfigs.create("persistent") {

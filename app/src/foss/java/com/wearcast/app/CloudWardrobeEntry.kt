@@ -4,3 +4,6 @@ import androidx.compose.runtime.Composable
 
 @Composable
 internal fun CloudWardrobeEntry(onDrafts: (List<WardrobeDraft>) -> Unit) = Unit
+
+@Composable
+internal fun AiIntelligenceSettings() = Unit

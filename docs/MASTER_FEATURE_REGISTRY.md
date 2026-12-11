@@ -24,9 +24,9 @@ Released means published in the stated scope. Verification applies to the refere
 | `SCAN-CODE` | Offline QR and EAN decoding | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `SCAN-SPEECH` | Android on-device voice entry when supported | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `SCAN-IMPORT` | Structured single-product HTTPS import and apparel receipt parsing | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
-| `AI-ROUTER` | Opt-in OpenRouter experimental vision with free-route restrictions | v1.5.1 | Partially implemented | Blocked | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
-| `AI-GEMINI` | Gemini integration | v1.5.1 | Deferred | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
-| `AI-GROQ` | Groq integration | v1.5.1 | Deferred | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-ROUTER` | Opt-in OpenRouter experimental vision with free-route restrictions | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `AI-GEMINI` | Gemini integration | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-GROQ` | Groq integration | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `COMFORT-LOCAL` | Five-level resettable per-profile feedback and optional layer tips | v1.5.1 | Released | Testing | Implemented | [Record source](WARDROBE_USER_GUIDE.md) |
 | `TRIP-CORE` | Multi-stop packing, profiles, variants, laundry, quantities and editable export | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `UI-STYLE` | Dashboard, detail, units and six effective appearance examples | v1.5.1 | Released | Testing | Implemented | [Record source](SETTINGS.md) |
@@ -46,12 +46,12 @@ Released means published in the stated scope. Verification applies to the refere
 | `DIST-FDROID` | Exact Linux recipe, developer signature replay and F-Droid listing | v1.5.1 | Blocked | Blocked | Implemented | [Record source](distribution/fdroid/SUBMISSION.md) |
 | `DIST-PLAY` | Deferred Play listing and unsigned AAB readiness | Unscheduled | Deferred | Testing | Implemented | [Record source](distribution/google-play/SUBMISSION.md) |
 | `DIST-IZZY` | IzzyOnDroid eligibility and future packaging | v1.5.1 | Deferred | Researching | Implemented | [Record source](distribution/READINESS.md) |
-| `PLAN-AI` | AI Intelligence Center, multi-provider adapter architecture, Gemini, Groq and OpenRouter, custom OpenAI-compatible endpoints and verified hosted expansion | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
-| `PLAN-SCAN` | Advanced garment images, batch review, multilingual OCR, voice-to-wardrobe, barcode and QR product lookup, manufacturer import, receipts and provenance | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
-| `PLAN-UI` | Dashboard, weather and outfit cards, wardrobe grid/list, garment artwork, SmartScan, activity and motorcycle planners, packing, settings and navigation | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-AI` | AI Intelligence Center, multi-provider adapter architecture, Gemini, Groq and OpenRouter, custom OpenAI-compatible endpoints and verified hosted expansion | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-SCAN` | Advanced garment images, batch review, multilingual OCR, voice-to-wardrobe, barcode and QR product lookup, manufacturer import, receipts and provenance | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-UI` | Dashboard, weather and outfit cards, wardrobe grid/list, garment artwork, SmartScan, activity and motorcycle planners, packing, settings and navigation | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](roadmap/V1.5.1.md) |
 | `PLAN-WIDGET` | Nine native widgets, portable KWGT presets, customization and reliability | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
 | `PLAN-COMPAT` | In-app updater handoff, performance, battery, defect fixes, settings and database migration | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
-| `PLAN-DIST` | Linux F-Droid signed replay, Samsung package, continued GitHub releases, IzzyOnDroid eligibility and future Play readiness | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-DIST` | Linux F-Droid signed replay, Samsung package, continued GitHub releases, IzzyOnDroid eligibility and future Play readiness | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](roadmap/V1.5.1.md) |
 | `PLAN-ASK` | Ask WearCast using active forecast windows, saved locations, wardrobe, availability, favorites, activities, feedback, travel and preferences | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
 | `PLAN-STYLE` | Personal Stylist for color, occasion and preferences, owned alternatives, inventory gaps, saved outfits, organization and seasons | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
 | `PLAN-SHARED` | Shared and private household garments, duplicate detection, search, categorization, richer fields, outfit history and laundry | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
@@ -88,5 +88,5 @@ Released means published in the stated scope. Verification applies to the refere
 | `AI-LLAMACPP` | llama.cpp server | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-NANO` | Gemini Nano | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-ONDEVICE` | Compatible on-device models | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
-| `AI-CUSTOM` | Custom OpenAI-compatible endpoints | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-CUSTOM` | Custom OpenAI-compatible endpoints | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-OTHER` | Other hosted providers and protocols | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |

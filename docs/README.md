@@ -20,3 +20,5 @@ Start with [installation and first setup](GETTING_STARTED.md), then use the [ill
 | Review privacy, contribute, or release | [Privacy](../PRIVACY.md) · [License notices](../NOTICE) · [Contributing](../CONTRIBUTING.md) · [Release checklist](../RELEASING.md) |
 
 Planning and research live in the [master roadmap](../ROADMAP.md), [feature registry](MASTER_FEATURE_REGISTRY.md), [provider matrix](AI_PROVIDER_MATRIX.md) and [release strategy](RELEASE_STRATEGY.md). [Documentation audit](DOCUMENTATION_AUDIT.md) · [Merged v1.5 PR](https://github.com/roshanravan/WearCast/pull/2) · [Historical wardrobe research](https://github.com/roshanravan/WearCast/tree/codex/wearcast-wardrobe-research/docs/research).
+
+The [v1.5.1 development guide](V1.5.1_DEVELOPMENT.md) documents in-progress AI and SmartScan features. The [scorecard](V1.5.1_SCORECARD.md) tracks their evidence.

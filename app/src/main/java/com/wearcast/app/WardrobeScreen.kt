@@ -196,7 +196,13 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     TextButton(onClick = { smartScan = true }) { Text("SmartScan") }
     CloudWardrobeEntry { proposed = (proposed + it).take(40) }
     TextButton(onClick = { productImport = true }) { Text("Import manufacturer page") }
-    if (smartScan) SmartScanDialog(catalog, onDrafts = { proposed = (proposed + it).take(40) }, onClose = { smartScan = false })
+    if (smartScan) SmartScanDialog(catalog, onDrafts = { drafts, note ->
+        val shown = drafts.take((40 - proposed.size).coerceAtLeast(0))
+        proposed = proposed + shown
+        message = listOf("${shown.size} new suggestions ready.", note,
+            if (shown.size < drafts.size) "Review the current queue before scanning more items." else "")
+            .filter(String::isNotBlank).joinToString(" ")
+    }, onClose = { smartScan = false })
     if (productImport) ProductImportDialog(catalog,
         onDraft = { proposed = (proposed + it).take(40) }, onClose = { productImport = false })
     if (describing) AlertDialog(onDismissRequest = { describing = false }, title = { Text("Describe garments") },
@@ -496,7 +502,7 @@ private fun garmentSourceLabel(source: String?): String = when (source) {
     "receipt_ocr" -> "Receipt OCR"
     "product_page" -> "Published product page"
     "catalog" -> "WearCast catalog"
-    "openrouter_visual" -> "AI photo suggestion"
+    "openrouter_visual", "ai_visual" -> "AI photo suggestion"
     else -> "Source unknown"
 }
 

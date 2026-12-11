@@ -6,8 +6,11 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
 import java.io.File
@@ -27,25 +31,34 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeDraft>) -> Unit, onClose: () -> Unit) {
+internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeDraft>, String) -> Unit, onClose: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var kind by rememberSaveable { mutableStateOf(ScanKind.LABEL) }
     var cameraPath by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
+    var finished by remember { mutableStateOf(0) }
+    var selectedCount by remember { mutableStateOf(0) }
     fun providerUri(file: File) = FileProvider.getUriForFile(context, context.packageName + ".wardrobe.capture", file)
     fun scan(uris: List<Uri>, cleanup: File? = null) {
         if (uris.isEmpty() || busy) { cleanup?.delete(); return }
+        if (uris.size > 8) {
+            status = "Choose up to eight images per scan. Your selection was not processed."
+            cleanup?.delete()
+            return
+        }
         val mode = kind
         busy = true
-        status = "Reading up to eight images on this device…"
+        finished = 0
+        selectedCount = uris.size
+        status = "Reading $selectedCount selected images on this device…"
         scope.launch {
             try {
                 val (drafts, failed) = withContext(Dispatchers.IO) {
                     var unreadable = 0
                     val results = mutableListOf<WardrobeDraft>()
-                    for (uri in uris.take(8)) {
+                    for ((index, uri) in uris.withIndex()) {
                         ensureActive()
                         try {
                             val bytes = normalizedWardrobePhoto(context, uri)
@@ -55,16 +68,21 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
                                 val recognized = scanTextDrafts(readWardrobeImageText(context, bitmap), mode, catalog, code)
                                 if (recognized.isEmpty()) unreadable++ else results.addAll(recognized)
                             } finally { bitmap.recycle() }
-                        } catch (cancelled: CancellationException) { throw cancelled }
-                        catch (_: Exception) { unreadable++ }
-                        catch (_: LinkageError) { unreadable++ }
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (_: Exception) {
+                            unreadable++
+                        } catch (_: LinkageError) {
+                            unreadable++
+                        }
+                        withContext(Dispatchers.Main) { finished = index + 1 }
                     }
-                    results.take(40) to unreadable
+                    results to unreadable
                 }
                 if (drafts.isEmpty()) status = "No clothing details were recognized. Try cropping the image or enter them manually."
                 else {
-                    onDrafts(drafts)
-                    status = if (failed == 0) "${drafts.size} suggestions ready." else "${drafts.size} suggestions ready. $failed images yielded no suggestions."
+                    val note = if (failed == 0) "" else "$failed images yielded no suggestions."
+                    onDrafts(drafts, note)
                     onClose()
                 }
             } finally {
@@ -81,7 +99,7 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
     }
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("SmartScan") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Read labels or find possible clothing purchases on receipts. Images are processed on this device. Review suggestions before saving.")
                 Row {
                     ScanKind.entries.forEach { option ->
@@ -101,6 +119,7 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
                     }
                 }) { Text("Take photo") }
                 if (status.isNotBlank()) Text(status)
+                if (busy && selectedCount > 0) LinearProgressIndicator(progress = { finished.toFloat() / selectedCount })
             }
         }, confirmButton = { TextButton(onClick = onClose) { Text(if (busy) "Cancel" else "Close") } })
 }

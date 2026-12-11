@@ -1,6 +1,9 @@
 name: Verify unsigned FOSS reproducibility
 
 on:
+  push:
+    branches: ['codex/wearcast-1.5.1']
+    paths: ['app/**', 'gradle/**', '.gitattributes', '.github/workflows/foss-reproducibility.yml']
   pull_request:
     paths: ['app/**', 'gradle/**', 'gradlew', '*.gradle.kts', 'gradle.properties', '.github/workflows/foss-reproducibility.yml']
   workflow_dispatch:
@@ -27,9 +30,11 @@ jobs:
           source_revision="$(git rev-parse HEAD)"
           for run in first second; do
             source_dir="$RUNNER_TEMP/wearcast-$run"
-            git worktree add --detach "$source_dir" "$source_revision"
+            git clone --no-local --no-checkout "$GITHUB_WORKSPACE" "$source_dir"
             (
               cd "$source_dir"
+              git remote set-url origin "https://github.com/$GITHUB_REPOSITORY.git"
+              git checkout --detach "$source_revision"
               bash ./gradlew --no-build-cache --no-daemon :app:assembleFossRelease
               cp app/build/outputs/apk/foss/release/app-foss-release-unsigned.apk "$RUNNER_TEMP/$run.apk"
             )

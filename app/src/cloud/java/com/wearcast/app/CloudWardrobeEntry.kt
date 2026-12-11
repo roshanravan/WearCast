@@ -4,52 +4,74 @@ import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun CloudWardrobeEntry(onDrafts: (List<WardrobeDraft>) -> Unit) {
+internal fun AiIntelligenceSettings() = WardrobeAiEntry(null)
+
+@Composable
+internal fun CloudWardrobeEntry(onDrafts: (List<WardrobeDraft>) -> Unit) = WardrobeAiEntry(onDrafts)
+
+@Composable
+private fun WardrobeAiEntry(onDrafts: ((List<WardrobeDraft>) -> Unit)?) {
     var open by remember { mutableStateOf(false) }
-    TextButton(onClick = { open = true }) { Text("Optional cloud recognition") }
-    if (open) CloudRecognitionDialog(onDrafts) { open = false }
+    TextButton(onClick = { open = true }) {
+        Text(if (onDrafts == null) "AI Intelligence" else "Optional AI recognition")
+    }
+    if (open) WardrobeAiDialog(onDrafts) { open = false }
 }
 
 @Composable
-private fun CloudRecognitionDialog(onDrafts: (List<WardrobeDraft>) -> Unit, onClose: () -> Unit) {
+private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val vault = remember(context) { WardrobeCloudKey(context) }
-    var keyEntry by remember { mutableStateOf("") }
-    var models by remember { mutableStateOf(emptyList<String>()) }
-    var selected by remember { mutableStateOf<String?>(null) }
-    var image by remember { mutableStateOf<Uri?>(null) }
-    var consent by remember { mutableStateOf(false) }
+    val prefs = remember(context) { context.getSharedPreferences("wardrobeAi", 0) }
+    var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
+    var mode by remember { mutableStateOf(WardrobeAiMode.entries.firstOrNull { it.name == prefs.getString("mode", "") }
+        ?: WardrobeAiMode.FREE_ONLY) }
+    var provider by remember(mode) { mutableStateOf(WardrobeAiProvider.entries.firstOrNull {
+        it.available(mode) && it.name == prefs.getString("provider.${mode.name}", "")
+    } ?: WardrobeAiProvider.entries.first { it.available(mode) }) }
+    var endpointText by remember(provider) { mutableStateOf(prefs.getString("endpoint.${provider.name}", "").orEmpty()) }
+    val endpoint = remember(provider, endpointText) { provider.endpoint(endpointText) }
+    val vault = remember(provider, endpoint) { endpoint?.let { WardrobeCloudKey(context, provider.credentialScope(it)) } }
+    var keyEntry by remember(provider, endpoint) { mutableStateOf("") }
+    var savedKey by remember(vault) { mutableStateOf(vault?.read() != null) }
+    var models by remember(provider, endpoint) { mutableStateOf(emptyList<String>()) }
+    val credentialScope = endpoint?.let(provider::credentialScope)
+    var model by remember(credentialScope) {
+        mutableStateOf(credentialScope?.let { prefs.getString("model.$it", null) }.orEmpty())
+    }
+    var image by remember(provider, endpoint) { mutableStateOf<Uri?>(null) }
+    var consent by remember(provider, endpoint, image, model, keyEntry, enabled) { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
-        image = it
-        consent = false
-    }
+    var attempts by remember(provider) { mutableIntStateOf(prefs.getInt("attempts.${provider.name}", 0)) }
+    var limitText by remember(provider) { mutableStateOf(prefs.getInt("limit.${provider.name}", 20).toString()) }
+    val limit = limitText.toIntOrNull()?.takeIf { it in 1..999 }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image = it; consent = false }
+    val requiresKey = provider != WardrobeAiProvider.LOCAL
+    val mayCharge = mode == WardrobeAiMode.PAID_ALLOWED && provider != WardrobeAiProvider.OPENROUTER
 
     fun operation(action: suspend () -> Unit) {
         busy = true
@@ -57,74 +79,129 @@ private fun CloudRecognitionDialog(onDrafts: (List<WardrobeDraft>) -> Unit, onCl
         scope.launch {
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
-            catch (failure: IllegalStateException) { message = failure.message ?: "Cloud recognition could not finish." }
-            catch (_: Exception) { message = "Cloud recognition could not finish. Check the image, key or connection." }
-            finally { busy = false }
+            catch (failure: IllegalStateException) { message = failure.message ?: "AI operation failed." }
+            catch (_: Exception) { message = "AI operation failed. Check the connection, key and model, or use offline SmartScan." }
+            finally {
+                attempts = prefs.getInt("attempts.${provider.name}", 0)
+                busy = false
+            }
         }
     }
-    AlertDialog(onDismissRequest = onClose, title = { Text("Optional cloud recognition") },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("OpenRouter is optional. Only a selected image is sent, after confirmation. Choose a garment-only photo with personal details removed. Use offline SmartScan for receipts.")
-                Text("Gemini and Groq are unavailable until WearCast can verify that a key cannot incur charges.")
-                TextButton(onClick = {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://openrouter.ai/keys"))) }
-                }) { Text("OpenRouter key management") }
-                TextButton(onClick = {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://openrouter.ai/privacy"))) }
-                }) { Text("OpenRouter privacy policy") }
-                OutlinedTextField(keyEntry, { keyEntry = it.take(512) }, label = { Text("OpenRouter API key") },
-                    singleLine = true, enabled = !busy, visualTransformation = PasswordVisualTransformation())
-                TextButton(enabled = !busy, onClick = {
-                    val entered = keyEntry.trim()
+
+    AlertDialog(onDismissRequest = { if (!busy) close() }, title = { Text("AI Intelligence") }, text = {
+        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("WearCast is free. Optional third-party AI services may charge for API usage according to their own pricing policies. Any applicable charges are the responsibility of the user.")
+            FilterChip(enabled, {
+                enabled = !enabled
+                prefs.edit().putBoolean("enabled", enabled).apply()
+            }, { Text(if (enabled) "Optional AI enabled" else "Optional AI off") }, enabled = !busy)
+            if (enabled) {
+                Text("Routing mode", style = MaterialTheme.typography.titleSmall)
+                for (choice in WardrobeAiMode.entries) FilterChip(mode == choice, {
+                    mode = choice; message = ""; prefs.edit().putString("mode", choice.name).apply()
+                }, { Text(choice.label) }, enabled = !busy)
+                Text("Garment photo recognition · experimental", style = MaterialTheme.typography.titleSmall)
+                for (choice in WardrobeAiProvider.entries.filter { it.available(mode) }) FilterChip(provider == choice, {
+                    provider = choice; message = ""; prefs.edit().putString("provider.${mode.name}", choice.name).apply()
+                }, { Text(choice.label) }, enabled = !busy)
+                if (provider.base == null) OutlinedTextField(endpointText, { endpointText = it.take(300) },
+                    label = { Text("HTTPS API base URL") }, enabled = !busy, singleLine = true)
+                when {
+                    provider == WardrobeAiProvider.LOCAL -> Text("Enter a loopback HTTPS server on this Android device with a trusted certificate. Verify your server runs locally. WearCast cannot inspect its upstream routing.")
+                    provider == WardrobeAiProvider.OPENROUTER -> Text("Only eligible free routes are requested. Quotas and model availability may change.")
+                    else -> Text("Use your own account and API key. The chosen endpoint may bill each recognition request. Image support, output format, access and retention depend on its model and terms.")
+                }
+                if (provider.terms.isNotEmpty()) TextButton(onClick = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(provider.terms))) }
+                }) { Text("Provider terms and limits") }
+                OutlinedTextField(keyEntry, { keyEntry = it.take(512) },
+                    label = { Text(if (savedKey) "Replace saved API key" else "API key") },
+                    enabled = !busy, singleLine = true, visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password))
+                TextButton(enabled = !busy && vault != null && keyEntry.isNotBlank(), onClick = {
+                    val key = keyEntry.trim()
+                    val current = requireNotNull(vault)
+                    val url = requireNotNull(endpoint)
                     operation {
-                        val loaded = withContext(Dispatchers.IO) {
-                            val credential = entered.ifEmpty {
-                                checkNotNull(vault.read()) { "Enter your OpenRouter API key." }
+                        withContext(Dispatchers.IO) {
+                            current.save(key)
+                            val oldEndpoint = prefs.getString("endpoint.${provider.name}", null)
+                                ?.let(provider::endpoint)
+                            if (oldEndpoint != null && oldEndpoint != url) {
+                                WardrobeCloudKey(context, provider.credentialScope(oldEndpoint)).delete()
                             }
-                            val available = availableFreeVisionModels(credential)
-                            ensureActive()
-                            if (entered.isNotEmpty()) vault.save(entered)
-                            available
+                            if (provider.base == null) prefs.edit().putString("endpoint.${provider.name}", url.toString()).apply()
                         }
-                        keyEntry = ""
-                        selected = null
-                        consent = false
-                        models = loaded
-                        message = if (loaded.isEmpty()) "No free vision models with structured output are available."
-                            else "Key checked. Choose an eligible model."
+                        keyEntry = ""; savedKey = true; message = "API key saved on this device."
                     }
-                }) { Text("Validate key and find free models") }
-                TextButton(enabled = !busy, onClick = {
+                }) { Text("Save key on this device") }
+                TextButton(enabled = !busy && savedKey, onClick = {
+                    val current = requireNotNull(vault)
                     operation {
-                        withContext(Dispatchers.IO) { vault.delete() }
-                        keyEntry = ""; models = emptyList(); selected = null; image = null; consent = false
-                        message = "Saved key deleted."
+                        withContext(Dispatchers.IO) { current.delete() }
+                        savedKey = false; keyEntry = ""; models = emptyList(); image = null
+                        message = "Saved API key deleted."
                     }
                 }) { Text("Delete saved key") }
-                models.forEach { model ->
-                    FilterChip(selected == model, { selected = model; consent = false }, { Text(model) }, enabled = !busy)
-                }
-                if (selected != null) {
-                    TextButton(enabled = !busy, onClick = { pick.launch("image/*") }) { Text(if (image == null) "Choose garment photo" else "Choose another photo") }
-                    if (image != null) FilterChip(consent, { consent = !consent },
-                        { Text("Allow this photo to be sent to OpenRouter") }, enabled = !busy)
-                }
-                if (message.isNotBlank()) Text(message)
-            }
-        }, confirmButton = {
-            TextButton(enabled = !busy && consent && image != null && selected != null, onClick = {
-                val chosen = requireNotNull(image)
-                val model = requireNotNull(selected)
-                consent = false
-                operation {
-                    val drafts = withContext(Dispatchers.IO) {
-                        val key = checkNotNull(vault.read()) { "Validate and save your key first." }
-                        recognizeCloudGarments(key, model, normalizedWardrobePhoto(context, chosen))
+                TextButton(enabled = !busy && endpoint != null && (savedKey || !requiresKey), onClick = {
+                    val url = requireNotNull(endpoint)
+                    operation {
+                        models = withContext(Dispatchers.IO) {
+                            discoverWardrobeModels(provider, url, vault?.read().orEmpty())
+                        }
+                        message = if (models.isEmpty()) "No models returned. Enter a model manually if supported."
+                            else "Models found. Discovery alone does not verify vision support."
                     }
-                    if (drafts.isEmpty()) message = "No garments were proposed. Try an offline scan or manual entry."
-                    else { onDrafts(drafts); onClose() }
+                }) { Text("Test connection and list models") }
+                if (provider != WardrobeAiProvider.OPENROUTER) OutlinedTextField(model, { model = it.take(160) },
+                    label = { Text("Vision model ID") }, enabled = !busy, singleLine = true)
+                models.forEach { value -> FilterChip(model == value, { model = value }, { Text(value) }, enabled = !busy) }
+                TextButton(enabled = !busy && endpoint != null && isWardrobeModelId(model), onClick = {
+                    val url = requireNotNull(endpoint)
+                    prefs.edit().putString("model.${provider.credentialScope(url)}", model).apply()
+                    message = "Model saved. Verify image support before use."
+                }) { Text("Save model for garment recognition") }
+                OutlinedTextField(limitText, { input ->
+                    limitText = input.filter(Char::isDigit).take(3)
+                    limitText.toIntOrNull()?.takeIf { it in 1..999 }?.let {
+                        prefs.edit().putInt("limit.${provider.name}", it).apply()
+                    }
+                }, label = { Text("Local request limit") }, enabled = !busy, singleLine = true)
+                Text("$attempts recognition attempts on this device. Your provider sets actual prices and account-wide limits.")
+                TextButton(enabled = !busy && attempts > 0, onClick = {
+                    attempts = 0; prefs.edit().remove("attempts.${provider.name}").apply()
+                }) { Text("Reset local usage count") }
+                if (onDrafts != null) {
+                    TextButton(enabled = !busy, onClick = { pick.launch("image/*") }) {
+                        Text(if (image == null) "Choose garment photo" else "Choose another photo")
+                    }
+                    if (image != null && endpoint != null) FilterChip(consent, { consent = !consent }, {
+                        Text("Allow this photo to go to ${endpoint.host}" + if (mayCharge) " and accept possible charges" else "")
+                    }, enabled = !busy)
+                    Text("Use a garment-only photo. Offline SmartScan remains available for receipts and labels.")
                 }
-            }) { Text(if (busy) "Working…" else "Send selected photo") }
-        }, dismissButton = { TextButton(onClick = onClose) { Text("Close") } })
+            }
+            if (message.isNotBlank()) Text(message)
+        }
+    }, confirmButton = {
+        if (onDrafts != null) TextButton(enabled = enabled && !busy && consent && image != null && endpoint != null &&
+            isWardrobeModelId(model) && keyEntry.isBlank() && (!requiresKey || savedKey) && limit != null && attempts < limit, onClick = {
+            val photo = requireNotNull(image)
+            val url = requireNotNull(endpoint)
+            consent = false
+            operation {
+                val proposals = withContext(Dispatchers.IO) {
+                    val key = vault?.read().orEmpty()
+                    check(!requiresKey || key.isNotEmpty()) { "Save your own API key first." }
+                    val jpeg = normalizedWardrobePhoto(context, photo)
+                    val next = prefs.getInt("attempts.${provider.name}", 0) + 1
+                    check(next <= requireNotNull(limit)) { "The local recognition request limit was reached." }
+                    check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
+                    requestWardrobeRecognition(provider, url, key, model, jpeg)
+                }
+                if (proposals.isEmpty()) message = "No garments proposed. Try offline SmartScan or manual entry."
+                else { onDrafts(proposals); close() }
+            }
+        }) { Text(if (busy) "Working…" else "Review photo suggestions") }
+    }, dismissButton = { TextButton(enabled = !busy, onClick = close) { Text("Close") } })
 }

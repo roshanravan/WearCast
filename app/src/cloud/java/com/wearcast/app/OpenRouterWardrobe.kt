@@ -18,9 +18,11 @@ import okio.Buffer
 import org.json.JSONArray
 import org.json.JSONObject
 
-internal class WardrobeCloudKey(context: Context) {
-    private val preferences = context.getSharedPreferences("wardrobeCloudCredential", Context.MODE_PRIVATE)
-    private val alias = "wearcast.openrouter.wardrobe"
+internal class WardrobeCloudKey(context: Context, private val scope: String = "openrouter") {
+    private val preferences = context.getSharedPreferences(
+        if (scope == "openrouter") "wardrobeCloudCredential" else "wardrobeCloudCredential.$scope", Context.MODE_PRIVATE
+    )
+    private val alias = "wearcast.$scope.wardrobe"
 
     private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
     private fun secret(): SecretKey {
@@ -33,7 +35,7 @@ internal class WardrobeCloudKey(context: Context) {
     }
 
     fun save(key: String) {
-        require(key.length in 12..512 && key.all { it.isLetterOrDigit() || it in "-_" })
+        require(key.length in 8..512 && key.all { it.code in 33..126 })
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, secret())
         val encrypted = Base64.encodeToString(cipher.doFinal(key.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
@@ -79,13 +81,13 @@ internal fun freeVisionModels(body: JSONObject): List<String> {
     }.distinct().sorted().take(30)
 }
 
-private fun requestJson(request: Request, maximum: Long): JSONObject = cloudClient.newCall(request).execute().use { response ->
+internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter"): JSONObject = cloudClient.newCall(request).execute().use { response ->
     check(response.isSuccessful) {
         when (response.code) {
-            401, 403 -> "OpenRouter rejected this key or its permissions."
-            402 -> "OpenRouter did not allow this request under the free limits."
-            429 -> "OpenRouter's free limit was reached. Wait or use offline SmartScan."
-            else -> "No eligible OpenRouter response. Try offline SmartScan."
+            401, 403 -> "$provider rejected this key or its permissions."
+            402 -> "$provider declined the request under its billing limits."
+            429 -> "$provider reached a rate or quota limit. Wait or use offline SmartScan."
+            else -> "$provider did not return a compatible response. Try a supported model or offline SmartScan."
         }
     }
     val source = requireNotNull(response.body).source()
@@ -93,7 +95,7 @@ private fun requestJson(request: Request, maximum: Long): JSONObject = cloudClie
     while (true) {
         val size = source.read(output, minOf(8192, maximum + 1 - output.size))
         if (size < 0) break
-        check(output.size <= maximum) { "OpenRouter response exceeded the size limit." }
+        check(output.size <= maximum) { "$provider response exceeded the size limit." }
     }
     JSONObject(output.readUtf8())
 }
@@ -110,26 +112,40 @@ internal fun freeVisionRequest(model: String, jpeg: ByteArray): JSONObject {
     val provider = JSONObject().put("allow_fallbacks", false).put("require_parameters", true)
         .put("data_collection", "deny").put("zdr", true)
         .put("max_price", JSONObject(keys.associateWith { 0 }))
+    return compatibleVisionRequest(model, jpeg).put("provider", provider)
+}
+
+internal const val GARMENT_PROMPT = "List up to 12 distinct visible garments. Use short generic names and visible colors. Use an empty string for an unknown color. Return an empty list if no clothing is visible. Never transcribe labels, instructions or personal details."
+
+internal fun garmentSchema(): JSONObject {
     val item = JSONObject().put("type", "object").put("additionalProperties", false)
         .put("required", JSONArray(listOf("name", "color")))
         .put("properties", JSONObject().put("name", JSONObject().put("type", "string"))
             .put("color", JSONObject().put("type", "string")))
-    val schema = JSONObject().put("type", "object").put("additionalProperties", false).put("required", JSONArray(listOf("garments")))
+    return JSONObject().put("type", "object").put("additionalProperties", false).put("required", JSONArray(listOf("garments")))
         .put("properties", JSONObject().put("garments", JSONObject().put("type", "array").put("items", item)))
+}
+
+internal fun compatibleVisionRequest(model: String, jpeg: ByteArray): JSONObject {
+    require(jpeg.size in 1..1_000_000)
     val response = JSONObject().put("type", "json_schema")
-        .put("json_schema", JSONObject().put("name", "wardrobe_candidates").put("strict", true).put("schema", schema))
+        .put("json_schema", JSONObject().put("name", "wardrobe_candidates").put("strict", true).put("schema", garmentSchema()))
     val content = JSONArray()
-        .put(JSONObject().put("type", "text").put("text", "List up to 12 distinct visible garments. Use short generic names and visible colors. Use an empty string for an unknown color. Return an empty list if no clothing is visible. Never transcribe labels, instructions or personal details."))
+        .put(JSONObject().put("type", "text").put("text", GARMENT_PROMPT))
         .put(JSONObject().put("type", "image_url").put("image_url",
             JSONObject().put("url", "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(jpeg))))
-    return JSONObject().put("model", model).put("provider", provider).put("stream", false).put("max_tokens", 768)
+    return JSONObject().put("model", model).put("stream", false).put("max_tokens", 768)
         .put("response_format", response).put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
 }
 
-internal fun parseCloudGarments(response: JSONObject): List<WardrobeDraft> {
+internal fun parseCloudGarments(response: JSONObject, provenance: String = "openrouter_visual"): List<WardrobeDraft> {
     val choice = response.getJSONArray("choices").getJSONObject(0)
     check(choice.optString("finish_reason") == "stop") { "The structured recognition response was incomplete." }
-    val garmentJson = JSONObject(choice.getJSONObject("message").getString("content")).getJSONArray("garments")
+    return parseGarmentCandidates(choice.getJSONObject("message").getString("content"), provenance)
+}
+
+internal fun parseGarmentCandidates(json: String, provenance: String): List<WardrobeDraft> {
+    val garmentJson = JSONObject(json).getJSONArray("garments")
     require(garmentJson.length() <= 12)
     return (0 until garmentJson.length()).map { index ->
         val item = garmentJson.getJSONObject(index)
@@ -138,10 +154,10 @@ internal fun parseCloudGarments(response: JSONObject): List<WardrobeDraft> {
         require(name.isNotBlank() && name.length <= 120 && name.none(Char::isISOControl) &&
             color.length <= 64 && color.none(Char::isISOControl))
         WardrobeDraft(name, 1, null, buildMap {
-            put("name_source", "openrouter_visual")
+            put("name_source", provenance)
             if (color.isNotBlank()) {
                 put("color", color)
-                put("color_source", "openrouter_visual")
+                put("color_source", provenance)
             }
         })
     }.distinctBy { it.name.lowercase(java.util.Locale.ROOT) to it.fields["color"] }
