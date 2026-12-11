@@ -4,4 +4,6 @@
 
 [Appearance artwork](appearance.png) is a 1280 × 640 preview comparing Light, Dark and AMOLED on the same Today screen with the same synthetic forecast. [Editable appearance composition](appearance.html)
 
+[Wardrobe and travel artwork](planning.png) is a 1280 × 640 preview of the dedicated wardrobe and a generated packing checklist from the same synthetic test profile. [Editable planning composition](planning.html)
+
 Edit [wardrobe.html](wardrobe.html) and render it at 1280 × 640 with a current Chromium browser. Keep the source and export together. The graphic describes development builds. Final screenshots and platform-specific graphics still need to be generated from the accepted edition.

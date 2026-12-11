@@ -18,5 +18,7 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 | [Current wardrobe inventory](raw-screenshots/wardrobe-light.png) | Catalog illustrations, availability and favorite status for synthetic garments. |
 | [Activities](raw-screenshots/activities-light.png) | Planning controls and the shared navigation with wallpaper colors enabled. |
 | [Landscape](raw-screenshots/navigation-landscape.png), [140% font](raw-screenshots/navigation-large-type.png) | One row in landscape and all four navigation entries visible with larger portrait text. |
+| [Five destinations](raw-screenshots/five-destinations.png), [Searchable Settings](raw-screenshots/settings-directory.png) | Persistent Today, Activities, Wardrobe, Travel and Settings controls, and the category directory. |
+| [Wardrobe screen](raw-screenshots/wardrobe-destination.png), [Travel setup](raw-screenshots/travel-destination.png), [Generated checklist](raw-screenshots/travel-checklist.png) | Dedicated garment management and trip planning using synthetic data. The Travel setup capture shows the first date-picker layout. |
 
 [Capture manifest](manifest.json) · [Development guide](../../../V1.5.1_DEVELOPMENT.md) · [Historical release gallery](../../../SCREENSHOT_ARCHIVE.md).

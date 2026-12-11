@@ -16,6 +16,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -206,7 +208,8 @@ internal fun TravelPackingScreen(
                             TextButton(onClick = { deleteRequest = list }) { Text("Remove") }
                         }
                     }
-                    OutlinedTextField(name, { name = it.take(80) }, label = { Text("Trip name") }, singleLine = true)
+                    OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth(),
+                        label = { Text("Trip name") }, singleLine = true)
                     Text("Destinations", style = MaterialTheme.typography.titleSmall)
                     if (cities.isEmpty()) {
                         Text("Save a city in WearCast before planning a trip.")
@@ -217,11 +220,17 @@ internal fun TravelPackingScreen(
                             FilterChip(city == place, { cityId = place.id }, { Text(place.name) })
                         }
                     }
-                    OutlinedTextField(from, { from = it.take(10) }, label = { Text("Arrival (YYYY-MM-DD)") }, singleLine = true)
-                    TextButton(onClick = { pickDate(from) { from = it } }) { Text("Pick arrival date") }
-                    OutlinedTextField(through, { through = it.take(10) }, label = { Text("Departure (YYYY-MM-DD)") }, singleLine = true)
-                    TextButton(onClick = { pickDate(through) { through = it } }) { Text("Pick departure date") }
-                    TextButton(enabled = city != null && stops.size < 5, onClick = {
+                    OutlinedTextField(from, { from = it.take(10) }, Modifier.fillMaxWidth(),
+                        label = { Text("Arrival (YYYY-MM-DD)") }, singleLine = true,
+                        trailingIcon = { IconButton(onClick = { pickDate(from) { from = it } }) {
+                            WearIcon(R.drawable.wc_calendar, "Pick arrival date")
+                        } })
+                    OutlinedTextField(through, { through = it.take(10) }, Modifier.fillMaxWidth(),
+                        label = { Text("Departure (YYYY-MM-DD)") }, singleLine = true,
+                        trailingIcon = { IconButton(onClick = { pickDate(through) { through = it } }) {
+                            WearIcon(R.drawable.wc_calendar, "Pick departure date")
+                        } })
+                    FilledTonalButton(enabled = city != null && stops.size < 5, onClick = {
                         val start = runCatching { LocalDate.parse(from) }.getOrNull()
                         val end = runCatching { LocalDate.parse(through) }.getOrNull()
                         if (start == null || end == null || end < start || !end.isBefore(start.plusDays(60))) {

@@ -13,34 +13,37 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.unit.dp
 
-internal enum class SettingsArea(val label: String, val summary: String, val icon: Int) {
+internal enum class SettingsArea(val label: String, val summary: String, val icon: Int, val keywords: String = "") {
     LOCATIONS("Locations", "Saved cities, default city and current location", R.drawable.wc_pin),
     WEATHER("Weather Intelligence", "Forecast sources, fallback and alerts", R.drawable.wc_overcast),
     COMFORT("Personal comfort", "Temperature sensitivity for your wardrobe profile", R.drawable.wc_cold),
-    APPEARANCE("Appearance", "Theme, wallpaper colors, units and dashboard detail", R.drawable.wc_sun),
+    APPEARANCE("Appearance", "Theme, wallpaper colors, units and dashboard detail", R.drawable.wc_sun,
+        "light dark mode system amoled celsius fahrenheit"),
     AI("AI Intelligence Center", "Optional providers, models and privacy", R.drawable.wc_camera),
     WARDROBE("Wardrobe and profiles", "Local profiles, clothing recommendations and saved outfits", R.drawable.wc_shirt),
     TRAVEL("Travel packing", "Destinations, travelers, laundry and checklists", R.drawable.wc_pack),
     WIDGETS("Widgets and KWGT", "Native widget setup and optional data bridge", R.drawable.wc_gear),
-    NOTIFICATIONS("Notifications", "Daily clothing advice and delivery time", R.drawable.wc_clock),
+    NOTIFICATIONS("Notifications", "Daily clothing advice and delivery time", R.drawable.wc_clock, "reminder morning"),
     PRIVACY("Privacy and data", "Data use, licenses and privacy policy", R.drawable.wc_protection),
     BACKUP("Backup and restore", "Import and export wardrobe JSON, CSV and optional photos", R.drawable.wc_share),
     SUPPORT("Help & Support", "Tutorials, feedback and developer contact", R.drawable.wc_info),
-    ABOUT("About and updates", "Version, credits and distribution channel", R.drawable.wc_refresh)
+    ABOUT("About and updates", "Version, credits and distribution channel", R.drawable.wc_refresh, "app installer APK")
 }
 
 internal fun settingsSearch(query: String): List<SettingsArea> {
     val terms = query.trim().split(Regex("\\s+")).filter(String::isNotEmpty)
     return SettingsArea.entries.filter { area ->
-        val content = "${area.label} ${area.summary}"
+        val content = "${area.label} ${area.summary} ${area.keywords}"
         terms.all { content.contains(it, ignoreCase = true) }
     }
 }
 
 @Composable
-internal fun SettingsDirectory(query: String, onQuery: (String) -> Unit, onOpen: (SettingsArea) -> Unit) {
+internal fun SettingsDirectory(query: String, onQuery: (String) -> Unit, detail: (SettingsArea) -> String?,
+                               onOpen: (SettingsArea) -> Unit) {
     Text("Settings", style = MaterialTheme.typography.headlineSmall)
     OutlinedTextField(
         query, onQuery, Modifier.fillMaxWidth(), label = { Text("Search settings") },
@@ -62,8 +65,13 @@ internal fun SettingsDirectory(query: String, onQuery: (String) -> Unit, onOpen:
                     Text(area.label, style = MaterialTheme.typography.titleSmall)
                     Text(area.summary, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    detail(area)?.let { value ->
+                        Text(value, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                    }
                 }
-                WearIcon(R.drawable.wc_chevron, size = 16, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                androidx.compose.foundation.layout.Box(Modifier.rotate(-90f)) {
+                    WearIcon(R.drawable.wc_chevron, size = 16, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
     }

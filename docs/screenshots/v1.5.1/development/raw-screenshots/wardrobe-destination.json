@@ -1,0 +1,26 @@
+{
+  "filename": "wardrobe-destination.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "35c797cef6de2a3620d54eb2d1ea93aaf66a79e4608de26e9869d5d594574f98"
+  },
+  "apk_sha256": "35c797cef6de2a3620d54eb2d1ea93aaf66a79e4608de26e9869d5d594574f98",
+  "edition": "github",
+  "source_commit": "31c8452de406114cde82e854a3e859d507487eab",
+  "feature": "Dedicated wardrobe with scan and catalog actions",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "System light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T04:55:25+00:00",
+  "data": "Synthetic New York and Oslo forecast plus a local wardrobe fixture",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "f76bd2e99d74519d5c67d1300da6326491a639d77ee9a7009bd37b011227842e"
+}

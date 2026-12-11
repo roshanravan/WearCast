@@ -1,0 +1,26 @@
+{
+  "filename": "travel-checklist.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "35c797cef6de2a3620d54eb2d1ea93aaf66a79e4608de26e9869d5d594574f98"
+  },
+  "apk_sha256": "35c797cef6de2a3620d54eb2d1ea93aaf66a79e4608de26e9869d5d594574f98",
+  "edition": "github",
+  "source_commit": "31c8452de406114cde82e854a3e859d507487eab",
+  "feature": "Generated travel checklist with forecast coverage and assumptions",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "System light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T04:56:16+00:00",
+  "data": "Synthetic New York and Oslo forecast plus a local wardrobe fixture",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "b0bd33edc1161cda67039fb386229ede0a7cc369caa190c522806ff33164abc7"
+}

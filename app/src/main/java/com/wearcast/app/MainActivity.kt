@@ -329,7 +329,7 @@ class MainActivity : ComponentActivity() {
  Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxSize().padding(horizontal=16.dp),
  verticalArrangement=Arrangement.spacedBy(8.dp)){
  Spacer(Modifier.height(4.dp))
- Row(Modifier.fillMaxWidth(), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
+ Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
@@ -401,7 +401,20 @@ class MainActivity : ComponentActivity() {
  if(page=="Settings"){
  val area = settingsArea
  if (area == null) {
-     SettingsDirectory(settingsSearch, { settingsSearch = it.take(100) }) { settingsArea = it }
+     SettingsDirectory(settingsSearch, { settingsSearch = it.take(100) }, detail = { section ->
+         when (section) {
+             SettingsArea.LOCATIONS -> savedPlaces.firstOrNull { it.id == defaultCity }?.let { "Default · ${it.name}" }
+             SettingsArea.APPEARANCE -> when (theme) {
+                 "light" -> "Light"
+                 "dark" -> "Dark"
+                 "amoled" -> "AMOLED black"
+                 else -> "Follow system"
+             }
+             SettingsArea.COMFORT -> when (sensitivity) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }
+             SettingsArea.NOTIFICATIONS -> if (notify) "Daily advice on" else "Daily advice off"
+             else -> null
+         }
+     }) { settingsArea = it }
  } else {
  TextButton(onClick = { settingsArea = null }) { Text("All settings") }
  Text(area.label, style = MaterialTheme.typography.headlineSmall)
