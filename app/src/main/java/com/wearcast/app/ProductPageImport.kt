@@ -142,6 +142,15 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
     }
     val name = text(product.opt("name")) ?: return null
     val fields = mutableMapOf("source_url" to source, "source_date" to date.toString(), "name_source" to "product_page")
+    val identifiers = listOf("gtin", "gtin8", "gtin12", "gtin13", "gtin14").mapNotNull { key ->
+        val number = (product.opt(key) as? String)?.trim() ?: return@mapNotNull null
+        val expected = key.removePrefix("gtin").toIntOrNull()
+        number.takeIf { (expected == null || it.length == expected) && canonicalProductCode(it) != null }
+    }.distinctBy(::canonicalProductCode)
+    identifiers.singleOrNull()?.let { barcode ->
+        fields["barcode"] = barcode
+        fields["barcode_source"] = "product_page"
+    }
     for ((key, value) in mapOf(
         "brand" to product.opt("brand"), "model" to (product.opt("model") ?: product.opt("mpn")),
         "material" to product.opt("material"), "size" to product.opt("size"), "color" to product.opt("color")
@@ -151,4 +160,13 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
         fields["${key}_source"] = "product_page"
     }
     return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, fields)
+}
+
+internal fun canonicalProductCode(raw: String): String? {
+    val value = raw.trim()
+    if (value.length !in setOf(8, 12, 13, 14) || value.any { it !in '0'..'9' } || value.all { it == '0' }) return null
+    val checksum = value.reversed().withIndex().sumOf { (index, digit) ->
+        digit.digitToInt() * if (index % 2 == 0) 1 else 3
+    }
+    return value.trimStart('0').takeIf { checksum % 10 == 0 }
 }

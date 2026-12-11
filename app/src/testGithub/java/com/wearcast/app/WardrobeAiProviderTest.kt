@@ -26,6 +26,19 @@ class WardrobeAiProviderTest {
         assertFalse(isWardrobeModelId("../other"))
     }
 
+    @Test fun mistralUsesASeparateFixedHostAndRequiresPaidConsent() {
+        val provider = WardrobeAiProvider.MISTRAL
+        val endpoint = requireNotNull(provider.endpoint("https://misleading.example/v1"))
+        assertEquals("https://api.mistral.ai/v1", endpoint.toString())
+        assertEquals("mistral", provider.credentialScope(endpoint))
+        assertTrue(provider.available(WardrobeAiMode.PAID_ALLOWED))
+        assertFalse(provider.available(WardrobeAiMode.FREE_ONLY))
+        assertThrows(IllegalArgumentException::class.java) {
+            requestWardrobeRecognition(provider, endpoint, "fixture", "fixture-model", byteArrayOf(1),
+                WardrobeAiMode.PAID_ALLOWED, acceptsPossibleCharges = false)
+        }
+    }
+
     @Test fun localRoutingOnlyAcceptsLoopbackAndPrivateAddresses() {
         fun local(vararg bytes: Int) = isLocalAiAddress(InetAddress.getByAddress(bytes.map(Int::toByte).toByteArray()))
         assertTrue(local(127, 0, 0, 1))

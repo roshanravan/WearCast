@@ -38,3 +38,17 @@ Kustom documents the AOSP edition as usable without Pro, while importing another
 ### Private-variable receiver test
 
 On December 10, 2026, WearCast’s GitHub debug edition on Android 15 shared the synthetic favorite **Fleece midlayer** after the tester selected **Preview favorite wardrobe items → Share once**. KWGT 3.82b619510aosp displayed the name for `$br(wearcast_wardrobe,favorites)$`. After **Clear shared wardrobe items**, the same formula preview was empty. These screenshots show the receiver’s editor. They cover manual clearing on this version of KWGT. [Received name](screenshots/v1.5/kustom-private-favorite-preview.png) · [Cleared value](screenshots/v1.5/kustom-private-favorite-cleared.png).
+
+## Recreate the weather and clothing widget
+
+1. Add a blank KWGT 4×2 widget and open the editor.
+2. Add two Text layers. Open the formula editor for each layer and paste its line below.
+3. Save the widget. In WearCast, open **Settings → KWGT data bridge**, enable sharing, choose a cached city for slot 1, enable general advice, and select **Send cached data**.
+4. Return to your launcher. Compare the displayed temperature and base layer with the cached WearCast forecast.
+
+```text
+$br(wearcast1,city)$  $br(wearcast1,temp_c)$ °C
+$br(wearcast1,base)$
+```
+
+For a second city, add a separate Text layer with `$br(wearcast2,city)$  $br(wearcast2,temp_c)$ °C`, then configure and send slot 2. If advice is empty, check whether general advice is enabled and the cache is current. If the temperature is empty, confirm the slot number and send cached data again. The formulas are editable recipes. A portable `.kwgt` file still requires a successful export and an import on a separate installation. [Variable reference](KUSTOM_VARIABLE_REFERENCE.md) · [Verified launcher prototype](screenshots/v1.5/kustom-option-b-clothing-launcher.png)

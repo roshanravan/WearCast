@@ -19,6 +19,7 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
     OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/pricing"),
     GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "https://ai.google.dev/gemini-api/terms"),
     GROQ("Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/docs/your-data"),
+    MISTRAL("Mistral AI", "https://api.mistral.ai/v1", "https://mistral.ai/terms/privacy-policy"),
     CUSTOM("Custom HTTPS", null, ""),
     LOCAL("Local network HTTPS", null, "");
 
@@ -62,6 +63,8 @@ internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: Http
             val actions = entry.optJSONArray("supportedGenerationMethods") ?: return@mapNotNull null
             if ((0 until actions.length()).none { actions.optString(it) == "generateContent" }) return@mapNotNull null
         }
+        if (provider == WardrobeAiProvider.MISTRAL &&
+            entry.optJSONObject("capabilities")?.opt("vision") == false) return@mapNotNull null
         entry.optString(if (provider == WardrobeAiProvider.GEMINI) "name" else "id")
             .removePrefix(if (provider == WardrobeAiProvider.GEMINI) "models/" else "")
             .takeIf(::isWardrobeModelId)
@@ -92,7 +95,13 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
     if (gemini) require('/' !in model)
     val base = if (gemini) provider.request(endpoint, key, "models", "$model:generateContent")
         else provider.request(endpoint, key, "chat", "completions")
-    val body = if (gemini) geminiWardrobePayload(jpeg) else compatibleVisionRequest(model, jpeg)
+    val body = if (gemini) geminiWardrobePayload(jpeg) else compatibleVisionRequest(model, jpeg).apply {
+        if (provider == WardrobeAiProvider.MISTRAL) {
+            put("response_format", JSONObject().put("type", "json_object"))
+            getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
+                .put("text", "$GARMENT_PROMPT Return JSON in this shape: {\"garments\":[{\"name\":\"\",\"color\":\"\"}]}.")
+        }
+    }
     val request = base.post(body.toString().toRequestBody("application/json".toMediaType())).build()
     val result = requestJson(request, 128_000, provider.label, provider == WardrobeAiProvider.LOCAL)
     if (!gemini) return parseCloudGarments(result, "ai_visual")

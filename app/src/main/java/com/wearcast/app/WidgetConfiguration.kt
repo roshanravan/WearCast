@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -69,6 +71,14 @@ data class WidgetConfig(
     }
 }
 
+private val widgetDraftSaver = listSaver<WidgetConfig, Any>(
+    save = { listOf(it.location, it.activity.name, it.layout.name, it.fahrenheit, it.detail.name, it.bg, it.fg, it.font) },
+    restore = {
+        WidgetConfig(it[0] as String, ActivityProfile.valueOf(it[1] as String), WidgetLayout.valueOf(it[2] as String),
+            it[3] as Boolean, DisplayMode.valueOf(it[4] as String), it[5] as Int, it[6] as Int, it[7] as Float)
+    }
+)
+
 class WidgetConfiguration : ComponentActivity() {
     @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -85,18 +95,18 @@ class WidgetConfiguration : ComponentActivity() {
         val initial = WidgetConfig.read(store.prefs, id)
         val places = store.places()
         setContent {
-            var config by remember { mutableStateOf(initial) }
+            var config by rememberSaveable(id, stateSaver = widgetDraftSaver) { mutableStateOf(initial) }
             fun hex(value: Int) = String.format(Locale.ROOT, "%08X", value)
-            var bg by remember { mutableStateOf(hex(initial.bg)) }
-            var fg by remember { mutableStateOf(hex(initial.fg)) }
+            var bg by rememberSaveable(id) { mutableStateOf(hex(initial.bg)) }
+            var fg by rememberSaveable(id) { mutableStateOf(hex(initial.fg)) }
             fun color(value: String) = runCatching { AndroidColor.parseColor("#"+value.removePrefix("#")) }.getOrNull()
             val background = color(bg)
             val foreground = color(fg)
-                val previewConfig = config.copy(font = initial.font)
-                var preview by remember { mutableStateOf("WearCast") }
-                LaunchedEffect(previewConfig) {
-                    preview = withContext(Dispatchers.IO) { WearWidget.previewText(this@WidgetConfiguration, store, previewConfig) }
-                }
+            val previewConfig = config.copy(font = initial.font)
+            var preview by remember { mutableStateOf("WearCast") }
+            LaunchedEffect(previewConfig) {
+                preview = withContext(Dispatchers.IO) { WearWidget.previewText(this@WidgetConfiguration, store, previewConfig) }
+            }
             WearTheme(store.prefs.getString("theme", "system") ?: "system", store.prefs.getBoolean("dynamic", false)) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -174,6 +184,11 @@ class WidgetConfiguration : ComponentActivity() {
                         } else if (background != null && AndroidColor.alpha(background) < 255) {
                             Text("Check text contrast against your launcher wallpaper.", style = MaterialTheme.typography.bodySmall)
                         }
+                        TextButton(enabled = config != initial || bg != hex(initial.bg) || fg != hex(initial.fg), onClick = {
+                            config = initial
+                            bg = hex(initial.bg)
+                            fg = hex(initial.fg)
+                        }) { Text("Discard changes") }
                         Button(enabled = background != null && foreground != null, onClick = {
                             config.copy(bg = background!!, fg = foreground!!).save(store.prefs, id)
                             WearWidget.update(this@WidgetConfiguration, manager, id)

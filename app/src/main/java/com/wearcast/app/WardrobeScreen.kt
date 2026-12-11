@@ -171,7 +171,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }
     }
     TextButton(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
-    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") }, singleLine = true)
+    OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") },
+        placeholder = { Text("Name, brand or product code") }, singleLine = true)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(favoriteOnly, { favoriteOnly = !favoriteOnly }, { Text("Favorites only") })
         FilterChip(alphabetical, { alphabetical = !alphabetical },
@@ -232,7 +233,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }, onClose = { productImport = false })
     if (describing) AlertDialog(onDismissRequest = { describing = false }, title = { Text("Describe garments") },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(descriptionInput, { descriptionInput = it.take(2000) },
                     label = { Text("Use commas or new lines between items") }, minLines = 3)
                 WardrobeDictation { descriptionInput = listOf(descriptionInput, it).filter(String::isNotBlank).joinToString("\n").take(2000) }
@@ -268,12 +269,15 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     if (items.isEmpty()) Text("Add clothing from the catalog or enter your own.")
     val filtered = remember(items, query, favoriteOnly, availabilityFilter, categoryFilter, alphabetical) {
         val search = query.trim()
+        val productCode = canonicalProductCode(search)
         val matching = items.filter { item ->
+            val matchesProductCode = productCode != null && item.fields["barcode"]?.let(::canonicalProductCode) == productCode
             (!favoriteOnly || item.favorite) && (availabilityFilter == null || item.availability == availabilityFilter) &&
                 (categoryFilter == null || item.category == categoryFilter) &&
-                sequenceOf(item.name, item.category.displayName(), item.fields["brand"], item.fields["material"],
-                    item.fields["color"], item.fields["subcategory"]).filterNotNull()
-                    .any { it.contains(search, ignoreCase = true) }
+                (matchesProductCode ||
+                    sequenceOf(item.name, item.category.displayName(), item.fields["brand"], item.fields["material"],
+                        item.fields["color"], item.fields["subcategory"], item.fields["model"]).filterNotNull()
+                        .any { it.contains(search, ignoreCase = true) })
         }
         if (alphabetical) matching.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.name }) else matching
     }
@@ -416,8 +420,10 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         WardrobeEditor(item, duplicateAccepted,
             onDismiss = { draft = null; openProposal = null },
             onSave = { edited ->
+                val productCode = edited.fields["barcode"]?.let(::canonicalProductCode)
                 val duplicate = items.any { existing -> existing.id != edited.id &&
                     ((edited.catalogId != null && edited.catalogId == existing.catalogId) ||
+                        (productCode != null && existing.fields["barcode"]?.let(::canonicalProductCode) == productCode) ||
                         edited.category == existing.category && edited.name.equals(existing.name, ignoreCase = true)) }
                 if (duplicate && !duplicateAccepted) duplicateAccepted = true
                 else {

@@ -28,12 +28,27 @@ class ProductPageImportTest {
         )
         val fixture = """<script type="application/ld+json">{"@graph":[{"@type":"Product",
             "name":"Wool hiking socks","brand":{"name":"Example"},"mpn":"A1","material":"Wool",
-            "description":"Waterproof certified product"}]}</script>"""
+            "gtin13":"4006381333931","description":"Waterproof certified product"}]}</script>"""
         val draft = parsePublishedProduct(fixture, "https://example.org/product", LocalDate.parse("2026-12-10"), catalog) { it }!!
         assertEquals("Wool", draft.fields["material"])
         assertEquals("product_page", draft.fields["material_source"])
         assertEquals("2026-12-10", draft.fields["source_date"])
+        assertEquals("4006381333931", draft.fields["barcode"])
+        assertEquals("product_page", draft.fields["barcode_source"])
+        val invalid = fixture.replace("4006381333931", "4006381333932")
+        assertFalse("barcode" in parsePublishedProduct(invalid, "https://example.org/product",
+            LocalDate.parse("2026-12-10"), catalog) { it }!!.fields)
+        val ambiguous = fixture.replace("\"gtin13\"", "\"gtin12\":\"036000291452\",\"gtin13\"")
+        assertFalse("barcode" in parsePublishedProduct(ambiguous, "https://example.org/product",
+            LocalDate.parse("2026-12-10"), catalog) { it }!!.fields)
         assertFalse("certification" in draft.fields)
         assertFalse("water" in draft.fields)
+    }
+
+    @Test fun productCodesCompareAcrossEquivalentGtinWidths() {
+        assertEquals("36000291452", canonicalProductCode("036000291452"))
+        assertEquals(canonicalProductCode("036000291452"), canonicalProductCode("00036000291452"))
+        assertNull(canonicalProductCode("036000291453"))
+        assertNull(canonicalProductCode("00000000"))
     }
 }

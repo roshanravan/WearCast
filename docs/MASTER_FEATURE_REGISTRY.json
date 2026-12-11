@@ -854,7 +854,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Validate labels and receipts across languages and conditions, check device speech availability, preserve source per field and require confirmation before saving. Document product lookup coverage and license.",
-      "remainingBlockers": "Batch progress, queue preservation and English, French and Spanish offline OCR are implemented. Synthetic multilingual labels passed on Android 15. Real labels and receipts, additional languages, device dictation and product lookup acceptance remain open.",
+      "remainingBlockers": "Batch progress, queue preservation and English, French and Spanish offline OCR are implemented. Synthetic multilingual labels passed on Android 15. Offline speech language selection and local GTIN search are implemented. Real labels and receipts, additional languages, device dictation and external lookup remain open.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"
@@ -1334,13 +1334,13 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Proposed",
-      "testing": "Planned",
-      "documentation": "Researching",
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
-      "remainingBlockers": "Free allowances and metered models vary, optional EU/US routing has endpoint limits and may cost more.",
+      "remainingBlockers": "The primary paid-mode JSON adapter is implemented. Live model capability, regional access, billing and retention acceptance remain open.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
         "AI_ARCHITECTURE.md"

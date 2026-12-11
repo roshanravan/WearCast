@@ -10,6 +10,10 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -17,10 +21,21 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import java.util.Locale
+
+private enum class DictationLanguage(val label: String, val tag: String?) {
+    DEVICE("Device default", null),
+    ENGLISH("English", "en"),
+    FRENCH("Français", "fr"),
+    SPANISH("Español", "es")
+}
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 internal fun WardrobeDictation(onTranscript: (String) -> Unit) {
     val context = LocalContext.current
     val available = remember(context) {
@@ -28,6 +43,7 @@ internal fun WardrobeDictation(onTranscript: (String) -> Unit) {
     }
     var speech by remember { mutableStateOf<SpeechRecognizer?>(null) }
     var message by remember { mutableStateOf("") }
+    var language by rememberSaveable { mutableStateOf(DictationLanguage.DEVICE) }
     DisposableEffect(Unit) {
         onDispose { speech?.destroy(); speech = null }
     }
@@ -37,11 +53,15 @@ internal fun WardrobeDictation(onTranscript: (String) -> Unit) {
             val recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(context)
             speech = recognizer
             recognizer.setRecognitionListener(object : RecognitionListener {
-                override fun onReadyForSpeech(params: Bundle?) { message = "Listening…" }
+                override fun onReadyForSpeech(params: Bundle?) {
+                    if (speech === recognizer) message = "Listening…"
+                }
                 override fun onBeginningOfSpeech() = Unit
                 override fun onRmsChanged(rmsdB: Float) = Unit
                 override fun onBufferReceived(buffer: ByteArray?) = Unit
-                override fun onEndOfSpeech() { message = "Transcribing…" }
+                override fun onEndOfSpeech() {
+                    if (speech === recognizer) message = "Transcribing…"
+                }
                 override fun onPartialResults(partialResults: Bundle?) = Unit
                 override fun onEvent(eventType: Int, params: Bundle?) = Unit
                 override fun onError(error: Int) {
@@ -66,10 +86,13 @@ internal fun WardrobeDictation(onTranscript: (String) -> Unit) {
                     if (transcript != null) onTranscript(transcript)
                 }
             })
+            val deviceLocale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+            val languageTag = language.tag?.takeUnless { it == deviceLocale.language } ?: deviceLocale.toLanguageTag()
+            message = "Starting offline dictation…"
             recognizer.startListening(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
                 .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag)
                 .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true))
-            message = "Starting offline dictation…"
         } catch (_: Exception) {
             speech?.destroy()
             speech = null
@@ -78,6 +101,15 @@ internal fun WardrobeDictation(onTranscript: (String) -> Unit) {
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         if (allowed) start() else message = "Microphone permission was declined. You can type instead."
+    }
+    if (available) {
+        Text("Speech language")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DictationLanguage.entries.forEach { option ->
+                FilterChip(language == option, { language = option; message = "" },
+                    { Text(option.label) }, enabled = speech == null)
+            }
+        }
     }
     if (available) TextButton(onClick = {
         if (speech != null) {

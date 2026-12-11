@@ -6,6 +6,8 @@
 - Added English, French and Spanish offline SmartScan for labels and receipts with batch progress, localized field recognition and review before saving.
 - Added wardrobe category filters, garment illustrations, an adaptive inventory layout and clearer advice when matching garments are unavailable.
 - Added a first-run city action and a cached preview with contrast feedback in native widget configuration.
+- Added experimental Mistral support for potentially billable opt-in recognition, on-device speech language selection, and local wardrobe matching by validated product identifiers.
+- Added widget draft restoration during activity recreation and an action to discard unsaved changes.
 
 [Development walkthrough](docs/V1.5.1_DEVELOPMENT.md) · [Completion scorecard](docs/V1.5.1_SCORECARD.md)
 
