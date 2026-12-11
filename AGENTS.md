@@ -18,7 +18,7 @@ Keep v1.5 GitHub release evidence separate from store acceptance. Record public 
 
 Use the [master roadmap](ROADMAP.md), [feature registry](docs/MASTER_FEATURE_REGISTRY.md) and [release strategy](docs/RELEASE_STRATEGY.md) as the current planning references. Preserve registry IDs and unfinished commitments. Update implementation, testing, documentation, physical and distribution evidence independently. Planning approval does not authorize app implementation or publication.
 
-Use the [v1.5.1 gate audit](docs/V1.5.1_GATE_AUDIT.md) to track owner and external dependencies. Keep public release discovery evidence separate from successful signed installer handoff.
+Use the [v1.5.1 gate audit](docs/V1.5.1_GATE_AUDIT.md) to track owner and external dependencies. Maintain the [GitHub readiness assessment](docs/V1.5.1_GITHUB_RELEASE_READINESS.md) separately from the comprehensive scorecard. Keep optional integrations and store acceptance independent of GitHub release safety. Keep public release discovery evidence separate from successful signed installer handoff.
 
 Record startup and memory comparisons from equivalent build modes, signers and device profiles. Preserve raw observations and test limits. Emulator charge counters do not establish physical battery drain. Verify emulator and UiAutomation health before installing WearCast, and distinguish APK alignment, x86-64 runtime evidence, and physical ARM64 runtime acceptance.
 

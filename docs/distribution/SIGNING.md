@@ -1,5 +1,27 @@
 # Owner-controlled signing and verification
 
+### Frozen v1.5.1 source
+
+The candidate app source is commit `fc4d51b`. Run the following only after the owner explicitly authorizes production signing and the required unsigned runtime checks are accepted. The detached source directory is the clean checkout prepared for the frozen-build hashes.
+
+```powershell
+$workspacePath = 'C:\Users\rosha\WearCast'
+$checkoutPath = Join-Path $workspacePath '.gradle\v151-frozen-fc4d51b-source'
+$env:ANDROID_HOME = Join-Path $workspacePath '.gradle\android-sdk'
+$env:GRADLE_USER_HOME = Join-Path $workspacePath '.gradle'
+$env:JAVA_HOME = (Get-ChildItem 'C:\Program Files\Eclipse Adoptium' -Directory |
+    Where-Object Name -Like 'jdk-17*' | Select-Object -First 1).FullName
+$keyPath = 'C:\Users\rosha\WearCast-Signing\wearcast.p12'
+$candidatePath = Join-Path (Split-Path $keyPath -Parent) ("v1.5.1-rc-fc4d51b-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+Set-Location -LiteralPath $checkoutPath
+if ((git rev-parse --short=7 HEAD).Trim() -ne 'fc4d51b' -or (git status --porcelain)) {
+    throw 'Expected the clean frozen candidate source at fc4d51b.'
+}
+pwsh -NoProfile -File tools/sign_release_candidate.ps1 -Keystore $keyPath -OutputDirectory $candidatePath
+```
+
+Use the existing password at the private prompt. For F-Droid replay, add `-FossReplayInput` and `-FossReplaySha256` using the matching independently reproduced Linux file and hash. The frozen Windows FOSS APK serves as local package evidence. Keep Linux replay input separate.
+
 ## Private v1.5 release candidate
 
 For the reviewed v1.5.1 candidate on the WearCast development workstation, run this from the repository root after the branch is ready for signing. The output path includes the source commit and a timestamp so it can be matched to the acceptance matrix.

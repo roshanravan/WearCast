@@ -37,6 +37,21 @@ Use only a privately delivered production-signed candidate whose SHA-256 matches
 - [ ] Add a widget and resize it to the launcher minimum and a wide size. Check truncation, refresh and reopening WearCast from the widget.
 - [ ] Increase system font size and compare the settings, activity selector and wardrobe grid. Restore your normal size when finished.
 
+## Feature and data-retention acceptance
+
+Use a disposable device profile for an official-version upgrade matrix. For a personal phone, retain the existing installation and back up your wardrobe before attempting the single normal in-place upgrade. Save only synthetic acceptance data.
+
+| Scenario | Procedure and pass criteria |
+| --- | --- |
+| Installation and upgrade | Record the installed version, build edition and candidate SHA-256. Update in place and verify About reports 1.5.1 (11). Confirm the pre-existing active and default cities, units, theme, comfort and planner settings. For the prior v1.5.0 baseline also check a wardrobe profile, outfit, saved photo, garment quantity, trip and native widget. Restart the device and repeat the retention checks. |
+| Wardrobe and SmartScan | Add a manual garment and capture or pick a harmless multilingual care label. Review draft name, material, size and source before saving. Import a second sample with the same name and verify review keeps the candidates separate. Scan a synthetic receipt and confirm irrelevant payment and total lines are excluded. Test barcode recognition offline, verify a known wardrobe GTIN match, and verify unknown codes remain editable. Check assigned items and photos after reopening. |
+| Weather, travel and activities | Select a city and verify the forecast source attribution. Select two cached sources and confirm their freshness labels. Build a two-city trip, choose dates and activities, generate a checklist, mark an item packed, then reopen and export the checklist. Plan a motorcycle ride and verify risk, protective gear and equipment advice is visible. Enable airplane mode and check that cached and unavailable states are understandable. |
+| Native widgets | Add a widget, select a saved city and layout, and verify the displayed city and weather. Resize it, switch appearance, tap refresh and open settings. Confirm the configuration after launcher restart or reboot. Check that widgets remain usable without KWGT. |
+| Accessibility | Use TalkBack through the five destinations, a clothing import review, a trip checklist and widget refresh/settings actions. Raise font size and verify labels, focus, visible actions, and scrolling. Rotate or unfold while editing a synthetic form to confirm controls remain reachable and inputs are retained. |
+| KWGT automatic synchronization | With a supported receiver, bind a temperature or freshness formula on each used slot. Enable automatic sync, assign cities, and verify initial render. Change one slot and confirm only that slot changes. Refresh cached weather, relaunch, then reboot and check reconnection. Disable automatic sync and confirm subsequent cache changes do not update the receiver. Leave wardrobe sharing off for this test. Record receiver version and visible results separately from WearCast dispatch status. A portable preset export and round trip is an optional separate check. |
+
+Record each case as pass, fail, or unavailable with the device, Android and One UI versions, candidate SHA-256, application version and concise steps to reproduce. For the 16 KiB run include the output of `adb shell getconf PAGE_SIZE`; a result of `16384` identifies a 16 KiB Android kernel. Document physical ARM64 separately from hosted x86-64.
+
 ## If installation fails
 
 With USB debugging already enabled or enabled specifically for the test, connect to a trusted computer with Android Platform Tools and approve its device prompt. Use these commands only if you are comfortable with ADB. `-r` requests an in-place install and displays the Package Manager error when one occurs.

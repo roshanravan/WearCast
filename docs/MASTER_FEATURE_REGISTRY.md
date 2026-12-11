@@ -90,3 +90,5 @@ Released means published in the stated scope. Verification applies to the refere
 | `AI-ONDEVICE` | Compatible on-device models | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-CUSTOM` | Custom OpenAI-compatible endpoints | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-OTHER` | Other hosted providers and protocols | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+
+The [GitHub release assessment](V1.5.1_GITHUB_RELEASE_READINESS.md) classifies release safety without changing the status or scope of these registry entries.
