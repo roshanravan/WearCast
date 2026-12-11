@@ -31,12 +31,13 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
     private fun key(place: Place, live: Boolean) = if (live) "live:${place.id}" else place.id
     private fun prefix(place: Place, live: Boolean, choice: WeatherChoice) = "weather:${key(place, live)}:source:${choice.id}"
 
-    private fun stored(place: Place, live: Boolean, choice: WeatherChoice): WeatherSnapshot {
+    private fun stored(place: Place, live: Boolean, choice: WeatherChoice,
+                       displayCache: CachedWeather? = null, displaySource: String? = null): WeatherSnapshot {
         val prefix = prefix(place, live, choice)
         val raw = store.prefs.getString(prefix, "").orEmpty()
         if (raw.isNotBlank()) return WeatherSnapshot(CachedWeather(raw, -1, store.prefs.getLong("$prefix:updated", 0)), choice)
-        val legacy = store.cache(key(place, live))
-        val source = runCatching { JSONObject(legacy.json).optString("wc_source") }.getOrNull().orEmpty()
+        val legacy = displayCache ?: store.cache(key(place, live))
+        val source = displaySource ?: runCatching { JSONObject(legacy.json).optString("wc_source") }.getOrNull().orEmpty()
         return if (legacy.json.isNotBlank() && (source == choice.id || source.isEmpty() && choice == WeatherRegistry.best))
             WeatherSnapshot(legacy, choice)
         else WeatherSnapshot(CachedWeather("", -1, 0), choice)
@@ -44,9 +45,9 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
 
     fun cached(place: Place, live: Boolean = false): WeatherSnapshot {
         val choice = primary(place)
-        val requested = stored(place, live, choice)
         val previous = store.cache(key(place, live))
         val root = runCatching { JSONObject(previous.json) }.getOrNull()
+        val requested = stored(place, live, choice, previous, root?.optString("wc_source").orEmpty())
         val previousSource = WeatherRegistry.choice(root?.optString("wc_source")) ?: WeatherRegistry.best
         val previousSnapshot = WeatherSnapshot(previous, previousSource, root?.optBoolean("wc_fallback") == true)
         val sameFallback = root?.optString("wc_requested_source") == choice.id &&

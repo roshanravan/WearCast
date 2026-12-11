@@ -15,7 +15,7 @@ import org.json.JSONObject
 
 class WearWidget : AppWidgetProvider() {
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        ids.forEach { update(context, manager, it) }
+        updateWidgets(context, manager, ids)
         WidgetRefresh.schedule(context)
     }
 
@@ -61,15 +61,26 @@ class WearWidget : AppWidgetProvider() {
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
-            manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java)).forEach { update(context, manager, it) }
+            updateWidgets(context, manager, manager.getAppWidgetIds(ComponentName(context, WearWidget::class.java)))
         }
 
         fun update(context: Context, manager: AppWidgetManager, id: Int) {
+            updateWidgets(context, manager, intArrayOf(id))
+        }
+
+        private fun updateWidgets(context: Context, manager: AppWidgetManager, ids: IntArray) {
+            if (ids.isEmpty()) return
             val store = PlaceStore(context)
-            val config = WidgetConfig.read(store.prefs, id)
-            val place = place(store, config)
-            val cache = place?.let { WeatherRepository.get(context).cached(it, isLive(store, config)).cached }
-            manager.updateAppWidget(id, views(context, store, id, config, place, cache))
+            val caches = mutableMapOf<Pair<String, Boolean>, CachedWeather>()
+            for (id in ids) {
+                val config = WidgetConfig.read(store.prefs, id)
+                val place = place(store, config)
+                val live = isLive(store, config)
+                val cache = place?.let {
+                    caches.getOrPut(it.id to live) { WeatherRepository.get(context).cached(it, live).cached }
+                }
+                manager.updateAppWidget(id, views(context, store, id, config, place, cache))
+            }
         }
 
         internal fun views(context: Context, store: PlaceStore, id: Int, config: WidgetConfig,

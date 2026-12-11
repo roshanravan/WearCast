@@ -66,6 +66,8 @@ class MainActivity : ComponentActivity() {
  private var aqi by mutableIntStateOf(-1)
  private var savedPlaces by mutableStateOf<List<Place>>(emptyList())
  private var lastRefresh by mutableLongStateOf(0L)
+ private var displaySnapshot: WeatherSnapshot? = null
+ private var startedOnce = false
  private var defaultCity by mutableStateOf("")
  private var activeCity by mutableStateOf("")
  private fun showCache(place: Place?, live: Boolean = false) {
@@ -75,6 +77,7 @@ class MainActivity : ComponentActivity() {
  status=if(data.isEmpty()) "Forecast unavailable" else "Cached forecast"
  }
  private fun applyWeather(place: Place?, live: Boolean, snapshot: WeatherSnapshot?) {
+ displaySnapshot=snapshot
  displayedPlace=place
  displayedLive=live
  data=snapshot?.cached?.json.orEmpty()
@@ -93,9 +96,11 @@ class MainActivity : ComponentActivity() {
  }
  override fun onStart() {
  super.onStart()
- WearWidget.updateAll(this)
+ lifecycleScope.launch(Dispatchers.IO) { WearWidget.updateAll(applicationContext) }
+ val snapshot = if (startedOnce) displayedPlace?.let { weather.cached(it, displayedLive) } else displaySnapshot
+ startedOnce = true
  if (!status.startsWith("Refreshing") && !status.startsWith("Finding") &&
- displayedPlace?.let { !weather.cached(it, displayedLive).fresh(System.currentTimeMillis()) } != false) refresh()
+ snapshot?.fresh(System.currentTimeMillis()) != true) refresh()
  else displayedPlace?.let { place ->
  if(prefs.getBoolean("weatherAlerts",false)) thread {
  val reading=weather.alertReading(place)
