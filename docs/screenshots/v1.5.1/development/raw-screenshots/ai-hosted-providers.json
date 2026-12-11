@@ -1,0 +1,26 @@
+{
+  "filename": "ai-hosted-providers.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "da6f0d0c2f0d660df317796d188aab69d79c1861a9e79c76398b6f781fa977e6"
+  },
+  "apk_sha256": "da6f0d0c2f0d660df317796d188aab69d79c1861a9e79c76398b6f781fa977e6",
+  "edition": "github",
+  "source_commit": "34cfe0b5f7f26848841e2c3b16adc18aa4bf7ea2",
+  "feature": "Compact paid provider selection including Claude and Grok",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T04:14:25+00:00",
+  "data": "Synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "cd65f204bab16a9e888ac4283471cf84710a983ebb52f3b951de051986956553"
+}
