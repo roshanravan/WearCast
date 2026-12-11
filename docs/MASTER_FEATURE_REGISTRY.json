@@ -874,7 +874,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Review typography, spacing, dialogs, empty/loading/error states, accessibility, all appearances and phone/tablet/foldable layouts. Measure large text, TalkBack, rotation and cover-to-inner continuity.",
-      "remainingBlockers": "Five primary destinations, searchable Settings categories, full-page Wardrobe and Travel, retained trip setup, date pickers, and identifiable SmartScan and catalog entry actions are implemented. Further forecast comparison, planner, accessibility and physical foldable acceptance remain open.",
+      "remainingBlockers": "Five primary destinations, searchable Settings categories, full-page Wardrobe and Travel, retained trip setup, date pickers, and identifiable SmartScan and catalog entry actions are implemented. Compact source and activity selection and cached forecast coverage were exercised on Android 15. Broader planner layout, accessibility and physical foldable acceptance remain open.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"

@@ -1,0 +1,26 @@
+{
+  "filename": "activity-profile-selector.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "34477c292879538e26b3cf6746058035e0b17af509cf9f594cfe954c26a2163a"
+  },
+  "apk_sha256": "34477c292879538e26b3cf6746058035e0b17af509cf9f594cfe954c26a2163a",
+  "edition": "github",
+  "source_commit": "5826d3096d4e89f4036813bb3e0f0eeb54c6bd78",
+  "feature": "Illustrated activity picker with Motorcycling reachable",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "System light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T12:27:00+00:00",
+  "data": "Synthetic New York and Oslo forecast plus a local wardrobe fixture",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "1fed082f2511101125aa984c132ecbfe322f26e27a417a8d0bc7b91bda1d190e"
+}

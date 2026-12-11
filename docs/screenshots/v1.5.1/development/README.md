@@ -21,5 +21,6 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 | [Five destinations](raw-screenshots/five-destinations.png), [Searchable Settings](raw-screenshots/settings-directory.png) | Persistent Today, Activities, Wardrobe, Travel and Settings controls, and the category directory. |
 | [Wardrobe screen](raw-screenshots/wardrobe-destination.png), [Travel setup](raw-screenshots/travel-destination.png), [Generated checklist](raw-screenshots/travel-checklist.png) | Dedicated garment management and trip planning using synthetic data. The Travel setup capture shows the first date-picker layout. |
 | [Settings values](raw-screenshots/settings-current-values.png), [Compact date fields](raw-screenshots/travel-compact-dates.png) | Settings shows the selected city, comfort and appearance. Travel opens its calendar from the arrival or departure field. |
+| [Forecast sources](raw-screenshots/forecast-source-pair.png), [Cached coverage](raw-screenshots/forecast-cached-coverage.png), [Activity selector](raw-screenshots/activity-profile-selector.png) | A and B pickers, timestamps from a synthetic cached pair, and the illustrated planner choice list with Motorcycling visible. |
 
 [Capture manifest](manifest.json) · [Development guide](../../../V1.5.1_DEVELOPMENT.md) · [Historical release gallery](../../../SCREENSHOT_ARCHIVE.md).
