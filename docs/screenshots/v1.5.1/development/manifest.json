@@ -130,6 +130,32 @@
     "png_sha256": "56977e53201a56a1cb3ea6824e2aa4670cfbdf4f0cd76a12e5a759b56208bf19"
   },
   {
+    "filename": "smartscan-conflict-review.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.1",
+    "version_code": 11,
+    "installed_apks": {
+      "base.apk": "eef13b25ceb6a5f73be861c68c3386d29d152c3da9daa57706b7d2d84456b3f2"
+    },
+    "apk_sha256": "eef13b25ceb6a5f73be861c68c3386d29d152c3da9daa57706b7d2d84456b3f2",
+    "edition": "github",
+    "source_commit": "818df90c93fc6719c57d3508ef9acce30e3cfac6",
+    "feature": "Wardrobe draft review showing source and a possible quantity conflict",
+    "device_profile": "Android 15 acceptance emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "App default",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-11T04:27:20+00:00",
+    "data": "Synthetic test setup",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "3f1dd7adf5b36f3d1d3cabe9b8a1d8d5d9c294162ab09392bc91b6ef4d0460c6"
+  },
+  {
     "filename": "smartscan-language.png",
     "package": "com.wearcast.app",
     "version": "1.5.1",

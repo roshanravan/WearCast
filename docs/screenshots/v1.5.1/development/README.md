@@ -1,6 +1,6 @@
 # WearCast v1.5.1 development captures
 
-Reviewed originals from development revisions `3dfe7e2`, `fe6c653`, `edce61a`, `59e7b11` and `34cfe0b` on an Android 15 emulator. The installed GitHub debug builds are 1.5.1 (11). No API keys or personal images were used. These screens document implemented controls, while authenticated provider and physical-device acceptance remain open.
+Reviewed originals from development revisions `3dfe7e2`, `fe6c653`, `edce61a`, `59e7b11`, `34cfe0b` and `818df90` on an Android 15 emulator. The installed GitHub debug builds are 1.5.1 (11). No API keys or personal images were used. These screens document implemented controls, while authenticated provider and physical-device acceptance remain open.
 
 | Capture | Evidence |
 | --- | --- |
@@ -11,6 +11,7 @@ Reviewed originals from development revisions `3dfe7e2`, `fe6c653`, `edce61a`, `
 | [Local provider controls](raw-screenshots/ai-local-provider.png) | Local only mode with a trusted HTTPS endpoint requirement and no configured credentials. |
 | [Illustrated wardrobe list](raw-screenshots/wardrobe-illustrated-list.png) | Synthetic base-layer entry using existing garment artwork and showing inventory actions. |
 | [SmartScan language selector](raw-screenshots/smartscan-language.png) | Offline clothing-label mode with French selected and English and Spanish available. |
+| [Wardrobe conflict review](raw-screenshots/smartscan-conflict-review.png) | Two entered jacket suggestions remain separate. The first card shows its source, quantity and a conflicting quantity in the other draft. |
 | [Cached widget preview](raw-screenshots/widget-cached-preview.png) | Launcher-bound native widget configuration with exact preview text and appearance controls. |
 
 [Capture manifest](manifest.json) · [Development guide](../../../V1.5.1_DEVELOPMENT.md) · [Historical release gallery](../../../SCREENSHOT_ARCHIVE.md).
