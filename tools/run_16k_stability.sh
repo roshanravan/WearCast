@@ -48,15 +48,25 @@ adb -s "$serial" shell svc power stayon true
 adb -s "$serial" shell input keyevent KEYCODE_WAKEUP
 adb -s "$serial" shell wm dismiss-keyguard
 adb -s "$serial" shell cmd statusbar collapse
-for attempt in 1 2 3; do
-  timeout 45 adb -s "$serial" shell am start -W -S -a android.settings.SETTINGS | grep -F 'Status: ok'
+timeout 45 adb -s "$serial" shell am start -W -a android.settings.SETTINGS | grep -F 'Status: ok'
+consecutive=0
+for attempt in 1 2 3 4 5 6; do
   adb -s "$serial" shell rm -f /sdcard/wearcast-preflight.xml
-  timeout 30 adb -s "$serial" shell uiautomator dump /sdcard/wearcast-preflight.xml
-  hierarchy="$(timeout 15 adb -s "$serial" shell cat /sdcard/wearcast-preflight.xml)"
-  grep -q 'package="com.android.settings"' <<< "$hierarchy"
   test "$(adb -s "$serial" shell pidof system_server)" = "$system_server"
-  echo "Android Settings and UiAutomation preflight $attempt passed"
+  if timeout 20 adb -s "$serial" shell uiautomator dump /sdcard/wearcast-preflight.xml &&
+     hierarchy="$(timeout 10 adb -s "$serial" shell cat /sdcard/wearcast-preflight.xml)" &&
+     grep -q 'package="com.android.settings"' <<< "$hierarchy"; then
+    consecutive=$((consecutive + 1))
+    echo "Android Settings and UiAutomation preflight $consecutive passed"
+    if (( consecutive == 3 )); then break; fi
+  else
+    echo "Settings did not provide a fresh hierarchy on probe $attempt"
+    consecutive=0
+  fi
+  sleep 2
 done
+test "$consecutive" = 3
+test "$(adb -s "$serial" shell pidof system_server)" = "$system_server"
 
 phase="WearCast APK installation"
 adb -s "$serial" install app/build/outputs/apk/github/debug/app-github-debug.apk
