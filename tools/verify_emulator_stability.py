@@ -52,9 +52,11 @@ def run(args):
         raise RuntimeError(f"Missing control {label!r}. Visible labels: {visible[:30]}")
 
     def pack():
-        tap("Wardrobe")
-        tap("Travel packing")
+        tap("Travel")
+        tap("City · New York")
+        tap("New York")
         tap("Add destination dates")
+        tap("City · New York")
         tap("Oslo")
         tap("Add destination dates")
         for _ in range(4):
@@ -70,10 +72,12 @@ def run(args):
             height = bottom - top
             adb("shell", "input", "swipe", x, str(top + height * 4 // 5), x, str(top + height // 5), "350")
         tap("Generate checklist")
-        text = [node.get("text", "") for node in nodes()]
-        for city in ("New York", "Oslo"):
-            if not any(line.startswith(f"{city} · ") and "forecast" in line.lower() for line in text):
-                raise RuntimeError(f"The generated checklist lacks forecast coverage for {city}")
+        for _ in range(4):
+            text = [node.get("text", "") for node in nodes()]
+            if all(any(line.startswith(f"{city} · ") and "forecast" in line.lower() for line in text)
+                   for city in ("New York", "Oslo")):
+                return
+        raise RuntimeError(f"The generated checklist lacks two-city forecast coverage. Visible labels: {text[:30]}")
 
     if adb("shell", "getprop", "ro.kernel.qemu") != "1":
         raise RuntimeError("Select an emulator with an isolated synthetic WearCast fixture")
