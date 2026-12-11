@@ -2,6 +2,8 @@
 
 Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manifest records the source commit and actual installed APK for each capture. No API keys or personal images were used. The new appearance and navigation captures use synthetic New York and Oslo forecasts and synthetic garments in a separate Android profile.
 
+[Travel checklist progress](raw-screenshots/travel-packed-progress.png) shows a synthetic Oslo motorcycling trip, the coverage note, and the number of items packed.
+
 | Capture | Evidence |
 | --- | --- |
 | [Free-only settings](raw-screenshots/ai-free-only.png) | Optional AI, billing notice and restricted OpenRouter route. |

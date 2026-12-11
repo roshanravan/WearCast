@@ -650,6 +650,32 @@
     "png_sha256": "a1a7a4cfd3873d2931f92a4a5721d783da5604eb7a0f37885ae7ee8b0bb84441"
   },
   {
+    "filename": "travel-packed-progress.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.1",
+    "version_code": 11,
+    "installed_apks": {
+      "base.apk": "17ef06e2d7f0627a2a78018c2579dfa77684389337504c52a02f76eec6c7c251"
+    },
+    "apk_sha256": "17ef06e2d7f0627a2a78018c2579dfa77684389337504c52a02f76eec6c7c251",
+    "edition": "github",
+    "source_commit": "e31cd777cb674654a1df7dc318eee33e4aae28bf",
+    "feature": "Travel checklist progress",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-11T13:23:33+00:00",
+    "data": "Isolated profile with synthetic Oslo forecasts, wardrobe and motorcycling plan",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "5355cc6f623e0380adfd6f49431dafe51f72e8ab72c8bd180fb4f2668c98aa3c"
+  },
+  {
     "filename": "wardrobe-destination.png",
     "package": "com.wearcast.app",
     "version": "1.5.1",
