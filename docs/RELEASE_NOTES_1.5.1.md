@@ -10,4 +10,4 @@ Development draft for version 1.5.1 (11). Production signing, official upgrade v
 - Startup reuses the decoded saved-city list to initialize selection and cached weather. Final 16 KiB emulator runtime and physical ARM64 acceptance remain open.
 - The GitHub edition includes the GitHub updater. Samsung, Play and FOSS omit its installer. Production-signed upgrade and live updater installer handoff verification remain open.
 
-[Illustrated user guide](V1.5.1_USER_GUIDE.md) · [Acceptance gate audit](V1.5.1_GATE_AUDIT.md) · [Completion scorecard](V1.5.1_SCORECARD.md) · [Development evidence and artifacts](V1.5.1_DEVELOPMENT.md)
+[GitHub release readiness](V1.5.1_GITHUB_RELEASE_READINESS.md) · [Illustrated user guide](V1.5.1_USER_GUIDE.md) · [Genuine development screenshots](screenshots/v1.5.1/development/README.md) · [Promotional media](media/v1.5.1/README.md) · [Acceptance gate audit](V1.5.1_GATE_AUDIT.md) · [Completion scorecard](V1.5.1_SCORECARD.md) · [Development evidence and artifacts](V1.5.1_DEVELOPMENT.md)
