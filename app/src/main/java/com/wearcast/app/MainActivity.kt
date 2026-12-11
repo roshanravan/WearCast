@@ -19,6 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -30,6 +31,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -275,7 +277,9 @@ class MainActivity : ComponentActivity() {
  val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
- var settings by rememberSaveable { mutableStateOf(false) }
+ var settingsArea by rememberSaveable { mutableStateOf<SettingsArea?>(null) }
+ var settingsSearch by rememberSaveable { mutableStateOf("") }
+ var wardrobeArea by rememberSaveable { mutableStateOf(WardrobeArea.GARMENTS) }
  var weatherSettings by rememberSaveable { mutableStateOf(false) }
  var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
@@ -289,8 +293,6 @@ class MainActivity : ComponentActivity() {
  androidx.compose.runtime.DisposableEffect(wardrobeStore) {
      onDispose { wardrobeStore.close() }
  }
- var wardrobeOpen by rememberSaveable { mutableStateOf(false) }
- var packingOpen by remember { mutableStateOf(false) }
  var kustomOpen by remember { mutableStateOf(false) }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
  val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
@@ -313,29 +315,58 @@ class MainActivity : ComponentActivity() {
  WearTheme(theme,dynamic){
  val todayScroll = rememberScrollState()
  val activityScroll = rememberScrollState()
+ val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
+ val settingsScroll = key(settingsArea) { rememberScrollState() }
+ val destinationState = rememberSaveableStateHolder()
+ val forecastPage = page == "Today" || page == "Activities"
+ BackHandler(enabled = page != "Today") {
+     if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Today"
+ }
  Surface(Modifier.fillMaxSize()){
- PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
+ PullToRefreshBox(isRefreshing=forecastPage && (status.startsWith("Refreshing") || status.startsWith("Finding")),
+     onRefresh={ if (forecastPage) refresh() }){
  Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
- Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=16.dp)
- .verticalScroll(if (page == "Today") todayScroll else activityScroll).padding(vertical=16.dp),
- verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxSize().padding(horizontal=16.dp),
+ verticalArrangement=Arrangement.spacedBy(8.dp)){
+ Spacer(Modifier.height(4.dp))
  Row(Modifier.fillMaxWidth(), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
- IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
+ if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
  }
  BoxWithConstraints(Modifier.fillMaxWidth()) {
-     val columns = if (maxWidth >= 560.dp * LocalDensity.current.fontScale) 4 else if (maxWidth >= 290.dp) 2 else 1
+     val fontScale = LocalDensity.current.fontScale
+     val columns = when {
+         maxWidth >= 635.dp * fontScale -> 5
+         maxWidth >= 340.dp && fontScale <= 1.25f -> 3
+         else -> 2
+     }
      FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = columns) {
          WearNavigationAction("Today", R.drawable.wc_home, Modifier.weight(1f), page == "Today") { page = "Today" }
          WearNavigationAction("Activities", R.drawable.wc_hike, Modifier.weight(1f), page == "Activities") {
              activity = ActivityProfile.EVERYDAY
              page = "Activities"
          }
-         WearNavigationAction("Wardrobe", R.drawable.wc_shirt, Modifier.weight(1f)) { wardrobeOpen = true }
-         WearNavigationAction("Settings", R.drawable.wc_settings, Modifier.weight(1f)) { settings = true }
+         WearNavigationAction("Wardrobe", R.drawable.wc_shirt, Modifier.weight(1f), page == "Wardrobe") { page = "Wardrobe" }
+         WearNavigationAction("Travel", R.drawable.wc_pack, Modifier.weight(1f), page == "Travel") { page = "Travel" }
+         WearNavigationAction("Settings", R.drawable.wc_settings, Modifier.weight(1f), page == "Settings") { page = "Settings" }
      }
  }
+ if (page == "Travel") {
+     destinationState.SaveableStateProvider("Travel") {
+         TravelPackingScreen(store, wardrobeStore, wardrobeProfile, Modifier.weight(1f)) {
+             settingsArea = SettingsArea.LOCATIONS
+             page = "Settings"
+         }
+     }
+ } else {
+ Column(Modifier.weight(1f).verticalScroll(when(page) {
+     "Activities" -> activityScroll
+     "Wardrobe" -> wardrobeScroll
+     "Settings" -> settingsScroll
+     else -> todayScroll
+ }).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+ if (forecastPage) {
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
  Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(mode=="live",::selectLive,{Text("Current location")},leadingIcon={WearIcon(R.drawable.wc_pin,size=18)})
@@ -344,7 +375,7 @@ class MainActivity : ComponentActivity() {
  leadingIcon=if(defaultCity==p.id){{WearIcon(R.drawable.wc_star,"Default city",18)}}else null)
  }
  }
- IconButton(onClick={settings=true}){WearIcon(R.drawable.wc_add,"Add a saved city")}
+ IconButton(onClick={settingsArea=SettingsArea.LOCATIONS;page="Settings"}){WearIcon(R.drawable.wc_add,"Add a saved city")}
  }
  val syncing=status.startsWith("Refreshing") || status.startsWith("Finding")
  val error=status.startsWith("Refresh failed") || status.startsWith("Location unavailable")
@@ -359,17 +390,23 @@ class MainActivity : ComponentActivity() {
  color=if(error)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
  }
  }
- if (savedPlaces.isEmpty() && !syncing) TextButton(onClick = { settings = true }) { Text("Add a city") }
+ if (savedPlaces.isEmpty() && !syncing) TextButton(onClick = { settingsArea=SettingsArea.LOCATIONS;page="Settings" }) { Text("Add a city") }
  if (lastRefresh > 0) {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
  val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
  val label = if (System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) "Stale forecast" else "Updated"
  Text("$label - $formatted", style=MaterialTheme.typography.bodySmall)
  }
- if(settings){
- AlertDialog(onDismissRequest={settings=false},icon={WearIcon(R.drawable.wc_settings)},title={Text("Settings")},confirmButton={TextButton(onClick={settings=false}){Text("Done")}},text={
- Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)){
- SettingsHeading("Location", R.drawable.wc_pin)
+ }
+ if(page=="Settings"){
+ val area = settingsArea
+ if (area == null) {
+     SettingsDirectory(settingsSearch, { settingsSearch = it.take(100) }) { settingsArea = it }
+ } else {
+ TextButton(onClick = { settingsArea = null }) { Text("All settings") }
+ Text(area.label, style = MaterialTheme.typography.headlineSmall)
+ when (area) {
+ SettingsArea.LOCATIONS -> {
  Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
  TextButton(onClick=::selectLive){Text("Use current location")}
  savedPlaces.forEachIndexed { index, place ->
@@ -391,6 +428,8 @@ class MainActivity : ComponentActivity() {
  Text(searchStatus,style=MaterialTheme.typography.bodySmall)
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
  Button(onClick={search(query)}){Text("Search")}
+ }
+ SettingsArea.APPEARANCE -> {
  SettingsHeading("Temperature units", R.drawable.wc_heat)
  Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
  FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
@@ -411,8 +450,8 @@ class MainActivity : ComponentActivity() {
  FlowRow { DisplayMode.entries.forEach { option ->
  FilterChip(display==option,{display=option;prefs.edit().putString("displayMode",option.name).apply()},{Text(option.label)})
  } }
- Text("Use the gear button on a widget to configure it.",style=MaterialTheme.typography.bodySmall)
- SettingsHeading("Morning notification", R.drawable.wc_clock)
+ }
+ SettingsArea.NOTIFICATIONS -> {
  Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
  SettingsSwitch("Daily clothing advice", notify) {
      notify = it
@@ -421,7 +460,8 @@ class MainActivity : ComponentActivity() {
      DailyWorker.schedule(this@MainActivity)
  }
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
- SettingsHeading("Temperature sensitivity", R.drawable.wc_cold)
+ }
+ SettingsArea.COMFORT -> {
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
  Text("Applies to the selected wardrobe profile in Today and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
  listOf(-1, 0, 1).forEach { value ->
@@ -431,18 +471,25 @@ class MainActivity : ComponentActivity() {
          if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
      }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
  }
- SettingsHeading("Weather and recognition", R.drawable.wc_info)
- TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
- AiIntelligenceSettings()
- SettingsHeading("Widgets and updates", R.drawable.wc_gear)
- TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
- TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}
- SettingsHeading("Support and privacy", R.drawable.wc_info)
- TextButton(onClick={settings=false;helpSupport=true}){Text("Help & Support")}
- TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
- TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
- })
+ SettingsArea.WEATHER -> Button(onClick={weatherSettings=true}){Text("Choose forecast sources")}
+ SettingsArea.AI -> AiIntelligenceSettings()
+ SettingsArea.WARDROBE -> Button(onClick={wardrobeArea=WardrobeArea.PROFILES;page="Wardrobe"}){Text("Manage local profiles")}
+ SettingsArea.BACKUP -> Button(onClick={wardrobeArea=WardrobeArea.BACKUP;page="Wardrobe"}){Text("Open inventory files")}
+ SettingsArea.TRAVEL -> Button(onClick={page="Travel"}){Text("Open travel planner")}
+ SettingsArea.WIDGETS -> {
+     Text("Add WearCast in the Android launcher. Open the gear on a widget to change its city, layout and colors.")
+     Button(onClick={kustomOpen=true}){Text("KWGT data bridge")}
+ }
+ SettingsArea.PRIVACY -> Button(onClick={privacy=true}){Text("Privacy and licenses")}
+ SettingsArea.SUPPORT -> Button(onClick={helpSupport=true}){Text("Open help and feedback")}
+ SettingsArea.ABOUT -> {
+     Text("WearCast ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}")
+     Button(onClick={appUpdates=true}){Text("App updates")}
+     TextButton(onClick={about=true}){Text("About WearCast")}
+ }
+ }
+ }
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
  if(helpSupport) HelpSupportDialog(theme, fahrenheit) { helpSupport=false }
@@ -493,18 +540,18 @@ class MainActivity : ComponentActivity() {
          }
      }
  )
- val catalog=remember{MasterCatalog.get(this@MainActivity)}
- if (packingOpen) TravelPackingDialog(store, wardrobeStore, wardrobeProfile) { packingOpen = false }
- if (wardrobeOpen) AlertDialog(onDismissRequest={wardrobeOpen=false}, title={Text("My Wardrobe")},
-     confirmButton={TextButton(onClick={wardrobeOpen=false}){Text("Done")}}, text={
-         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement=Arrangement.spacedBy(8.dp)) {
-             TextButton(onClick = { wardrobeOpen = false; packingOpen = true }) { Text("Travel packing") }
-             FilterChip(personalize, {
-                 personalize = !personalize
+ val catalog by remember { lazy { MasterCatalog.get(this@MainActivity) } }
+ if (page == "Wardrobe") {
+             Text("My Wardrobe", style = MaterialTheme.typography.headlineSmall)
+             SettingsSwitch("Use owned clothing in forecasts", personalize) {
+                 personalize = it
                  prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
-             }, {Text("Use owned clothing in forecasts")})
-             androidx.compose.runtime.key(wardrobeProfile) {
-                 WardrobeScreen(wardrobeStore, catalog, wardrobeProfile, prefs,
+             }
+             Text("Show ready garments from the active profile alongside forecast advice.",
+                 style = MaterialTheme.typography.bodySmall)
+             TextButton(onClick = { page = "Travel" }) { Text("Travel packing") }
+             destinationState.SaveableStateProvider("Wardrobe:$wardrobeProfile") {
+                 WardrobeScreen(wardrobeStore, catalog, wardrobeProfile, prefs, wardrobeArea, { wardrobeArea = it },
                      onProfile = { profile ->
                          owned = emptyList()
                          if (wardrobeProfile != profile) clearKustomWardrobe(applicationContext)
@@ -532,9 +579,9 @@ class MainActivity : ComponentActivity() {
                      }
                  )
              }
-         }
-     })
+ }
 
+ if (forecastPage) {
  if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
  if(root!=null){
  val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
@@ -552,6 +599,7 @@ class MainActivity : ComponentActivity() {
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(root!=null && forecast!=null){
+ TextButton(onClick={page="Travel"}){WearIcon(R.drawable.wc_pack, size = 18); Spacer(Modifier.width(8.dp)); Text("Plan travel packing")}
  if(displayedPlace!=null) TextButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
@@ -565,8 +613,10 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
+ }
+ }
+ }
 }
-
 
 @Composable
 private fun DeveloperContact() {

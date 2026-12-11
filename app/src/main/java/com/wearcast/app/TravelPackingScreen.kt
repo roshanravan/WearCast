@@ -1,6 +1,8 @@
 package com.wearcast.app
 
 import android.content.Intent
+import android.app.DatePickerDialog
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.horizontalScroll
@@ -27,6 +29,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -41,8 +45,9 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 
 @Composable
-internal fun TravelPackingDialog(
-    places: PlaceStore, wardrobe: WardrobeStore, activeProfile: String, onClose: () -> Unit
+internal fun TravelPackingScreen(
+    places: PlaceStore, wardrobe: WardrobeStore, activeProfile: String, modifier: Modifier = Modifier,
+    onManageLocations: () -> Unit
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -54,19 +59,46 @@ internal fun TravelPackingDialog(
             (0 until data.length()).map { PackingList.read(data.getJSONObject(it)) }
         }.getOrDefault(emptyList()))
     }
-    var name by remember { mutableStateOf("") }
-    var city by remember { mutableStateOf(places.active() ?: cities.firstOrNull()) }
-    var from by remember { mutableStateOf(LocalDate.now().toString()) }
-    var through by remember { mutableStateOf(from) }
-    var stops by remember { mutableStateOf(emptyList<PackingStop>()) }
+    var name by rememberSaveable { mutableStateOf("") }
+    var cityId by rememberSaveable { mutableStateOf(places.active()?.id ?: cities.firstOrNull()?.id) }
+    val city = cities.firstOrNull { it.id == cityId } ?: cities.firstOrNull()
+    var from by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
+    var through by rememberSaveable { mutableStateOf(from) }
+    val stopSaver = listSaver<List<PackingStop>, String>(
+        save = { stops -> stops.flatMap { listOf(it.place.id, it.from.toString(), it.through.toString()) } },
+        restore = { values ->
+            values.chunked(3).mapNotNull { row ->
+                val place = cities.firstOrNull { it.id == row[0] } ?: return@mapNotNull null
+                PackingStop(place, LocalDate.parse(row[1]), LocalDate.parse(row[2]))
+            }
+        }
+    )
+    var stops by rememberSaveable(stateSaver = stopSaver) { mutableStateOf(emptyList<PackingStop>()) }
     var profiles by remember { mutableStateOf(emptyList<WardrobeProfile>()) }
-    var selected by remember { mutableStateOf(setOf(activeProfile)) }
-    var activities by remember { mutableStateOf(emptyList<PackingActivity>()) }
-    var activityStop by remember { mutableStateOf<PackingStop?>(null) }
-    var activity by remember { mutableStateOf(ActivityProfile.WALKING) }
-    var variant by remember(activity) { mutableStateOf(activity.variants.first()) }
-    var laundry by remember { mutableStateOf(false) }
-    var result by remember { mutableStateOf<PackingList?>(null) }
+    val profileSaver = listSaver<Set<String>, String>(save = { it.toList() }, restore = { it.toSet() })
+    var selected by rememberSaveable(stateSaver = profileSaver) { mutableStateOf(setOf(activeProfile)) }
+    fun stopKey(stop: PackingStop) = "${stop.place.id}:${stop.from}:${stop.through}"
+    val activitySaver = listSaver<List<PackingActivity>, String>(
+        save = { entries -> entries.flatMap { listOf(it.request.profile.name, it.request.variant, it.stop?.let(::stopKey).orEmpty()) } },
+        restore = { values ->
+            values.chunked(3).mapNotNull { row ->
+                val profile = ActivityProfile.entries.firstOrNull { it.name == row[0] } ?: return@mapNotNull null
+                val stop = if (row[2].isEmpty()) null else stops.firstOrNull { stopKey(it) == row[2] } ?: return@mapNotNull null
+                PackingActivity(ActivityRequest(profile, row[1]), stop)
+            }
+        }
+    )
+    var activities by rememberSaveable(stateSaver = activitySaver) { mutableStateOf(emptyList<PackingActivity>()) }
+    var activityStopKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val activityStop = stops.firstOrNull { stopKey(it) == activityStopKey }
+    var activity by rememberSaveable { mutableStateOf(ActivityProfile.WALKING) }
+    var variant by rememberSaveable(activity) { mutableStateOf(activity.variants.first()) }
+    var laundry by rememberSaveable { mutableStateOf(false) }
+    val resultSaver = Saver<PackingList?, String>(
+        save = { it?.json()?.toString() },
+        restore = { runCatching { PackingList.read(org.json.JSONObject(it)) }.getOrNull() }
+    )
+    var result by rememberSaveable(stateSaver = resultSaver) { mutableStateOf<PackingList?>(null) }
     var status by remember { mutableStateOf("") }
     var generating by remember { mutableStateOf(false) }
     var pendingExport by rememberSaveable { mutableStateOf<String?>(null) }
@@ -98,15 +130,21 @@ internal fun TravelPackingDialog(
         if (saved.any { it.id == edited.id }) save(saved.map { if (it.id == edited.id) edited else it })
     }
 
+    fun pickDate(value: String, onDate: (String) -> Unit) {
+        val date = runCatching { LocalDate.parse(value) }.getOrElse { LocalDate.now() }
+        DatePickerDialog(context, { _, year, month, day ->
+            onDate(LocalDate.of(year, month + 1, day).toString())
+        }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+    }
+
+    BackHandler(enabled = result != null) { result = null; status = "" }
     val scroll = key(result?.id) { rememberScrollState() }
-    AlertDialog(
-        onDismissRequest = onClose, title = { Text("Travel packing") },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
-        text = {
-            Column(Modifier.verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Travel packing", style = MaterialTheme.typography.headlineSmall)
                 val current = result
                 if (current != null) {
                     Text(current.name, style = MaterialTheme.typography.titleMedium)
+                    Text("Forecast coverage and planning assumptions", style = MaterialTheme.typography.titleSmall)
                     current.notes.forEach { Text(it) }
                     var previous: Pair<String, ClothingCategory>? = null
                     current.rows.forEachIndexed { index, row ->
@@ -161,6 +199,7 @@ internal fun TravelPackingDialog(
                     }) { Text("Export text") }
                     TextButton(onClick = { result = null; status = "" }) { Text("Back to trip setup") }
                 } else {
+                    if (saved.isNotEmpty()) Text("Saved checklists", style = MaterialTheme.typography.titleMedium)
                     saved.forEach { list ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(onClick = { result = list; status = "" }, modifier = Modifier.weight(1f)) { Text(list.name) }
@@ -169,14 +208,19 @@ internal fun TravelPackingDialog(
                     }
                     OutlinedTextField(name, { name = it.take(80) }, label = { Text("Trip name") }, singleLine = true)
                     Text("Destinations", style = MaterialTheme.typography.titleSmall)
-                    if (cities.isEmpty()) Text("Save a city in WearCast before planning a trip.")
+                    if (cities.isEmpty()) {
+                        Text("Save a city in WearCast before planning a trip.")
+                        TextButton(onClick = onManageLocations) { Text("Open location settings") }
+                    }
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
                         cities.forEach { place ->
-                            FilterChip(city == place, { city = place }, { Text(place.name) })
+                            FilterChip(city == place, { cityId = place.id }, { Text(place.name) })
                         }
                     }
                     OutlinedTextField(from, { from = it.take(10) }, label = { Text("Arrival (YYYY-MM-DD)") }, singleLine = true)
+                    TextButton(onClick = { pickDate(from) { from = it } }) { Text("Pick arrival date") }
                     OutlinedTextField(through, { through = it.take(10) }, label = { Text("Departure (YYYY-MM-DD)") }, singleLine = true)
+                    TextButton(onClick = { pickDate(through) { through = it } }) { Text("Pick departure date") }
                     TextButton(enabled = city != null && stops.size < 5, onClick = {
                         val start = runCatching { LocalDate.parse(from) }.getOrNull()
                         val end = runCatching { LocalDate.parse(through) }.getOrNull()
@@ -193,7 +237,7 @@ internal fun TravelPackingDialog(
                             TextButton(onClick = {
                                 stops = stops - stop
                                 activities = activities.filterNot { it.stop == stop }
-                                if (activityStop == stop) activityStop = null
+                                if (activityStop == stop) activityStopKey = null
                             }) { Text("Remove") }
                         }
                     }
@@ -206,9 +250,9 @@ internal fun TravelPackingDialog(
                     }
                     Text("Planned activities", style = MaterialTheme.typography.titleSmall)
                     Row(Modifier.horizontalScroll(rememberScrollState())) {
-                        FilterChip(activityStop == null, { activityStop = null }, { Text("All destinations") })
+                        FilterChip(activityStop == null, { activityStopKey = null }, { Text("All destinations") })
                         stops.forEach { stop ->
-                            FilterChip(activityStop == stop, { activityStop = stop },
+                            FilterChip(activityStop == stop, { activityStopKey = stopKey(stop) },
                                 { Text("${stop.place.name} · ${stop.from}") })
                         }
                     }
@@ -232,7 +276,7 @@ internal fun TravelPackingDialog(
                         }
                     }
                     FilterChip(laundry, { laundry = !laundry }, { Text("Laundry available") })
-                    Text("Uses the saved forecast for each destination, if still current. Refresh each city for newer coverage.")
+                    Text("The checklist uses current cached forecasts where they cover your dates. Dates beyond that window use planning assumptions.")
                     Button(enabled = stops.isNotEmpty() && profiles.any { it.id in selected } && !generating,
                         onClick = {
                             val tripStops = stops
@@ -267,9 +311,7 @@ internal fun TravelPackingDialog(
                         }, modifier = Modifier.fillMaxWidth()) { Text(if (generating) "Planning…" else "Generate checklist") }
                 }
                 if (status.isNotEmpty()) Text(status)
-            }
-        }
-    )
+    }
     deleteRequest?.let { list ->
         AlertDialog(onDismissRequest = { deleteRequest = null }, title = { Text("Remove ${list.name}?") },
             confirmButton = {

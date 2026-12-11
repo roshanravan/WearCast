@@ -22,6 +22,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,9 +44,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal enum class WardrobeArea(val label: String) {
+    GARMENTS("Garments"), OUTFITS("Saved outfits"), PROFILES("Profiles"), BACKUP("Backup")
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, profileId: String, prefs: SharedPreferences,
+    area: WardrobeArea, onArea: (WardrobeArea) -> Unit,
     onProfile: (String) -> Unit, onProfileDeleted: (String) -> Unit, onChanged: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -166,12 +172,38 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }
     }
 
+    profiles.firstOrNull { it.id == profileId }?.let { active ->
+        Text("Profile · ${active.name}", style = MaterialTheme.typography.labelLarge)
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        profiles.forEach { profile ->
-            FilterChip(profile.id == profileId, { onProfile(profile.id) }, { Text(profile.name) })
+        WardrobeArea.entries.forEach { option ->
+            FilterChip(area == option, { onArea(option) }, { Text(option.label) })
         }
     }
-    TextButton(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
+    if (message.isNotBlank()) Text(message)
+    if (area == WardrobeArea.PROFILES) {
+        Text("Local profiles", style = MaterialTheme.typography.titleMedium)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            profiles.forEach { profile ->
+                FilterChip(profile.id == profileId, { onProfile(profile.id) }, { Text(profile.name) })
+            }
+        }
+        Button(onClick = { profileName = ""; addingProfile = true }) { Text("Add local profile") }
+        if (profileId != WardrobeStore.DEFAULT_PROFILE) TextButton(onClick = { deletingProfile = true }) {
+            Text("Delete this profile", color = MaterialTheme.colorScheme.error)
+        }
+    }
+    if (area == WardrobeArea.GARMENTS) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Button(onClick = { smartScan = true }) {
+            WearIcon(R.drawable.wc_camera, size = 18, tint = LocalContentColor.current)
+            Text("SmartScan", Modifier.padding(start = 8.dp))
+        }
+        Button(onClick = { addingTemplate = true; templateSearch = "" }) {
+            WearIcon(R.drawable.wc_add, size = 18, tint = LocalContentColor.current)
+            Text("Quick Add", Modifier.padding(start = 8.dp))
+        }
+    }
     OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Search wardrobe") },
         placeholder = { Text("Name, brand or product code") }, singleLine = true)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,7 +237,6 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Button(onClick = { addingTemplate = true; templateSearch = "" }) { Text("Quick Add") }
         TextButton(onClick = {
             draft = WardrobeItem(profileId = profileId, name = "New garment", category = ClothingCategory.BASE,
                 fields = mapOf("name_source" to "user", "category_source" to "user"))
@@ -213,7 +244,6 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }) { Text("Manual entry") }
     }
     TextButton(onClick = { describing = true }) { Text("Describe several garments") }
-    TextButton(onClick = { smartScan = true }) { Text("SmartScan") }
     CloudWardrobeEntry { drafts ->
         val available = (40 - proposed.size).coerceAtLeast(0)
         proposed = proposed + drafts.take(available)
@@ -286,7 +316,6 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             }
         }
     }
-    if (message.isNotBlank()) Text(message)
     if (items.isEmpty()) Text("Add clothing from the catalog or enter your own.")
     val filtered = remember(items, query, favoriteOnly, availabilityFilter, categoryFilter, alphabetical) {
         val search = query.trim()
@@ -350,6 +379,8 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }
     }
 
+    }
+    if (area == WardrobeArea.OUTFITS) {
     Text("Saved outfits", style = MaterialTheme.typography.titleMedium)
     TextButton(enabled = items.isNotEmpty(), onClick = {
         outfitName = ""
@@ -361,6 +392,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         Text(outfit.name, style = MaterialTheme.typography.titleSmall)
         Text(outfit.itemIds.mapNotNull(namesById::get).joinToString(", ").ifBlank { "No garments remain." })
         TextButton(onClick = { removingOutfit = outfit }) { Text("Remove outfit") }
+    }
     }
     if (pickingOutfit) AlertDialog(onDismissRequest = { pickingOutfit = false }, title = { Text("New outfit") },
         text = {
@@ -389,7 +421,6 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             }) { Text("Remove") } },
             dismissButton = { TextButton(onClick = { removingOutfit = null }) { Text("Cancel") } })
     }
-    if (profileId != WardrobeStore.DEFAULT_PROFILE) TextButton(onClick = { deletingProfile = true }) { Text("Delete this profile") }
     if (deletingProfile) AlertDialog(onDismissRequest = { deletingProfile = false }, title = { Text("Delete local profile?") },
         text = { Text("This permanently removes this profile�s wardrobe and saved outfits.") },
         confirmButton = { TextButton(onClick = {
@@ -409,6 +440,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         }) { Text("Delete profile") } },
         dismissButton = { TextButton(onClick = { deletingProfile = false }) { Text("Cancel") } })
 
+    if (area == WardrobeArea.BACKUP) {
     Text("Inventory files", style = MaterialTheme.typography.titleMedium)
     Text("JSON files contain the selected profile’s garments and outfits. Include photos only when saving to a destination you trust.")
     FilterChip(includeBackupPhotos, { includeBackupPhotos = !includeBackupPhotos }, { Text("Include photos in export") })
@@ -421,6 +453,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain")) }) { Text("Import JSON") }
     }
     TextButton(onClick = { exportCsv.launch("WearCast-inventory.csv") }) { Text("Export inventory CSV") }
+    }
 
     if (addingProfile) AlertDialog(onDismissRequest = { addingProfile = false },
         title = { Text("New local profile") },

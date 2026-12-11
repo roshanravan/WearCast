@@ -2,6 +2,9 @@
 
 ## 1.5.1 — In development
 
+- Added persistent Today, Activities, Wardrobe, Travel and Settings destinations. Wardrobe now has dedicated garment, outfit, profile and backup sections. Settings includes a searchable category directory.
+- Added a full-page trip planner with date pickers, retained in-progress selections, and explicit forecast coverage and planning assumptions.
+
 - Refined navigation across phone and wider layouts, grouped the Settings actions, and added larger wardrobe illustrations with availability and favorite status.
 - Added scan-type photo guidance and a primary image picker in SmartScan, plus a copyable slot temperature formula in KWGT setup.
 
