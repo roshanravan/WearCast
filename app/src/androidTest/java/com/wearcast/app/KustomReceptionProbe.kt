@@ -3,11 +3,23 @@ package com.wearcast.app
 import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** Manual, weather-only sender for the Option A receiver test. */
 class KustomReceptionProbe {
+    @Test
+    fun revisionTracksFreshnessAndClearedFields() {
+        val fresh = mapOf("freshness" to "current", "aqi" to "41", "outfit" to "Rain shell")
+        assertNotEquals(kustomRevision(fresh), kustomRevision(fresh - "aqi"))
+        assertNotEquals(kustomRevision(fresh), kustomRevision(fresh - "outfit"))
+        assertNotEquals(kustomRevision(fresh), kustomRevision(fresh + ("freshness" to "stale")))
+        assertEquals(kustomRevision(fresh - "aqi"), kustomRevision(fresh + ("aqi" to "")))
+        assertEquals(kustomRevision(fresh), kustomRevision(fresh.toList().reversed().toMap()))
+    }
+
     @Test
     fun sendCachedTemperature() {
         assumeTrue(InstrumentationRegistry.getArguments().getString("kustomReception") == "manual")

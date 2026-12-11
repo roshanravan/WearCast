@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Corrected KWGT refresh detection so an unchanged cache can still clear expired air-quality readings and stale outfit advice.
+
 - Added compact weather-source selectors, a cached-only comparison option, source timestamps and per-metric paired-hour coverage.
 - Made all activity profiles accessible through one illustrated selector. Photo approval now resets when switching AI cost modes, and model selection applies the active route’s ID rules.
 

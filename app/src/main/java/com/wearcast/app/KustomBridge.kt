@@ -26,7 +26,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import java.security.MessageDigest
 import java.time.Instant
+import android.util.Base64
+import org.json.JSONArray
 import org.json.JSONObject
 
 private const val KWGT_PACKAGE = "org.kustom.widget"
@@ -104,6 +107,12 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: Clothing
 private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) =
     sendKustomVariables(context, "wearcast$slot", kustomFields, values)
 
+internal fun kustomRevision(values: Map<String, String>): String {
+    val payload = JSONArray(kustomFields.map { values[it].orEmpty().replace('$', '＄') })
+    val digest = MessageDigest.getInstance("SHA-256").digest(payload.toString().toByteArray())
+    return Base64.encodeToString(digest, Base64.NO_WRAP)
+}
+
 private fun sendKustomVariables(context: Context, namespace: String, fields: List<String>, values: Map<String, String>) {
     context.sendBroadcast(Intent(KUSTOM_ACTION + "SEND_VAR").setPackage(KWGT_PACKAGE)
         .putExtra(KUSTOM_ACTION + "EXT_NAME", namespace)
@@ -136,7 +145,7 @@ internal fun updateKustomFromCache(context: Context, place: Place, cache: Cached
         ?: ActivityProfile.EVERYDAY
     val values = kustomValues(place, cache, MasterCatalog.get(context), ActivityRequest(activity), weather, clothing, now)
     val changes = prefs.edit()
-    val revision = "${cache.updated}:${cache.json.hashCode()}:$weather:$clothing:${activity.name}"
+    val revision = kustomRevision(values)
     for (slot in slots) {
         if (prefs.getString("revision.$slot", null) == revision) continue
         sendKustom(context, slot, values)
@@ -264,7 +273,8 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                         val values = runCatching { kustomValues(place, places.cache(place.id), MasterCatalog.get(context),
                             ActivityRequest(selectedActivity), weather, clothing, now) }.getOrDefault(emptyMap())
                         synchronized(bridgeLock) {
-                            prefs.edit().putString("city.$slot", place.id).putString("activity", selectedActivity.name).apply()
+                            prefs.edit().putString("city.$slot", place.id).putString("activity", selectedActivity.name)
+                                .putString("revision.$slot", kustomRevision(values)).apply()
                             sendKustom(context, slot, values)
                         }
                         status = if (values.isEmpty()) "No cached forecast. Requested clearing this slot."
