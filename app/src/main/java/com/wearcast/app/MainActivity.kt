@@ -417,7 +417,7 @@ class MainActivity : ComponentActivity() {
      }) { settingsArea = it }
  } else {
  TextButton(onClick = { settingsArea = null }) { Text("All settings") }
- Text(area.label, style = MaterialTheme.typography.headlineSmall)
+ Text(area.label, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
  when (area) {
  SettingsArea.LOCATIONS -> {
  Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
@@ -555,7 +555,7 @@ class MainActivity : ComponentActivity() {
  )
  val catalog by remember { lazy { MasterCatalog.get(this@MainActivity) } }
  if (page == "Wardrobe") {
-             Text("My Wardrobe", style = MaterialTheme.typography.headlineSmall)
+             Text("My Wardrobe", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
              SettingsSwitch("Use owned clothing in forecasts", personalize) {
                  personalize = it
                  prefs.edit().putBoolean("personalizeWardrobe.$wardrobeProfile",personalize).apply()
@@ -595,7 +595,7 @@ class MainActivity : ComponentActivity() {
  }
 
  if (forecastPage) {
- if(city.isNotBlank()) Text(city,style=MaterialTheme.typography.headlineSmall)
+ if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
  if(root!=null){
  val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
  Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)

@@ -10,6 +10,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.time.Duration
 import java.time.Instant
@@ -159,9 +163,9 @@ internal fun WeatherComparisonDialog(
                 }
             }) { Text("Show ECMWF ensemble range") }
             if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-            if (message.isNotBlank()) Text(message, color = MaterialTheme.colorScheme.error)
+            if (message.isNotBlank()) Text(message, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
             result?.let { comparison ->
-                Text("Comparison coverage", style = MaterialTheme.typography.titleMedium)
+                Text("Comparison coverage", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                 Text("${comparison.overlap} shared hourly intervals. Each row shows the maximum across hours with values from both sources.")
                 comparison.firstSource?.let { ComparisonSourceDetails("A", comparison.first, it, zone, format) }
                 comparison.secondSource?.let { ComparisonSourceDetails("B", comparison.second, it, zone, format) }

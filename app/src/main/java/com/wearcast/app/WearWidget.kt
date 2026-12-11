@@ -114,20 +114,27 @@ class WearWidget : AppWidgetProvider() {
             val temp = temperature(current?.number("temperature_2m"), config.fahrenheit)
             val feels = temperature(current?.number("apparent_temperature"), config.fahrenheit)
             val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-            val freshness = if (forecast.isStale(now)) "Stale" else "Updated"
+            val stale = forecast.isStale(now)
+            val freshness = if (stale) "Stale" else "Updated"
             val source = WeatherRegistry.choice(root.optString("wc_source"))?.vendor?.label ?: WeatherVendor.OPEN_METEO.label
             val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source
             val name = place.name.substringBefore(",")
             if (config.layout == WidgetLayout.TRANSPARENT) return "$name · $temp · $stamp"
             if (config.layout == WidgetLayout.MINIMAL) return "$name\n$temp\n$stamp"
+            if (stale && config.layout != WidgetLayout.PLANNER) {
+                return "$name · $temp\nFeels $feels · $stamp\nRefresh for clothing advice"
+            }
             val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
-            val hours = forecast.window(now, request.duration)
-            val outfit = RecommendationEngine(MasterCatalog.get(context)).recommend(request, hours)
-            val layers = outfit.lines().take(when (config.detail) {
-                DisplayMode.SIMPLE -> 2
-                DisplayMode.BALANCED -> 3
-                DisplayMode.DETAILED -> 6
-            })
+            val outfit by lazy(LazyThreadSafetyMode.NONE) {
+                RecommendationEngine(MasterCatalog.get(context)).recommend(request, forecast.window(now, request.duration))
+            }
+            val layers by lazy(LazyThreadSafetyMode.NONE) {
+                outfit.lines().take(when (config.detail) {
+                    DisplayMode.SIMPLE -> 2
+                    DisplayMode.BALANCED -> 3
+                    DisplayMode.DETAILED -> 6
+                })
+            }
             val lines = when (config.layout) {
                 WidgetLayout.PLANNER -> {
                     val date = now.atZone(forecast.zone).toLocalDate()

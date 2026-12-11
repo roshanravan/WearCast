@@ -53,14 +53,39 @@ class WidgetRenderingTest {
             val views = WearWidget.views(context, store, 20_000 + index, config, place, cache)
             instrumentation.runOnMainSync {
                 val view = views.apply(context, FrameLayout(context))
+                val density = context.resources.displayMetrics.density
+                view.measure(View.MeasureSpec.makeMeasureSpec((250 * density).toInt(), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec((116 * density).toInt(), View.MeasureSpec.EXACTLY))
+                view.layout(0, 0, view.measuredWidth, view.measuredHeight)
                 val text = view.findViewById<TextView>(R.id.widget_text)
                 assertEquals(Color.YELLOW, text.currentTextColor)
                 assertTrue(text.text.toString(), text.text.contains(place.name))
                 assertTrue(text.text.toString(), text.text.contains("50"))
                 if (layout == WidgetLayout.DASHBOARD) assertTrue(text.text.toString(), text.text.contains("10 mph"))
-                assertNotNull(view.findViewById<View>(R.id.widget_refresh))
-                assertNotNull(view.findViewById<View>(R.id.widget_settings))
+                for (id in listOf(R.id.widget_refresh, R.id.widget_settings)) {
+                    val action = view.findViewById<View>(id)
+                    assertNotNull(action)
+                    assertTrue("$layout action width", action.width >= (48 * density).toInt())
+                    assertTrue("$layout action height", action.height >= (48 * density).toInt())
+                    assertTrue("$layout action label", action.contentDescription.isNotBlank())
+                }
             }
+        }
+    }
+
+    @Test
+    fun staleActivityWidgetRequestsRefreshBeforeShowingClothingAdvice() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val store = PlaceStore(context)
+        val config = WidgetConfig.read(store.prefs, -100).copy(layout = WidgetLayout.HIKING)
+        val place = Place("Fixture city", 40.7, -74.0)
+        val cache = CachedWeather("""{"current":{"temperature_2m":10}}""", -1, 1)
+        val views = WearWidget.views(context, store, 20_100, config, place, cache)
+        instrumentation.runOnMainSync {
+            val text = views.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text
+            assertTrue(text.toString(), text.contains("Stale"))
+            assertTrue(text.toString(), text.contains("Refresh for clothing advice"))
         }
     }
 }

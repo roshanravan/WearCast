@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal enum class SettingsArea(val label: String, val summary: String, val icon: Int, val keywords: String = "") {
@@ -44,7 +46,7 @@ internal fun settingsSearch(query: String): List<SettingsArea> {
 @Composable
 internal fun SettingsDirectory(query: String, onQuery: (String) -> Unit, detail: (SettingsArea) -> String?,
                                onOpen: (SettingsArea) -> Unit) {
-    Text("Settings", style = MaterialTheme.typography.headlineSmall)
+    Text("Settings", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
     OutlinedTextField(
         query, onQuery, Modifier.fillMaxWidth(), label = { Text("Search settings") },
         leadingIcon = { WearIcon(R.drawable.wc_search) }, singleLine = true

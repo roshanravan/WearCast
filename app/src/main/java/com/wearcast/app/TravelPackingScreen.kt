@@ -44,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -152,10 +153,10 @@ internal fun TravelPackingScreen(
     BackHandler(enabled = result != null) { result = null; status = "" }
     val scroll = key(result?.id) { rememberScrollState() }
     Column(modifier.fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Travel packing", style = MaterialTheme.typography.headlineSmall)
+                Text("Travel packing", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 val current = result
                 if (current != null) {
-                    Text(current.name, style = MaterialTheme.typography.titleMedium)
+                    Text(current.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text("${current.rows.count { it.packed }} of ${current.rows.size} items packed",
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
                     Text("Forecast coverage and planning assumptions", style = MaterialTheme.typography.titleSmall)

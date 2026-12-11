@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -297,7 +298,7 @@ internal fun ActivityForecast(
     val suggestions = remember(forecast, request, alerts, aqi) { ActivityPlanner.suggest(forecast, request, now, alerts, aqi) }
     val selected = remember(forecast, request, instant, alerts, aqi) { instant?.let { ActivityPlanner.assess(forecast, request, it, now, alerts, aqi) } }
     val format = DateTimeFormatter.ofPattern("EEE, MMM d · HH:mm z")
-    Text("Plan an activity", style = MaterialTheme.typography.headlineMedium)
+    Text("Plan an activity", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
     ActivityProfileSelector(profile, onSelect = { profile = it })
     Text("Activity type", style = MaterialTheme.typography.titleSmall)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {

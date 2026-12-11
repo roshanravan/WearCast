@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Added accessibility headings to core screens and forecast comparison status announcements. Native widget actions have larger touch targets, and stale widgets prompt for a refresh before giving clothing advice.
+
 - Improved Travel setup with compact city and illustrated activity menus, visible checklist buttons, and accessible packing progress.
 
 - Added experimental direct OpenAI vision through the Responses API. Photo upload requires a restricted personal project key and explicit billing consent. The contract was verified with synthetic responses.
