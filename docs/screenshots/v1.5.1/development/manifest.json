@@ -650,6 +650,32 @@
     "png_sha256": "986251134eebbe691d34c3b95811118e0861e925f282c768b4d8c905690bf897"
   },
   {
+    "filename": "smartscan-picker-review.png",
+    "package": "com.wearcast.app",
+    "version": "1.5.1",
+    "version_code": 11,
+    "installed_apks": {
+      "base.apk": "5c12f5f0391ffa42e38848330d6681f4c3444f527e7c94c3e9af2fa1b4c374f6"
+    },
+    "apk_sha256": "5c12f5f0391ffa42e38848330d6681f4c3444f527e7c94c3e9af2fa1b4c374f6",
+    "edition": "github",
+    "source_commit": "c4bd7853856d4a037f288c07aee76579b1edb515",
+    "feature": "System photo picker to local OCR draft review",
+    "device_profile": "Android 15 phone emulator",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-11T14:50:03+00:00",
+    "data": "Isolated profile with generated Wool hiking socks label",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "c834752934b5d99c916411b29851a88e3679ad88115c1de0ac75ce072de59e3d"
+  },
+  {
     "filename": "travel-checklist.png",
     "package": "com.wearcast.app",
     "version": "1.5.1",

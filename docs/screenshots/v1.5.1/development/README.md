@@ -10,6 +10,8 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 
 [KWGT Studio connection test](raw-screenshots/kwgt-studio-connection.png) shows receiver detection and Android dispatch status. [Formula builder](raw-screenshots/kwgt-studio-copy.png) shows the copy confirmation in the builder’s persistent footer.
 
+[SmartScan picker-to-review result](raw-screenshots/smartscan-picker-review.png) shows the synthetic Wool hiking socks suggestion after selection in Android’s image picker.
+
 | Capture | Evidence |
 | --- | --- |
 | [Free-only settings](raw-screenshots/ai-free-only.png) | Optional AI, billing notice and restricted OpenRouter route. |

@@ -100,3 +100,5 @@ Formatted fields suppress their label and unit suffix when the receiver has no v
 ## Portable presets
 
 For a genuine exported file, open **Load Preset → Import** on a second installation and verify that it renders after sending the same slots. Standard KWGT may require Pro for third-party preset import. Kustom provides separate AOSP downloads. The tested AOSP installations rendered the bridge formulas, but the export attempts did not produce a portable file. The 16 Studio templates can be pasted directly into Text items while this check is pending. [Official import instructions](https://docs.kustom.rocks/docs/faq/faq_kwgt/) · [Official AOSP downloads](https://docs.kustom.rocks/docs/downloads/download-kwgt/) · [Import licensing](https://docs.kustom.rocks/docs/general_information/cracked_free/)
+
+A follow-up shared-storage inventory on four development emulators found no `.kwgt` or `.kwgt.zip` file. Package disable and recovery tests used the installed 3.82 AOSP receiver and did not establish export or import support.
