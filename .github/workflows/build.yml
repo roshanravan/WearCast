@@ -28,7 +28,7 @@ jobs:
           :app:assemblePlayDebug :app:lintPlayDebug :app:testPlayDebugUnitTest
           :app:assembleSamsungDebug :app:lintSamsungDebug :app:testSamsungDebugUnitTest
           --stacktrace
-      - name: Verify APK alignment and debug signatures
+      - name: Verify APK identity, alignment, signatures and updater isolation
         run: |
           tools="$ANDROID_HOME/build-tools/35.0.0"
           for flavor in github foss play samsung; do
@@ -36,13 +36,17 @@ jobs:
             "$tools/zipalign" -c -P 16 4 "$apk"
             "$tools/apksigner" verify "$apk"
             "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/$flavor-badging.txt"
+            "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/$flavor-manifest.txt"
             grep -F "package: name='com.wearcast.app'" "$RUNNER_TEMP/$flavor-badging.txt"
             grep -Fx "sdkVersion:'29'" "$RUNNER_TEMP/$flavor-badging.txt"
             grep -Fx "targetSdkVersion:'35'" "$RUNNER_TEMP/$flavor-badging.txt"
             if [[ "$flavor" == github ]]; then
               grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt"
-            elif grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt"; then
-              echo "Unexpected package installation permission in $flavor"
+              grep -F "com.wearcast.app.verified.update" "$RUNNER_TEMP/$flavor-manifest.txt"
+            elif grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt" ||
+                 grep -F "com.wearcast.app.UpdateFileProvider" "$RUNNER_TEMP/$flavor-manifest.txt" ||
+                 grep -F "com.wearcast.app.verified.update" "$RUNNER_TEMP/$flavor-manifest.txt"; then
+              echo "Unexpected GitHub updater permission or provider in $flavor"
               exit 1
             fi
           done

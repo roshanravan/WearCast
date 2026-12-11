@@ -594,6 +594,7 @@
       "acceptanceCriteria": "Public API selected exact v1.5.0 asset",
       "remainingBlockers": "None recorded for shipped scope",
       "evidence": [
+        "distribution/READINESS.md",
         "APP_UPDATE_MANAGER.md",
         "V1.5_RELEASE_READINESS.md"
       ]
@@ -794,6 +795,7 @@
       "acceptanceCriteria": "Account and policy review, signing and separate submission approval",
       "remainingBlockers": "Account and policy review, signing and separate submission approval",
       "evidence": [
+        "distribution/READINESS.md",
         "distribution/google-play/SUBMISSION.md",
         "V1.5_RELEASE_READINESS.md"
       ]

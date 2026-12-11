@@ -30,7 +30,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 Explore the five app destinations, local wardrobe and SmartScan, cached weather comparison, and the trip planner. The walkthrough uses genuine development captures and synthetic example data. The signed stable download remains v1.5.0.
 
-[Illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md) · [App captures](docs/screenshots/v1.5.1/development/README.md) · [Open release gates](docs/V1.5.1_SCORECARD.md#acceptance-criteria-for-the-17-open-gates)
+[Illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md) · [App captures](docs/screenshots/v1.5.1/development/README.md) · [Release gate audit](docs/V1.5.1_GATE_AUDIT.md)
 
 **KWGT Studio** lets you copy weather, clothing and activity formulas, build a custom text layout, or start with one of 16 templates. Configure three saved-city slots and choose whether WearCast sends cached data automatically. [Studio setup and privacy guide](docs/KUSTOM_INTEGRATION_GUIDE.md)
 
