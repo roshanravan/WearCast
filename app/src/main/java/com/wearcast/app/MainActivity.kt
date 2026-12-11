@@ -276,9 +276,10 @@ class MainActivity : ComponentActivity() {
  appUpdates=intent.getBooleanExtra("openAppUpdates",false)
  mode=prefs.getString("mode","city") ?: "city"
  savedPlaces=store.places()
- defaultCity=store.default()?.id.orEmpty()
- activeCity=store.active()?.id.orEmpty()
- if(mode=="live")showCache(store.live(),true) else showCache(store.active())
+ val initialCity = store.active(savedPlaces)
+ defaultCity=store.default(savedPlaces)?.id.orEmpty()
+ activeCity=initialCity?.id.orEmpty()
+ if(mode=="live")showCache(store.live(),true) else showCache(initialCity)
  if (savedInstanceState == null) openWidget(intent) else {
  page = savedInstanceState.getString("page") ?: "Today"
  activity = ActivityProfile.entries.firstOrNull { it.name == savedInstanceState.getString("activity") } ?: ActivityProfile.EVERYDAY

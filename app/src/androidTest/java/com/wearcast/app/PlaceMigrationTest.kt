@@ -78,6 +78,22 @@ class PlaceMigrationTest {
         assertEquals(store.places(), PlaceStore(prefs).places())
     }
 
+    @Test fun startupCitySnapshotPreservesSelectionAndFallback() {
+        val first = Place("New York", 40.71, -74.01)
+        val second = Place("Oslo", 59.91, 10.75)
+        val store = PlaceStore(prefs)
+        store.savePlaces(listOf(first, second))
+        val snapshot = store.places()
+        prefs.edit().putString("defaultPlace", second.id).putString("activePlace", first.id).commit()
+        assertEquals(first, store.active(snapshot))
+        assertEquals(second, store.default(snapshot))
+        prefs.edit().putString("activePlace", "missing").commit()
+        assertEquals(second, store.active(snapshot))
+        prefs.edit().putString("defaultPlace", "missing").commit()
+        assertEquals(first, store.active(snapshot))
+        assertNull(store.active(emptyList()))
+    }
+
     @Test fun testHomonymsAndLiveGetIndependentCaches() {
         val first = Place("Springfield", 42.1, -72.6)
         val second = Place("Springfield", 39.8, -89.6)

@@ -38,7 +38,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `UPD-HANDOFF` | Verified in-app download, continuation and Android installer handoff | v1.5.1 | Implemented | Testing | Implemented | [Record source](APP_UPDATE_MANAGER.md) |
 | `UPD-SILENT` | Preview channels and reduced-interaction installation | Beyond v2.0.0 | Deferred | Planned | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `QA-MIGRATION` | Production signer, all official baseline upgrades and same-signer switches | v1.5.0 | Verified | Verified | Verified | [Record source](V1.5_TEST_REPORT.md) |
-| `QA-DEVICE` | Physical S25 Ultra, Z Fold and tablet, ARM64 and 16 KiB One UI acceptance | v1.5.1 | Blocked | Blocked | Implemented | [Record source](distribution/PHYSICAL_DEVICE_ACCEPTANCE.md) |
+| `QA-DEVICE` | Physical S25 Ultra, Z Fold and tablet checklists prepared; ARM64 and 16 KiB One UI acceptance pending | v1.5.1 | Blocked | Blocked | Implemented | [Record source](distribution/PHYSICAL_DEVICE_ACCEPTANCE.md) |
 | `QA-PERF` | Startup, memory, background network and battery checks | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_TEST_REPORT.md) |
 | `DOC-VISUAL` | Screenshot inventory, tutorial and marketing coverage across release states | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_VISUAL_PRODUCTION.md) |
 | `DIST-GITHUB` | Official GitHub APK, SHA-256, verified release and Obtainium | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |

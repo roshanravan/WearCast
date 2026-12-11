@@ -41,8 +41,14 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
         place(name, prefs.getString(lat, null)?.toDoubleOrNull(), prefs.getString(lon, null)?.toDoubleOrNull())
 
     fun live(): Place? = storedPlace("Current location", "liveLat", "liveLon")
-    fun default(): Place? = places().firstOrNull { it.id == prefs.getString("defaultPlace", null) } ?: places().firstOrNull()
-    fun active(): Place? = places().firstOrNull { it.id == prefs.getString("activePlace", null) } ?: default()
+    fun default(): Place? = default(places())
+    fun active(): Place? = active(places())
+
+    internal fun default(places: List<Place>): Place? =
+        places.firstOrNull { it.id == prefs.getString("defaultPlace", null) } ?: places.firstOrNull()
+
+    internal fun active(places: List<Place>): Place? =
+        places.firstOrNull { it.id == prefs.getString("activePlace", null) } ?: default(places)
     fun cache(key: String): CachedWeather {
         val prefix = "weather:$key"
         return CachedWeather(prefs.getString(prefix, "") ?: "", prefs.getInt("$prefix:aqi", -1), prefs.getLong("$prefix:updated", 0))

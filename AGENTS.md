@@ -20,7 +20,7 @@ Use the [master roadmap](ROADMAP.md), [feature registry](docs/MASTER_FEATURE_REG
 
 Use the [v1.5.1 gate audit](docs/V1.5.1_GATE_AUDIT.md) to track owner and external dependencies. Keep public release discovery evidence separate from successful signed installer handoff.
 
-Record startup and memory comparisons from equivalent build modes, signers and device profiles. Preserve raw observations and test limits. Emulator charge counters do not establish physical battery drain.
+Record startup and memory comparisons from equivalent build modes, signers and device profiles. Preserve raw observations and test limits. Emulator charge counters do not establish physical battery drain. Verify emulator and UiAutomation health before installing WearCast, and distinguish APK alignment, x86-64 runtime evidence, and physical ARM64 runtime acceptance.
 
 Future AI may use optional user-configured free, paid or local providers, with an independent free and account-free core. Apply the [AI architecture](docs/AI_ARCHITECTURE.md) and [privacy requirements](docs/PRIVACY_AND_AI.md). Preserve released behavior until an authorized app version changes it.
 

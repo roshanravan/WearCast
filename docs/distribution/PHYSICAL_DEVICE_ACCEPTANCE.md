@@ -17,13 +17,25 @@ Use only a privately delivered production-signed candidate whose SHA-256 matches
 - [ ] Open Settings → Help & Support. The diagnostics switch starts off. Enable it, review the preview and switch it back off. No test message needs to be sent.
 - [ ] Check the candidate's update channel. Samsung says updates are managed through Galaxy Store. FOSS says F-Droid. GitHub shows its own update controls. A store candidate installed privately will not receive an update through the store during this checklist.
 
-## Device-specific checks
+## Galaxy S25 Ultra · Farshid
 
-| Tester and device | What to check |
-| --- | --- |
-| Farshid · Galaxy S25 Ultra | Try Light and AMOLED appearance, raise the system font size one step, check Today and Settings, then restore your normal size. For v1.5.1 KWGT, try first enable, a changed slot, restart and reboot before repeating manual send and trying a portable export. |
-| Sia · Galaxy Z Fold | Start on the cover screen. Open a planner or wardrobe screen, unfold, rotate the inner screen and fold again. Look for clipped controls and lost form state. Capture both screens if possible. |
-| Sia · Samsung tablet | In landscape and portrait, check Today, Wardrobe, the planner and widget resize. Note any clipped or hard-to-read text. |
+- [ ] On the signed build, check Today and Settings in Light and AMOLED. Increase system font size, check menu labels and primary buttons, then restore your normal size.
+- [ ] Enable TalkBack and navigate from Today to Settings with swipe gestures. Repeat in Wardrobe and ensure interactive controls announce their purpose and current state.
+- [ ] If using KWGT, enable the bridge, change a city slot, and verify the receiver display. Restart WearCast, then reboot and verify synchronization again. Record the KWGT version and whether the receiver can export and reimport a portable preset.
+
+## Galaxy Z Fold · Sia
+
+- [ ] Install in place from the working official version, if one is already installed. Preserve it if the candidate is rejected.
+- [ ] On the cover display, open a planner or wardrobe form and enter sample values without saving. Unfold and verify the active screen and draft values. Rotate the inner display and repeat. Fold and reopen the app to check the cover experience again.
+- [ ] On both displays, check that city selection, navigation, dialog actions, and the on-screen keyboard remain usable at your preferred display and font sizes.
+- [ ] If the launcher supports widgets on both displays, add and configure a WearCast widget on each. Verify city and layout settings persist after folding and unfolding.
+
+## Samsung tablet · Sia
+
+- [ ] Open Today, Wardrobe, Weather Comparison, and Travel in portrait and landscape. Verify visible controls, scroll reachability and retained content after rotating.
+- [ ] If split-screen is available, narrow WearCast beside Settings. Verify navigation, a planner form and its confirmation buttons remain reachable.
+- [ ] Add a widget and resize it to the launcher minimum and a wide size. Check truncation, refresh and reopening WearCast from the widget.
+- [ ] Increase system font size and compare the settings, activity selector and wardrobe grid. Restore your normal size when finished.
 
 ## If installation fails
 
