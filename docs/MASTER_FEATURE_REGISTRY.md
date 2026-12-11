@@ -73,7 +73,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `AI-DEEPSEEK` | DeepSeek | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-MISTRAL` | Mistral AI | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-HF` | Hugging Face | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
-| `AI-TOGETHER` | Together AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-TOGETHER` | Together AI | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-FIREWORKS` | Fireworks AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-NIM` | NVIDIA NIM | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-PERPLEXITY` | Perplexity | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |

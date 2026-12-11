@@ -1,4 +1,4 @@
-# WearCast v1.5 phone, foldable and tablet checklist
+# WearCast v1.5.1 phone, foldable and tablet checklist
 
 Use only a privately delivered production-signed candidate whose SHA-256 matches the signed candidate report. This checklist is for Farshid on the Galaxy S25 Ultra and Sia on the Galaxy Z Fold and Samsung tablet. Reserve about 15 minutes per device for the core checklist.
 
@@ -9,9 +9,10 @@ Use only a privately delivered production-signed candidate whose SHA-256 matches
 
 ## Core checks on all three devices
 
-- [ ] WearCast installs in place, opens and shows **1.5.0** in About. The saved city, units and planner setting are still there. If starting fresh, save a city, close the app and confirm the city survives restart.
+- [ ] WearCast installs in place, opens and shows **1.5.1 (11)** in About. The saved city, units and planner setting are still there. If starting fresh, save a city, close the app and confirm the city survives restart.
 - [ ] Today shows weather and an outfit. Open a city forecast, plan a short activity and make sure buttons and text fit at your normal display size.
 - [ ] Add a fake garment in My Wardrobe, optionally scan a test label and confirm the garment remains after closing and reopening the app. Use sample data for any screenshot.
+- [ ] Open a saved outfit and confirm the garment list. Open a saved trip and verify the packed count and the unpacked-only filter. If using TalkBack, check the announced destination, screen headings, checklist actions, and the widget’s Refresh and Settings actions.
 - [ ] Add the native WearCast widget, choose a city and change its layout. Confirm it displays the configured forecast and advice. Restart the device if convenient and check the widget again.
 - [ ] Open Settings → Help & Support. The diagnostics switch starts off. Enable it, review the preview and switch it back off. No test message needs to be sent.
 - [ ] Check the candidate's update channel. Samsung says updates are managed through Galaxy Store. FOSS says F-Droid. GitHub shows its own update controls. A store candidate installed privately will not receive an update through the store during this checklist.
@@ -30,7 +31,7 @@ With USB debugging already enabled or enabled specifically for the test, connect
 
 ```sh
 adb devices
-adb install -r WearCast-Samsung-v1.5.0.apk
+adb install -r WearCast-Samsung-v1.5.1.apk
 adb shell dumpsys package com.wearcast.app
 adb shell getconf PAGE_SIZE
 ```

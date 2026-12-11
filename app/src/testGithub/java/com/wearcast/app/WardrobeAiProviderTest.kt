@@ -8,6 +8,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class WardrobeAiProviderTest {
+    @Test fun usageHistoryBoundsEntriesAndPersistsOnlyAnonymousRouteOutcomes() {
+        var encoded: String? = "invalid"
+        repeat(24) { index ->
+            encoded = appendWardrobeAiUsage(encoded, WardrobeAiUsage(
+                index + 1L, WardrobeAiProvider.OPENROUTER, WardrobeAiMode.FREE_ONLY, WardrobeAiOutcome.SUGGESTIONS
+            ))
+        }
+        val rows = readWardrobeAiUsage(encoded)
+        assertEquals((24L downTo 5L).toList(), rows.map { it.time })
+        val entries = org.json.JSONArray(encoded)
+        for (i in 0 until entries.length()) {
+            assertEquals(setOf("time", "provider", "mode", "outcome"), entries.getJSONObject(i).keySet())
+        }
+        assertTrue(readWardrobeAiUsage("[{\"provider\":\"invalid\"}]").isEmpty())
+    }
+
     @Test fun photoAuthorizationIsSpecificToCostModeEndpointAndSelectedImage() {
         val router = WardrobeAiProvider.OPENROUTER
         val endpoint = requireNotNull(router.endpoint(""))
@@ -102,10 +118,12 @@ class WardrobeAiProviderTest {
     @Test fun compatibleProvidersRunCompleteSyntheticRecognition() {
         val response = JSONObject().put("choices", listOf(
             mapOf("finish_reason" to "stop", "message" to mapOf("content" to fixtureGarments))))
-        for (provider in listOf(WardrobeAiProvider.GROQ, WardrobeAiProvider.MISTRAL, WardrobeAiProvider.CUSTOM, WardrobeAiProvider.LOCAL)) {
+        for (provider in listOf(WardrobeAiProvider.GROQ, WardrobeAiProvider.MISTRAL, WardrobeAiProvider.TOGETHER,
+            WardrobeAiProvider.CUSTOM, WardrobeAiProvider.LOCAL)) {
             assertEquals("Jacket", runFixture(provider, response) { request, body, local ->
                 assertEquals(provider == WardrobeAiProvider.LOCAL, local)
                 assertTrue(request.url.encodedPath.endsWith("/v1/chat/completions"))
+                if (provider == WardrobeAiProvider.TOGETHER) assertEquals("api.together.ai", request.url.host)
                 assertEquals(if (local) null else "Bearer fixture", request.header("Authorization"))
                 assertEquals(if (provider == WardrobeAiProvider.MISTRAL) "json_object" else "json_schema",
                     body.getJSONObject("response_format").getString("type"))

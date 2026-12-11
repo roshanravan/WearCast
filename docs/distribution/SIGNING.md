@@ -2,6 +2,20 @@
 
 ## Private v1.5 release candidate
 
+For the reviewed v1.5.1 candidate on the WearCast development workstation, run this from the repository root after the branch is ready for signing. The output path includes the source commit and a timestamp so it can be matched to the acceptance matrix.
+
+```powershell
+$env:ANDROID_HOME = (Resolve-Path '.gradle/android-sdk').Path
+$sourceCommit = (git rev-parse --short HEAD).Trim()
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$signingFolder = Join-Path $env:USERPROFILE 'WearCast-Signing'
+$keyPath = Join-Path $signingFolder 'wearcast.p12'
+$candidatePath = Join-Path $signingFolder "v1.5.1-rc-$sourceCommit-$stamp"
+pwsh -NoProfile -File tools/sign_release_candidate.ps1 -Keystore $keyPath -OutputDirectory $candidatePath
+```
+
+Enter the existing password only at the private prompt. For F-Droid signature replay, use the Linux-reproduced input and hash form below when the matching Linux output is available. The procedure creates APKs for private acceptance. The Play AAB remains unsigned.
+
 Use PowerShell 7 on the owner-controlled machine with JDK 17 and Android SDK Build Tools 35.0.0. From the clean, reviewed checkout, set `ANDROID_HOME` to the SDK and run:
 
 ```powershell

@@ -78,6 +78,8 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("") }
     var attempts by remember(provider) { mutableIntStateOf(prefs.getInt("attempts.${provider.name}", 0)) }
+    var showHistory by remember { mutableStateOf(false) }
+    var history by remember { mutableStateOf(readWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null))) }
     var limitText by remember(provider) { mutableStateOf(prefs.getInt("limit.${provider.name}", 20).toString()) }
     val limit = limitText.toIntOrNull()?.takeIf { it in 1..999 }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image = it; allowedRoute = null }
@@ -94,6 +96,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             catch (_: Exception) { message = "AI operation failed. Check the connection, key and model, or use offline SmartScan." }
             finally {
                 attempts = prefs.getInt("attempts.${provider.name}", 0)
+                history = readWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null))
                 busy = false
             }
         }
@@ -196,6 +199,22 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 TextButton(enabled = !busy && attempts > 0, onClick = {
                     attempts = 0; prefs.edit().remove("attempts.${provider.name}").apply()
                 }) { Text("Reset local usage count") }
+                OutlinedButton(onClick = { showHistory = !showHistory }) {
+                    Text(if (showHistory) "Hide AI request history" else "AI request history")
+                }
+                if (showHistory) {
+                    Text("Up to 20 recent recognition attempts. This device keeps the time, provider, routing mode and result.")
+                    if (history.isEmpty()) Text("No recent recognition attempts.")
+                    val format = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
+                    history.forEach { entry ->
+                        Text("${format.format(java.util.Date(entry.time))} · ${entry.provider.label} · ${entry.mode.label} · ${entry.outcome.label}",
+                            style = MaterialTheme.typography.bodySmall)
+                    }
+                    TextButton(enabled = !busy && history.isNotEmpty(), onClick = {
+                        prefs.edit().remove(AI_USAGE_HISTORY_KEY).apply()
+                        history = emptyList()
+                    }) { Text("Clear AI request history") }
+                }
                 if (onDrafts != null) {
                     Button(enabled = !busy, onClick = { pick.launch("image/*") }) {
                         Text(if (image == null) "Choose garment photo" else "Choose another photo")
@@ -211,7 +230,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             if (message.isNotBlank()) Text(message)
         }
     }, confirmButton = {
-        if (onDrafts != null) TextButton(enabled = enabled && !busy && consent && image != null && endpoint != null &&
+        if (onDrafts != null) TextButton(enabled = enabled && !busy && consent &&
             provider.acceptsModel(mode, model) && keyEntry.isBlank() && (!requiresKey || savedKey) && limit != null && attempts < limit, onClick = {
             val photo = requireNotNull(image)
             val url = requireNotNull(endpoint)
@@ -225,9 +244,22 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     val next = prefs.getInt("attempts.${provider.name}", 0) + 1
                     check(next <= requireNotNull(limit)) { "The local recognition request limit was reached." }
                     check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
-                    requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges)
+                    val time = System.currentTimeMillis()
+                    var outcome = WardrobeAiOutcome.FAILED
+                    try {
+                        requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges).also {
+                            outcome = if (it.isEmpty()) WardrobeAiOutcome.EMPTY else WardrobeAiOutcome.SUGGESTIONS
+                        }
+                    } catch (cancelled: CancellationException) {
+                        outcome = WardrobeAiOutcome.INTERRUPTED
+                        throw cancelled
+                    } finally {
+                        val entry = WardrobeAiUsage(time, provider, mode, outcome)
+                        val updated = appendWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null), entry)
+                        prefs.edit().putString(AI_USAGE_HISTORY_KEY, updated).apply()
+                    }
                 }
-                if (proposals.isEmpty()) message = "No garments proposed. Try offline SmartScan or manual entry."
+                if (proposals.isEmpty()) message = "No garments proposed. Try offline SmartScan or choose another provider and review its photo consent."
                 else { onDrafts(proposals); close() }
             }
         }) { Text(if (busy) "Working…" else "Review photo suggestions") }

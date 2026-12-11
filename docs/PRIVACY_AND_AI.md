@@ -1,5 +1,7 @@
 # Privacy requirements for optional AI
 
+The v1.5.1 AI Intelligence Center keeps up to 20 recent recognition outcomes on the device. Each entry has a timestamp, provider, route mode, and result. It contains no API key, endpoint, model, image, prompt or response text. Clear the history in AI settings. The separate local attempt counter tracks the app's cap. The provider supplies authoritative billing and quota information.
+
 The released app’s data handling is documented in the [privacy policy](../PRIVACY.md). This design applies to future authorized AI features. WearCast remains free, open source, ad-free and account-free, with a fully functional non-AI core. A user may choose local processing or pay their selected provider directly. WearCast will not fund API traffic or require a shared backend.
 
 | Data | Handling |

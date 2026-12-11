@@ -23,6 +23,7 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
     CLAUDE("Anthropic Claude", "https://api.anthropic.com/v1", "https://www.anthropic.com/legal/privacy"),
     GROK("xAI Grok", "https://api.x.ai/v1", "https://x.ai/legal/privacy-policy"),
     OPENAI("OpenAI", "https://api.openai.com/v1", "https://platform.openai.com/pricing/"),
+    TOGETHER("Together AI", "https://api.together.ai/v1", "https://www.together.ai/pricing"),
     CUSTOM("Custom HTTPS", null, ""),
     LOCAL("Local network HTTPS", null, "");
 
