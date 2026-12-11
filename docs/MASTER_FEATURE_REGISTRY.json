@@ -874,7 +874,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Review typography, spacing, dialogs, empty/loading/error states, accessibility, all appearances and phone/tablet/foldable layouts. Measure large text, TalkBack, rotation and cover-to-inner continuity.",
-      "remainingBlockers": "Added a first-run city action and AI settings. Navigation, illustrations, accessibility and full responsive redesign remain outstanding.",
+      "remainingBlockers": "First-run city action, AI settings, wardrobe category filtering and responsive artwork cards exist. Full navigation, illustration and accessibility improvements remain outstanding.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"
@@ -888,15 +888,16 @@
       "targetRelease": "v1.5.1",
       "priority": "High",
       "dependencies": [],
-      "implementation": "Planned",
-      "testing": "Planned",
-      "documentation": "Researching",
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Test sizes, separate cities, colors, fonts, refresh, data clearing and real portable export and import on a compatible Kustom installation.",
-      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "remainingBlockers": "Cached preview and contrast feedback implemented. Portable preset round trip, physical launcher sizes and reliability still need independent acceptance.",
       "evidence": [
-        "roadmap/V1.5.1.md"
+        "roadmap/V1.5.1.md",
+        "V1.5.1_DEVELOPMENT.md"
       ]
     },
     {

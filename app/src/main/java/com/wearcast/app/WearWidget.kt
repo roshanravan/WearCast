@@ -94,6 +94,12 @@ class WearWidget : AppWidgetProvider() {
             return views
         }
 
+        internal fun previewText(context: Context, store: PlaceStore, config: WidgetConfig): String {
+            val selected = place(store, config)
+            val cache = selected?.let { WeatherRepository.get(context).cached(it, isLive(store, config)).cached }
+            return render(context, store, config, selected, cache)
+        }
+
         private fun render(context: Context, store: PlaceStore, config: WidgetConfig, place: Place?, cache: CachedWeather?): String {
             if (place == null) return "WearCast · Choose a location"
             val root = runCatching { JSONObject(cache?.json.orEmpty()) }.getOrNull()

@@ -19,7 +19,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.graphics.ColorUtils
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 enum class WidgetLayout(val label: String, val size: String) {
@@ -88,6 +92,11 @@ class WidgetConfiguration : ComponentActivity() {
             fun color(value: String) = runCatching { AndroidColor.parseColor("#"+value.removePrefix("#")) }.getOrNull()
             val background = color(bg)
             val foreground = color(fg)
+                val previewConfig = config.copy(font = initial.font)
+                var preview by remember { mutableStateOf("WearCast") }
+                LaunchedEffect(previewConfig) {
+                    preview = withContext(Dispatchers.IO) { WearWidget.previewText(this@WidgetConfiguration, store, previewConfig) }
+                }
             WearTheme(store.prefs.getString("theme", "system") ?: "system", store.prefs.getBoolean("dynamic", false)) {
                 Surface(Modifier.fillMaxSize()) {
                     Column(Modifier.safeDrawingPadding().verticalScroll(rememberScrollState()).padding(16.dp),
@@ -154,8 +163,16 @@ class WidgetConfiguration : ComponentActivity() {
                         OutlinedTextField(fg, { fg = it }, label = { Text("Text RGB or ARGB") }, isError = foreground == null)
                         Text("Font size · ${config.font.toInt()} sp")
                         Slider(config.font, { config = config.copy(font = it) }, valueRange = 10f..24f)
+                        Text("Preview · ${config.layout.label}", style = MaterialTheme.typography.titleMedium)
                         Surface(color = Color(background ?: initial.bg), modifier = Modifier.fillMaxWidth()) {
-                            Text("WearCast · ${config.layout.label}", color = Color(foreground ?: initial.fg), modifier = Modifier.padding(12.dp))
+                            Text(preview, color = Color(foreground ?: initial.fg), fontSize = config.font.sp,
+                                modifier = Modifier.padding(12.dp))
+                        }
+                        if (background != null && foreground != null && AndroidColor.alpha(background) == 255 &&
+                            ColorUtils.calculateContrast(foreground, background) < 4.5) {
+                            Text("Text may be hard to read. Choose colors with more contrast.", color = MaterialTheme.colorScheme.error)
+                        } else if (background != null && AndroidColor.alpha(background) < 255) {
+                            Text("Check text contrast against your launcher wallpaper.", style = MaterialTheme.typography.bodySmall)
                         }
                         Button(enabled = background != null && foreground != null, onClick = {
                             config.copy(bg = background!!, fg = foreground!!).save(store.prefs, id)

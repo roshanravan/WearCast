@@ -61,6 +61,10 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                     WearIcon(item.icon(), tint = tint)
                 }
                 val matched = owned?.let { wardrobeMatch(item, it, catalog) }
+                val unavailable = if (matched == null) owned.orEmpty().filter { garment ->
+                    garment.category == item.category && garment.catalogId == item.id &&
+                        garment.availability != GarmentAvailability.READY
+                } else emptyList()
                 val label = when {
                     matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
                     matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"
@@ -71,7 +75,14 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
                     else -> item.name
                 }
-                Text(label, style = MaterialTheme.typography.bodyMedium)
+                Column {
+                    Text(label, style = MaterialTheme.typography.bodyMedium)
+                    if (unavailable.isNotEmpty()) {
+                        val reason = if (unavailable.all { it.availability == GarmentAvailability.LAUNDRY })
+                            "Your catalog match is in laundry." else "Your catalog match is currently unavailable."
+                        Text(reason, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+                    }
+                }
             }
         }
     }
