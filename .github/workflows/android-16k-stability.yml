@@ -1,6 +1,16 @@
 name: Verify Android runtime compatibility
 
 on:
+  push:
+    branches: ['codex/wearcast-1.5.1']
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'tools/run_16k_stability.sh'
+      - 'tools/verify_emulator_stability.py'
+      - '.github/workflows/android-16k-stability.yml'
   pull_request:
     paths:
       - 'app/**'
