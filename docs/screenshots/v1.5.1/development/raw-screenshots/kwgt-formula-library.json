@@ -1,0 +1,26 @@
+{
+  "filename": "kwgt-formula-library.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "fe35b40d438e1b2c15d0542fd27fd0fddfe3c065f3d34ef4abe1c3d6acae79fa"
+  },
+  "apk_sha256": "fe35b40d438e1b2c15d0542fd27fd0fddfe3c065f3d34ef4abe1c3d6acae79fa",
+  "edition": "github",
+  "source_commit": "6d662c084d1d8da25be3461beac61d67fb76e907",
+  "feature": "KWGT two-city template",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T13:53:29+00:00",
+  "data": "Synthetic profile; formula text only",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "7b230cb4c43006f11fd620244844369ca7f9c2ef06720e19bb5cefc213f5542f"
+}
