@@ -178,6 +178,7 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
     var separator by remember { mutableStateOf(" · ") }
     var precision by remember { mutableStateOf<Int?>(null) }
     var status by remember { mutableStateOf("") }
+    var lastCopy by remember { mutableStateOf<String?>(null) }
     val slotValues = remember(slot, mode) { (1..3).associateWith(cached) }
     val registry = kustomFormulas(slot)
     fun copy(value: String) {
@@ -185,12 +186,37 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
         if (clipboard == null) status = "Clipboard unavailable."
         else {
             clipboard.setPrimaryClip(ClipData.newPlainText("KWGT formula", value))
+            lastCopy = value
             status = "Copied to clipboard."
         }
     }
     fun displayName(key: String) = listOf(fieldName(key), fieldUnit(key)).filter(String::isNotEmpty).joinToString(" · ")
+    val visible = registry.keys.filter {
+        (category == "All categories" || fieldCategory(it) == category) &&
+            (it.contains(query, true) || displayName(it).contains(query, true))
+    }
+    val selected = field.takeIf { it in visible } ?: visible.firstOrNull()
+    val templates = kustomTemplates(slot)
+    val template = templates.first { it.name == templateName }
+    val fields = if (mode == "Templates") template.fields else builder
+    val icon = if (useEmoji) "☀ " else ""
+    val formula = if (mode == "Variables") selected?.let {
+        registry.getValue(it) +
+            fieldUnit(it).takeIf { unit -> formatted && unit.isNotEmpty() && unit != "Unix seconds" }?.let { unit -> " $unit" }.orEmpty()
+    } else fields.takeIf(List<KustomField>::isNotEmpty)?.let {
+        icon + kustomText(it, imperial, labels, multiline, separator, showMissing, precision, useHeading)
+    }
     AlertDialog(onDismissRequest = onClose, title = { Text("KWGT formula library") },
-        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
+        dismissButton = { TextButton(onClick = onClose) { Text("Done") } },
+        confirmButton = {
+            Button(onClick = { formula?.let(::copy) }, enabled = formula != null) {
+                Text(when {
+                    formula != null && lastCopy == formula -> "Copied"
+                    mode == "Variables" -> "Copy formula"
+                    else -> "Copy complete formula"
+                })
+            }
+        },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("In KWGT, add a Text item, open its formula editor, paste and save. Use Send cached data if the widget is blank.")
@@ -209,11 +235,6 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
                 if (mode == "Variables") {
                     OutlinedTextField(query, { query = it.take(60) }, label = { Text("Find a variable") }, singleLine = true)
                     Choice(category, listOf("All categories") + registry.keys.map(::fieldCategory).distinct()) { category = it }
-                    val visible = registry.keys.filter {
-                        (category == "All categories" || fieldCategory(it) == category) &&
-                            (it.contains(query, true) || displayName(it).contains(query, true))
-                    }
-                    val selected = field.takeIf { it in visible } ?: visible.firstOrNull()
                     if (selected == null) Text("No matching variables.")
                     else {
                         Choice(displayName(selected), visible.map(::displayName)) { name ->
@@ -230,15 +251,9 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
                         val value = slotValues[slot]?.get(selected).orEmpty()
                         Text("Cached preview · ${value.ifEmpty { "Unavailable" }}")
                         FilterChip(formatted, { formatted = !formatted }, { Text("Include unit label") })
-                        val formula = registry.getValue(selected) +
-                            fieldUnit(selected).takeIf { formatted && it.isNotEmpty() && it != "Unix seconds" }?.let { " $it" }.orEmpty()
-                        Text(formula, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { copy(formula) }) { Text("Copy formula") }
+                        Text(formula.orEmpty(), style = MaterialTheme.typography.bodySmall)
                     }
                 } else {
-                    val templates = kustomTemplates(slot)
-                    val template = templates.first { it.name == templateName }
-                    val fields = if (mode == "Templates") template.fields else builder
                     if (mode == "Templates") {
                         Choice(templateName, templates.map { it.name }) { templateName = it; status = "" }
                         Text(template.description)
@@ -271,15 +286,12 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
                     Choice("Temperature and wind precision · ${precision ?: "Raw"}", listOf("Raw", "0", "1", "2")) {
                         precision = it.toIntOrNull()
                     }
-                    val icon = if (useEmoji) "☀ " else ""
-                    val formula = icon + kustomText(fields, imperial, labels, multiline, separator, showMissing, precision, useHeading)
                     Text("Cached preview", style = MaterialTheme.typography.titleSmall)
                     Text(icon + kustomText(fields, imperial, labels, multiline, separator, precision = precision, headings = useHeading) {
                         slotValues[it.slot]?.get(it.key)
                     })
                     Text("Dashes indicate missing or unshared values in the preview. Stale caches omit outfit advice. KWGT controls text width, fonts and placement.",
                         style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { copy(formula) }, enabled = fields.isNotEmpty()) { Text("Copy complete formula") }
                 }
                 if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             }

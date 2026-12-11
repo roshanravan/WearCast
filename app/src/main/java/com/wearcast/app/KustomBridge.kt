@@ -30,6 +30,9 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import java.security.MessageDigest
 import java.time.Instant
 import android.util.Base64
@@ -234,7 +237,7 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     val cities = remember { places.places() }
-    val receiver = kustomReceiver(context)
+    var receiver by remember { mutableStateOf(kustomReceiver(context)) }
     val installed = receiver != null
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
     var slot by remember { mutableIntStateOf(1) }
@@ -245,6 +248,7 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
         mutableStateOf(ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") } ?: activeActivity)
     }
     var status by remember { mutableStateOf(prefs.getString("status", "").orEmpty()) }
+    var lastDispatch by remember { mutableStateOf(prefs.getLong("dispatch.time", 0)) }
     var favoritesPreview by remember { mutableStateOf<String?>(null) }
     var showFormulas by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
@@ -255,9 +259,18 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     DisposableEffect(prefs) {
         val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
             if (key == "status") status = prefs.getString("status", "").orEmpty()
+            if (key == "dispatch.time") lastDispatch = prefs.getLong("dispatch.time", 0)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    DisposableEffect(context) {
+        val lifecycle = (context as? LifecycleOwner)?.lifecycle
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) receiver = kustomReceiver(context)
+        }
+        lifecycle?.addObserver(observer)
+        onDispose { lifecycle?.removeObserver(observer) }
     }
     val city = cities.firstOrNull { it.id == prefs.getString("city.$slot", null) } ?: cities.firstOrNull()
     var chosen by remember(slot) { mutableStateOf(city) }
@@ -395,8 +408,7 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
                 System.currentTimeMillis() - available.updated > WeatherService.STALE_MILLIS -> "Cached forecast is stale."
                 else -> "Cached forecast is current."
             })
-            val time = prefs.getLong("dispatch.time", 0)
-            if (time > 0) Text("Last city dispatch: ${Instant.ofEpochMilli(time)} · slot ${prefs.getInt("dispatch.slot", 0)} · ${prefs.getInt("dispatch.count", 0)} fields")
+            if (lastDispatch > 0) Text("Last city dispatch: ${Instant.ofEpochMilli(lastDispatch)} · slot ${prefs.getInt("dispatch.slot", 0)} · ${prefs.getInt("dispatch.count", 0)} fields")
             OutlinedButton(onClick = { showValues = !showValues }) {
                 Text(if (showValues) "Hide cached values" else "Preview shared city values")
             }

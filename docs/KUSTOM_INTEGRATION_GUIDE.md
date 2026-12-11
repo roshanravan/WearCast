@@ -57,6 +57,10 @@ For a second city, add a separate Text layer with `$br(wearcast2,city)$  $br(wea
 
 The owner confirmed manual weather and clothing reception with the official v1.5.0 GitHub edition on a Samsung Galaxy S25 Ultra. The launcher showed blank values until **Send cached data** was tapped. This result covers that manual path. Automatic reception and preset portability were not tested on the Samsung device.
 
+On the Android 15 emulator with KWGT 3.82b619510aosp installed, all three configured slots dispatched, identical cached payloads were skipped, a category change refreshed the revisions, and a missing cache dispatched empty fields. Disabling automatic synchronization suppressed the next dispatch. Android delivered the boot broadcast after the synthetic profile was unlocked, and WearCast recorded a new slot dispatch before the app was opened. This verifies emulator dispatch. A launcher check is still required to confirm receiving-side rendering after boot.
+
+The emulator walkthrough copied a template and an individual temperature expression. Pasting the temperature expression into an isolated text field returned the exact WearCast formula from Android’s clipboard.
+
 1. Add a blank KWGT widget to the launcher and resize its frame. Tap it, add a **Text** item and open the formula editor.
 2. Open **WearCast → Settings → Widgets and KWGT → Open KWGT Studio**. Enable sharing, choose a slot and saved city, and enable the data categories you want.
 3. Select **Copy test formula** and paste it into KWGT. Save both the formula and widget. In WearCast, tap **Test KWGT connection**. If the widget says **WearCast connected**, confirm that result in Studio. Android dispatch and visible reception are different checks.
@@ -77,7 +81,7 @@ Automatic synchronization starts on first opt-in unless an existing explicit pre
 
 Choose **Templates**, select a design, review the required sharing category, then select **Copy complete formula**. Paste into one KWGT Text item. For Cycling, Hiking or Motorcycling, select that activity in the bridge before sending. The multi-city layouts need each referenced slot to be set up. The wardrobe template requires **Share once** in Studio. A copied formula contains no garment names.
 
-Choose **Builder** to add fields one at a time from any city slot. Move a field up or remove it, choose a unit system, and adjust labels, line breaks, headings, separators and missing-value markers. See the cached preview, then copy the complete formula. To style two columns independently, copy one set of fields for the first Text item, then adjust the selection and copy the second set into another item.
+Choose **Builder** to add fields one at a time from any city slot. Move a field up or remove it, choose a unit system, and adjust labels, line breaks, section headings, separators and missing-value markers. Temperature and wind can use the raw value or zero, one or two decimal places. See the cached preview, then copy the complete formula. To style two columns independently, copy one set of fields for the first Text item, then adjust the selection and copy the second set into another item. [Kustom math formula reference](https://docs.kustom.rocks/docs/reference/functions/mu/)
 
 ## Wrap long recommendations in KWGT
 

@@ -40,7 +40,7 @@ Classify the app as a general utility for weather and preparation. Answer the ac
 | `ACCESS_COARSE_LOCATION` | Optional approximate location for forecasts. Manual cities remain available. |
 | `POST_NOTIFICATIONS` | Optional weather reminders and warnings. GitHub can also notify about updates. |
 | `RECORD_AUDIO` | Optional on-device dictation only. A microphone is not required for installation or typed entry. WearCast does not store audio. |
-| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` | AndroidX scheduling and system capabilities for constrained background refresh, keeping scheduled work active and restoring schedules after a restart. |
+| `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `RECEIVE_BOOT_COMPLETED`, `FOREGROUND_SERVICE` | AndroidX scheduling for constrained background refresh and schedule restoration. KWGT Studio can also resend opted-in cached city values after boot without requesting a forecast. |
 | `com.wearcast.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | Signature-level AndroidX permission for internal registered receivers. |
 | `REQUEST_INSTALL_PACKAGES` | GitHub only. Launches Android’s installer for a verified official APK after user action. Excluded from Galaxy Store, F-Droid and Play. |
 
