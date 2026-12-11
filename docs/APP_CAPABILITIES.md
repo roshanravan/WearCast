@@ -1,6 +1,20 @@
 # WearCast application capabilities
 
-Verified against stable v1.4.0, with v1.3.1 screenshots retained to show the visual refresh. See the current [screenshot index](SCREENSHOT_ARCHIVE.md).
+The sections below preserve the v1.4.0 baseline. WearCast v1.5.0 retains those capabilities and adds the features in the next section. The [signed v1.5 verification report](V1.5_RELEASE_READINESS.md) lists the current activity variants and catalog totals. See the [screenshot index](SCREENSHOT_ARCHIVE.md) for version-specific evidence.
+
+## Additions in v1.5.0
+
+| Capability | Released behavior and boundaries |
+| --- | --- |
+| Catalog and activities | 312 clothing and equipment records, 13 activity profiles and 15 Motorcycling variants. The motorcycling planner has named setups, wind/exposure inputs and protection, rest and luggage reminders. Route weather and measured shielding remain future work. |
+| Wardrobe and profiles | Local inventories, garments, quantities, availability, favorites, photos, outfit records and optional owner-item matching. Versioned JSON backup and restore, optional photos and selected preferences, and inventory CSV export. |
+| SmartScan | English offline label OCR, candidate receipt lines, QR/EAN decoding, review-first batch entry, device-dependent offline speech and structured product imports. Experimental OpenRouter is opt-in in eligible editions with route restrictions. |
+| Personalization | Profile-scoped manual sensitivity and opt-in comfort feedback. Compatible repeated feedback can suggest a removable layer. Reset and disable controls are available. |
+| Packing | Editable multi-destination and household checklists with planned activities, laundry and available garments. Weather coverage and general preparation are distinct. |
+| Launcher and updates | Nine native layouts and an opt-in KWGT bridge. The GitHub edition discovers and verifies updates. Store-specific builds use managed channels. |
+| Support | Settings and About show Help & Support, editable opt-in diagnostics, feedback destinations and Ko-fi in eligible editions. |
+
+[Illustrated v1.5 walkthrough](V1.5_QUICK_START.md) · [Implementation and limitations](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md).
 
 ## Today and locations
 

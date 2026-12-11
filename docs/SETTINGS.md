@@ -17,5 +17,8 @@ Open **Settings** from the top navigation. Changes affect the app unless the row
 | Widget appearance and data | Each widget can select layout, place, activity, units, recommendation detail, background/opacity, text color and 10–24 sp font size. | Try Minimal on a small home screen and select a specific city to keep it fixed. |
 | Privacy and licenses | Read provider and data-use details. Change location and notification permissions in Android settings. | Use a saved city if you prefer to keep device location off. |
 | Check for updates / About | Open the official release check or read the installed version and creator credit. | Compare the installed version with the latest stable release before sideloading. |
+| GitHub updater preferences | Choose the check interval, notifications, automatic downloads, mobile-network use and charging requirement. Inspect update history. | Keep automatic downloads off if you want to initiate downloads manually. Android confirms installation. [Updater](APP_UPDATE_MANAGER.md). |
+| KWGT data bridge | Select data fields and city slots, send manually or use optional refresh. Favorite item names require separate consent. | Start with public city weather and general clothing advice. [Kustom guide](KUSTOM_INTEGRATION_GUIDE.md). |
+| Help & Support | Open tutorials, developer contact or a feedback draft. Review optional diagnostics before handing a draft to an external app. | Use private email when the issue includes personal information. [Support guide](V1.5_HELP_SUPPORT.md). |
 
 [Weather coverage and caching](WEATHER_INTELLIGENCE.md) · [Widget configuration](WIDGET_GUIDE.md) · [Troubleshooting](FAQ.md)

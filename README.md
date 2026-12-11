@@ -16,7 +16,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [![WearCast v1.5 Today and local wardrobe on Android](docs/screenshots/v1.5/homepage-preview.webp)](docs/screenshots/v1.5/development/README.md)
 
-*Genuine v1.5 app captures with example weather and synthetic wardrobe records. [Screenshot gallery](docs/screenshots/v1.5/development/README.md) · [Historical archive](docs/SCREENSHOT_ARCHIVE.md).*
+*Genuine v1.5 app captures with example weather and synthetic wardrobe records. [Public APK gallery](docs/screenshots/v1.5/public-apk/README.md) · [Widget and campaign previews](docs/media/v1.5/README.md) · [Historical archive](docs/SCREENSHOT_ARCHIVE.md).*
 
 [**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
 
@@ -24,7 +24,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 ## Explore WearCast
 
-[Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Real-life examples](docs/SCENARIOS.md) · [FAQ](docs/FAQ.md)
+[Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
 | | Guide | What you will learn |
 |---|---|---|
@@ -120,6 +120,8 @@ Know the weather. Dress accordingly.
 Creator of WearCast
 
 ## The Evolution of WearCast
+
+The creator story records ideas as they were originally envisioned. The released v1.5.0 app now includes private household wardrobes, offline SmartScan, travel packing, comfort feedback and a Kustom bridge. Broader optional AI, conversation, routes and cross-device work are tracked in the [master roadmap](ROADMAP.md) and [feature registry](docs/MASTER_FEATURE_REGISTRY.md).
 
 The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
 

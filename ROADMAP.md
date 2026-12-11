@@ -1,40 +1,23 @@
-# WearCast development roadmap
+# WearCast master roadmap
 
-## Released in [v1.3.0 — Outdoor & Activity Intelligence](https://github.com/roshanravan/WearCast/releases/tag/v1.3.0)
+[WearCast v1.5.0](https://github.com/roshanravan/WearCast/releases/tag/v1.5.0) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
-- Coordinate-based saved city tabs, independent default selection, reorder and removal, approximate live location, independent weather caches and migration from v1.0.1.
-- A Today dashboard with three detail modes, seven local forecast days and four day periods.
-- A shared offline catalog and recommendation engine covering 12 activity profiles, with exertion, duration, start time and subtype controls.
-- An outdoor planner that compares contiguous forecast windows and explains the forecast factors, gaps and staleness.
-- Nine independently configurable native widget layouts with cached advice, refresh and deep links.
-- Android 10+ compatibility, existing package and signing identity, and continued free, ad-free and account-free use.
+## Released baseline
 
-See the [changelog](CHANGELOG.md), [catalog coverage](docs/CATALOG.md) and [development checkpoint](DEVELOPMENT_CHECKPOINT.md).
+- v1.3.0 established saved cities, independent forecast caches, outdoor planning and nine native widgets. v1.3.1 refreshed the visual system.
+- v1.4.0 introduced selectable Open-Meteo models, eligible NOAA/NWS forecasts and warnings, independent fallback, comparison and ensemble spread.
+- v1.5.0 added local wardrobe profiles and outfits, offline SmartScan, packing, comfort feedback, motorcycling, an opt-in Kustom bridge, support and GitHub update discovery. Its OpenRouter preview still uses the release's restricted routing. [Release history](docs/RELEASE_HISTORY.md) · [v1.5 evidence](docs/V1.5_RELEASE_READINESS.md)
 
-## Released in v1.5.0
+| Phase | Planning focus |
+| --- | --- |
+| [v1.5.1](docs/roadmap/V1.5.1.md) | Optional multi-provider AI, SmartScan refinement, UI and accessibility, widgets, compatibility and distribution gates. |
+| [v1.6.0](docs/roadmap/V1.6.0.md) | Ask WearCast, personal styling, household inventory, local recognition and adaptive comfort. |
+| [v1.7.0](docs/roadmap/V1.7.0.md) | GPX route weather, motorcycle exposure and luggage, richer travel packing and optional calendar research. |
+| [v1.8.0](docs/roadmap/V1.8.0.md) | Tasker, shortcuts, reminders, Kustom integrations and privacy-scoped connectivity. |
+| [v2.0.0 and beyond](docs/roadmap/V2.0.0.md) | Wear OS, optional encrypted synchronization, iOS and desktop/web feasibility. |
 
-- Local wardrobe profiles, outfits, owned-item matching, SmartScan, packing and comfort feedback.
-- Motorcycling with riding variants, named setups, weather precautions and protection recommendations.
-- Opt-in KWGT data sharing, GitHub release updates and Help & Support.
+## Permanent policy
 
-## Recommended v1.5.1 maintenance
+WearCast’s core stays free, open source, ad-free, account-free and independent of AI. Future AI may use user-configured free, paid or local routes. The user decides whether to share data or incur costs. Deterministic weather, warnings and equipment protections remain authoritative. [AI architecture](docs/AI_ARCHITECTURE.md) · [Provider matrix](docs/AI_PROVIDER_MATRIX.md) · [Privacy and AI](docs/PRIVACY_AND_AI.md)
 
-- Run the signed device checklist on the Galaxy S25 Ultra, Galaxy Z Fold and tablet. Record 16 KiB ARM64 behavior and both foldable display states.
-- Expand recognition testing with diverse labels and receipts, and validate qualified OpenRouter routes with private test credentials.
-- Verify portable KWGT preset import and export. Resolve differences between local signing inputs and the F-Droid recipe before any store submission.
-
-Future work includes KLWP, Wear OS and provider expansion. Google Play and IzzyOnDroid submissions remain deferred.
-
-The [master development specification](AI_DEVELOPMENT_PLAN.md) records the original approved scope. [Suggestions and architectural tradeoffs](SUGGESTIONS.md) remain available for future decisions.
-
-## Released in v1.4.0
-
-Included in v1.4.0: Open-Meteo model selection, independent NOAA/NWS forecasts, optional fallback and warnings, forecast comparison and ECMWF ensemble spread. Further work includes broader regional providers, key handling subject to access terms and independent accuracy studies.
-
-## Distribution preparation
-
-The development build isolates manual temperature sensitivity for local wardrobe profiles. The default profile keeps existing preference values for app advice, widgets and reminders. See the [feature implementation matrix](docs/V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) for open work and practical acceptance.
-
-Samsung Galaxy Store is the first distribution priority and F-Droid is second. GitHub Releases and Obtainium remain supported. Google Play and IzzyOnDroid submissions are deferred. [Distribution readiness and submission packages](DISTRIBUTION_READINESS.md)
-
-The GitHub gallery contains reviewed emulator captures and editable campaign artwork. Physical captures and final edition-specific store media are tracked separately. [Visual production scope and regeneration workflow](docs/V1.5_VISUAL_PRODUCTION.md)
+[Master feature registry](docs/MASTER_FEATURE_REGISTRY.md) · [Machine-readable registry](docs/MASTER_FEATURE_REGISTRY.json) · [Deferred work](docs/DEFERRED_FEATURES.md) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Original development plan](AI_DEVELOPMENT_PLAN.md) · [Historical suggestions](SUGGESTIONS.md)

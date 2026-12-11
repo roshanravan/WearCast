@@ -59,6 +59,7 @@ const panels = {
   packing: { title: "Pack for more than one stop.", text: "Use forecast coverage and ready wardrobe items to make an editable trip checklist.", shots: [{ file: "travel-packing-three", alt: "Trip setup with multiple destinations" }, { file: "travel-packing-checklist", alt: "Generated trip checklist" }] },
   widgets: { title: "Get ready from your launcher.", text: "Choose a native layout or use the optional Kustom bridge to show selected advice.", shots: [{ file: "kwgt-381-tablet-launcher", alt: "A real KWGT launcher widget displaying WearCast data", wide: true }] },
   native: { title: "Your forecast, on your home screen.", text: "Choose from nine layouts, from a compact forecast to activity-specific guidance.", shots: [{ file: "widget-freeze-minimal", alt: "Minimal native widget showing New York's temperature" }, { file: "widget-freeze-dashboard", alt: "Detailed Dashboard native widget showing weather and clothing" }, { file: "widget-freeze-hiking", alt: "Hiking native widget showing Oslo and equipment advice" }] },
+  foldable: { title: "Plan on a larger screen.", text: "Switch between saved cities and review weather before heading out. Shown on an unfolded Android emulator.", shots: [{ file: "public-today-foldable-inner", collection: "public-apk", alt: "The released WearCast app showing Oslo on an unfolded Android emulator", wide: true }] },
   themes: { title: "Choose the look that suits you.", text: "See the same forecast in Light, Dark and AMOLED black.", shots: ["light", "dark", "amoled"].map(theme => ({ file: "today-freeze-" + theme, alt: "WearCast Today in " + theme })) },
   support: { title: "Help when you need it.", text: "Find guides, reach the developer and review what goes into a feedback draft.", shots: [{ file: "help-v15-home", alt: "WearCast Help and Support menu" }, { file: "help-v15-diagnostics", alt: "Opt-in WearCast diagnostic preview" }] }
 };
@@ -71,7 +72,7 @@ for (const shot of panel.shots) {
   const frame = document.createElement("figure");
   frame.className = shot.wide ? "wide" : "phone";
   const image = document.createElement("img");
-  image.src = "../../screenshots/v1.5/development/raw-screenshots/" + shot.file + ".png";
+  image.src = "../../screenshots/v1.5/" + (shot.collection || "development") + "/raw-screenshots/" + shot.file + ".png";
   image.alt = shot.alt;
   frame.append(image);
   document.querySelector(".screens").append(frame);

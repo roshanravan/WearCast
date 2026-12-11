@@ -1,0 +1,92 @@
+# WearCast master feature registry
+
+The [JSON registry](MASTER_FEATURE_REGISTRY.json) is authoritative for each record’s authorization, priority, dependencies, implementation, testing, documentation, physical acceptance, distribution implications, acceptance criteria, blockers and evidence. This table is its browsing index. Preserve IDs when moving scope or dates. Related subtasks share a durable workstream record until they need independent acceptance.
+
+Released means published in the stated scope. Verification applies to the referenced test and environment. Physical and store acceptance have separate gates. Allowed statuses are Proposed, Approved, Researching, Planned, In development, Partially implemented, Implemented, Testing, Verified, Released, Deferred and Blocked. A target is a planning milestone. Unscheduled work remains in the [deferred register](DEFERRED_FEATURES.md).
+
+| ID | Feature | Target or follow-up | Implementation | Testing | Docs | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `WX-LOC` | Saved cities, live approximate location, default, reorder and separate caches | v1.3.0 | Released | Verified | Verified | [Record source](GETTING_STARTED.md) |
+| `WX-NOW` | Today, apparent temperature, hourly, seven days, periods, AQI and UV | v1.3.0 | Released | Verified | Verified | [Record source](USER_GUIDE.md) |
+| `WX-SOURCE` | Ten choices, per-city overrides, independent fallback and labels | v1.4.0 | Released | Verified | Verified | [Record source](WEATHER_INTELLIGENCE.md) |
+| `WX-COMPARE` | Paired forecast comparison, ECMWF spread and optional official NWS alerts | v1.4.0 | Released | Verified | Verified | [Record source](WEATHER_INTELLIGENCE.md) |
+| `WX-RESEARCH` | Additional regional providers and measured accuracy | Beyond v2.0.0 | Deferred | Researching | Implemented | [Record source](research/MULTI_SOURCE_WEATHER_AUDIT.md) |
+| `REC-ENGINE` | Deterministic clothing and gear rules, catalog variants and safety | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |
+| `REC-ACTIVITY` | 13 activities, subtype, time, exertion, duration and window planner | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |
+| `MOTO-CORE` | 15 motorcycle variants, named setups, protective gear and preparation | v1.5.0 | Released | Verified | Verified | [Record source](MOTORCYCLING_GUIDE.md) |
+| `WD-ITEMS` | Local database, manual and Quick Add, ownership, favorites, laundry, quantities, notes, filtering and outfits | v1.5.0 | Released | Verified | Verified | [Record source](WARDROBE_USER_GUIDE.md) |
+| `WD-PROFILE` | Private household profiles, sensitivity and planner defaults | v1.5.0 | Released | Verified | Verified | [Record source](WARDROBE_USER_GUIDE.md) |
+| `WD-TRANSFER` | Legacy and current JSON restoration, optional photos/settings and inventory CSV | v1.5.0 | Released | Verified | Verified | [Record source](WARDROBE_USER_GUIDE.md) |
+| `WD-MATCH` | Owned suggestions, conservative equivalent matching and equipment gaps | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `WD-SOURCE` | Per-field source, corrections and unknown values | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `SCAN-MEDIA` | Camera/gallery intake, corrected orientation, private storage and photo deletion | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `SCAN-OCR` | Offline English labels, receipts and on-device batch review | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `SCAN-CODE` | Offline QR and EAN decoding | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `SCAN-SPEECH` | Android on-device voice entry when supported | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `SCAN-IMPORT` | Structured single-product HTTPS import and apparel receipt parsing | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `AI-ROUTER` | Opt-in OpenRouter experimental vision with free-route restrictions | v1.5.1 | Partially implemented | Blocked | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `AI-GEMINI` | Gemini integration | v1.5.1 | Deferred | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-GROQ` | Groq integration | v1.5.1 | Deferred | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `COMFORT-LOCAL` | Five-level resettable per-profile feedback and optional layer tips | v1.5.1 | Released | Testing | Implemented | [Record source](WARDROBE_USER_GUIDE.md) |
+| `TRIP-CORE` | Multi-stop packing, profiles, variants, laundry, quantities and editable export | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `UI-STYLE` | Dashboard, detail, units and six effective appearance examples | v1.5.1 | Released | Testing | Implemented | [Record source](SETTINGS.md) |
+| `WGT-CORE` | Nine real native layouts and per-instance settings | v1.5.1 | Released | Testing | Verified | [Record source](WIDGET_GUIDE.md) |
+| `WGT-KWGT` | Configurable opt-in Kustom bridge and two prototypes | v1.5.1 | Released | Testing | Verified | [Record source](KUSTOM_INTEGRATION_GUIDE.md) |
+| `WGT-PRESET` | Portable export and import of Kustom prototypes | v1.5.1 | Blocked | Blocked | Implemented | [Record source](KUSTOM_INTEGRATION_GUIDE.md) |
+| `SUP-HELP` | Help, bug reports, feedback, opt-in diagnostics and Ko-fi | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_HELP_SUPPORT.md) |
+| `UPD-CHECK` | Stable GitHub discovery, checksum, signed APK checks, preferences and history | v1.5.0 | Released | Verified | Verified | [Record source](APP_UPDATE_MANAGER.md) |
+| `UPD-HANDOFF` | Verified in-app download, continuation and Android installer handoff | v1.5.1 | Implemented | Testing | Implemented | [Record source](APP_UPDATE_MANAGER.md) |
+| `UPD-SILENT` | Preview channels and reduced-interaction installation | Beyond v2.0.0 | Deferred | Planned | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
+| `QA-MIGRATION` | Production signer, all official baseline upgrades and same-signer switches | v1.5.0 | Verified | Verified | Verified | [Record source](V1.5_TEST_REPORT.md) |
+| `QA-DEVICE` | Physical S25 Ultra, Z Fold and tablet, ARM64 and 16 KiB One UI acceptance | v1.5.1 | Blocked | Blocked | Implemented | [Record source](distribution/PHYSICAL_DEVICE_ACCEPTANCE.md) |
+| `QA-PERF` | Startup, memory, background network and battery checks | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_TEST_REPORT.md) |
+| `DOC-VISUAL` | Screenshot inventory, tutorial and marketing coverage across release states | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_VISUAL_PRODUCTION.md) |
+| `DIST-GITHUB` | Official GitHub APK, SHA-256, verified release and Obtainium | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |
+| `DIST-SAMSUNG` | Galaxy Store binary, metadata and physical acceptance | v1.5.1 | Partially implemented | Blocked | Implemented | [Record source](distribution/samsung/SUBMISSION.md) |
+| `DIST-FDROID` | Exact Linux recipe, developer signature replay and F-Droid listing | v1.5.1 | Blocked | Blocked | Implemented | [Record source](distribution/fdroid/SUBMISSION.md) |
+| `DIST-PLAY` | Deferred Play listing and unsigned AAB readiness | Unscheduled | Deferred | Testing | Implemented | [Record source](distribution/google-play/SUBMISSION.md) |
+| `DIST-IZZY` | IzzyOnDroid eligibility and future packaging | v1.5.1 | Deferred | Researching | Implemented | [Record source](distribution/READINESS.md) |
+| `PLAN-AI` | AI Intelligence Center, multi-provider adapter architecture, Gemini, Groq and OpenRouter, custom OpenAI-compatible endpoints and verified hosted expansion | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-SCAN` | Advanced garment images, batch review, multilingual OCR, voice-to-wardrobe, barcode and QR product lookup, manufacturer import, receipts and provenance | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-UI` | Dashboard, weather and outfit cards, wardrobe grid/list, garment artwork, SmartScan, activity and motorcycle planners, packing, settings and navigation | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-WIDGET` | Nine native widgets, portable KWGT presets, customization and reliability | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-COMPAT` | In-app updater handoff, performance, battery, defect fixes, settings and database migration | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-DIST` | Linux F-Droid signed replay, Samsung package, continued GitHub releases, IzzyOnDroid eligibility and future Play readiness | v1.5.1 | Planned | Planned | Researching | [Record source](roadmap/V1.5.1.md) |
+| `PLAN-ASK` | Ask WearCast using active forecast windows, saved locations, wardrobe, availability, favorites, activities, feedback, travel and preferences | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
+| `PLAN-STYLE` | Personal Stylist for color, occasion and preferences, owned alternatives, inventory gaps, saved outfits, organization and seasons | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
+| `PLAN-SHARED` | Shared and private household garments, duplicate detection, search, categorization, richer fields, outfit history and laundry | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
+| `PLAN-LOCAL` | Offline visual recognition, Gemini Nano, Ollama and LM Studio, and compact classifiers | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
+| `PLAN-COMFORT` | Adaptive sensitivity per activity, seasonal preferences, transparent feedback and reset | v1.6.0 | Planned | Planned | Researching | [Record source](roadmap/V1.6.0.md) |
+| `PLAN-ROUTE` | GPX, route segments and ETA, elevation, wind, rain, temperature, daylight, visibility, alerts and uncertainty for cycling, hiking, running and motorcycling | v1.7.0 | Planned | Planned | Researching | [Record source](roadmap/V1.7.0.md) |
+| `PLAN-MOTO` | Route-aware motorcycle weather, airflow, shielding, heating, stops, elevation, luggage, packing and validated protective equipment | v1.7.0 | Planned | Planned | Researching | [Record source](roadmap/V1.7.0.md) |
+| `PLAN-PACK` | Climate normals, itinerary schedules, reusable outfits, laundry, households, luggage, AI and route-aware editable packing | v1.7.0 | Planned | Planned | Researching | [Record source](roadmap/V1.7.0.md) |
+| `PLAN-CAL` | Optional Android calendar for meetings, events, travel and exercise | v1.7.0 | Planned | Planned | Researching | [Record source](roadmap/V1.7.0.md) |
+| `PLAN-AUTO` | Tasker, Android broadcasts, documented integrations, shortcuts and Quick Settings tiles | v1.8.0 | Planned | Planned | Researching | [Record source](roadmap/V1.8.0.md) |
+| `PLAN-REMIND` | Contextual weather and clothing reminders with intelligent scheduling | v1.8.0 | Planned | Planned | Researching | [Record source](roadmap/V1.8.0.md) |
+| `PLAN-KUSTOM` | Expanded KWGT, KLWP and KLCK, portable preset collections, justified native layouts and compatible app integrations | v1.8.0 | Planned | Planned | Researching | [Record source](roadmap/V1.8.0.md) |
+| `PLAN-WATCH` | Wear OS companion, weather, apparent temperature, clothing, preparation, alerts, complications, tiles and appearance | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
+| `PLAN-SYNC` | Optional encrypted wardrobe, settings and family sync, local transfer and backups | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
+| `PLAN-PORT` | iPhone/iPad, shared logic and data formats, desktop and web feasibility | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
+| `AI-OPENAI` | OpenAI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-CLAUDE` | Anthropic Claude | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-GROK` | xAI Grok | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-DEEPSEEK` | DeepSeek | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-MISTRAL` | Mistral AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-HF` | Hugging Face | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-TOGETHER` | Together AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-FIREWORKS` | Fireworks AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-NIM` | NVIDIA NIM | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-PERPLEXITY` | Perplexity | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-COHERE` | Cohere | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-CEREBRAS` | Cerebras | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-AZURE` | Azure OpenAI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-BEDROCK` | Amazon Bedrock | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-VERTEX` | Vertex AI | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-OLLAMA` | Ollama | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-LMSTUDIO` | LM Studio | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-LOCALAI` | LocalAI | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-LLAMACPP` | llama.cpp server | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-NANO` | Gemini Nano | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-ONDEVICE` | Compatible on-device models | v1.6.0 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-CUSTOM` | Custom OpenAI-compatible endpoints | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |
+| `AI-OTHER` | Other hosted providers and protocols | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |

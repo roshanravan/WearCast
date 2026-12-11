@@ -1,0 +1,1738 @@
+{
+  "schemaVersion": 1,
+  "reviewed": "2026-12-10",
+  "baseline": "v1.5.0",
+  "features": [
+    {
+      "id": "WX-LOC",
+      "category": "Weather",
+      "description": "Saved cities, live approximate location, default, reorder and separate caches",
+      "originalAuthorization": "Historical release or approved development scope; see GETTING_STARTED.md",
+      "targetRelease": "v1.3.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Old preferences migrate and city forecasts remain independent",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "GETTING_STARTED.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WX-NOW",
+      "category": "Weather",
+      "description": "Today, apparent temperature, hourly, seven days, periods, AQI and UV",
+      "originalAuthorization": "Historical release or approved development scope; see USER_GUIDE.md",
+      "targetRelease": "v1.3.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Missing metrics do not display as zero",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "USER_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WX-SOURCE",
+      "category": "Weather",
+      "description": "Ten choices, per-city overrides, independent fallback and labels",
+      "originalAuthorization": "Historical release or approved development scope; see WEATHER_INTELLIGENCE.md",
+      "targetRelease": "v1.4.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Validate model eligibility and source provenance",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "WEATHER_INTELLIGENCE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WX-COMPARE",
+      "category": "Weather",
+      "description": "Paired forecast comparison, ECMWF spread and optional official NWS alerts",
+      "originalAuthorization": "Historical release or approved development scope; see WEATHER_INTELLIGENCE.md",
+      "targetRelease": "v1.4.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Compare shared windows and keep official warnings visible",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "WEATHER_INTELLIGENCE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WX-RESEARCH",
+      "category": "Weather",
+      "description": "Additional regional providers and measured accuracy",
+      "originalAuthorization": "Historical release or approved development scope; see research/MULTI_SOURCE_WEATHER_AUDIT.md",
+      "targetRelease": "Beyond v2.0.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Researching",
+      "documentation": "Implemented",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Separate authorization and retrospective benchmark with predefined metrics",
+      "remainingBlockers": "Separate authorization and retrospective benchmark with predefined metrics",
+      "evidence": [
+        "research/MULTI_SOURCE_WEATHER_AUDIT.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "REC-ENGINE",
+      "category": "Recommendations",
+      "description": "Deterministic clothing and gear rules, catalog variants and safety",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_RELEASE_READINESS.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Recheck every activity against representative hazards",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_RELEASE_READINESS.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "REC-ACTIVITY",
+      "category": "Activities",
+      "description": "13 activities, subtype, time, exertion, duration and window planner",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_RELEASE_READINESS.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Physical checks and practical activity scenarios still open",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_RELEASE_READINESS.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "MOTO-CORE",
+      "category": "Activities",
+      "description": "15 motorcycle variants, named setups, protective gear and preparation",
+      "originalAuthorization": "Historical release or approved development scope; see MOTORCYCLING_GUIDE.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [
+        "REC-ACTIVITY"
+      ],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Physical scenarios and measured shielding remain open",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "MOTORCYCLING_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WD-ITEMS",
+      "category": "Wardrobe",
+      "description": "Local database, manual and Quick Add, ownership, favorites, laundry, quantities, notes, filtering and outfits",
+      "originalAuthorization": "Historical release or approved development scope; see WARDROBE_USER_GUIDE.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Preserve records and checked database relationships across upgrades",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "WARDROBE_USER_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WD-PROFILE",
+      "category": "Wardrobe",
+      "description": "Private household profiles, sensitivity and planner defaults",
+      "originalAuthorization": "Historical release or approved development scope; see WARDROBE_USER_GUIDE.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Isolation and data retention remain part of physical acceptance",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "WARDROBE_USER_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WD-TRANSFER",
+      "category": "Wardrobe",
+      "description": "Legacy and current JSON restoration, optional photos/settings and inventory CSV",
+      "originalAuthorization": "Historical release or approved development scope; see WARDROBE_USER_GUIDE.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Validate schema migration and explicit settings replacement",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "WARDROBE_USER_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WD-MATCH",
+      "category": "Wardrobe",
+      "description": "Owned suggestions, conservative equivalent matching and equipment gaps",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Keep required protection and show generic alternatives",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WD-SOURCE",
+      "category": "Wardrobe",
+      "description": "Per-field source, corrections and unknown values",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Imported values remain suggestions until reviewed",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SCAN-MEDIA",
+      "category": "SmartScan",
+      "description": "Camera/gallery intake, corrected orientation, private storage and photo deletion",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Test actual cameras and gallery on physical devices",
+      "remainingBlockers": "Test actual cameras and gallery on physical devices",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SCAN-OCR",
+      "category": "SmartScan",
+      "description": "Offline English labels, receipts and on-device batch review",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Synthetic OCR passed, real and multilingual samples still open",
+      "remainingBlockers": "Synthetic OCR passed, real and multilingual samples still open",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SCAN-CODE",
+      "category": "SmartScan",
+      "description": "Offline QR and EAN decoding",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Verify real label data and separate product lookup",
+      "remainingBlockers": "Verify real label data and separate product lookup",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SCAN-SPEECH",
+      "category": "SmartScan",
+      "description": "Android on-device voice entry when supported",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Verify model availability, denial and fallback on hardware",
+      "remainingBlockers": "Verify model availability, denial and fallback on hardware",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SCAN-IMPORT",
+      "category": "SmartScan",
+      "description": "Structured single-product HTTPS import and apparel receipt parsing",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Test representative manufacturer and receipt formats",
+      "remainingBlockers": "Test representative manufacturer and receipt formats",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "AI-ROUTER",
+      "category": "AI",
+      "description": "Opt-in OpenRouter experimental vision with free-route restrictions",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Partially implemented",
+      "testing": "Blocked",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Release behavior stays free-route-only until authorized changes, live user key test open",
+      "remainingBlockers": "Release behavior stays free-route-only until authorized changes, live user key test open",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "AI-GEMINI",
+      "category": "AI",
+      "description": "Gemini integration",
+      "originalAuthorization": "Historical release or approved development scope; see AI_PROVIDER_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Disabled in 1.5.0; device-safe authentication, consent and paid mode require implementation",
+      "remainingBlockers": "Disabled in 1.5.0; device-safe authentication, consent and paid mode require implementation",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "AI-GROQ",
+      "category": "AI",
+      "description": "Groq integration",
+      "originalAuthorization": "Historical release or approved development scope; see AI_PROVIDER_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Disabled in 1.5.0; test a route supporting both vision and schema",
+      "remainingBlockers": "Disabled in 1.5.0; test a route supporting both vision and schema",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "COMFORT-LOCAL",
+      "category": "Comfort",
+      "description": "Five-level resettable per-profile feedback and optional layer tips",
+      "originalAuthorization": "Historical release or approved development scope; see WARDROBE_USER_GUIDE.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Evaluate practical use and keep equipment rules intact",
+      "remainingBlockers": "Evaluate practical use and keep equipment rules intact",
+      "evidence": [
+        "WARDROBE_USER_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "TRIP-CORE",
+      "category": "Travel",
+      "description": "Multi-stop packing, profiles, variants, laundry, quantities and editable export",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Physical trip and out-of-coverage cases",
+      "remainingBlockers": "Physical trip and out-of-coverage cases",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "UI-STYLE",
+      "category": "UI",
+      "description": "Dashboard, detail, units and six effective appearance examples",
+      "originalAuthorization": "Historical release or approved development scope; see SETTINGS.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Verify TalkBack, large type, rotation and fold transition",
+      "remainingBlockers": "Verify TalkBack, large type, rotation and fold transition",
+      "evidence": [
+        "SETTINGS.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WGT-CORE",
+      "category": "Widgets",
+      "description": "Nine real native layouts and per-instance settings",
+      "originalAuthorization": "Historical release or approved development scope; see WIDGET_GUIDE.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Verified",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Emulator rendering and binding retention passed; physical resize and refresh pending",
+      "remainingBlockers": "Emulator rendering and binding retention passed; physical resize and refresh pending",
+      "evidence": [
+        "WIDGET_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WGT-KWGT",
+      "category": "Widgets",
+      "description": "Configurable opt-in Kustom bridge and two prototypes",
+      "originalAuthorization": "Historical release or approved development scope; see KUSTOM_INTEGRATION_GUIDE.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Testing",
+      "documentation": "Verified",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Verify sharing lifecycle and physical receivers",
+      "remainingBlockers": "Verify sharing lifecycle and physical receivers",
+      "evidence": [
+        "KUSTOM_INTEGRATION_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "WGT-PRESET",
+      "category": "Widgets",
+      "description": "Portable export and import of Kustom prototypes",
+      "originalAuthorization": "Historical release or approved development scope; see KUSTOM_INTEGRATION_GUIDE.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Blocked",
+      "testing": "Blocked",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Two emulator versions did not produce a file; need compatible installation",
+      "remainingBlockers": "Two emulator versions did not produce a file; need compatible installation",
+      "evidence": [
+        "KUSTOM_INTEGRATION_GUIDE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "SUP-HELP",
+      "category": "Support",
+      "description": "Help, bug reports, feedback, opt-in diagnostics and Ko-fi",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_HELP_SUPPORT.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Review only safe metadata; preserve link policy for each channel",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_HELP_SUPPORT.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "UPD-CHECK",
+      "category": "Distribution",
+      "description": "Stable GitHub discovery, checksum, signed APK checks, preferences and history",
+      "originalAuthorization": "Historical release or approved development scope; see APP_UPDATE_MANAGER.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Public API selected exact v1.5.0 asset",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "APP_UPDATE_MANAGER.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "UPD-HANDOFF",
+      "category": "Distribution",
+      "description": "Verified in-app download, continuation and Android installer handoff",
+      "originalAuthorization": "Historical release or approved development scope; see APP_UPDATE_MANAGER.md",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Use a newer signed stable artifact to confirm installation and retention",
+      "remainingBlockers": "Use a newer signed stable artifact to confirm installation and retention",
+      "evidence": [
+        "APP_UPDATE_MANAGER.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "UPD-SILENT",
+      "category": "Distribution",
+      "description": "Preview channels and reduced-interaction installation",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+      "targetRelease": "Beyond v2.0.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Separate security and channel decision",
+      "remainingBlockers": "Separate security and channel decision",
+      "evidence": [
+        "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "QA-MIGRATION",
+      "category": "Compatibility",
+      "description": "Production signer, all official baseline upgrades and same-signer switches",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_TEST_REPORT.md",
+      "targetRelease": "v1.5.0",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Verified",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Repeat on new releases; historical payload retention and DB/Widget checks",
+      "remainingBlockers": "Repeat on new releases; historical payload retention and DB/Widget checks",
+      "evidence": [
+        "V1.5_TEST_REPORT.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "QA-DEVICE",
+      "category": "Compatibility",
+      "description": "Physical S25 Ultra, Z Fold and tablet, ARM64 and 16 KiB One UI acceptance",
+      "originalAuthorization": "Historical release or approved development scope; see distribution/PHYSICAL_DEVICE_ACCEPTANCE.md",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Blocked",
+      "testing": "Blocked",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Physical devices and tester results",
+      "remainingBlockers": "Physical devices and tester results",
+      "evidence": [
+        "distribution/PHYSICAL_DEVICE_ACCEPTANCE.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "QA-PERF",
+      "category": "Compatibility",
+      "description": "Startup, memory, background network and battery checks",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_TEST_REPORT.md",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Signed emulator smoke passed; controlled physical measurements open",
+      "remainingBlockers": "Signed emulator smoke passed; controlled physical measurements open",
+      "evidence": [
+        "V1.5_TEST_REPORT.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DOC-VISUAL",
+      "category": "Documentation",
+      "description": "Screenshot inventory, tutorial and marketing coverage across release states",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_VISUAL_PRODUCTION.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Inherited per-channel acceptance; see release strategy",
+      "acceptanceCriteria": "Complete public build gallery and physical/store media separately",
+      "remainingBlockers": "Complete public build gallery and physical/store media separately",
+      "evidence": [
+        "V1.5_VISUAL_PRODUCTION.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DIST-GITHUB",
+      "category": "Distribution",
+      "description": "Official GitHub APK, SHA-256, verified release and Obtainium",
+      "originalAuthorization": "Historical release or approved development scope; see V1.5_RELEASE_READINESS.md",
+      "targetRelease": "v1.5.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Channel-specific gates apply",
+      "acceptanceCriteria": "Keep package identity, signer and public records",
+      "remainingBlockers": "None recorded for shipped scope",
+      "evidence": [
+        "V1.5_RELEASE_READINESS.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DIST-SAMSUNG",
+      "category": "Distribution",
+      "description": "Galaxy Store binary, metadata and physical acceptance",
+      "originalAuthorization": "Historical release or approved development scope; see distribution/samsung/SUBMISSION.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Partially implemented",
+      "testing": "Blocked",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Channel-specific gates apply",
+      "acceptanceCriteria": "Seller outcome, physical One UI, final media and separate submission approval",
+      "remainingBlockers": "Seller outcome, physical One UI, final media and separate submission approval",
+      "evidence": [
+        "distribution/samsung/SUBMISSION.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DIST-FDROID",
+      "category": "Distribution",
+      "description": "Exact Linux recipe, developer signature replay and F-Droid listing",
+      "originalAuthorization": "Historical release or approved development scope; see distribution/fdroid/SUBMISSION.md",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Blocked",
+      "testing": "Blocked",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Channel-specific gates apply",
+      "acceptanceCriteria": "Windows replay passed; Linux output differs and must be signed and replayed privately",
+      "remainingBlockers": "Windows replay passed; Linux output differs and must be signed and replayed privately",
+      "evidence": [
+        "distribution/fdroid/SUBMISSION.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DIST-PLAY",
+      "category": "Distribution",
+      "description": "Deferred Play listing and unsigned AAB readiness",
+      "originalAuthorization": "Historical release or approved development scope; see distribution/google-play/SUBMISSION.md",
+      "targetRelease": "Unscheduled",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Testing",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Pending if applicable; see evidence",
+      "distributionImplications": "Channel-specific gates apply",
+      "acceptanceCriteria": "Account and policy review, signing and separate submission approval",
+      "remainingBlockers": "Account and policy review, signing and separate submission approval",
+      "evidence": [
+        "distribution/google-play/SUBMISSION.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "DIST-IZZY",
+      "category": "Distribution",
+      "description": "IzzyOnDroid eligibility and future packaging",
+      "originalAuthorization": "Historical release or approved development scope; see distribution/READINESS.md",
+      "targetRelease": "v1.5.1",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Deferred",
+      "testing": "Researching",
+      "documentation": "Implemented",
+      "physicalAcceptance": "See evidence",
+      "distributionImplications": "Channel-specific gates apply",
+      "acceptanceCriteria": "Recheck exact APK policy and limits; no submission approved",
+      "remainingBlockers": "Recheck exact APK policy and limits; no submission approved",
+      "evidence": [
+        "distribution/READINESS.md",
+        "V1.5_RELEASE_READINESS.md"
+      ]
+    },
+    {
+      "id": "PLAN-AI",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "AI Intelligence Center, multi-provider adapter architecture, Gemini, Groq and OpenRouter, custom OpenAI-compatible endpoints and verified hosted expansion",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [
+        "AI-ROUTER"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Select only a route with proven task capabilities, device-safe authentication and disclosed charge and data handling. Exercise free-only, paid-allowed and local-only modes, provider/model discovery and manual entry, fallback consent, usage controls and credential deletion.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-SCAN",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "Advanced garment images, batch review, multilingual OCR, voice-to-wardrobe, barcode and QR product lookup, manufacturer import, receipts and provenance",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Validate labels and receipts across languages and conditions, check device speech availability, preserve source per field and require confirmation before saving. Document product lookup coverage and license.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-UI",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "Dashboard, weather and outfit cards, wardrobe grid/list, garment artwork, SmartScan, activity and motorcycle planners, packing, settings and navigation",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Review typography, spacing, dialogs, empty/loading/error states, accessibility, all appearances and phone/tablet/foldable layouts. Measure large text, TalkBack, rotation and cover-to-inner continuity.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-WIDGET",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "Nine native widgets, portable KWGT presets, customization and reliability",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Test sizes, separate cities, colors, fonts, refresh, data clearing and real portable export and import on a compatible Kustom installation.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-COMPAT",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "In-app updater handoff, performance, battery, defect fixes, settings and database migration",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Verify a newer production APK through installer completion. Test exact signed builds on ARM64 16 KiB and One UI, retain data, compare startup, memory, network and background work.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-DIST",
+      "category": "AI Expansion, Completion and Refinement",
+      "description": "Linux F-Droid signed replay, Samsung package, continued GitHub releases, IzzyOnDroid eligibility and future Play readiness",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Sign exact independently reproduced Linux recipe bytes. Complete physical Galaxy testing and seller steps. Review IzzyOnDroid eligibility and Play policy. Obtain separate submission approval.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.5.1.md"
+      ]
+    },
+    {
+      "id": "PLAN-ASK",
+      "category": "Personal AI Intelligence",
+      "description": "Ask WearCast using active forecast windows, saved locations, wardrobe, availability, favorites, activities, feedback, travel and preferences",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Normal",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Return source timestamps and known wardrobe references. Request only the selected context, label missing facts and never invent weather or ownership.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.6.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-STYLE",
+      "category": "Personal AI Intelligence",
+      "description": "Personal Stylist for color, occasion and preferences, owned alternatives, inventory gaps, saved outfits, organization and seasons",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Normal",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Keep safety and weather layers intact. Test casual, business, formal and outdoor cases. Save only reviewed proposals.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.6.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-SHARED",
+      "category": "Personal AI Intelligence",
+      "description": "Shared and private household garments, duplicate detection, search, categorization, richer fields, outfit history and laundry",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Test profile boundaries, backup migration, matches and conflict review.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.6.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-LOCAL",
+      "category": "Personal AI Intelligence",
+      "description": "Offline visual recognition, Gemini Nano, Ollama and LM Studio, and compact classifiers",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Normal",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Compare quality, latency, RAM, download size, licensing, battery and hardware coverage. Preserve offline manual and OCR paths.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.6.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-COMFORT",
+      "category": "Personal AI Intelligence",
+      "description": "Adaptive sensitivity per activity, seasonal preferences, transparent feedback and reset",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Validate against held-out feedback and prevent feedback from removing essential protection.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.6.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-ROUTE",
+      "category": "Travel and Outdoor Intelligence",
+      "description": "GPX, route segments and ETA, elevation, wind, rain, temperature, daylight, visibility, alerts and uncertainty for cycling, hiking, running and motorcycling",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.7.0",
+      "priority": "Normal",
+      "dependencies": [
+        "REC-ACTIVITY"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Validate route/time alignment, stale data and gaps without continuous tracking.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.7.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-MOTO",
+      "category": "Travel and Outdoor Intelligence",
+      "description": "Route-aware motorcycle weather, airflow, shielding, heating, stops, elevation, luggage, packing and validated protective equipment",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.7.0",
+      "priority": "Normal",
+      "dependencies": [
+        "REC-ACTIVITY"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Use measured or cited evidence for shielding and certifications. Keep route and weather uncertainty visible.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.7.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-PACK",
+      "category": "Travel and Outdoor Intelligence",
+      "description": "Climate normals, itinerary schedules, reusable outfits, laundry, households, luggage, AI and route-aware editable packing",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.7.0",
+      "priority": "Normal",
+      "dependencies": [
+        "REC-ACTIVITY"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Separate forecast and climatology. Test manual editing, capacity assumptions, offline fallback and transparent advice.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.7.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-CAL",
+      "category": "Travel and Outdoor Intelligence",
+      "description": "Optional Android calendar for meetings, events, travel and exercise",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.7.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Minimize permission and field scope. Prefer selected events, local processing and revocable access.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.7.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-AUTO",
+      "category": "Automation and Connectivity",
+      "description": "Tasker, Android broadcasts, documented integrations, shortcuts and Quick Settings tiles",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.8.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Authenticate or scope callers, document fields, version operations, and test permissions and battery.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.8.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-REMIND",
+      "category": "Automation and Connectivity",
+      "description": "Contextual weather and clothing reminders with intelligent scheduling",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.8.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Keep opt-in, avoid unnecessary wakeups and network transfers, and test delivery limitations.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.8.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-KUSTOM",
+      "category": "Automation and Connectivity",
+      "description": "Expanded KWGT, KLWP and KLCK, portable preset collections, justified native layouts and compatible app integrations",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.8.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Verify independent imports, per-field privacy, no unexpected payloads, and compatible receiver versions.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V1.8.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-WATCH",
+      "category": "WearCast Ecosystem",
+      "description": "Wear OS companion, weather, apparent temperature, clothing, preparation, alerts, complications, tiles and appearance",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v2.0.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Measure phone-to-watch sync, stale data, battery and offline behavior.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V2.0.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-SYNC",
+      "category": "WearCast Ecosystem",
+      "description": "Optional encrypted wardrobe, settings and family sync, local transfer and backups",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v2.0.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Evaluate conflicts, device loss, per-profile access, cross-version migration and recovery without mandatory cloud infrastructure.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V2.0.0.md"
+      ]
+    },
+    {
+      "id": "PLAN-PORT",
+      "category": "WearCast Ecosystem",
+      "description": "iPhone/iPad, shared logic and data formats, desktop and web feasibility",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v2.0.0",
+      "priority": "Normal",
+      "dependencies": [],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Review edition policy and release gates",
+      "acceptanceCriteria": "Compare native and shared layouts, licensing, maintenance and accessibility. Require separate authorization before a port.",
+      "remainingBlockers": "Separate implementation authorization and the milestone acceptance checks",
+      "evidence": [
+        "roadmap/V2.0.0.md"
+      ]
+    },
+    {
+      "id": "AI-OPENAI",
+      "category": "AI provider",
+      "description": "OpenAI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Metered API; consumer subscriptions do not establish API entitlement. Client-side permanent keys are discouraged; safe user-owned gateway is a gating question.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-CLAUDE",
+      "category": "AI provider",
+      "description": "Anthropic Claude",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Metered Messages API. Check supported countries and commercial retention settings.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-GROK",
+      "category": "AI provider",
+      "description": "xAI Grok",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Usage pricing and geography vary; regional endpoints may carry surcharges.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-DEEPSEEK",
+      "category": "AI provider",
+      "description": "DeepSeek",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Metered model rates; check country and data processing terms.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-MISTRAL",
+      "category": "AI provider",
+      "description": "Mistral AI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Free allowances and metered models vary, optional EU/US routing has endpoint limits and may cost more.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-HF",
+      "category": "AI provider",
+      "description": "Hugging Face",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "An account may have credits or paid routing. Check all processors, model licenses and regional deployment settings.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-TOGETHER",
+      "category": "AI provider",
+      "description": "Together AI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Metered serverless or dedicated compute. Confirm account credits, regional serving and provider terms.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-FIREWORKS",
+      "category": "AI provider",
+      "description": "Fireworks AI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Pay-as-you-go or deployment cost; region-restricted service may cost more.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-NIM",
+      "category": "AI provider",
+      "description": "NVIDIA NIM",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Prototype access does not imply a production license. Check model/container terms, regional hosting and GPU cost.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-PERPLEXITY",
+      "category": "AI provider",
+      "description": "Perplexity",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Usage can include retrieval fees. Review provider and model handling; no automatic search or submission of private context.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-COHERE",
+      "category": "AI provider",
+      "description": "Cohere",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Trial and production terms differ. Check regional serving options and privacy for the deployment.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-CEREBRAS",
+      "category": "AI provider",
+      "description": "Cerebras",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Quota-limited and paid access varies. Confirm geographic availability and retention before onboarding.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-AZURE",
+      "category": "AI provider",
+      "description": "Azure OpenAI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Availability, quotas, data geography and rates vary by region, SKU and deployment type.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-BEDROCK",
+      "category": "AI provider",
+      "description": "Amazon Bedrock",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Billing, model access, cross-region profiles and data handling vary. Never store long-lived AWS secrets on device.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-VERTEX",
+      "category": "AI provider",
+      "description": "Vertex AI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Project billing and regional/global endpoint processing differ. No service-account key JSON in app.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-OLLAMA",
+      "category": "AI provider",
+      "description": "Ollama",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Local hardware and energy are user costs. Cloud routes are separate, potentially paid, and excluded from local-only.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-LMSTUDIO",
+      "category": "AI provider",
+      "description": "LM Studio",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "No hosted charge for local inference; desktop app terms, model licenses, LAN exposure and hardware matter.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-LOCALAI",
+      "category": "AI provider",
+      "description": "LocalAI",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Self-host compute and weights licenses. Do not assume every endpoint is LAN-only or free.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-LLAMACPP",
+      "category": "AI provider",
+      "description": "llama.cpp server",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "No provider billing for local inference. Check compute, model license and routing.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-NANO",
+      "category": "AI provider",
+      "description": "Gemini Nano",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "No cloud API key for local path. Device, OS, component, model download, language and licensing constraints apply.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-ONDEVICE",
+      "category": "AI provider",
+      "description": "Compatible on-device models",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.6.0",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "No inference API charge; model download, RAM, energy, licensing and 16 KiB packages matter.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-CUSTOM",
+      "category": "AI provider",
+      "description": "Custom OpenAI-compatible endpoints",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Owner attests cost, geography and processor. Unknown prices fail free-only. HTTPS and endpoint identity gates apply.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    },
+    {
+      "id": "AI-OTHER",
+      "category": "AI provider",
+      "description": "Other hosted providers and protocols",
+      "originalAuthorization": "Permanent Master Roadmap and Future Development Strategy, 2026-12-10 (planning only)",
+      "targetRelease": "v1.5.1",
+      "priority": "Evaluate",
+      "dependencies": [
+        "PLAN-AI"
+      ],
+      "implementation": "Proposed",
+      "testing": "Planned",
+      "documentation": "Researching",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "Provider and edition eligibility review",
+      "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
+      "remainingBlockers": "Require provider security, pricing, region and privacy review before adding a row as verified.",
+      "evidence": [
+        "AI_PROVIDER_MATRIX.md",
+        "AI_ARCHITECTURE.md"
+      ]
+    }
+  ]
+}

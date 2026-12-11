@@ -1,6 +1,6 @@
 # Feature encyclopedia
 
-This guide describes stable WearCast v1.4.0. See [the verified inventory](APP_CAPABILITIES.md) for complete activity and widget mappings.
+This guide describes the stable WearCast v1.5.0 release. See [the verified inventory](APP_CAPABILITIES.md) and [current release evidence](V1.5_RELEASE_READINESS.md) for activity and widget mappings.
 
 | Feature | Where and how to use it | Interpretation and limits |
 | --- | --- | --- |
@@ -19,5 +19,10 @@ This guide describes stable WearCast v1.4.0. See [the verified inventory](APP_CA
 | Sharing and daily advice | Use Android sharing from Today or enable the optional morning notification. | Delivery depends on Android permissions and scheduling. Verify the default city. |
 | Native widgets | Add one from the launcher, configure it, and use the refresh and gear controls. | Separate widgets can show two saved cities. Launcher grids and background behavior vary. |
 | App information | Use Settings for About, privacy, licenses and checking for updates. | Use the official GitHub release for signed APKs. |
+| My Wardrobe and household profiles | Open **Wardrobe**, create or choose a profile, then use Quick Add or manual entry. Save availability, favorites and outfits. | Records stay local. Confirm optional profile and photo inclusion before sharing a backup. [Wardrobe guide](WARDROBE_USER_GUIDE.md). |
+| SmartScan | Choose clothing labels or receipts, supply approved photos, then review suggested values. Barcode, voice and product page entry have their own workflows. | Recognition may omit or misread a value. Device and provider availability vary. [SmartScan guide](WARDROBE_USER_GUIDE.md). |
+| Packing and comfort | Choose saved cities, trip dates, activities and travelers. Add local comfort feedback after comparing a recommendation. | Future dates outside loaded weather have general advice. Feedback is resettable and keeps protective equipment visible. [Packing and comfort](WARDROBE_USER_GUIDE.md#travel-packing-and-comfort). |
+| Motorcycling | Choose Motorcycling separately from Cycling, then choose a variant, setup and window. Review weather precautions and equipment. | Guidance is based on the selected forecast, with no route or equipment certification inference. [Motorcycling guide](MOTORCYCLING_GUIDE.md). |
+| Kustom and support | Set up optional data sharing under **Settings → KWGT data bridge**, or use **Help & Support** for documentation and editable reports. | KWGT is a separate launcher tool. Diagnostic sharing and favorite sharing are opt-in. [Kustom guide](KUSTOM_INTEGRATION_GUIDE.md) · [Support](V1.5_HELP_SUPPORT.md). |
 
 [Settings reference](SETTINGS.md) · [Real-life scenarios](SCENARIOS.md) · [FAQ](FAQ.md)

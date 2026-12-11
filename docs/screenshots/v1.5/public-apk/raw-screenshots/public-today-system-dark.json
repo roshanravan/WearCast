@@ -1,0 +1,26 @@
+{
+  "filename": "public-today-system-dark.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "e7e60a4a3b9116f781e697379ed3523a6fd18547258d752f33904293cd396135"
+  },
+  "apk_sha256": "e7e60a4a3b9116f781e697379ed3523a6fd18547258d752f33904293cd396135",
+  "edition": "github",
+  "source_commit": "91d33c55f25a136764419ac638cb3d7577c54714",
+  "feature": "Today dashboard in System dark",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "System dark",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T01:59:52+00:00",
+  "data": "Synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "c5dec1b0f49381706ab3034d9e489d65c60b7d83dd340f697353541fc1e020e5"
+}

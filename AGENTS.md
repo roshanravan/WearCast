@@ -15,3 +15,7 @@ Maintain the visual coverage inventory, repeatable capture commands, fixture not
 WearCast v1.5.0 is in feature freeze after the approved support and reporting additions. Keep diagnostics opt-in, editable and limited to documented fields. Use the verified voluntary Ko-fi account and review channel policy before enabling donation links in a newly supported edition. [Help & Support](docs/V1.5_HELP_SUPPORT.md).
 
 Keep v1.5 GitHub release evidence separate from store acceptance. Record public APK verification in the release report and preserve the original screenshot hashes and signed artifact provenance.
+
+Use the [master roadmap](ROADMAP.md), [feature registry](docs/MASTER_FEATURE_REGISTRY.md) and [release strategy](docs/RELEASE_STRATEGY.md) as the current planning references. Preserve registry IDs and unfinished commitments. Update implementation, testing, documentation, physical and distribution evidence independently. Planning approval does not authorize app implementation or publication.
+
+Future AI may use optional user-configured free, paid or local providers, with an independent free and account-free core. Apply the [AI architecture](docs/AI_ARCHITECTURE.md) and [privacy requirements](docs/PRIVACY_AND_AI.md). Preserve released behavior until an authorized app version changes it.

@@ -1,0 +1,13 @@
+# Privacy requirements for optional AI
+
+The released app’s data handling is documented in the [privacy policy](../PRIVACY.md). This design applies to future authorized AI features. WearCast remains free, open source, ad-free and account-free, with a fully functional non-AI core. A user may choose local processing or pay their selected provider directly. WearCast will not fund API traffic or require a shared backend.
+
+| Data | Handling |
+| --- | --- |
+| Credentials | Encrypt with Android Keystore-backed keys, exclude from Android backup and WearCast import/export, redact before logging, never include in diagnostics, screenshots, commits or crash reports. Re-authenticate when keys become unavailable. |
+| Garment images | Select explicitly, preview recipient and task, strip metadata and minimize size. Ask for authorization before external transmission. Avoid background uploads, broad storage access and unapproved fallback. |
+| Wardrobe, family and location | Prefer derived weather windows and the selected profile’s relevant garments. Keep names, precise coordinates and other household data out unless essential and separately approved. |
+| Results | Label provider suggestions and provenance. Preserve original user-confirmed fields until reviewed. Use local storage for reviewed data and allow deletion of local AI usage history. |
+| Pricing and policy | Identify provider, route and new processor before fallback. Do not promise continued free service or retention terms. Surface vendor terms and a dated disclosure during setup. |
+
+Test credential deletion, logs, screenshots, diagnostics, backups, cancellation, device transfer, endpoint changes and no-consent paths using synthetic inputs. Disable AI immediately when the user opts out. Weather, wardrobe management and planner functionality continue locally or through their existing weather services. [Architecture](AI_ARCHITECTURE.md)

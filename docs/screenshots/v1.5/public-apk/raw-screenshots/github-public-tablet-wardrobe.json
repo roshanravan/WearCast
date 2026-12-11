@@ -1,0 +1,26 @@
+{
+  "filename": "github-public-tablet-wardrobe.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.0",
+  "version_code": 10,
+  "installed_apks": {
+    "base.apk": "e7e60a4a3b9116f781e697379ed3523a6fd18547258d752f33904293cd396135"
+  },
+  "apk_sha256": "e7e60a4a3b9116f781e697379ed3523a6fd18547258d752f33904293cd396135",
+  "edition": "github",
+  "source_commit": "91d33c55f25a136764419ac638cb3d7577c54714",
+  "feature": "github on-device wardrobe and SmartScan",
+  "device_profile": "Android 15 Pixel Tablet emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 2560,
+  "height": 1600,
+  "aspect_ratio": "8:5",
+  "capture_at": "2026-12-11T02:03:58+00:00",
+  "data": "Synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "d7ed90b822f6ecaef0eb2ed84ba3b0bfba1ec61d7015ce2fe3388eb9e7a29ea1"
+}

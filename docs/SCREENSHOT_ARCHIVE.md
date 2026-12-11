@@ -2,7 +2,7 @@
 
 [Documentation index](README.md) · [Release history](RELEASE_HISTORY.md) · [Return to WearCast](../README.md)
 
-The v1.5 screenshot and marketing production scope is documented separately. The release gallery will be populated from the accepted application build. [v1.5 visual production](V1.5_VISUAL_PRODUCTION.md)
+The [v1.5.0 public APK gallery](screenshots/v1.5/public-apk/README.md) separates current release images from the earlier development and signed-candidate captures. [Coverage matrix](V1.5_VISUAL_COVERAGE.md) · [Visual production](V1.5_VISUAL_PRODUCTION.md).
 
 ## Version 1.5.0 development evidence
 
