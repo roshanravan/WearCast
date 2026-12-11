@@ -43,7 +43,7 @@ On December 10, 2026, WearCast’s GitHub debug edition on Android 15 shared the
 
 1. Add a blank KWGT 4×2 widget and open the editor.
 2. Add two Text layers. Open the formula editor for each layer and paste its line below.
-3. Save the widget. In WearCast, open **Settings → KWGT data bridge**, enable sharing, choose a cached city for slot 1, enable general advice, and select **Send cached data**.
+3. Save the widget. In WearCast, open **Settings → KWGT data bridge**, enable sharing, choose a cached city for slot 1, enable general advice, and select **Send cached data**. In v1.5.1, **Copy formula** copies only the selected slot’s temperature expression for pasting in the editor.
 4. Return to your launcher. Compare the displayed temperature and base layer with the cached WearCast forecast.
 
 ```text

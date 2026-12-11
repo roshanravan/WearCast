@@ -11,8 +11,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,31 +109,37 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
     }
     AlertDialog(onDismissRequest = { if (!busy) onClose() }, title = { Text("SmartScan") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text("Read labels or find possible clothing purchases on receipts. Images are processed on this device. Review suggestions before saving.")
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Process images on this device and review the suggestions before saving.")
+                Text("Scan type", style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ScanKind.entries.forEach { option ->
                         FilterChip(kind == option, { kind = option }, { Text(option.label) }, enabled = !busy)
                     }
                 }
-                Text("Text language")
+                Text(if (kind == ScanKind.LABEL) "Frame the label straight on and keep the text in focus."
+                    else "Crop to the clothing lines and leave payment details out of the image.",
+                    style = MaterialTheme.typography.bodySmall)
+                Text("Text language", style = MaterialTheme.typography.titleSmall)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     WardrobeOcrLanguage.entries.forEach { option ->
                         FilterChip(language == option, { language = option }, { Text(option.label) }, enabled = !busy)
                     }
                 }
-                TextButton(enabled = !busy, onClick = { gallery.launch("image/*") }) { Text("Choose images") }
-                TextButton(enabled = !busy, onClick = {
-                    try {
-                        val file = newWardrobeCapture(context)
-                        cameraPath = file.absolutePath
-                        camera.launch(providerUri(file))
-                    } catch (_: Exception) {
-                        cameraPath?.let { File(it).delete() }
-                        cameraPath = null
-                        status = "Camera unavailable. Choose an existing photo."
-                    }
-                }) { Text("Take photo") }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(enabled = !busy, onClick = { gallery.launch("image/*") }) { Text("Choose images") }
+                    TextButton(enabled = !busy, onClick = {
+                        try {
+                            val file = newWardrobeCapture(context)
+                            cameraPath = file.absolutePath
+                            camera.launch(providerUri(file))
+                        } catch (_: Exception) {
+                            cameraPath?.let { File(it).delete() }
+                            cameraPath = null
+                            status = "Camera unavailable. Choose an existing photo."
+                        }
+                    }) { Text("Take photo") }
+                }
                 if (status.isNotBlank()) Text(status)
                 if (busy && selectedCount > 0) LinearProgressIndicator(progress = { finished.toFloat() / selectedCount })
             }

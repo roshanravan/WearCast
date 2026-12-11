@@ -1,15 +1,20 @@
 package com.wearcast.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -150,6 +155,7 @@ internal fun clearKustomPlace(context: Context, placeId: String) = synchronized(
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProfile,
     wardrobe: WardrobeStore, wardrobeProfile: String, onClose: () -> Unit) {
     val context = LocalContext.current
@@ -194,20 +200,26 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                     }
                 }, { Text("Enable KWGT sharing") })
                 if (enabled) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("City slot", style = MaterialTheme.typography.titleSmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         (1..3).forEach { number ->
                             FilterChip(slot == number, { slot = number }, { Text("Slot $number") })
                         }
                     }
-                    cities.forEach { place ->
-                        FilterChip(chosen == place, {
-                            synchronized(bridgeLock) {
-                                if (chosen != place) sendKustom(context, slot, emptyMap())
-                                chosen = place
-                                prefs.edit().putString("city.$slot", place.id).remove("revision.$slot").apply()
-                            }
-                        }, { Text(place.name) })
+                    if (cities.isEmpty()) Text("Add a saved city in WearCast to send cached data.",
+                        style = MaterialTheme.typography.bodySmall)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        cities.forEach { place ->
+                            FilterChip(chosen == place, {
+                                synchronized(bridgeLock) {
+                                    if (chosen != place) sendKustom(context, slot, emptyMap())
+                                    chosen = place
+                                    prefs.edit().putString("city.$slot", place.id).remove("revision.$slot").apply()
+                                }
+                            }, { Text(place.name) })
+                        }
                     }
+                    Text("Share with KWGT", style = MaterialTheme.typography.titleSmall)
                     FilterChip(weather, {
                         synchronized(bridgeLock) {
                             weather = !weather
@@ -236,7 +248,16 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                         auto = !auto
                         synchronized(bridgeLock) { prefs.edit().putBoolean("auto", auto).apply() }
                     }, { Text("Send when selected cities refresh") })
-                    Text("Formula example: ${'$'}br(wearcast$slot,temp_c)${'$'}")
+                    val formula = "${'$'}br(wearcast$slot,temp_c)${'$'}"
+                    Text("Temperature formula", style = MaterialTheme.typography.titleSmall)
+                    Text(formula, style = MaterialTheme.typography.bodySmall)
+                    TextButton(onClick = {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                        if (clipboard != null) {
+                            clipboard.setPrimaryClip(ClipData.newPlainText("KWGT temperature formula", formula))
+                            status = "Copied the temperature formula for slot $slot."
+                        }
+                    }) { Text("Copy formula") }
                     TextButton(enabled = installed && chosen != null && (weather || clothing), onClick = {
                         val place = requireNotNull(chosen)
                         val now = Instant.now()

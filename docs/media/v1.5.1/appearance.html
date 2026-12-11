@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WearCast appearance preview</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #0f2522; color: #f2f8f4; font: 17px/1.4 "Segoe UI", sans-serif }
+  main {
+    min-height: 100vh; display: grid; grid-template-columns: minmax(220px, 31%) minmax(0, 69%);
+    align-items: center; gap: 3vw; padding: 5vh 5vw;
+    background: radial-gradient(ellipse at 79% 66%, #2e514b, transparent 62%);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 650 }
+  .brand img { width: 48px; border-radius: 12px }
+  h1 { margin: .65em 0 .3em; font-size: clamp(39px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.05em }
+  p { margin-bottom: 0; color: #d2e6de; max-width: 30ch }
+  .motto { margin-top: 2em; color: #aee0ca; font-weight: 650 }
+  .views { display: flex; align-items: center; justify-content: center; gap: 1.25vw }
+  figure { width: min(30%, 34vh); margin: 0; text-align: center; color: #e4efe9 }
+  figure img { display: block; width: 100%; border: 3px solid #6e9285; border-radius: 18px; box-shadow: 0 16px 36px #071814aa }
+  figcaption { margin-top: 9px; font-size: 15px; font-weight: 600 }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr } }
+</style>
+<main>
+  <header>
+    <div class="brand"><img src="../../../fastlane/metadata/android/en-US/images/icon.png" alt="">WearCast</div>
+    <h1>Choose your look</h1>
+    <p>Check your forecast and clothing advice in Light, Dark or AMOLED black.</p>
+    <p class="motto">Know the weather. Dress accordingly.</p>
+  </header>
+  <div class="views">
+    <figure>
+      <img src="../../screenshots/v1.5.1/development/raw-screenshots/navigation-light.png" alt="Today with a light background">
+      <figcaption>Light</figcaption>
+    </figure>
+    <figure>
+      <img src="../../screenshots/v1.5.1/development/raw-screenshots/navigation-dark.png" alt="Today with a dark background">
+      <figcaption>Dark</figcaption>
+    </figure>
+    <figure>
+      <img src="../../screenshots/v1.5.1/development/raw-screenshots/navigation-amoled.png" alt="Today with a black background">
+      <figcaption>AMOLED</figcaption>
+    </figure>
+  </div>
+</main>
+</html>

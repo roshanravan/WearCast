@@ -874,7 +874,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Review typography, spacing, dialogs, empty/loading/error states, accessibility, all appearances and phone/tablet/foldable layouts. Measure large text, TalkBack, rotation and cover-to-inner continuity.",
-      "remainingBlockers": "First-run city action, AI settings, wardrobe category filtering and responsive artwork cards exist. Full navigation, illustration and accessibility improvements remain outstanding.",
+      "remainingBlockers": "Responsive navigation, grouped Settings, first-run city action, AI settings and larger wardrobe illustrations are implemented. Five appearance modes were captured in a synthetic Android phone fixture. Physical foldable, TalkBack and remaining dashboard, planner and packing acceptance stay open.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"
@@ -894,7 +894,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Test sizes, separate cities, colors, fonts, refresh, data clearing and real portable export and import on a compatible Kustom installation.",
-      "remainingBlockers": "Cached preview and contrast feedback implemented. Portable preset round trip, physical launcher sizes and reliability still need independent acceptance.",
+      "remainingBlockers": "Cached preview, contrast feedback, widget ID remapping and a slot-specific KWGT formula copy action are implemented and emulator-tested. Portable preset round trip, physical launcher sizes and reliability remain open.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"

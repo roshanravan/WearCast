@@ -1,0 +1,26 @@
+{
+  "filename": "navigation-dark.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae"
+  },
+  "apk_sha256": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae",
+  "edition": "github",
+  "source_commit": "e4e05cea2927545fba008a97dee64223cff04e69",
+  "feature": "Phone navigation and synthetic forecast in Dark",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Dark",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T04:37:27+00:00",
+  "data": "Synthetic forecast and wardrobe fixture in an isolated Android profile",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "a2565b33db38c9f58dc2457b706b825f9ec199b3f2a50eb9cae4a9754ba05c9d"
+}

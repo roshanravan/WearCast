@@ -1,6 +1,6 @@
 # WearCast v1.5.1 development captures
 
-Reviewed originals from development revisions `3dfe7e2`, `fe6c653`, `edce61a`, `59e7b11`, `34cfe0b` and `818df90` on an Android 15 emulator. The installed GitHub debug builds are 1.5.1 (11). No API keys or personal images were used. These screens document implemented controls, while authenticated provider and physical-device acceptance remain open.
+Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manifest records the source commit and actual installed APK for each capture. No API keys or personal images were used. The new appearance and navigation captures use synthetic New York and Oslo forecasts and synthetic garments in a separate Android profile.
 
 | Capture | Evidence |
 | --- | --- |
@@ -13,5 +13,10 @@ Reviewed originals from development revisions `3dfe7e2`, `fe6c653`, `edce61a`, `
 | [SmartScan language selector](raw-screenshots/smartscan-language.png) | Offline clothing-label mode with French selected and English and Spanish available. |
 | [Wardrobe conflict review](raw-screenshots/smartscan-conflict-review.png) | Two entered jacket suggestions remain separate. The first card shows its source, quantity and a conflicting quantity in the other draft. |
 | [Cached widget preview](raw-screenshots/widget-cached-preview.png) | Launcher-bound native widget configuration with exact preview text and appearance controls. |
+| [Light](raw-screenshots/navigation-light.png), [Dark](raw-screenshots/navigation-dark.png), [AMOLED](raw-screenshots/navigation-amoled.png), [Follow System](raw-screenshots/navigation-system.png), [Wallpaper colors](raw-screenshots/navigation-dynamic.png) | The same Today forecast and responsive phone navigation in five appearance configurations. |
+| [Wallpaper and display settings](raw-screenshots/settings-wallpaper.png) | Appearance options, wallpaper colors switch, dashboard detail and morning notification. |
+| [Current wardrobe inventory](raw-screenshots/wardrobe-light.png) | Catalog illustrations, availability and favorite status for synthetic garments. |
+| [Activities](raw-screenshots/activities-light.png) | Planning controls and the shared navigation with wallpaper colors enabled. |
+| [Landscape](raw-screenshots/navigation-landscape.png), [140% font](raw-screenshots/navigation-large-type.png) | One row in landscape and all four navigation entries visible with larger portrait text. |
 
 [Capture manifest](manifest.json) · [Development guide](../../../V1.5.1_DEVELOPMENT.md) · [Historical release gallery](../../../SCREENSHOT_ARCHIVE.md).

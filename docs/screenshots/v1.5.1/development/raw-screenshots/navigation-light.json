@@ -1,0 +1,26 @@
+{
+  "filename": "navigation-light.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae"
+  },
+  "apk_sha256": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae",
+  "edition": "github",
+  "source_commit": "e4e05cea2927545fba008a97dee64223cff04e69",
+  "feature": "Phone navigation and synthetic New York Today forecast in Light",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T04:36:39+00:00",
+  "data": "Synthetic forecast and wardrobe fixture in an isolated Android profile",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "87a6f15ebfe82fd9f6527794ec586382a779a85a49475da411ec4db8d0eb8dd1"
+}

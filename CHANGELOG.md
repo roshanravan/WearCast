@@ -3,6 +3,7 @@
 ## 1.5.1 — In development
 
 - Refined navigation across phone and wider layouts, grouped the Settings actions, and added larger wardrobe illustrations with availability and favorite status.
+- Added scan-type photo guidance and a primary image picker in SmartScan, plus a copyable slot temperature formula in KWGT setup.
 
 - Added the optional AI Intelligence Center with per-photo consent, personal credentials, and separate free, potentially billable and local networking modes. Live provider validation is in progress.
 - Added English, French and Spanish offline SmartScan for labels and receipts with batch progress, localized field recognition and review before saving.

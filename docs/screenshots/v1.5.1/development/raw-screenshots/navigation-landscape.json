@@ -1,0 +1,26 @@
+{
+  "filename": "navigation-landscape.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae"
+  },
+  "apk_sha256": "62db839b516237dd47e96fcbe4faacda6353a2e0d7ceef2b18797ef1d8017bae",
+  "edition": "github",
+  "source_commit": "e4e05cea2927545fba008a97dee64223cff04e69",
+  "feature": "Four navigation destinations in a single landscape row",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light with wallpaper colors",
+  "width": 2400,
+  "height": 1080,
+  "aspect_ratio": "20:9",
+  "capture_at": "2026-12-11T04:39:06+00:00",
+  "data": "Synthetic forecast and wardrobe fixture in an isolated Android profile",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "71e14a67269b180c14de8de48208a68290831506d2190e75f6a5b76d75399920"
+}
