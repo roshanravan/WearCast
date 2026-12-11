@@ -56,9 +56,10 @@ Use [Weather Intelligence](WEATHER_INTELLIGENCE.md) for location preferences, co
 
 See the [full weather source comparison and tutorials](WEATHER_INTELLIGENCE.md), [all activity scenarios](activities/README.md), and [widget setup](WIDGET_GUIDE.md).
 
-## Not yet released
-
-Personal wardrobe, SmartScan AI, family profiles, dedicated travel packing and KWGT integration are v1.5 development goals, not features of v1.4.0.
 ## WearCast v1.5 guide links
 
 For new v1.5 features, start with the [illustrated quick start](V1.5_QUICK_START.md). See [Wardrobe and SmartScan](WARDROBE_USER_GUIDE.md), [motorcycling](MOTORCYCLING_GUIDE.md), [native widgets](WIDGET_GUIDE.md), [KWGT](KUSTOM_INTEGRATION_GUIDE.md), [updates](APP_UPDATE_MANAGER.md) and [Help & Support](V1.5_HELP_SUPPORT.md) for settings and examples.
+
+## Preview v1.5.1 changes
+
+See the [development walkthrough](V1.5.1_DEVELOPMENT.md) for the category filter, widget preview, offline batch scan feedback and optional AI settings. The [development captures](screenshots/v1.5.1/development/README.md) identify the build used in each screenshot.
