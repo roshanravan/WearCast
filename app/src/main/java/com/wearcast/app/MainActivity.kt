@@ -26,10 +26,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.json.JSONObject
 import java.net.URLEncoder
@@ -305,20 +311,30 @@ class MainActivity : ComponentActivity() {
      }
  }
  WearTheme(theme,dynamic){
+ val todayScroll = rememberScrollState()
+ val activityScroll = rememberScrollState()
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=status.startsWith("Refreshing") || status.startsWith("Finding"),onRefresh={refresh()}){
  Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
- Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=16.dp).verticalScroll(rememberScrollState()).padding(vertical=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxWidth().padding(horizontal=16.dp)
+ .verticalScroll(if (page == "Today") todayScroll else activityScroll).padding(vertical=16.dp),
+ verticalArrangement=Arrangement.spacedBy(12.dp)){
  Row(Modifier.fillMaxWidth(), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
  }
- FlowRow(Modifier.fillMaxWidth(), horizontalArrangement=Arrangement.spacedBy(6.dp)){
- FilterChip(page=="Today",{page="Today"},{Text("Today")},leadingIcon={WearIcon(R.drawable.wc_home,size=18)})
- FilterChip(page=="Activities",{activity=ActivityProfile.EVERYDAY;page="Activities"},{Text("Activities")},leadingIcon={WearIcon(R.drawable.wc_hike,size=18)})
- TextButton(onClick={wardrobeOpen=true}){Text("Wardrobe")}
- TextButton(onClick={settings=true}){WearIcon(R.drawable.wc_settings);Spacer(Modifier.width(6.dp));Text("Settings")}
+ BoxWithConstraints(Modifier.fillMaxWidth()) {
+     val columns = if (maxWidth >= 560.dp * LocalDensity.current.fontScale) 4 else if (maxWidth >= 290.dp) 2 else 1
+     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = columns) {
+         WearNavigationAction("Today", R.drawable.wc_home, Modifier.weight(1f), page == "Today") { page = "Today" }
+         WearNavigationAction("Activities", R.drawable.wc_hike, Modifier.weight(1f), page == "Activities") {
+             activity = ActivityProfile.EVERYDAY
+             page = "Activities"
+         }
+         WearNavigationAction("Wardrobe", R.drawable.wc_shirt, Modifier.weight(1f)) { wardrobeOpen = true }
+         WearNavigationAction("Settings", R.drawable.wc_settings, Modifier.weight(1f)) { settings = true }
+     }
  }
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
  Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
@@ -380,8 +396,16 @@ class MainActivity : ComponentActivity() {
  FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
  SettingsHeading("Appearance", R.drawable.wc_sun)
  Text("Choose a theme or match your device. Wallpaper colors are supported on Android 12 and newer.",style=MaterialTheme.typography.bodySmall)
- listOf("system" to "Follow system","light" to "Day / light","dark" to "Night / dark","amoled" to "AMOLED black").forEach{(key,label)->FilterChip(theme==key,{theme=key;prefs.edit().putString("theme",key).apply()},{Text(label)})}
- Row{Checkbox(dynamic,{dynamic=it;prefs.edit().putBoolean("dynamic",it).apply()});Text("Wallpaper colors")}
+ FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+     listOf("system" to "Follow system", "light" to "Day / light", "dark" to "Night / dark", "amoled" to "AMOLED black")
+         .forEach { (key, label) ->
+             FilterChip(theme == key, { theme = key; prefs.edit().putString("theme", key).apply() }, { Text(label) })
+         }
+ }
+ SettingsSwitch("Wallpaper colors", dynamic, enabled = Build.VERSION.SDK_INT >= 31) {
+     dynamic = it
+     prefs.edit().putBoolean("dynamic", it).apply()
+ }
  SettingsHeading("Dashboard detail", R.drawable.wc_home)
  Text("Simple shows the essentials. Balanced adds outfit and weather details. Detailed adds period advice.",style=MaterialTheme.typography.bodySmall)
  FlowRow { DisplayMode.entries.forEach { option ->
@@ -390,7 +414,12 @@ class MainActivity : ComponentActivity() {
  Text("Use the gear button on a widget to configure it.",style=MaterialTheme.typography.bodySmall)
  SettingsHeading("Morning notification", R.drawable.wc_clock)
  Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
- Row{Checkbox(notify,{notify=it;prefs.edit().putBoolean("notify",it).apply();if(it && Build.VERSION.SDK_INT>=33)requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"),22);DailyWorker.schedule(this@MainActivity)});Text("Daily clothing advice")}
+ SettingsSwitch("Daily clothing advice", notify) {
+     notify = it
+     prefs.edit().putBoolean("notify", it).apply()
+     if (it && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 22)
+     DailyWorker.schedule(this@MainActivity)
+ }
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  SettingsHeading("Temperature sensitivity", R.drawable.wc_cold)
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
@@ -402,13 +431,15 @@ class MainActivity : ComponentActivity() {
          if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
      }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
  }
- Text(status)
+ SettingsHeading("Weather and recognition", R.drawable.wc_info)
  TextButton(onClick={settings=false;weatherSettings=true}){Text("Weather Intelligence")}
  AiIntelligenceSettings()
- TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
+ SettingsHeading("Widgets and updates", R.drawable.wc_gear)
  TextButton(onClick={settings=false;appUpdates=true}){Text("App updates")}
  TextButton(onClick={settings=false;kustomOpen=true}){Text("KWGT data bridge")}
+ SettingsHeading("Support and privacy", R.drawable.wc_info)
  TextButton(onClick={settings=false;helpSupport=true}){Text("Help & Support")}
+ TextButton(onClick={settings=false;privacy=true}){Text("Privacy and licenses")}
  TextButton(onClick={settings=false;about=true}){Text("About WearCast")}
  }
  })
@@ -555,6 +586,46 @@ private fun SettingsHeading(label: String, icon: Int) {
     HorizontalDivider(Modifier.padding(top = 8.dp))
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         WearIcon(icon)
-        Text(label, style = MaterialTheme.typography.titleMedium)
+        Text(label, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+@Composable
+private fun WearNavigationAction(
+    label: String,
+    icon: Int,
+    modifier: Modifier,
+    active: Boolean? = null,
+    onClick: () -> Unit
+) {
+    val selectedModifier = if (active == null) modifier else modifier.semantics { selected = active }
+    FilledTonalButton(
+        onClick,
+        modifier = selectedModifier.heightIn(min = 48.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = if (active == true) MaterialTheme.colorScheme.primaryContainer
+                else MaterialTheme.colorScheme.surfaceVariant,
+            contentColor = if (active == true) MaterialTheme.colorScheme.onPrimaryContainer
+                else MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    ) {
+        WearIcon(icon, size = 18, tint = LocalContentColor.current)
+        Spacer(Modifier.width(6.dp))
+        Text(label)
+    }
+}
+
+@Composable
+private fun SettingsSwitch(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+            .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(label, Modifier.weight(1f), color = if (enabled) LocalContentColor.current
+            else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f))
+        Switch(checked, onCheckedChange = null, enabled = enabled)
     }
 }

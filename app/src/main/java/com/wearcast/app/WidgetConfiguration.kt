@@ -169,6 +169,7 @@ class WidgetConfiguration : ComponentActivity() {
                                 FilterChip(config.detail == detail, { config = config.copy(detail = detail) }, { Text(detail.label) })
                             }
                         }
+                        Text("Appearance", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("Blue" to "FF173B57", "Black" to "FF000000", "White" to "FFFFFFFF", "Clear" to "00000000")
                                 .forEach { (label, value) ->

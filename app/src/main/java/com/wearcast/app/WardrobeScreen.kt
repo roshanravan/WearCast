@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -313,12 +314,28 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                     group.forEach { item ->
                         Surface(Modifier.weight(1f), shape = MaterialTheme.shapes.medium,
                             color = MaterialTheme.colorScheme.surfaceVariant) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    WearIcon(matchedIcons[item.catalogId] ?: item.category.icon(), size = 28)
-                                    Text(item.name, style = MaterialTheme.typography.titleMedium)
+                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                                        Box(Modifier.size(52.dp), contentAlignment = Alignment.Center) {
+                                            WearIcon(matchedIcons[item.catalogId] ?: item.category.icon(), size = 30,
+                                                tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                                        }
+                                    }
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                        Text(item.name, style = MaterialTheme.typography.titleMedium)
+                                        val availability = when (item.availability) {
+                                            GarmentAvailability.READY -> "Ready"
+                                            GarmentAvailability.LAUNDRY -> "In laundry"
+                                            GarmentAvailability.UNAVAILABLE -> "Unavailable"
+                                        }
+                                        Text("${item.category.displayName()} · $availability · Quantity ${item.quantity}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    if (item.favorite) WearIcon(R.drawable.wc_star, "Favorite", size = 18,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
-                                Text("${item.category.displayName()} · ${item.availability.name.lowercase()} · Quantity ${item.quantity}")
                                 FlowRow {
                                     TextButton(onClick = { draft = item; duplicateAccepted = false }) { Text("Edit") }
                                     TextButton(onClick = { photosFor = item }) { Text("Photos") }
