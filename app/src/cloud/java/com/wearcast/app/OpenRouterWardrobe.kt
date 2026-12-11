@@ -92,18 +92,23 @@ private val localClient by lazy {
 
 private fun JSONArray.hasText(value: String) = (0 until length()).any { optString(it) == value }
 
-internal fun freeVisionModels(body: JSONObject): List<String> {
+internal fun freeVisionModels(body: JSONObject): List<String> = openRouterVisionModels(body, allowPaid = false)
+
+internal fun openRouterVisionModels(body: JSONObject, allowPaid: Boolean): List<String> {
     val rows = body.optJSONArray("data") ?: return emptyList()
     return (0 until rows.length()).mapNotNull { index ->
         val row = rows.optJSONObject(index) ?: return@mapNotNull null
         val id = row.optString("id")
         val price = row.optJSONObject("pricing") ?: return@mapNotNull null
-        if (!modelId.matches(id) || !price.has("prompt") || !price.has("completion") ||
-            price.keys().asSequence().any { price.optString(it).toBigDecimalOrNull()?.signum() != 0 }) return@mapNotNull null
+        val eligibleId = if (allowPaid) isWardrobeModelId(id) && '/' in id else modelId.matches(id)
+        if (!eligibleId || !price.has("prompt") || !price.has("completion") || price.keys().asSequence().any {
+                val sign = price.optString(it).toBigDecimalOrNull()?.signum()
+                if (allowPaid) sign == null || sign < 0 else sign != 0
+            }) return@mapNotNull null
         if (row.optJSONObject("architecture")?.optJSONArray("input_modalities")?.hasText("image") != true ||
             row.optJSONArray("supported_parameters")?.hasText("structured_outputs") != true) return@mapNotNull null
         id
-    }.distinct().sorted().take(30)
+    }.distinct().sorted()
 }
 
 internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter", local: Boolean = false): JSONObject =
@@ -126,18 +131,23 @@ internal fun requestJson(request: Request, maximum: Long, provider: String = "Op
     JSONObject(output.readUtf8())
 }
 
-internal fun availableFreeVisionModels(key: String): List<String> {
+internal fun availableOpenRouterVisionModels(key: String, allowPaid: Boolean): List<String> {
     requestJson(Request.Builder().url("$OPENROUTER_API/key").header("Authorization", "Bearer $key").build(), 32_768)
-    return freeVisionModels(requestJson(Request.Builder().url("$OPENROUTER_API/models")
-        .header("Authorization", "Bearer $key").build(), 4_000_000))
+    return openRouterVisionModels(requestJson(Request.Builder().url("$OPENROUTER_API/models")
+        .header("Authorization", "Bearer $key").build(), 4_000_000), allowPaid)
 }
 
 internal fun freeVisionRequest(model: String, jpeg: ByteArray): JSONObject {
     require(modelId.matches(model) && jpeg.size in 1..1_000_000)
+    return openRouterVisionRequest(model, jpeg, allowPaid = false)
+}
+
+internal fun openRouterVisionRequest(model: String, jpeg: ByteArray, allowPaid: Boolean): JSONObject {
+    require(if (allowPaid) isWardrobeModelId(model) && '/' in model else modelId.matches(model))
     val keys = listOf("prompt", "completion", "request", "image")
     val provider = JSONObject().put("allow_fallbacks", false).put("require_parameters", true)
         .put("data_collection", "deny").put("zdr", true)
-        .put("max_price", JSONObject(keys.associateWith { 0 }))
+    if (!allowPaid) provider.put("max_price", JSONObject(keys.associateWith { 0 }))
     return compatibleVisionRequest(model, jpeg).put("provider", provider)
 }
 
@@ -189,9 +199,9 @@ internal fun parseGarmentCandidates(json: String, provenance: String): List<Ward
     }.distinctBy { it.name.lowercase(java.util.Locale.ROOT) to it.fields["color"] }
 }
 
-internal fun recognizeCloudGarments(key: String, model: String, jpeg: ByteArray): List<WardrobeDraft> {
-    check(model in availableFreeVisionModels(key)) { "This model is no longer available with the required free settings." }
+internal fun recognizeCloudGarments(key: String, model: String, jpeg: ByteArray, allowPaid: Boolean): List<WardrobeDraft> {
+    check(model in availableOpenRouterVisionModels(key, allowPaid)) { "This model is no longer available for the selected cost and privacy settings." }
     val request = Request.Builder().url("$OPENROUTER_API/chat/completions").header("Authorization", "Bearer $key")
-        .post(freeVisionRequest(model, jpeg).toString().toRequestBody("application/json".toMediaType())).build()
+        .post(openRouterVisionRequest(model, jpeg, allowPaid).toString().toRequestBody("application/json".toMediaType())).build()
     return parseCloudGarments(requestJson(request, 128_000))
 }

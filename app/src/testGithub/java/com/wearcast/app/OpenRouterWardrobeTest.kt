@@ -35,4 +35,20 @@ class OpenRouterWardrobeTest {
         assertFalse("water" in item.fields)
         assertFalse("certification" in item.fields)
     }
+
+    @Test fun paidRouterRequestsKeepPrivacyRestrictionsAndRequirePaidConsent() {
+        val catalog = JSONObject().put("data", JSONArray().put(detail("example/paid", "0.001")))
+        assertTrue(freeVisionModels(catalog).isEmpty())
+        assertEquals(listOf("example/paid"), openRouterVisionModels(catalog, allowPaid = true))
+        val route = openRouterVisionRequest("example/paid", byteArrayOf(1), allowPaid = true).getJSONObject("provider")
+        assertFalse(route.has("max_price"))
+        assertFalse(route.getBoolean("allow_fallbacks"))
+        assertTrue(route.getBoolean("zdr"))
+        assertEquals("deny", route.getString("data_collection"))
+        val router = WardrobeAiProvider.OPENROUTER
+        assertThrows(IllegalArgumentException::class.java) {
+            requestWardrobeRecognition(router, requireNotNull(router.endpoint("")), "synthetic-test-key",
+                "example/paid", byteArrayOf(1), WardrobeAiMode.PAID_ALLOWED, acceptsPossibleCharges = false)
+        }
+    }
 }

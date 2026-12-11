@@ -12,6 +12,16 @@ The script builds the three unsigned APKs and future Play bundle, prompts locall
 
 The script explicitly requests APK Signature Scheme v2, matching the five official releases. Two initial partial runs produced valid GitHub APKs with the same production certificate and v3 only. The old verifier reported its v2 policy failure as a signing identity failure. Use a new private output directory with the corrected script. Keep previous partial APKs out of the acceptance and distribution folders.
 
+On the v1.5.1 development branch, the private signer can accept the exact independently reproduced Linux FOSS unsigned input. Use the reviewed source checkout and take the expected hash from the second verified Linux build. No local Windows FOSS build is substituted when this input is supplied.
+
+```powershell
+pwsh -NoProfile -File tools/sign_release_candidate.ps1 -Keystore '<existing permanent keystore>' `
+  -OutputDirectory '<new private directory>' -FossReplayInput '<verified unsigned Linux FOSS APK>' `
+  -FossReplaySha256 '<independently verified 64-character SHA-256>'
+```
+
+The script verifies the input hash and APK metadata and records the Linux input hash in the private signer report. Complete [signature replay](fdroid/SUBMISSION.md#private-linux-verification-before-submission) against the independent Linux rebuild before relying on the FOSS candidate.
+
 The production GitHub workflow only runs on version tags and proceeds to public release. A manually dispatched signer can use a separate, private GitHub Actions setup with privately scoped artifacts. See the [Actions signing decision and owner instructions](PRIVATE_ACTIONS_SIGNING.md).
 
 The five downloaded official APKs from v1.0.0 through v1.4.0 were rechecked with Build Tools 35.0.0. All verified with APK Signature Scheme v2 and the fingerprint below. The production-signed v1.5.0 candidate and direct upgrades from all five baselines still await the existing signer.

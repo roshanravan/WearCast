@@ -1,7 +1,9 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string] $Keystore,
-    [Parameter(Mandatory)][string] $OutputDirectory
+    [Parameter(Mandatory)][string] $OutputDirectory,
+    [string] $FossReplayInput,
+    [string] $FossReplaySha256
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +22,19 @@ if ($env:WEARCAST_KEYSTORE) { throw 'Unset WEARCAST_KEYSTORE so Gradle builds un
 if (-not (Test-Path -LiteralPath $signer)) { throw 'Install Android SDK Build Tools 35.0.0.' }
 if ([IO.Path]::GetExtension($keystorePath) -eq '.apk') { throw 'Provide the permanent production keystore.' }
 
+$fossInputPath = $null
+if ($FossReplayInput -or $FossReplaySha256) {
+    if (-not $FossReplayInput -or $FossReplaySha256 -notmatch '^[a-fA-F0-9]{64}$') {
+        throw 'Provide the exact Linux FOSS APK and its independently reproduced SHA-256 together.'
+    }
+    $fossInputPath = (Resolve-Path -LiteralPath $FossReplayInput).Path
+    if ((Get-FileHash -LiteralPath $fossInputPath -Algorithm SHA256).Hash -ine $FossReplaySha256) {
+        throw 'The Linux FOSS input does not match the reproduced SHA-256.'
+    }
+    & $signer verify $fossInputPath 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { throw 'The Linux FOSS input must be unsigned.' }
+}
+
 Push-Location $repository
 try {
     $changes = git status --porcelain
@@ -32,6 +47,7 @@ try {
     if (-not $versionMatch.Success -or -not $codeMatch.Success) { throw 'Could not determine candidate version.' }
     $version = $versionMatch.Groups[1].Value
     $versionCode = $codeMatch.Groups[1].Value
+    $identityPattern = "^package: name='com\.wearcast\.app' versionCode='$versionCode' versionName='$([regex]::Escape($version))'"
     $targets = @(':app:assembleGithubRelease', ':app:assembleSamsungRelease', ':app:assembleFossRelease', ':app:bundlePlayRelease')
     if ($IsWindows) { & .\gradlew.bat @targets } else { & bash ./gradlew @targets }
     if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed.' }
@@ -41,6 +57,18 @@ try {
     $report = @("WearCast $version ($versionCode)", "Source revision $revision", "Production signer SHA-256 $fingerprint")
     foreach ($edition in @('github', 'samsung', 'foss')) {
         $unsigned = "app/build/outputs/apk/$edition/release/app-$edition-release-unsigned.apk"
+        if ($edition -eq 'foss' -and $fossInputPath) {
+            $unsigned = $fossInputPath
+            if ((Get-FileHash -LiteralPath $unsigned -Algorithm SHA256).Hash -ine $FossReplaySha256) {
+                throw 'The Linux FOSS input changed after verification.'
+            }
+            $inputMetadata = & $badging dump badging $unsigned
+            if ($LASTEXITCODE -ne 0 -or -not ($inputMetadata -match $identityPattern) -or
+                ($inputMetadata -match "uses-permission: name='android\.permission\.REQUEST_INSTALL_PACKAGES'")) {
+                throw 'Linux FOSS input package, version or installer permission verification failed.'
+            }
+            $report += "Linux FOSS input SHA-256 $FossReplaySha256"
+        }
         $filename = switch ($edition) {
             github { "WearCast-v$version.apk" }
             samsung { "WearCast-Samsung-v$version.apk" }
@@ -66,7 +94,7 @@ try {
         & $aligner -c -P 16 4 $signed
         if ($LASTEXITCODE -ne 0) { throw "$edition signed alignment failed." }
         $metadata = & $badging dump badging $signed
-        if ($LASTEXITCODE -ne 0 -or -not ($metadata -match "^package: name='com\.wearcast\.app' versionCode='$versionCode' versionName='$([regex]::Escape($version))'")) {
+        if ($LASTEXITCODE -ne 0 -or -not ($metadata -match $identityPattern)) {
             throw "$edition package metadata verification failed."
         }
         $hasInstaller = [bool]($metadata -match "uses-permission: name='android\.permission\.REQUEST_INSTALL_PACKAGES'")

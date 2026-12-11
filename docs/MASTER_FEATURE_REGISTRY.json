@@ -389,7 +389,7 @@
       "physicalAcceptance": "Pending if applicable; see evidence",
       "distributionImplications": "Inherited per-channel acceptance; see release strategy",
       "acceptanceCriteria": "Release behavior stays free-route-only until authorized changes, live user key test open",
-      "remainingBlockers": "Existing locked free route is available through the new settings. Paid routing and authenticated coverage remain open.",
+      "remainingBlockers": "Restricted free routing and explicit-consent paid routing are implemented on the development branch. Authenticated model and billing coverage remain open.",
       "evidence": [
         "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
         "V1.5_RELEASE_READINESS.md",

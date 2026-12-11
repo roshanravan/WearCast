@@ -71,7 +71,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
     val limit = limitText.toIntOrNull()?.takeIf { it in 1..999 }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image = it; consent = false }
     val requiresKey = provider != WardrobeAiProvider.LOCAL
-    val mayCharge = mode == WardrobeAiMode.PAID_ALLOWED && provider != WardrobeAiProvider.OPENROUTER
+    val mayCharge = mode == WardrobeAiMode.PAID_ALLOWED
 
     fun operation(action: suspend () -> Unit) {
         busy = true
@@ -108,7 +108,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     label = { Text("HTTPS API base URL") }, enabled = !busy, singleLine = true)
                 when {
                     provider == WardrobeAiProvider.LOCAL -> Text("Use an HTTPS server on this device or your private network with a trusted certificate. WearCast blocks public addresses in this mode. Verify your server runs locally and does not forward prompts.")
-                    provider == WardrobeAiProvider.OPENROUTER -> Text("Only eligible free routes are requested. Quotas and model availability may change.")
+                    provider == WardrobeAiProvider.OPENROUTER && !mayCharge -> Text("Only eligible free routes are requested. Quotas and model availability may change.")
                     else -> Text("Use your own account and API key. The chosen endpoint may bill each recognition request. Image support, output format, access and retention depend on its model and terms.")
                 }
                 if (provider.terms.isNotEmpty()) TextButton(onClick = {
@@ -147,15 +147,16 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     val url = requireNotNull(endpoint)
                     operation {
                         models = withContext(Dispatchers.IO) {
-                            discoverWardrobeModels(provider, url, vault?.read().orEmpty())
+                            discoverWardrobeModels(provider, url, vault?.read().orEmpty(), mode)
                         }
                         message = if (models.isEmpty()) "No models returned. Enter a model manually if supported."
                             else "Models found. Discovery alone does not verify vision support."
                     }
                 }) { Text("Test connection and list models") }
-                if (provider != WardrobeAiProvider.OPENROUTER) OutlinedTextField(model, { model = it.take(160) },
+                OutlinedTextField(model, { model = it.take(160) },
                     label = { Text("Vision model ID") }, enabled = !busy, singleLine = true)
-                models.forEach { value -> FilterChip(model == value, { model = value }, { Text(value) }, enabled = !busy) }
+                if (models.size > 30) Text("Showing 30 discovered models. Enter an exact model ID to select another.")
+                models.take(30).forEach { value -> FilterChip(model == value, { model = value }, { Text(value) }, enabled = !busy) }
                 TextButton(enabled = !busy && endpoint != null && isWardrobeModelId(model), onClick = {
                     val url = requireNotNull(endpoint)
                     prefs.edit().putString("model.${provider.credentialScope(url)}", model).apply()
@@ -188,6 +189,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             isWardrobeModelId(model) && keyEntry.isBlank() && (!requiresKey || savedKey) && limit != null && attempts < limit, onClick = {
             val photo = requireNotNull(image)
             val url = requireNotNull(endpoint)
+            val acceptsPossibleCharges = mayCharge && consent
             consent = false
             operation {
                 val proposals = withContext(Dispatchers.IO) {
@@ -197,7 +199,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     val next = prefs.getInt("attempts.${provider.name}", 0) + 1
                     check(next <= requireNotNull(limit)) { "The local recognition request limit was reached." }
                     check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
-                    requestWardrobeRecognition(provider, url, key, model, jpeg)
+                    requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges)
                 }
                 if (proposals.isEmpty()) message = "No garments proposed. Try offline SmartScan or manual entry."
                 else { onDrafts(proposals); close() }

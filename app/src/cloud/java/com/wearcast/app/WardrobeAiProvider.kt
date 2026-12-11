@@ -48,8 +48,10 @@ private val modelIdentifier = Regex("[A-Za-z0-9._:-]+(?:/[A-Za-z0-9._:-]+)*")
 internal fun isWardrobeModelId(value: String): Boolean = value.length in 1..160 && modelIdentifier.matches(value) &&
     value.split('/').none { it == "." || it == ".." }
 
-internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String): List<String> {
-    if (provider == WardrobeAiProvider.OPENROUTER) return availableFreeVisionModels(key)
+internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String,
+                                    mode: WardrobeAiMode): List<String> {
+    require(provider.available(mode) && provider.endpoint(endpoint.toString()) == endpoint)
+    if (provider == WardrobeAiProvider.OPENROUTER) return availableOpenRouterVisionModels(key, mode == WardrobeAiMode.PAID_ALLOWED)
     val body = requestJson(provider.request(endpoint, key, "models").build(), 1_000_000,
         provider.label, provider == WardrobeAiProvider.LOCAL)
     val list = body.optJSONArray(if (provider == WardrobeAiProvider.GEMINI) "models" else "data")
@@ -80,9 +82,12 @@ private fun WardrobeAiProvider.request(endpoint: HttpUrl, key: String, vararg pa
 }
 
 internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String,
-                                       model: String, jpeg: ByteArray): List<WardrobeDraft> {
+                                       model: String, jpeg: ByteArray, mode: WardrobeAiMode,
+                                       acceptsPossibleCharges: Boolean): List<WardrobeDraft> {
+    require(provider.available(mode) && provider.endpoint(endpoint.toString()) == endpoint)
+    require(mode != WardrobeAiMode.PAID_ALLOWED || acceptsPossibleCharges && key.isNotBlank())
     require(isWardrobeModelId(model) && jpeg.size in 1..1_000_000)
-    if (provider == WardrobeAiProvider.OPENROUTER) return recognizeCloudGarments(key, model, jpeg)
+    if (provider == WardrobeAiProvider.OPENROUTER) return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED)
     val gemini = provider == WardrobeAiProvider.GEMINI
     if (gemini) require('/' !in model)
     val base = if (gemini) provider.request(endpoint, key, "models", "$model:generateContent")
