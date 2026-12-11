@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WearCast wardrobe and SmartScan</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; color: #edf7f1; background: #102720; font: 18px/1.42 "Segoe UI", sans-serif }
+  main {
+    min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    gap: 4vw; padding: 5vh 6vw;
+    background: radial-gradient(ellipse at 80% 65%, #295849, transparent 61%);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 650 }
+  .brand img { width: 48px; border-radius: 12px }
+  h1 { max-width: 11ch; margin: .55em 0 .3em; font-size: clamp(42px, 6vw, 76px); line-height: .98; letter-spacing: -.06em }
+  p { color: #cde2d8; max-width: 35ch }
+  .motto { margin-top: 2em; color: #addec4; font-weight: 650 }
+  .views { display: flex; justify-content: center; gap: 15px; align-items: center }
+  .views img { display: block; width: min(44%, 36vh); border: 3px solid #718e81; border-radius: 16px; box-shadow: 0 18px 35px #071814a0 }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr } .views { justify-content: start } }
+</style>
+<main>
+  <header>
+    <div class="brand"><img src="../../../fastlane/metadata/android/en-US/images/icon.png" alt="">WearCast</div>
+    <h1>Build your wardrobe offline</h1>
+    <p>Scan clothing labels in English, French or Spanish. Review each garment before adding it to your wardrobe.</p>
+    <p class="motto">Know the weather. Dress accordingly.</p>
+  </header>
+  <div class="views">
+    <img src="../../screenshots/v1.5.1/development/raw-screenshots/wardrobe-illustrated-list.png" alt="WearCast wardrobe with an illustrated garment card">
+    <img src="../../screenshots/v1.5.1/development/raw-screenshots/smartscan-language.png" alt="SmartScan with its French language option selected">
+  </div>
+</main>
+</html>
