@@ -26,7 +26,11 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
-The v1.5.1 development branch has its own [illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md), [app captures](docs/screenshots/v1.5.1/development/README.md), and [release checks](docs/V1.5.1_DEVELOPMENT.md).
+### Preview v1.5.1 development
+
+Explore the five app destinations, local wardrobe and SmartScan, cached weather comparison, and the trip planner. The walkthrough uses genuine development captures and synthetic example data. The signed stable download remains v1.5.0.
+
+[Illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md) · [App captures](docs/screenshots/v1.5.1/development/README.md) · [Open release gates](docs/V1.5.1_SCORECARD.md#acceptance-criteria-for-the-17-open-gates)
 
 | | Guide | What you will learn |
 |---|---|---|

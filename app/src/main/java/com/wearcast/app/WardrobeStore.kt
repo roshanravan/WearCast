@@ -152,15 +152,21 @@ internal class WardrobeStore(context: Context, databaseName: String = "wardrobe.
             names.map { (id, name) -> SavedWardrobeOutfit(id, name, members[id].orEmpty()) }
         }
 
-    fun saveOutfit(profileId: String, name: String, itemIds: Set<String>) {
+    fun saveOutfit(profileId: String, name: String, itemIds: Set<String>, outfitId: String? = null) {
         require(name.isNotBlank() && name.length <= 100 && itemIds.isNotEmpty())
-        val id = UUID.randomUUID().toString()
+        val id = outfitId ?: UUID.randomUUID().toString()
         val db = writableDatabase
         db.beginTransaction()
         try {
             val owned = items(profileId).map(WardrobeItem::id).toSet()
             require(itemIds.all(owned::contains))
-            db.execSQL("INSERT INTO saved_outfit(id, profile_id, name) VALUES (?, ?, ?)", arrayOf(id, profileId, name.trim()))
+            if (outfitId == null) {
+                db.execSQL("INSERT INTO saved_outfit(id, profile_id, name) VALUES (?, ?, ?)", arrayOf(id, profileId, name.trim()))
+            } else {
+                val values = ContentValues().apply { put("name", name.trim()) }
+                require(db.update("saved_outfit", values, "id = ? AND profile_id = ?", arrayOf(id, profileId)) == 1)
+                db.delete("outfit_garment", "outfit_id = ?", arrayOf(id))
+            }
             itemIds.forEach {
                 db.execSQL("INSERT INTO outfit_garment(outfit_id, garment_id) VALUES (?, ?)", arrayOf(id, it))
             }

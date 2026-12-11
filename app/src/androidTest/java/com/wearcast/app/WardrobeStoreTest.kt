@@ -9,6 +9,36 @@ import java.util.UUID
 
 class WardrobeStoreTest {
     @Test
+    fun editPreservesOutfitIdentityAndRejectsCrossProfileChanges() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val database = "wardrobe-test-${UUID.randomUUID()}.db"
+        try {
+            WardrobeStore(context, database).use { store ->
+                val owner = store.addProfile("Owner")
+                val other = store.addProfile("Other")
+                val shell = WardrobeItem(profileId = owner.id, name = "Shell", category = ClothingCategory.OUTER)
+                val fleece = shell.copy(id = UUID.randomUUID().toString(), name = "Fleece", category = ClothingCategory.MIDDLE)
+                val borrowed = shell.copy(id = UUID.randomUUID().toString(), profileId = other.id)
+                listOf(shell, fleece, borrowed).forEach(store::save)
+                store.saveOutfit(owner.id, "Before", setOf(shell.id))
+                val id = store.outfits(owner.id).single().id
+                store.saveOutfit(owner.id, "After", setOf(fleece.id), id)
+                val expected = SavedWardrobeOutfit(id, "After", listOf(fleece.id))
+                assertThrows(IllegalArgumentException::class.java) {
+                    store.saveOutfit(other.id, "Cross profile", setOf(borrowed.id), id)
+                }
+                assertThrows(IllegalArgumentException::class.java) {
+                    store.saveOutfit(owner.id, "Cross profile member", setOf(borrowed.id), id)
+                }
+                assertEquals(listOf(expected), store.outfits(owner.id))
+                assertTrue(store.outfits(other.id).isEmpty())
+            }
+        } finally {
+            context.deleteDatabase(database)
+        }
+    }
+
+    @Test
     fun profileSettingsAreOptionalAndInvalidSettingsPreventInventoryImport() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val database = "wardrobe-test-${UUID.randomUUID()}.db"

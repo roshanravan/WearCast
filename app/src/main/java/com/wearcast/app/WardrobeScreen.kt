@@ -24,6 +24,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -59,6 +60,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     var outfitName by remember { mutableStateOf("") }
     var outfitItems by remember { mutableStateOf(emptySet<String>()) }
     var pickingOutfit by remember { mutableStateOf(false) }
+    var editingOutfit by remember { mutableStateOf<String?>(null) }
     var deletingProfile by remember { mutableStateOf(false) }
     var photosFor by remember { mutableStateOf<WardrobeItem?>(null) }
     var removingOutfit by remember { mutableStateOf<SavedWardrobeOutfit?>(null) }
@@ -382,19 +384,38 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
     }
     if (area == WardrobeArea.OUTFITS) {
     Text("Saved outfits", style = MaterialTheme.typography.titleMedium)
-    TextButton(enabled = items.isNotEmpty(), onClick = {
+    Button(enabled = items.isNotEmpty(), onClick = {
+        editingOutfit = null
         outfitName = ""
         outfitItems = emptySet()
         pickingOutfit = true
     }) { Text("Create outfit") }
-    val namesById = items.associate { it.id to it.name }
+    if (savedOutfits.isEmpty()) Text("Save a combination of garments to use it again.")
+    val itemsById = remember(items) { items.associateBy { it.id } }
     savedOutfits.forEach { outfit ->
-        Text(outfit.name, style = MaterialTheme.typography.titleSmall)
-        Text(outfit.itemIds.mapNotNull(namesById::get).joinToString(", ").ifBlank { "No garments remain." })
-        TextButton(onClick = { removingOutfit = outfit }) { Text("Remove outfit") }
+        val members = outfit.itemIds.mapNotNull(itemsById::get)
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(outfit.name, style = MaterialTheme.typography.titleMedium)
+                Text(members.joinToString(", ") { it.name }.ifBlank { "No garments remain." })
+                val unavailable = members.filter { it.availability != GarmentAvailability.READY }
+                if (unavailable.isNotEmpty()) Text("Not ready: ${unavailable.joinToString(", ") { it.name }}",
+                    style = MaterialTheme.typography.bodySmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(enabled = items.isNotEmpty(), onClick = {
+                        editingOutfit = outfit.id
+                        outfitName = outfit.name
+                        outfitItems = members.map(WardrobeItem::id).toSet()
+                        pickingOutfit = true
+                    }) { Text("Edit outfit") }
+                    TextButton(onClick = { removingOutfit = outfit }) { Text("Remove outfit") }
+                }
+            }
+        }
     }
     }
-    if (pickingOutfit) AlertDialog(onDismissRequest = { pickingOutfit = false }, title = { Text("New outfit") },
+    if (pickingOutfit) AlertDialog(onDismissRequest = { pickingOutfit = false },
+        title = { Text(if (editingOutfit == null) "New outfit" else "Edit outfit") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(outfitName, { outfitName = it.take(100) }, label = { Text("Outfit name") })
@@ -408,8 +429,9 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             TextButton(enabled = outfitName.isNotBlank() && outfitItems.isNotEmpty(), onClick = {
                 val name = outfitName
                 val members = outfitItems
+                val outfitId = editingOutfit
                 pickingOutfit = false
-                change { store.saveOutfit(profileId, name, members); "Outfit saved." }
+                change { store.saveOutfit(profileId, name, members, outfitId); "Outfit saved." }
             }) { Text("Save outfit") }
         }, dismissButton = { TextButton(onClick = { pickingOutfit = false }) { Text("Cancel") } })
     removingOutfit?.let { outfit ->
