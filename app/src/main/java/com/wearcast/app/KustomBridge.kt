@@ -6,15 +6,21 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import java.security.MessageDigest
 import java.time.Instant
@@ -125,6 +134,28 @@ private fun sendKustomVariables(context: Context, namespace: String, fields: Lis
 
 private val wardrobeFields = listOf("version", "favorites")
 
+internal fun kustomFormulas(slot: Int): Map<String, String> {
+    require(slot in 1..3)
+    return buildMap {
+        kustomFields.forEach { put(it, kustomFormula("wearcast$slot", it)) }
+        wardrobeFields.forEach { put("Wardrobe · $it", kustomFormula("wearcast_wardrobe", it)) }
+    }
+}
+
+private fun kustomFormula(namespace: String, field: String) = "${'$'}br($namespace,$field)${'$'}"
+
+internal fun kustomRecipes(slot: Int): Map<String, String> {
+    val fields = kustomFormulas(slot)
+    fun line(vararg keys: String) = keys.joinToString(" · ") { fields.getValue(it) }
+    return linkedMapOf(
+        "City weather" to "${line("city", "temp_c")} °C",
+        "Weather and layers" to "${line("city", "temp_c")} °C\n${line("base", "outer")}",
+        "Outdoor activity" to line("city", "activity") + "\n" + line("equipment") + "\n" + line("precautions"),
+        "Two cities" to "${kustomFormula("wearcast1", "city")} · ${kustomFormula("wearcast1", "temp_c")} °C\n" +
+            "${kustomFormula("wearcast2", "city")} · ${kustomFormula("wearcast2", "temp_c")} °C"
+    )
+}
+
 internal fun clearKustomWardrobe(context: Context) = synchronized(bridgeLock) {
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     if (!prefs.getBoolean("wardrobeShared", false)) return@synchronized
@@ -183,6 +214,7 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
     }
     var status by remember { mutableStateOf(prefs.getString("status", "").orEmpty()) }
     var favoritesPreview by remember { mutableStateOf<String?>(null) }
+    var showFormulas by remember { mutableStateOf(false) }
     val city = cities.firstOrNull { it.id == prefs.getString("city.$slot", null) } ?: cities.firstOrNull()
     var chosen by remember(slot) { mutableStateOf(city) }
     fun clearSlots() {
@@ -196,6 +228,7 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (installed) "KWGT is installed." else "KWGT is unavailable in this Android profile.")
                 Text("Sends selected cached city weather and general advice. Wardrobe sharing requires a separate confirmation each time.")
+                OutlinedButton(onClick = { showFormulas = true }) { Text("Formula library") }
                 FilterChip(enabled, {
                     synchronized(bridgeLock) {
                         enabled = !enabled
@@ -257,17 +290,7 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                         auto = !auto
                         synchronized(bridgeLock) { prefs.edit().putBoolean("auto", auto).apply() }
                     }, { Text("Send when selected cities refresh") })
-                    val formula = "${'$'}br(wearcast$slot,temp_c)${'$'}"
-                    Text("Temperature formula", style = MaterialTheme.typography.titleSmall)
-                    Text(formula, style = MaterialTheme.typography.bodySmall)
-                    TextButton(onClick = {
-                        val clipboard = context.getSystemService(ClipboardManager::class.java)
-                        if (clipboard != null) {
-                            clipboard.setPrimaryClip(ClipData.newPlainText("KWGT temperature formula", formula))
-                            status = "Copied the temperature formula for slot $slot."
-                        }
-                    }) { Text("Copy formula") }
-                    TextButton(enabled = installed && chosen != null && (weather || clothing), onClick = {
+                    OutlinedButton(enabled = installed && chosen != null && (weather || clothing), onClick = {
                         val place = requireNotNull(chosen)
                         val now = Instant.now()
                         val values = runCatching { kustomValues(place, places.cache(place.id), MasterCatalog.get(context),
@@ -297,6 +320,7 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
                 if (status.isNotBlank()) Text(status)
             }
         })
+    if (showFormulas) KustomFormulaDialog(slot, onClose = { showFormulas = false })
     favoritesPreview?.let { favorites ->
         AlertDialog(onDismissRequest = { favoritesPreview = null },
             title = { Text("Share favorite item names with KWGT?") },
@@ -316,4 +340,53 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
             },
             dismissButton = { TextButton(onClick = { favoritesPreview = null }) { Text("Cancel") } })
     }
+}
+
+@Composable
+@OptIn(ExperimentalLayoutApi::class)
+private fun KustomFormulaDialog(slot: Int, onClose: () -> Unit) {
+    val context = LocalContext.current
+    var useRecipes by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var selected by remember(slot, useRecipes) { mutableStateOf(if (useRecipes) "City weather" else "temp_c") }
+    var status by remember(slot, useRecipes, selected) { mutableStateOf("") }
+    val entries = remember(slot, useRecipes) { if (useRecipes) kustomRecipes(slot) else kustomFormulas(slot) }
+    val formula = entries.getValue(selected)
+    AlertDialog(onDismissRequest = onClose, title = { Text("KWGT formula library") },
+        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("Slot $slot. Add a Text item in KWGT, open its formula editor, paste the copied text and save. Then send cached data from WearCast.")
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(!useRecipes, { useRecipes = false }, { Text("Variables") })
+                    FilterChip(useRecipes, { useRecipes = true }, { Text("Templates") })
+                }
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                        Text(selected, Modifier.weight(1f))
+                        WearIcon(R.drawable.wc_chevron, size = 18)
+                    }
+                    DropdownMenu(expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 320.dp)) {
+                        entries.keys.forEach { item ->
+                            DropdownMenuItem(text = { Text(item) }, onClick = {
+                                selected = item
+                                expanded = false
+                            })
+                        }
+                    }
+                }
+                Text(formula, style = MaterialTheme.typography.bodySmall)
+                when {
+                    selected.startsWith("Wardrobe ·") -> Text("Copying shares no item names. Use Share once in the bridge if you want your favorites to appear.")
+                    selected == "Two cities" -> Text("Configure and send both slots 1 and 2.")
+                    useRecipes -> Text("Paste this template into one Text item. Clothing and activity lines need general advice enabled.")
+                }
+                OutlinedButton(onClick = {
+                    context.getSystemService(ClipboardManager::class.java)
+                        ?.setPrimaryClip(ClipData.newPlainText("KWGT formula", formula))
+                    status = "Copied $selected."
+                }) { Text(if (useRecipes) "Copy template" else "Copy formula") }
+                if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            }
+        })
 }

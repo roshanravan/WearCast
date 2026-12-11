@@ -43,7 +43,7 @@ On December 10, 2026, WearCast’s GitHub debug edition on Android 15 shared the
 
 1. Add a blank KWGT 4×2 widget and open the editor.
 2. Add two Text layers. Open the formula editor for each layer and paste its line below.
-3. Save the widget. In WearCast, open **Settings → KWGT data bridge**, enable sharing, choose a cached city for slot 1, enable general advice, and select **Send cached data**. In v1.5.1, **Copy formula** copies only the selected slot’s temperature expression for pasting in the editor.
+3. Save the widget. In WearCast, open **Settings → Widgets and KWGT → KWGT data bridge**, enable sharing, choose a cached city for slot 1, enable general advice, and select **Send cached data**.
 4. Return to your launcher. Compare the displayed temperature and base layer with the cached WearCast forecast.
 
 ```text
@@ -52,3 +52,12 @@ $br(wearcast1,base)$
 ```
 
 For a second city, add a separate Text layer with `$br(wearcast2,city)$  $br(wearcast2,temp_c)$ °C`, then configure and send slot 2. If advice is empty, check whether general advice is enabled and the cache is current. If the temperature is empty, confirm the slot number and send cached data again. The formulas are editable recipes. A portable `.kwgt` file still requires a successful export and an import on a separate installation. [Variable reference](KUSTOM_VARIABLE_REFERENCE.md) · [Verified launcher prototype](screenshots/v1.5/kustom-option-b-clothing-launcher.png)
+
+## Copy a ready-made text template
+
+1. In the bridge, select a city slot and open **Formula library → Templates**.
+2. Choose **City weather**, **Weather and layers**, **Outdoor activity** or **Two cities**, then select **Copy template**.
+3. In KWGT, add one Text item. Open its formula editor and paste the full template, including line breaks. Save the Text item and the widget.
+4. In WearCast, select the matching city and tap **Send cached data**. Enable general advice for layers or activity output. For **Two cities**, set up and send slots 1 and 2.
+
+The **Variables** tab copies individual fields, including Fahrenheit, wind, source and freshness. To display favorite garment names, copy the wardrobe formula and separately choose **Share once** in the bridge. The built-in templates are paste-ready Text items. For a portable widget file, export from a KWGT installation that produces a genuine preset, then use **Load Preset → Import** on a separate installation. [Official KWGT import steps](https://docs.kustom.rocks/docs/faq/faq_kwgt/)

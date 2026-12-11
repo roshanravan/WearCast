@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Added a KWGT formula library with copyable expressions for every bridge variable and four ready-to-paste Text templates.
+
 - Made saved outfits editable in place, with unavailable and laundry items identified on the outfit card.
 
 - Added accessibility headings to core screens and forecast comparison status announcements. Native widget actions have larger touch targets, and stale widgets prompt for a refresh before giving clothing advice.
