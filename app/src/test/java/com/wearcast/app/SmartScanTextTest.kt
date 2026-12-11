@@ -37,4 +37,24 @@ class SmartScanTextTest {
             scanTextDrafts(text, ScanKind.RECEIPT, catalog).map { it.name }
         )
     }
+
+    @Test fun conflictingLabelFieldsRemainBlankAndAreFlagged() {
+        val draft = scanTextDrafts("Hiking socks\nSize: L\nTailLE: M\nSize: L\nMaterial: Wool\nMatière: wool",
+            ScanKind.LABEL, catalog).single()
+        assertEquals(setOf("size"), draft.ambiguousFields)
+        assertFalse("size" in draft.fields)
+        assertFalse("size_source" in draft.fields)
+        assertEquals("Wool", draft.fields["material"])
+    }
+
+    @Test fun batchCandidatesKeepSeparateSourcesAndReportConflicts() {
+        val label = scanTextDrafts("Hiking socks\nSize: L", ScanKind.LABEL, catalog, "4006381333931").single()
+        val page = label.copy(name = "Hiking sock pair", quantity = 2, fields = mapOf(
+            "barcode" to "04006381333931", "size" to "M", "name_source" to "product_page"))
+        val other = label.copy(fields = label.fields + ("barcode" to "036000291452"))
+        assertEquals(listOf(WardrobeReviewMatch(1, listOf("size", "quantity"))),
+            wardrobeReviewMatches(listOf(label, page, other), 0))
+        assertEquals("label_ocr", label.fields["name_source"])
+        assertEquals("product_page", page.fields["name_source"])
+    }
 }

@@ -46,8 +46,15 @@ private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> U
 
 @Composable
 private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = Int.MAX_VALUE, owned: List<WardrobeItem>? = null) {
-    val groups = outfit.items.groupBy { it.category }
-    outfit.rows().take(limit).forEach { (category, text) ->
+    val groups = remember(outfit) { outfit.items.groupBy { it.category } }
+    val rows = remember(outfit, limit) { outfit.rows().take(limit) }
+    val matches = remember(outfit.items, owned, catalog) {
+        owned?.let { wardrobe -> outfit.items.associate { it.id to wardrobeMatch(it, wardrobe, catalog) } }
+    }
+    val unavailableMatches = remember(owned) {
+        owned.orEmpty().filter { it.availability != GarmentAvailability.READY }.groupBy { it.catalogId }
+    }
+    rows.forEach { (category, text) ->
         val colors = MaterialTheme.colorScheme
         val tint = when (category) {
             ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT -> colors.tertiary
@@ -60,11 +67,9 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                 Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
                     WearIcon(item.icon(), tint = tint)
                 }
-                val matched = owned?.let { wardrobeMatch(item, it, catalog) }
-                val unavailable = if (matched == null) owned.orEmpty().filter { garment ->
-                    garment.category == item.category && garment.catalogId == item.id &&
-                        garment.availability != GarmentAvailability.READY
-                } else emptyList()
+                val matched = matches?.get(item.id)
+                val unavailable = if (matched == null) unavailableMatches[item.id].orEmpty()
+                    .filter { it.category == item.category } else emptyList()
                 val label = when {
                     matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
                     matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"

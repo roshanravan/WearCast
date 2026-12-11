@@ -422,12 +422,12 @@ internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, cata
         item.role != EquipmentRole.COMFORT || item.id.startsWith("moto-") ||
         item.properties["weather"] != null || item.properties["water"] != null || item.properties["wind"] != null ||
         item.properties["insulation"] == null && item.properties["moisture"] == null) return null
-    val equivalents = catalog.items.asSequence().filter {
-        it.id != item.id && !it.id.startsWith("moto-") && it.role == EquipmentRole.COMFORT &&
-            it.category == item.category && it.subcategory == item.subcategory &&
-            it.uses == item.uses && it.properties == item.properties
-    }.map(CatalogItem::id).toSet()
-    ready.firstOrNull { it.catalogId in equivalents }?.let { return OwnedWardrobeMatch(it, false) }
+    ready.firstOrNull { garment ->
+        val linked = garment.catalogId?.let { id -> runCatching { catalog.item(id) }.getOrNull() }
+        linked != null && linked.id != item.id && !linked.id.startsWith("moto-") &&
+            linked.role == EquipmentRole.COMFORT && linked.category == item.category &&
+            linked.subcategory == item.subcategory && linked.uses == item.uses && linked.properties == item.properties
+    }?.let { return OwnedWardrobeMatch(it, false) }
     // Retain the original catalog recommendation when suggesting a manually described layer.
     val insulation = item.properties["insulation"] ?: return null
     if (item.uses.isNotEmpty() || item.properties.any { (key, value) ->

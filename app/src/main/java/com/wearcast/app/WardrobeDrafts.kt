@@ -4,7 +4,8 @@ import java.util.Locale
 
 internal data class WardrobeDraft(
     val name: String, val quantity: Int, val template: CatalogItem?,
-    val fields: Map<String, String> = mapOf("name_source" to "description")
+    val fields: Map<String, String> = mapOf("name_source" to "description"),
+    val ambiguousFields: Set<String> = emptySet()
 ) {
     fun proposedCategory(): ClothingCategory = template?.category ?: when {
         Regex("""\b(socks?|chaussettes?|calcetines?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.SOCKS
@@ -15,6 +16,29 @@ internal data class WardrobeDraft(
         Regex("""\b(helmets?|goggles)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.EQUIPMENT
         Regex("""\b(gloves|hats?|caps?|gants?|guantes?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.ACCESSORY
         else -> ClothingCategory.BASE
+    }
+}
+
+private val reviewAttributes = listOf("brand", "model", "size", "material", "color", "care")
+
+internal data class WardrobeReviewMatch(val index: Int, val differences: List<String>)
+
+internal fun wardrobeReviewMatches(drafts: List<WardrobeDraft>, index: Int): List<WardrobeReviewMatch> {
+    val current = drafts[index]
+    val currentCode = current.fields["barcode"]?.let(::canonicalProductCode)
+    return drafts.mapIndexedNotNull { otherIndex, other ->
+        if (index == otherIndex) return@mapIndexedNotNull null
+        val otherCode = other.fields["barcode"]?.let(::canonicalProductCode)
+        val sameProduct = if (currentCode != null && otherCode != null) currentCode == otherCode
+        else current.name != "Unidentified garment" && current.name.equals(other.name, ignoreCase = true) &&
+            current.proposedCategory() == other.proposedCategory()
+        if (!sameProduct) return@mapIndexedNotNull null
+        val differences = reviewAttributes.filter { key ->
+            val left = current.fields[key]?.trim()
+            val right = other.fields[key]?.trim()
+            !left.isNullOrBlank() && !right.isNullOrBlank() && !left.equals(right, ignoreCase = true)
+        }
+        WardrobeReviewMatch(otherIndex, differences + if (current.quantity == other.quantity) emptyList() else listOf("quantity"))
     }
 }
 

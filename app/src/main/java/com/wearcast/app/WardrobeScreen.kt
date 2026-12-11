@@ -251,18 +251,38 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 }
             }) { Text("Review suggestions") }
         }, dismissButton = { TextButton(onClick = { describing = false }) { Text("Cancel") } })
-    if (proposed.isNotEmpty()) Text("Review suggestions", style = MaterialTheme.typography.titleMedium)
+    if (proposed.isNotEmpty()) Text("Review suggestions (${proposed.size})", style = MaterialTheme.typography.titleMedium)
+    val reviewMatches = remember(proposed) { proposed.indices.map { wardrobeReviewMatches(proposed, it) } }
     proposed.forEachIndexed { index, suggestion ->
-        Row {
-            TextButton(onClick = {
-                openProposal = suggestion
-                draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
-                    name = suggestion.name, category = suggestion.proposedCategory(),
-                    quantity = suggestion.quantity, fields = if (suggestion.template == null) suggestion.fields
-                    else suggestion.fields + ("category_source" to "catalog"))
-                duplicateAccepted = false
-            }) { Text("${suggestion.quantity} � ${suggestion.name}") }
-            TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("${index + 1}. ${suggestion.name}", style = MaterialTheme.typography.titleMedium)
+                Text("${garmentSourceLabel(suggestion.fields["name_source"])} · Quantity ${suggestion.quantity}",
+                    style = MaterialTheme.typography.bodySmall)
+                if (suggestion.ambiguousFields.isNotEmpty()) {
+                    Text("Conflicting label values left blank: ${suggestion.ambiguousFields.joinToString()}.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                val matches = reviewMatches[index]
+                if (matches.isNotEmpty()) {
+                    val peers = matches.joinToString { (it.index + 1).toString() }
+                    val differences = matches.flatMap(WardrobeReviewMatch::differences).distinct()
+                    val details = if (differences.isEmpty()) "" else " Different ${differences.joinToString()}."
+                    Text("Possible match with suggestion ${if (matches.size == 1) "" else "numbers "}$peers.$details",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = {
+                        openProposal = suggestion
+                        draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
+                            name = suggestion.name, category = suggestion.proposedCategory(),
+                            quantity = suggestion.quantity, fields = if (suggestion.template == null) suggestion.fields
+                            else suggestion.fields + ("category_source" to "catalog"))
+                        duplicateAccepted = false
+                    }) { Text("Review") }
+                    TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
+                }
+            }
         }
     }
     if (message.isNotBlank()) Text(message)

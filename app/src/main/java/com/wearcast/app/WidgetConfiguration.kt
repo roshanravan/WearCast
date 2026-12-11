@@ -45,16 +45,36 @@ data class WidgetConfig(
     val font: Float
 ) {
     fun save(prefs: SharedPreferences, id: Int) {
+        write(prefs.edit(), id).apply()
+    }
+
+    private fun write(editor: SharedPreferences.Editor, id: Int): SharedPreferences.Editor {
         val key = "widget:$id:"
-        prefs.edit().putString(key+"location", location).putString(key+"activity", activity.name)
+        return editor.putString(key+"location", location).putString(key+"activity", activity.name)
             .putString(key+"layout", layout.name).putBoolean(key+"f", fahrenheit).putString(key+"detail", detail.name)
-            .putInt(key+"bg", bg).putInt(key+"fg", fg).putFloat(key+"font", font).apply()
+            .putInt(key+"bg", bg).putInt(key+"fg", fg).putFloat(key+"font", font)
     }
 
     companion object {
         const val LIVE = "live"
         const val DEFAULT = "default"
         const val FOLLOW_APP = "follow-app"
+
+        internal fun restore(prefs: SharedPreferences, oldIds: IntArray, newIds: IntArray) {
+            val pairs = oldIds.zip(newIds).filter { (old, new) ->
+                old > 0 && new > 0 && old != new
+            }
+            val savedKeys = prefs.all.keys
+            val copies = pairs.mapNotNull { (old, new) ->
+                if (savedKeys.any { it.startsWith("widget:$old:") }) new to read(prefs, old) else null
+            }
+            if (copies.isEmpty()) return
+            val editor = prefs.edit()
+            for ((old, _) in pairs) savedKeys.filter { it.startsWith("widget:$old:") }.forEach(editor::remove)
+            for ((new, config) in copies) config.write(editor, new)
+            editor.apply()
+        }
+
         fun read(prefs: SharedPreferences, id: Int): WidgetConfig {
             val key = "widget:$id:"
             return WidgetConfig(

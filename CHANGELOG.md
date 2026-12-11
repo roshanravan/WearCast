@@ -9,6 +9,8 @@
 - Added experimental Mistral support for potentially billable opt-in recognition, on-device speech language selection, and local wardrobe matching by validated product identifiers.
 - Added experimental Anthropic Claude and xAI Grok recognition with personal credentials and explicit per-photo billing consent. The routing and provider controls wrap on narrow screens.
 - Added widget draft restoration during activity recreation and an action to discard unsaved changes.
+- Added source and conflict indicators to wardrobe draft review. Conflicting label fields stay blank for confirmation, and similar suggestions remain separate.
+- Reduced repeated wardrobe catalog work and preserved per-widget settings when Android remaps widget IDs and the old local settings are available.
 
 [Development walkthrough](docs/V1.5.1_DEVELOPMENT.md) · [Completion scorecard](docs/V1.5.1_SCORECARD.md)
 

@@ -69,6 +69,24 @@ class CatalogTest {
         assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = garment.fields + ("insulation" to "light"))), catalog))
     }
 
+    @Test fun ownedAlternateChecksOnlyLinkedCatalogItemsAndIgnoresStaleLinks() {
+        val layer = catalog.item("fleece-midlayer")
+        val alternate = layer.copy(id = "alternate-fleece", name = "Alternate fleece")
+        val lookups = mutableListOf<String>()
+        val linked = object : ClothingCatalog {
+            override val items: List<CatalogItem> get() = error("Owned matching should not scan the catalog")
+            override fun item(id: String): CatalogItem {
+                lookups += id
+                return if (id == alternate.id) alternate else throw NoSuchElementException(id)
+            }
+        }
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = alternate.id,
+            name = alternate.name, category = alternate.category)
+        val stale = garment.copy(catalogId = "retired-fleece", favorite = true)
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(stale, garment), linked))
+        assertEquals(listOf("retired-fleece", alternate.id), lookups)
+    }
+
     @Test fun csvEscapesColumnsAndPrefixesFormulaLikeText() {
         assertEquals("\"Blue, \"\"warm\"\"\"", wardrobeCsvCell("Blue, \"warm\""))
         assertEquals("\"' =1+1\"", wardrobeCsvCell(" =1+1"))

@@ -21,6 +21,10 @@ class WearWidget : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) { WidgetRefresh.cancel(context) }
 
+    override fun onRestored(context: Context, oldWidgetIds: IntArray, newWidgetIds: IntArray) {
+        WidgetConfig.restore(PlaceStore(context).prefs, oldWidgetIds, newWidgetIds)
+    }
+
     override fun onDeleted(context: Context, ids: IntArray) {
         val prefs = PlaceStore(context).prefs
         val editor = prefs.edit()

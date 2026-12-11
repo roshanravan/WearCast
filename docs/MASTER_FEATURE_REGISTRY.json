@@ -854,7 +854,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Review edition policy and release gates",
       "acceptanceCriteria": "Validate labels and receipts across languages and conditions, check device speech availability, preserve source per field and require confirmation before saving. Document product lookup coverage and license.",
-      "remainingBlockers": "Batch progress, queue preservation and English, French and Spanish offline OCR are implemented. Synthetic multilingual labels passed on Android 15. Offline speech language selection and local GTIN search are implemented. Real labels and receipts, additional languages, device dictation and external lookup remain open.",
+      "remainingBlockers": "Batch progress, source-aware conflict review, queue preservation and English, French and Spanish offline OCR are implemented. Synthetic multilingual labels passed on Android 15. Offline speech language selection and local GTIN search are implemented. Real labels and receipts, additional languages, device dictation and external lookup remain open.",
       "evidence": [
         "roadmap/V1.5.1.md",
         "V1.5.1_DEVELOPMENT.md"

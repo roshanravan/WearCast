@@ -12,6 +12,29 @@ import org.junit.Test
 
 class WidgetRenderingTest {
     @Test
+    fun restoredWidgetIdsKeepIndependentLocationUnitsAndAppearance() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val prefs = context.getSharedPreferences("widget-restore-instrumentation", 0)
+        try {
+            val original = WidgetConfig.read(prefs, 101)
+            val first = original.copy(location = "first-city", layout = WidgetLayout.MINIMAL, fahrenheit = false)
+            val second = original.copy(location = "second-city", layout = WidgetLayout.HIKING, fg = Color.YELLOW, font = 19f)
+            first.save(prefs, 101)
+            second.save(prefs, 102)
+            original.save(prefs, 200)
+
+            WidgetConfig.restore(prefs, intArrayOf(101, 102, 203), intArrayOf(102, 103, 204))
+
+            assertEquals(first, WidgetConfig.read(prefs, 102))
+            assertEquals(second, WidgetConfig.read(prefs, 103))
+            assertEquals(original, WidgetConfig.read(prefs, 200))
+            assertTrue(prefs.all.keys.none { it.startsWith("widget:101:") || it.startsWith("widget:204:") })
+        } finally {
+            context.deleteSharedPreferences("widget-restore-instrumentation")
+        }
+    }
+
+    @Test
     fun allNineLayoutsApplyRemoteViewsAndHonorSavedAppearanceAndUnits() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext

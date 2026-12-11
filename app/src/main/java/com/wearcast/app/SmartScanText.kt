@@ -31,6 +31,7 @@ internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatal
     }
 
     val fields = mutableMapOf("name_source" to "label_ocr")
+    val ambiguous = mutableSetOf<String>()
     for (line in lines) {
         val match = labelField.matchEntire(line) ?: continue
         val key = when (val field = match.groupValues[1].lowercase(java.util.Locale.ROOT)) {
@@ -42,17 +43,24 @@ internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatal
             else -> field
         }
         val value = match.groupValues[2].trim()
-        if (value.isNotEmpty()) fields.putIfAbsent(key, value)
-        if (value.isNotEmpty()) fields.putIfAbsent("${key}_source", "label_ocr")
+        if (value.isEmpty() || key in ambiguous) continue
+        val previous = fields.putIfAbsent(key, value)
+        if (previous != null && !previous.equals(value, ignoreCase = true)) {
+            ambiguous += key
+            fields.remove(key)
+            fields.remove("${key}_source")
+        } else {
+            fields.putIfAbsent("${key}_source", "label_ocr")
+        }
     }
     if (!identifier.isNullOrBlank()) {
         fields["barcode"] = identifier.take(500)
         fields["barcode_source"] = "photo_barcode"
     }
     val candidate = lines.firstOrNull { garmentWords.containsMatchIn(it) && labelField.matchEntire(it) == null && !receiptSensitive.containsMatchIn(it) }
-    if (candidate == null && fields.size == 1) return emptyList()
+    if (candidate == null && fields.size == 1 && ambiguous.isEmpty()) return emptyList()
     val name = candidate?.take(120) ?: listOfNotNull(fields["brand"], fields["model"]).joinToString(" ").take(120)
         .ifBlank { "Unidentified garment" }
     val template = catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }
-    return listOf(WardrobeDraft(name, 1, template, fields))
+    return listOf(WardrobeDraft(name, 1, template, fields, ambiguous))
 }
