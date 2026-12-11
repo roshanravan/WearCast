@@ -4,6 +4,8 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 
 [Travel checklist progress](raw-screenshots/travel-packed-progress.png) shows a synthetic Oslo motorcycling trip, the coverage note, and the number of items packed.
 
+[Saved Travel checklist controls](raw-screenshots/travel-checklist-controls.png) shows the actions beside packing progress, with one hidden packed row.
+
 [Edited outfit](raw-screenshots/wardrobe-saved-outfit.png) shows one saved outfit after replacing a garment in the synthetic wardrobe.
 
 [KWGT formula library](raw-screenshots/kwgt-formula-library.png) shows the two-city template and its copy confirmation in the synthetic WearCast profile.
