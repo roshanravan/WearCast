@@ -1,5 +1,6 @@
 package com.wearcast.app
 
+import okio.Buffer
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -10,6 +11,34 @@ class OpenRouterWardrobeTest {
         .put("architecture", JSONObject().put("input_modalities", JSONArray(listOf("image"))))
         .put("supported_parameters", JSONArray(listOf("structured_outputs")))
         .put("pricing", JSONObject().put("prompt", "0").put("completion", "0").put("image", price))
+
+    @Test fun freeRecognitionRevalidatesBeforeSendingImage() {
+        val provider = WardrobeAiProvider.OPENROUTER
+        val model = "fixture/vision:free"
+        val paths = mutableListOf<String>()
+        val draft = requestWardrobeRecognition(provider, requireNotNull(provider.endpoint("")), "fixture", model,
+            byteArrayOf(1, 2, 3), WardrobeAiMode.FREE_ONLY, false) { request, maximum, local ->
+            assertFalse(local)
+            assertEquals("openrouter.ai", request.url.host)
+            assertEquals("Bearer fixture", request.header("Authorization"))
+            paths += request.url.pathSegments.last()
+            when (request.url.pathSegments.last()) {
+                "key" -> JSONObject()
+                "models" -> JSONObject().put("data", JSONArray().put(detail(model)))
+                "completions" -> {
+                    assertEquals(128_000L, maximum)
+                    val body = Buffer().also { requireNotNull(request.body).writeTo(it) }
+                    assertEquals(0, JSONObject(body.readUtf8()).getJSONObject("provider")
+                        .getJSONObject("max_price").getInt("image"))
+                    JSONObject().put("choices", JSONArray().put(JSONObject().put("finish_reason", "stop")
+                        .put("message", JSONObject().put("content", """{"garments":[{"name":"Jacket","color":"Blue"}]}"""))))
+                }
+                else -> error("Unexpected URL")
+            }
+        }.single()
+        assertEquals(listOf("key", "models", "completions"), paths)
+        assertEquals("openrouter_visual", draft.fields["name_source"])
+    }
 
     @Test fun excludesPaidUnpricedAndUnsupportedModels() {
         val eligible = JSONObject().put("data", JSONArray()

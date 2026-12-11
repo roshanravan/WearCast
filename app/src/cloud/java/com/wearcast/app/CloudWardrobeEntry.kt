@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -42,6 +44,7 @@ private fun WardrobeAiEntry(onDrafts: ((List<WardrobeDraft>) -> Unit)?) {
 }
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -97,13 +100,17 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             }, { Text(if (enabled) "Optional AI enabled" else "Optional AI off") }, enabled = !busy)
             if (enabled) {
                 Text("Routing mode", style = MaterialTheme.typography.titleSmall)
-                for (choice in WardrobeAiMode.entries) FilterChip(mode == choice, {
-                    mode = choice; message = ""; prefs.edit().putString("mode", choice.name).apply()
-                }, { Text(choice.label) }, enabled = !busy)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (choice in WardrobeAiMode.entries) FilterChip(mode == choice, {
+                        mode = choice; message = ""; prefs.edit().putString("mode", choice.name).apply()
+                    }, { Text(choice.label) }, enabled = !busy)
+                }
                 Text("Garment photo recognition · experimental", style = MaterialTheme.typography.titleSmall)
-                for (choice in WardrobeAiProvider.entries.filter { it.available(mode) }) FilterChip(provider == choice, {
-                    provider = choice; message = ""; prefs.edit().putString("provider.${mode.name}", choice.name).apply()
-                }, { Text(choice.label) }, enabled = !busy)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (choice in WardrobeAiProvider.entries.filter { it.available(mode) }) FilterChip(provider == choice, {
+                        provider = choice; message = ""; prefs.edit().putString("provider.${mode.name}", choice.name).apply()
+                    }, { Text(choice.label) }, enabled = !busy)
+                }
                 if (provider.base == null) OutlinedTextField(endpointText, { endpointText = it.take(300) },
                     label = { Text("HTTPS API base URL") }, enabled = !busy, singleLine = true)
                 when {

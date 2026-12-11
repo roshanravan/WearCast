@@ -1268,13 +1268,13 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Proposed",
-      "testing": "Planned",
-      "documentation": "Researching",
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
-      "remainingBlockers": "Metered Messages API. Check supported countries and commercial retention settings.",
+      "remainingBlockers": "Experimental native paid-mode adapter passes a synthetic request-response fixture. Authenticated model capability, pricing, retention and regional availability require live verification.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
         "AI_ARCHITECTURE.md"
@@ -1290,13 +1290,13 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Proposed",
-      "testing": "Planned",
-      "documentation": "Researching",
+      "implementation": "Partially implemented",
+      "testing": "Testing",
+      "documentation": "Implemented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
-      "remainingBlockers": "Usage pricing and geography vary; regional endpoints may carry surcharges.",
+      "remainingBlockers": "Experimental native paid-mode adapter passes a synthetic request-response fixture. Authenticated model capability, pricing, retention and regional availability require live verification.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
         "AI_ARCHITECTURE.md"

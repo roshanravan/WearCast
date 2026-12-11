@@ -131,9 +131,13 @@ internal fun requestJson(request: Request, maximum: Long, provider: String = "Op
     JSONObject(output.readUtf8())
 }
 
-internal fun availableOpenRouterVisionModels(key: String, allowPaid: Boolean): List<String> {
-    requestJson(Request.Builder().url("$OPENROUTER_API/key").header("Authorization", "Bearer $key").build(), 32_768)
-    return openRouterVisionModels(requestJson(Request.Builder().url("$OPENROUTER_API/models")
+internal fun availableOpenRouterVisionModels(
+    key: String,
+    allowPaid: Boolean,
+    exchange: (Request, Long) -> JSONObject = { request, maximum -> requestJson(request, maximum) }
+): List<String> {
+    exchange(Request.Builder().url("$OPENROUTER_API/key").header("Authorization", "Bearer $key").build(), 32_768)
+    return openRouterVisionModels(exchange(Request.Builder().url("$OPENROUTER_API/models")
         .header("Authorization", "Bearer $key").build(), 4_000_000), allowPaid)
 }
 
@@ -199,9 +203,10 @@ internal fun parseGarmentCandidates(json: String, provenance: String): List<Ward
     }.distinctBy { it.name.lowercase(java.util.Locale.ROOT) to it.fields["color"] }
 }
 
-internal fun recognizeCloudGarments(key: String, model: String, jpeg: ByteArray, allowPaid: Boolean): List<WardrobeDraft> {
-    check(model in availableOpenRouterVisionModels(key, allowPaid)) { "This model is no longer available for the selected cost and privacy settings." }
+internal fun recognizeCloudGarments(key: String, model: String, jpeg: ByteArray, allowPaid: Boolean,
+                                   exchange: (Request, Long) -> JSONObject): List<WardrobeDraft> {
+    check(model in availableOpenRouterVisionModels(key, allowPaid, exchange)) { "This model is no longer available for the selected cost and privacy settings." }
     val request = Request.Builder().url("$OPENROUTER_API/chat/completions").header("Authorization", "Bearer $key")
         .post(openRouterVisionRequest(model, jpeg, allowPaid).toString().toRequestBody("application/json".toMediaType())).build()
-    return parseCloudGarments(requestJson(request, 128_000))
+    return parseCloudGarments(exchange(request, 128_000))
 }

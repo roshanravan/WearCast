@@ -4,7 +4,7 @@ Desktop research reviewed **December 10, 2026**. Provider documentation establis
 
 **Released v1.5.0:** Experimental opt-in OpenRouter vision in eligible editions with restrictions on eligible free routes. Authenticated use is unverified. Gemini and Groq are disabled. FOSS has no hosted AI adapter. The revised policy applies to future authorized implementations. [Released implementation matrix](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md)
 
-**v1.5.1 development:** OpenRouter, Gemini, Groq, Mistral, custom HTTPS and private-network HTTPS adapters are implemented experimentally. Mistral is available in Paid allowed mode and uses JSON output with app-side field validation. Live tests still need an eligible model and an opted-in account. See the development guide for actual edition support and test evidence. [v1.5.1 development](V1.5.1_DEVELOPMENT.md) · [Mistral response formats](https://docs.mistral.ai/api/endpoint/chat)
+**v1.5.1 development:** OpenRouter, Gemini, Groq, Mistral, Claude, Grok, custom HTTPS and private-network HTTPS adapters are implemented experimentally. The app exercises each route with a synthetic reply, separately from live provider acceptance. Ollama and LM Studio can be configured through a suitable private HTTPS gateway. For OpenAI, a user-managed server can retain the project key and expose a compatible endpoint to WearCast. [v1.5.1 development](V1.5.1_DEVELOPMENT.md) · [OpenAI mobile key guidance](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety)
 
 | Provider | Credentials and discovery | Images and structured outputs | Cost, region and data gates | Primary sources |
 | --- | --- | --- | --- | --- |

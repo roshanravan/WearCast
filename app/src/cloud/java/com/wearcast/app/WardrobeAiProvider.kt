@@ -20,6 +20,8 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
     GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "https://ai.google.dev/gemini-api/terms"),
     GROQ("Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/docs/your-data"),
     MISTRAL("Mistral AI", "https://api.mistral.ai/v1", "https://mistral.ai/terms/privacy-policy"),
+    CLAUDE("Anthropic Claude", "https://api.anthropic.com/v1", "https://www.anthropic.com/legal/privacy"),
+    GROK("xAI Grok", "https://api.x.ai/v1", "https://x.ai/legal/privacy-policy"),
     CUSTOM("Custom HTTPS", null, ""),
     LOCAL("Local network HTTPS", null, "");
 
@@ -78,37 +80,95 @@ private fun WardrobeAiProvider.request(endpoint: HttpUrl, key: String, vararg pa
     }.build()
     return Request.Builder().url(url).apply {
         if (key.isNotEmpty()) {
-            if (this@request == WardrobeAiProvider.GEMINI) header("x-goog-api-key", key)
-            else header("Authorization", "Bearer $key")
+            when (this@request) {
+                WardrobeAiProvider.GEMINI -> header("x-goog-api-key", key)
+                WardrobeAiProvider.CLAUDE -> header("x-api-key", key).header("anthropic-version", "2023-06-01")
+                else -> header("Authorization", "Bearer $key")
+            }
         }
     }
 }
 
 internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String,
                                        model: String, jpeg: ByteArray, mode: WardrobeAiMode,
-                                       acceptsPossibleCharges: Boolean): List<WardrobeDraft> {
+                                       acceptsPossibleCharges: Boolean,
+                                       exchange: (Request, Long, Boolean) -> JSONObject = { request, maximum, local ->
+                                           requestJson(request, maximum, provider.label, local)
+                                       }): List<WardrobeDraft> {
     require(provider.available(mode) && provider.endpoint(endpoint.toString()) == endpoint)
     require(mode != WardrobeAiMode.PAID_ALLOWED || acceptsPossibleCharges && key.isNotBlank())
     require(isWardrobeModelId(model) && jpeg.size in 1..1_000_000)
-    if (provider == WardrobeAiProvider.OPENROUTER) return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED)
-    val gemini = provider == WardrobeAiProvider.GEMINI
-    if (gemini) require('/' !in model)
-    val base = if (gemini) provider.request(endpoint, key, "models", "$model:generateContent")
-        else provider.request(endpoint, key, "chat", "completions")
-    val body = if (gemini) geminiWardrobePayload(jpeg) else compatibleVisionRequest(model, jpeg).apply {
-        if (provider == WardrobeAiProvider.MISTRAL) {
-            put("response_format", JSONObject().put("type", "json_object"))
-            getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
-                .put("text", "$GARMENT_PROMPT Return JSON in this shape: {\"garments\":[{\"name\":\"\",\"color\":\"\"}]}.")
+    if (provider == WardrobeAiProvider.OPENROUTER) {
+        return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED) { request, maximum ->
+            exchange(request, maximum, false)
+        }
+    }
+    val (base, body) = when (provider) {
+        WardrobeAiProvider.GEMINI -> {
+            require('/' !in model)
+            provider.request(endpoint, key, "models", "$model:generateContent") to geminiWardrobePayload(jpeg)
+        }
+        WardrobeAiProvider.CLAUDE -> provider.request(endpoint, key, "messages") to claudeWardrobePayload(model, jpeg)
+        WardrobeAiProvider.GROK -> provider.request(endpoint, key, "responses") to grokWardrobePayload(model, jpeg)
+        else -> provider.request(endpoint, key, "chat", "completions") to compatibleVisionRequest(model, jpeg).apply {
+            if (provider == WardrobeAiProvider.MISTRAL) {
+                put("response_format", JSONObject().put("type", "json_object"))
+                getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
+                    .put("text", "$GARMENT_PROMPT Return JSON in this shape: {\"garments\":[{\"name\":\"\",\"color\":\"\"}]}.")
+            }
         }
     }
     val request = base.post(body.toString().toRequestBody("application/json".toMediaType())).build()
-    val result = requestJson(request, 128_000, provider.label, provider == WardrobeAiProvider.LOCAL)
-    if (!gemini) return parseCloudGarments(result, "ai_visual")
-    val candidate = result.getJSONArray("candidates").getJSONObject(0)
-    check(candidate.optString("finishReason") == "STOP") { "Gemini returned an incomplete result." }
-    return parseGarmentCandidates(candidate.getJSONObject("content").getJSONArray("parts")
-        .getJSONObject(0).getString("text"), "ai_visual")
+    val result = exchange(request, 128_000, provider == WardrobeAiProvider.LOCAL)
+    val text = when (provider) {
+        WardrobeAiProvider.GEMINI -> {
+            val candidate = result.getJSONArray("candidates").getJSONObject(0)
+            check(candidate.optString("finishReason") == "STOP") { "Gemini returned an incomplete result." }
+            candidate.getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+        }
+        WardrobeAiProvider.CLAUDE -> {
+            check(result.optString("stop_reason") == "end_turn") { "Claude returned an incomplete result." }
+            val content = result.getJSONArray("content").getJSONObject(0)
+            check(content.optString("type") == "text") { "Claude did not return garment details." }
+            content.getString("text")
+        }
+        WardrobeAiProvider.GROK -> readGrokWardrobeText(result)
+        else -> return parseCloudGarments(result, "ai_visual")
+    }
+    return parseGarmentCandidates(text, "ai_visual")
+}
+
+private fun claudeWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
+    val source = JSONObject().put("type", "base64").put("media_type", "image/jpeg")
+        .put("data", Base64.getEncoder().encodeToString(jpeg))
+    val parts = JSONArray().put(JSONObject().put("type", "image").put("source", source))
+        .put(JSONObject().put("type", "text").put("text", GARMENT_PROMPT))
+    return JSONObject().put("model", model).put("max_tokens", 768)
+        .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", parts)))
+        .put("output_config", JSONObject().put("format", JSONObject().put("type", "json_schema").put("schema", garmentSchema())))
+}
+
+private fun grokWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
+    val parts = JSONArray().put(JSONObject().put("type", "input_text").put("text", GARMENT_PROMPT))
+        .put(JSONObject().put("type", "input_image")
+            .put("image_url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg)))
+    val format = JSONObject().put("type", "json_schema").put("name", "wardrobe_candidates")
+        .put("strict", true).put("schema", garmentSchema())
+    return JSONObject().put("model", model).put("store", false).put("max_output_tokens", 768)
+        .put("input", JSONArray().put(JSONObject().put("role", "user").put("content", parts)))
+        .put("text", JSONObject().put("format", format))
+}
+
+private fun readGrokWardrobeText(result: JSONObject): String {
+    check(result.optString("status") == "completed") { "Grok returned an incomplete result." }
+    val output = result.getJSONArray("output")
+    val messages = (0 until output.length()).map { output.getJSONObject(it) }
+        .filter { it.optString("type") == "message" && it.optString("role") == "assistant" }
+    val content = messages.singleOrNull()?.getJSONArray("content")
+    check(content != null && content.length() == 1) { "Grok did not return one garment result." }
+    val part = content.getJSONObject(0)
+    check(part.optString("type") == "output_text") { "Grok did not return garment details." }
+    return part.getString("text")
 }
 
 internal fun geminiWardrobePayload(jpeg: ByteArray): JSONObject {

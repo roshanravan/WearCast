@@ -1,10 +1,102 @@
 package com.wearcast.app
 
 import java.net.InetAddress
+import okhttp3.Request
+import okio.Buffer
+import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
 
 class WardrobeAiProviderTest {
+    private val fixtureGarments = """{"garments":[{"name":"Jacket","color":"Blue"}]}"""
+
+    private fun runFixture(
+        provider: WardrobeAiProvider,
+        response: JSONObject,
+        inspect: (Request, JSONObject, Boolean) -> Unit
+    ): List<WardrobeDraft> {
+        val endpoint = requireNotNull(provider.endpoint("https://127.0.0.1:8443/v1"))
+        val local = provider == WardrobeAiProvider.LOCAL
+        return requestWardrobeRecognition(provider, endpoint, if (local) "" else "fixture", "fixture-model",
+            byteArrayOf(1, 2, 3), if (local) WardrobeAiMode.LOCAL_ONLY else WardrobeAiMode.PAID_ALLOWED, !local
+        ) { request, maximum, restrictedTransport ->
+            assertEquals(128_000L, maximum)
+            val body = Buffer().also { requireNotNull(request.body).writeTo(it) }
+            inspect(request, JSONObject(body.readUtf8()), restrictedTransport)
+            response
+        }
+    }
+
+    @Test fun geminiNativeContractRejectsIncompleteCandidates() {
+        val candidate = JSONObject().put("finishReason", "STOP").put("content",
+            JSONObject().put("parts", listOf(mapOf("text" to fixtureGarments))))
+        val response = JSONObject().put("candidates", listOf(candidate))
+        assertEquals("Jacket", runFixture(WardrobeAiProvider.GEMINI, response) { request, body, local ->
+            assertFalse(local)
+            assertEquals("/v1beta/models/fixture-model:generateContent", request.url.encodedPath)
+            assertEquals("fixture", request.header("x-goog-api-key"))
+            assertNull(request.header("Authorization"))
+            assertEquals("application/json", body.getJSONObject("generationConfig").getString("responseMimeType"))
+        }.single().name)
+        assertThrows(IllegalStateException::class.java) {
+            runFixture(WardrobeAiProvider.GEMINI, response.put("candidates",
+                listOf(candidate.put("finishReason", "MAX_TOKENS")))) { _, _, _ -> }
+        }
+    }
+
+    @Test fun claudeNativeContractSendsOnlyTheFixtureAndRejectsIncompleteOutput() {
+        val response = JSONObject().put("stop_reason", "end_turn").put("content", listOf(
+            mapOf("type" to "text", "text" to fixtureGarments)))
+        assertEquals("Jacket", runFixture(WardrobeAiProvider.CLAUDE, response) { request, body, local ->
+            assertFalse(local)
+            assertEquals("https://api.anthropic.com/v1/messages", request.url.toString())
+            assertEquals("fixture", request.header("x-api-key"))
+            assertEquals("2023-06-01", request.header("anthropic-version"))
+            assertNull(request.header("Authorization"))
+            assertEquals("json_schema", body.getJSONObject("output_config").getJSONObject("format").getString("type"))
+            val parts = body.getJSONArray("messages").getJSONObject(0).getJSONArray("content")
+            assertEquals(2, parts.length())
+            assertEquals("AQID", parts.getJSONObject(0).getJSONObject("source").getString("data"))
+        }.single().name)
+        assertThrows(IllegalStateException::class.java) {
+            runFixture(WardrobeAiProvider.CLAUDE, response.put("stop_reason", "max_tokens")) { _, _, _ -> }
+        }
+    }
+
+    @Test fun grokResponsesContractDisablesConversationStorageAndRefusesRefusals() {
+        val output = JSONObject().put("type", "message").put("role", "assistant")
+            .put("content", listOf(mapOf("type" to "output_text", "text" to fixtureGarments)))
+        val response = JSONObject().put("status", "completed").put("output", listOf(output))
+        assertEquals("Blue", runFixture(WardrobeAiProvider.GROK, response) { request, body, local ->
+            assertFalse(local)
+            assertEquals("https://api.x.ai/v1/responses", request.url.toString())
+            assertEquals("Bearer fixture", request.header("Authorization"))
+            assertFalse(body.getBoolean("store"))
+            assertFalse(body.has("previous_response_id"))
+            assertFalse(body.has("tools"))
+            val parts = body.getJSONArray("input").getJSONObject(0).getJSONArray("content")
+            assertEquals("data:image/jpeg;base64,AQID", parts.getJSONObject(1).getString("image_url"))
+        }.single().fields["color"])
+        output.put("content", listOf(mapOf("type" to "refusal", "refusal" to "fixture")))
+        assertThrows(IllegalStateException::class.java) {
+            runFixture(WardrobeAiProvider.GROK, response.put("output", listOf(output))) { _, _, _ -> }
+        }
+    }
+
+    @Test fun compatibleProvidersRunCompleteSyntheticRecognition() {
+        val response = JSONObject().put("choices", listOf(
+            mapOf("finish_reason" to "stop", "message" to mapOf("content" to fixtureGarments))))
+        for (provider in listOf(WardrobeAiProvider.GROQ, WardrobeAiProvider.MISTRAL, WardrobeAiProvider.CUSTOM, WardrobeAiProvider.LOCAL)) {
+            assertEquals("Jacket", runFixture(provider, response) { request, body, local ->
+                assertEquals(provider == WardrobeAiProvider.LOCAL, local)
+                assertTrue(request.url.encodedPath.endsWith("/v1/chat/completions"))
+                assertEquals(if (local) null else "Bearer fixture", request.header("Authorization"))
+                assertEquals(if (provider == WardrobeAiProvider.MISTRAL) "json_object" else "json_schema",
+                    body.getJSONObject("response_format").getString("type"))
+            }.single().name)
+        }
+    }
+
     @Test fun routingModesAreDistinct() {
         fun routes(mode: WardrobeAiMode) = WardrobeAiProvider.entries.filter { it.available(mode) }
         assertEquals(listOf(WardrobeAiProvider.OPENROUTER), routes(WardrobeAiMode.FREE_ONLY))

@@ -62,4 +62,4 @@ For new v1.5 features, start with the [illustrated quick start](V1.5_QUICK_START
 
 ## Preview v1.5.1 changes
 
-See the [development walkthrough](V1.5.1_DEVELOPMENT.md) for the category filter, widget preview, offline batch scan feedback and optional AI settings. The [development captures](screenshots/v1.5.1/development/README.md) identify the build used in each screenshot.
+See the [v1.5.1 illustrated walkthrough](V1.5.1_USER_GUIDE.md) for everyday examples and settings, and the [development notes](V1.5.1_DEVELOPMENT.md) for acceptance evidence. The [development captures](screenshots/v1.5.1/development/README.md) identify the build used in each screenshot.
