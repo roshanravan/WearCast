@@ -1714,7 +1714,7 @@
       "physicalAcceptance": "Unverified",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
-      "remainingBlockers": "HTTPS endpoints and loopback-only local routing are implemented, with model capability still dependent on the server.",
+      "remainingBlockers": "HTTPS endpoints and private-network-only routing are implemented, with model capability still dependent on the server.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
         "AI_ARCHITECTURE.md",

@@ -5,6 +5,10 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import java.security.KeyStore
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -12,6 +16,10 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Call
+import okhttp3.ConnectionPool
+import okhttp3.Dns
+import okhttp3.EventListener
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okio.Buffer
@@ -65,6 +73,23 @@ private val cloudClient by lazy {
         .retryOnConnectionFailure(false).callTimeout(40, TimeUnit.SECONDS).build()
 }
 
+internal fun isLocalAiAddress(address: InetAddress): Boolean = address.isLoopbackAddress || address.isSiteLocalAddress ||
+    (address.address.size == 16 && (address.address.first().toInt() and 0xfe) == 0xfc)
+
+private val localClient by lazy {
+    cloudClient.newBuilder().connectionPool(ConnectionPool()).proxy(Proxy.NO_PROXY).dns(object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> = Dns.SYSTEM.lookup(hostname).also { addresses ->
+            if (addresses.isEmpty() || addresses.any { !isLocalAiAddress(it) }) throw UnknownHostException()
+        }
+    }).eventListener(object : EventListener() {
+        override fun connectStart(call: Call, inetSocketAddress: InetSocketAddress, proxy: Proxy) {
+            check(inetSocketAddress.address?.let(::isLocalAiAddress) == true) {
+                "Local-only AI requires a private network address."
+            }
+        }
+    }).build()
+}
+
 private fun JSONArray.hasText(value: String) = (0 until length()).any { optString(it) == value }
 
 internal fun freeVisionModels(body: JSONObject): List<String> {
@@ -81,7 +106,8 @@ internal fun freeVisionModels(body: JSONObject): List<String> {
     }.distinct().sorted().take(30)
 }
 
-internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter"): JSONObject = cloudClient.newCall(request).execute().use { response ->
+internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter", local: Boolean = false): JSONObject =
+    (if (local) localClient else cloudClient).newCall(request).execute().use { response ->
     check(response.isSuccessful) {
         when (response.code) {
             401, 403 -> "$provider rejected this key or its permissions."

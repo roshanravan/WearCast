@@ -20,7 +20,7 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
     GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "https://ai.google.dev/gemini-api/terms"),
     GROQ("Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/docs/your-data"),
     CUSTOM("Custom HTTPS", null, ""),
-    LOCAL("Local device HTTPS", null, "");
+    LOCAL("Local network HTTPS", null, "");
 
     fun available(mode: WardrobeAiMode) = when (mode) {
         WardrobeAiMode.FREE_ONLY -> this == OPENROUTER
@@ -33,7 +33,6 @@ internal enum class WardrobeAiProvider(val label: String, val base: String?, val
         val url = input.trim().toHttpUrlOrNull() ?: return null
         if (!url.isHttps || url.username.isNotEmpty() || url.password.isNotEmpty() ||
             url.query != null || url.fragment != null) return null
-        if (this == LOCAL && url.host !in setOf("localhost", "127.0.0.1", "::1")) return null
         return url.newBuilder().encodedPath(url.encodedPath.trimEnd('/').ifEmpty { "/" }).build()
     }
 
@@ -51,7 +50,8 @@ internal fun isWardrobeModelId(value: String): Boolean = value.length in 1..160 
 
 internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String): List<String> {
     if (provider == WardrobeAiProvider.OPENROUTER) return availableFreeVisionModels(key)
-    val body = requestJson(provider.request(endpoint, key, "models").build(), 1_000_000, provider.label)
+    val body = requestJson(provider.request(endpoint, key, "models").build(), 1_000_000,
+        provider.label, provider == WardrobeAiProvider.LOCAL)
     val list = body.optJSONArray(if (provider == WardrobeAiProvider.GEMINI) "models" else "data")
         ?: return emptyList()
     return (0 until list.length()).mapNotNull { index ->
@@ -89,7 +89,7 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
         else provider.request(endpoint, key, "chat", "completions")
     val body = if (gemini) geminiWardrobePayload(jpeg) else compatibleVisionRequest(model, jpeg)
     val request = base.post(body.toString().toRequestBody("application/json".toMediaType())).build()
-    val result = requestJson(request, 128_000, provider.label)
+    val result = requestJson(request, 128_000, provider.label, provider == WardrobeAiProvider.LOCAL)
     if (!gemini) return parseCloudGarments(result, "ai_visual")
     val candidate = result.getJSONArray("candidates").getJSONObject(0)
     check(candidate.optString("finishReason") == "STOP") { "Gemini returned an incomplete result." }

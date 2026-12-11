@@ -1,0 +1,26 @@
+{
+  "filename": "widget-cached-preview.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "91eba3a2be2d3303ebd344a23d855455ffcbb219779d0ebc58652efbb67edb57"
+  },
+  "apk_sha256": "91eba3a2be2d3303ebd344a23d855455ffcbb219779d0ebc58652efbb67edb57",
+  "edition": "github",
+  "source_commit": "fe6c6533db2eca11aace0da3eaae24a3427a20de",
+  "feature": "Widget preview from the launcher configuration screen",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T03:29:56+00:00",
+  "data": "Synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "3d368817b8c444124e8328b64d7abad54411fc27167122566205f207c50596ea"
+}

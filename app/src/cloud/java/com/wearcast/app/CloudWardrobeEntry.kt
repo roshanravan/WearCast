@@ -107,7 +107,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 if (provider.base == null) OutlinedTextField(endpointText, { endpointText = it.take(300) },
                     label = { Text("HTTPS API base URL") }, enabled = !busy, singleLine = true)
                 when {
-                    provider == WardrobeAiProvider.LOCAL -> Text("Enter a loopback HTTPS server on this Android device with a trusted certificate. Verify your server runs locally. WearCast cannot inspect its upstream routing.")
+                    provider == WardrobeAiProvider.LOCAL -> Text("Use an HTTPS server on this device or your private network with a trusted certificate. WearCast blocks public addresses in this mode. Verify your server runs locally and does not forward prompts.")
                     provider == WardrobeAiProvider.OPENROUTER -> Text("Only eligible free routes are requested. Quotas and model availability may change.")
                     else -> Text("Use your own account and API key. The chosen endpoint may bill each recognition request. Image support, output format, access and retention depend on its model and terms.")
                 }
