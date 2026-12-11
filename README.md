@@ -34,6 +34,8 @@ Explore the five app destinations, local wardrobe and SmartScan, cached weather 
 
 **KWGT Studio** lets you copy weather, clothing and activity formulas, build a custom text layout, or start with one of 16 templates. Configure three saved-city slots and choose whether WearCast sends cached data automatically. [Studio setup and privacy guide](docs/KUSTOM_INTEGRATION_GUIDE.md)
 
+[![KWGT Studio with connection setup and formula builder](docs/media/v1.5.1/kwgt-studio.png)](docs/KUSTOM_INTEGRATION_GUIDE.md)
+
 | | Guide | What you will learn |
 |---|---|---|
 | 🌦️ | [Weather Intelligence](docs/WEATHER_INTELLIGENCE.md) | Compare all ten choices, configure sources, fallback and US warnings |

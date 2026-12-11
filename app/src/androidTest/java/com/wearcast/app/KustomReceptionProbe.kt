@@ -23,6 +23,8 @@ class KustomReceptionProbe {
         val place = cities.first { it.name == "New York" }
         val cache = store.cache(place.id)
         check(cache.updated > 0)
+        val repository = WeatherRepository.get(context)
+        val requestCounts = WeatherVendor.entries.map(repository::requestCount)
         val prefs = context.getSharedPreferences("kustomBridge", 0)
         val prior = prefs.all
         try {
@@ -50,6 +52,7 @@ class KustomReceptionProbe {
             updateKustomFromCache(context, place, cache.copy(updated = 0))
             assertEquals(-1L, prefs.getLong("dispatch.time", 0))
             assertTrue(!prefs.getBoolean("wardrobeShared", false))
+            assertEquals(requestCounts, WeatherVendor.entries.map(repository::requestCount))
         } finally {
             val edit = prefs.edit().clear()
             for ((key, value) in prior) when (value) {

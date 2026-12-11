@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WearCast KWGT Studio</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #122925; color: #f2f8f4; font: 18px/1.42 "Segoe UI", sans-serif }
+  main {
+    min-height: 100vh; display: grid; grid-template-columns: minmax(210px, 43%) minmax(0, 57%);
+    align-items: center; gap: 2vw; padding: 6vh 6vw;
+    background: radial-gradient(ellipse at 78% 55%, #36584d, transparent 66%);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 25px; font-weight: 650 }
+  .brand img { width: 48px; border-radius: 12px }
+  h1 { margin: .6em 0 .32em; max-width: 11ch; font-size: clamp(44px, 5.5vw, 70px); line-height: 1.03; letter-spacing: -.05em }
+  p { max-width: 34ch; color: #cde2d8 }
+  .motto { margin-top: 1.8em; color: #bce9d1; font-weight: 650 }
+  .views { display: flex; justify-content: center; align-items: center; gap: 18px }
+  figure { width: min(46%, 36vh); margin: 0; text-align: center }
+  figure img { display: block; width: 100%; border: 3px solid #749088; border-radius: 20px; box-shadow: 0 18px 40px #07181490 }
+  figcaption { margin-top: 9px; font-size: 16px; font-weight: 600 }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr } .views { justify-content: start } }
+</style>
+<main>
+  <header>
+    <div class="brand"><img src="../../../fastlane/metadata/android/en-US/images/icon.png" alt="">WearCast</div>
+    <h1>Build your weather widget</h1>
+    <p>Copy a formula or choose a template for the forecast, outfit and activities you want on your launcher.</p>
+    <p class="motto">Know the weather. Dress accordingly.</p>
+  </header>
+  <div class="views">
+    <figure>
+      <img src="../../screenshots/v1.5.1/development/raw-screenshots/kwgt-studio-connection.png" alt="KWGT Studio connection test and receiver detection">
+      <figcaption>Connection setup</figcaption>
+    </figure>
+    <figure>
+      <img src="../../screenshots/v1.5.1/development/raw-screenshots/kwgt-studio-copy.png" alt="KWGT formula builder with its copy action">
+      <figcaption>Formula builder</figcaption>
+    </figure>
+  </div>
+</main>
+</html>

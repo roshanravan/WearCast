@@ -61,6 +61,8 @@ On the Android 15 emulator with KWGT 3.82b619510aosp installed, all three config
 
 The emulator walkthrough copied a template and an individual temperature expression. Pasting the temperature expression into an isolated text field returned the exact WearCast formula from Android’s clipboard.
 
+[Studio connection screen](screenshots/v1.5.1/development/raw-screenshots/kwgt-studio-connection.png) · [Formula builder and copy action](screenshots/v1.5.1/development/raw-screenshots/kwgt-studio-copy.png) · [Existing KWGT launcher result](screenshots/v1.5/kustom-option-b-clothing-launcher.png)
+
 1. Add a blank KWGT widget to the launcher and resize its frame. Tap it, add a **Text** item and open the formula editor.
 2. Open **WearCast → Settings → Widgets and KWGT → Open KWGT Studio**. Enable sharing, choose a slot and saved city, and enable the data categories you want.
 3. Select **Copy test formula** and paste it into KWGT. Save both the formula and widget. In WearCast, tap **Test KWGT connection**. If the widget says **WearCast connected**, confirm that result in Studio. Android dispatch and visible reception are different checks.
@@ -89,7 +91,7 @@ Choose **Builder** to add fields one at a time from any city slot. Move a field 
 - Set font size and alignment in the Text item. For separate spacing or styling, put individual Text items into a vertical Stack Group and adjust their padding. To create columns, use horizontal placement with a separate Text item or group in each column.
 - Resize the launcher widget before adjusting **Layer → Scale**. Preview the largest outfit and equipment values you expect, then save and check the actual launcher display. Use a compact template if text still overflows.
 
-The formula sets text content and explicit breaks. Width, automatic wrapping, spacing, font, alignment and widget scale are KWGT settings. The controls can differ by edition and version. [Fixed-width and line-limit example](https://forum.kustom.rocks/t/how-do-i-make-a-sliding-text/13016) · [Kustom sizing tips](https://docs.kustom.rocks/docs/faq/faq_kwgt/) · [Stack and overlap groups](https://docs.kustom.rocks/docs/general_information/groups/)
+The formula sets text content and explicit breaks. Width, automatic wrapping, spacing, font, alignment and widget scale are KWGT settings. The controls can differ by edition and version. [Fixed-width and line-limit example](https://forum.kustom.rocks/t/how-do-i-make-a-sliding-text/13016) · [Kustom sizing tips](https://docs.kustom.rocks/docs/faq/faq_kwgt/) · [Stack and overlap groups](https://docs.kustom.rocks/docs/general_information/groups_explained/)
 
 ## Portable presets
 

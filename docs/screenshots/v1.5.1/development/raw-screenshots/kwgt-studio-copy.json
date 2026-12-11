@@ -1,0 +1,26 @@
+{
+  "filename": "kwgt-studio-copy.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "0aad087ae9e1add9d754ce1ae4224e4da8529c60c54538bad6f3bf2e622406ba"
+  },
+  "apk_sha256": "0aad087ae9e1add9d754ce1ae4224e4da8529c60c54538bad6f3bf2e622406ba",
+  "edition": "github",
+  "source_commit": "fee9c0d6874719104e6f5e801f90c661811971dd",
+  "feature": "KWGT Studio builder with persistent copy action",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T14:25:56+00:00",
+  "data": "Isolated profile; synthetic cities and forecast",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "a752feaf64248c5045e0de21b9220ea0a2e3f11a84b1c4dd0ee6d6aab57f9d07"
+}

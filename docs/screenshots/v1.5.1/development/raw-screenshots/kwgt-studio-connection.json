@@ -1,0 +1,26 @@
+{
+  "filename": "kwgt-studio-connection.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "aa4502c43ae72ef35f8c0052268151a6f86535d1f72a9a4a12d53685ce11570b"
+  },
+  "apk_sha256": "aa4502c43ae72ef35f8c0052268151a6f86535d1f72a9a4a12d53685ce11570b",
+  "edition": "github",
+  "source_commit": "0e496d5e9e61e487725c16d24f2692bd8ec2050b",
+  "feature": "KWGT Studio with dispatched connection test",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T14:20:41+00:00",
+  "data": "Isolated profile; synthetic cities and forecast",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "8b289de2c4f673fd40110d5bdf1ad388745b6190991ff41877bd989af07a666f"
+}

@@ -6,4 +6,6 @@
 
 [Wardrobe and travel artwork](planning.png) is a 1280 × 640 preview of an edited outfit and an Oslo packing checklist from the same synthetic test profile. [Editable planning composition](planning.html)
 
+[KWGT Studio artwork](kwgt-studio.png) combines the real connection-test and formula-builder captures in a 1280 × 640 development graphic. [Editable Studio composition](kwgt-studio.html)
+
 Edit [wardrobe.html](wardrobe.html) and render it at 1280 × 640 with a current Chromium browser. Keep the source and export together. The graphic describes development builds. Final screenshots and platform-specific graphics still need to be generated from the accepted edition.

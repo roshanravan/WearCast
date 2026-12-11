@@ -8,6 +8,8 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 
 [KWGT formula library](raw-screenshots/kwgt-formula-library.png) shows the two-city template and its copy confirmation in the synthetic WearCast profile.
 
+[KWGT Studio connection test](raw-screenshots/kwgt-studio-connection.png) shows receiver detection and Android dispatch status. [Formula builder](raw-screenshots/kwgt-studio-copy.png) shows the copy confirmation in the builder’s persistent footer.
+
 | Capture | Evidence |
 | --- | --- |
 | [Free-only settings](raw-screenshots/ai-free-only.png) | Optional AI, billing notice and restricted OpenRouter route. |
