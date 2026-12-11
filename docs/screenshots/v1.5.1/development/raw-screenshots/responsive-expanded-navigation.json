@@ -1,0 +1,26 @@
+{
+  "filename": "responsive-expanded-navigation.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "78ce5184f9f04331974af3d4f3acca2564bfdd5e3e5face770c82fd953d2708f"
+  },
+  "apk_sha256": "78ce5184f9f04331974af3d4f3acca2564bfdd5e3e5face770c82fd953d2708f",
+  "edition": "github",
+  "source_commit": "df73b4b8c220ea5007088c30d732f2216066225f",
+  "feature": "Five destinations on the expanded viewport",
+  "device_profile": "Android 15 emulator, expanded synthetic viewport",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1920,
+  "height": 2400,
+  "aspect_ratio": "4:5",
+  "capture_at": "2026-12-11T15:38:43+00:00",
+  "data": "Synthetic test city and weather",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "5ea113e26bd1c5c7f117044e911bb65c9d1996b4f36ef2a6dbd1e8824e83814f"
+}
