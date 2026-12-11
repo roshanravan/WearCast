@@ -1,0 +1,26 @@
+{
+  "filename": "travel-compact-dates.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "42104b6d5945cdee78ab4a7a288e4afa85c6bf2f1d11f7423ff0959be7ab5972"
+  },
+  "apk_sha256": "42104b6d5945cdee78ab4a7a288e4afa85c6bf2f1d11f7423ff0959be7ab5972",
+  "edition": "github",
+  "source_commit": "a15fa8ba4b9bbdde86b45f8e0e90367d4846ad95",
+  "feature": "Compact arrival and departure fields with calendar controls",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "System light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T05:01:31+00:00",
+  "data": "Synthetic New York and Oslo forecast plus a local wardrobe fixture",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "3508ec2200e7b6b284d68f09abecc0f4e5f3d9209007bdd13d7df07ef270af38"
+}
