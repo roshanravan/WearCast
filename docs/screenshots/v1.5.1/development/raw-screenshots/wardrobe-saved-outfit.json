@@ -1,0 +1,26 @@
+{
+  "filename": "wardrobe-saved-outfit.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "0aa267df864d81723e26ca5bd9fe0a8b6dae0a35e8bd98123dcb1f883ad6c45e"
+  },
+  "apk_sha256": "0aa267df864d81723e26ca5bd9fe0a8b6dae0a35e8bd98123dcb1f883ad6c45e",
+  "edition": "github",
+  "source_commit": "e5830143386ce8bc528acd9f607197009366dacf",
+  "feature": "Edited saved outfit",
+  "device_profile": "Android 15 phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T13:46:12+00:00",
+  "data": "Isolated profile with synthetic outfit and garments",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "de902b0d7c9d42931de055968fbe774c5fe9d0a35b086e4fff28a73e52ae7ebe"
+}

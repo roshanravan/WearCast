@@ -4,6 +4,8 @@ Reviewed originals from Android 15 GitHub debug builds of v1.5.1 (11). The manif
 
 [Travel checklist progress](raw-screenshots/travel-packed-progress.png) shows a synthetic Oslo motorcycling trip, the coverage note, and the number of items packed.
 
+[Edited outfit](raw-screenshots/wardrobe-saved-outfit.png) shows one saved outfit after replacing a garment in the synthetic wardrobe.
+
 | Capture | Evidence |
 | --- | --- |
 | [Free-only settings](raw-screenshots/ai-free-only.png) | Optional AI, billing notice and restricted OpenRouter route. |
