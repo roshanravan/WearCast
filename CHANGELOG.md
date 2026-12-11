@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Moved checklist save, share and export controls beside packing progress. Added an unpacked-only filter that keeps the checklist contents and exports intact.
+
 - Prevented duplicate KWGT dispatches on Android 15 force-stop relaunch, handled disabled receivers, and kept missing formatted fields from displaying a unit by itself.
 - Switched SmartScan to Android’s image picker with an eight-image limit, more visible camera access, and accessible batch status.
 

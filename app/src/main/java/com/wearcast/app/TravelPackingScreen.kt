@@ -112,6 +112,7 @@ internal fun TravelPackingScreen(
         restore = { runCatching { PackingList.read(org.json.JSONObject(it)) }.getOrNull() }
     )
     var result by rememberSaveable(stateSaver = resultSaver) { mutableStateOf<PackingList?>(null) }
+    var remainingOnly by rememberSaveable(result?.id) { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     var generating by remember { mutableStateOf(false) }
     var pendingExport by rememberSaveable { mutableStateOf<String?>(null) }
@@ -159,10 +160,34 @@ internal fun TravelPackingScreen(
                     Text(current.name, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     Text("${current.rows.count { it.packed }} of ${current.rows.size} items packed",
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = {
+                            val otherLists = saved.filterNot { it.id == current.id }
+                            if (otherLists.size >= 12) status = "Remove an old checklist before saving another."
+                            else {
+                                save(listOf(current) + otherLists)
+                                status = "Packing list saved."
+                            }
+                        }) { Text("Save checklist") }
+                        OutlinedButton(onClick = {
+                            context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, current.shareText())
+                            }, "Share packing list"))
+                        }) { Text("Share checklist") }
+                        OutlinedButton(onClick = {
+                            pendingExport = current.shareText()
+                            export.launch("WearCast-packing.txt")
+                        }) { Text("Export text") }
+                    }
+                    if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    FilterChip(remainingOnly, { remainingOnly = !remainingOnly }, { Text("Show unpacked only") })
+                    if (remainingOnly && current.rows.all { it.packed }) Text("Everything on this checklist is packed.")
                     Text("Forecast coverage and planning assumptions", style = MaterialTheme.typography.titleSmall)
                     current.notes.forEach { Text(it) }
                     var previous: Pair<String, ClothingCategory>? = null
                     current.rows.forEachIndexed { index, row ->
+                        if (remainingOnly && row.packed) return@forEachIndexed
                         val section = row.traveler to row.category
                         if (section != previous) {
                             Text("${row.traveler} · ${row.category.name.lowercase().replaceFirstChar(Char::uppercaseChar)}",
@@ -194,24 +219,6 @@ internal fun TravelPackingScreen(
                         Text("Reusable combinations", style = MaterialTheme.typography.titleSmall)
                         current.combinations.forEach { Text(it) }
                     }
-                    Button(onClick = {
-                        val otherLists = saved.filterNot { it.id == current.id }
-                        if (otherLists.size >= 12) status = "Remove an old checklist before saving another."
-                        else {
-                            save(listOf(current) + otherLists)
-                            status = "Packing list saved."
-                        }
-                    }) { Text("Save checklist") }
-                    OutlinedButton(onClick = {
-                        context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, current.shareText())
-                        }, "Share packing list"))
-                    }) { Text("Share checklist") }
-                    OutlinedButton(onClick = {
-                        pendingExport = current.shareText()
-                        export.launch("WearCast-packing.txt")
-                    }) { Text("Export text") }
                     TextButton(onClick = { result = null; status = "" }) { Text("Back to trip setup") }
                 } else {
                     if (saved.isNotEmpty()) Text("Saved checklists", style = MaterialTheme.typography.titleMedium)
@@ -341,7 +348,7 @@ internal fun TravelPackingScreen(
                             }
                         }, modifier = Modifier.fillMaxWidth()) { Text(if (generating) "Planning…" else "Generate checklist") }
                 }
-                if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                if (current == null && status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
     }
     deleteRequest?.let { list ->
         AlertDialog(onDismissRequest = { deleteRequest = null }, title = { Text("Remove ${list.name}?") },
