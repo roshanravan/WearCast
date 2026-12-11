@@ -2,6 +2,8 @@
 
 ## 1.5.1 — In development
 
+- Added dedicated KWGT Studio with automatic cached synchronization, connection diagnostics, a searchable formula library, a multi-city builder and 16 text templates.
+
 - Added a KWGT formula library with copyable expressions for every bridge variable and four ready-to-paste Text templates.
 
 - Made saved outfits editable in place, with unavailable and laundry items identified on the outfit card.

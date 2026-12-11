@@ -18,6 +18,9 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -258,6 +261,10 @@ class MainActivity : ComponentActivity() {
  if(WearWidget.isLive(store,config))selectLive()
  else WearWidget.place(store,config)?.let(::selectPlace)
  }
+ override fun onResume() {
+     super.onResume()
+     lifecycleScope.launch(Dispatchers.IO) { syncKustomFromSavedCities(this@MainActivity) }
+ }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
  scheduleAppUpdates(this)
@@ -400,7 +407,9 @@ class MainActivity : ComponentActivity() {
  }
  if(page=="Settings"){
  val area = settingsArea
- if (area == null) {
+ if (area == SettingsArea.WIDGETS && kustomOpen) {
+     KustomStudio(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
+ } else if (area == null) {
      SettingsDirectory(settingsSearch, { settingsSearch = it.take(100) }, detail = { section ->
          when (section) {
              SettingsArea.LOCATIONS -> savedPlaces.firstOrNull { it.id == defaultCity }?.let { "Default · ${it.name}" }
@@ -492,7 +501,7 @@ class MainActivity : ComponentActivity() {
  SettingsArea.TRAVEL -> Button(onClick={page="Travel"}){Text("Open travel planner")}
  SettingsArea.WIDGETS -> {
      Text("Add WearCast in the Android launcher. Open the gear on a widget to change its city, layout and colors.")
-     Button(onClick={kustomOpen=true}){Text("KWGT data bridge")}
+     Button(onClick={kustomOpen=true}){Text("Open KWGT Studio")}
  }
  SettingsArea.PRIVACY -> Button(onClick={privacy=true}){Text("Privacy and licenses")}
  SettingsArea.SUPPORT -> Button(onClick={helpSupport=true}){Text("Open help and feedback")}
@@ -506,7 +515,6 @@ class MainActivity : ComponentActivity() {
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
  if(helpSupport) HelpSupportDialog(theme, fahrenheit) { helpSupport=false }
- if(kustomOpen) KustomBridgeDialog(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})
  val comparisonPlace=displayedPlace

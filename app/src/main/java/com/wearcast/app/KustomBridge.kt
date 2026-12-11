@@ -3,27 +3,22 @@ package com.wearcast.app
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +35,9 @@ import java.time.Instant
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 private const val KWGT_PACKAGE = "org.kustom.widget"
 private const val KUSTOM_ACTION = "org.kustom.action."
@@ -142,19 +140,7 @@ internal fun kustomFormulas(slot: Int): Map<String, String> {
     }
 }
 
-private fun kustomFormula(namespace: String, field: String) = "${'$'}br($namespace,$field)${'$'}"
-
-internal fun kustomRecipes(slot: Int): Map<String, String> {
-    val fields = kustomFormulas(slot)
-    fun line(vararg keys: String) = keys.joinToString(" · ") { fields.getValue(it) }
-    return linkedMapOf(
-        "City weather" to "${line("city", "temp_c")} °C",
-        "Weather and layers" to "${line("city", "temp_c")} °C\n${line("base", "outer")}",
-        "Outdoor activity" to line("city", "activity") + "\n" + line("equipment") + "\n" + line("precautions"),
-        "Two cities" to "${kustomFormula("wearcast1", "city")} · ${kustomFormula("wearcast1", "temp_c")} °C\n" +
-            "${kustomFormula("wearcast2", "city")} · ${kustomFormula("wearcast2", "temp_c")} °C"
-    )
-}
+internal fun kustomFormula(namespace: String, field: String) = "${'$'}br($namespace,$field)${'$'}"
 
 internal fun clearKustomWardrobe(context: Context) = synchronized(bridgeLock) {
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
@@ -163,26 +149,73 @@ internal fun clearKustomWardrobe(context: Context) = synchronized(bridgeLock) {
     prefs.edit().remove("wardrobeShared").apply()
 }
 
+private fun kustomReceiver(context: Context) = runCatching {
+    context.packageManager.getPackageInfo(KWGT_PACKAGE, 0)
+}.getOrNull()
+
+private fun kustomPayload(context: Context, prefs: android.content.SharedPreferences, place: Place,
+                          cache: CachedWeather): Map<String, String> {
+    val weather = prefs.getBoolean("weather", true)
+    val clothing = prefs.getBoolean("clothing", false)
+    if ((!weather && !clothing) || cache.updated <= 0) return emptyMap()
+    val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
+        ?: ActivityProfile.EVERYDAY
+    return runCatching {
+        kustomValues(place, cache, MasterCatalog.get(context), ActivityRequest(activity), weather, clothing, Instant.now())
+    }.getOrDefault(emptyMap())
+}
+
+private fun dispatchKustomSlot(context: Context, slot: Int, values: Map<String, String>, manual: Boolean) {
+    val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
+    val receiver = kustomReceiver(context) ?: return
+    val revision = "${receiver.firstInstallTime}:${receiver.lastUpdateTime}:${kustomRevision(values)}"
+    if (!manual && prefs.getString("revision.$slot", null) == revision) return
+    val sent = runCatching { sendKustom(context, slot, values) }.isSuccess
+    val edit = prefs.edit().putLong("dispatch.time", System.currentTimeMillis())
+        .putInt("dispatch.count", kustomFields.size).putInt("dispatch.slot", slot)
+        .putString("status", when {
+            !sent -> "Broadcast prepared. Android could not dispatch it."
+            values.isEmpty() -> "Empty slot $slot broadcast dispatched. Check KWGT for cleared values."
+            else -> "Slot $slot broadcast dispatched. Check KWGT to confirm reception."
+        })
+    if (sent) edit.putString("revision.$slot", revision)
+    edit.apply()
+}
+
 internal fun updateKustomFromCache(context: Context, place: Place, cache: CachedWeather) = synchronized(bridgeLock) {
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     if (!prefs.getBoolean("enabled", false) || !prefs.getBoolean("auto", false)) return@synchronized
     val slots = (1..3).filter { prefs.getString("city.$it", null) == place.id }
     if (slots.isEmpty()) return@synchronized
-    val weather = prefs.getBoolean("weather", true)
-    val clothing = prefs.getBoolean("clothing", false)
-    if (!weather && !clothing) return@synchronized
-    val now = Instant.now()
-    val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
-        ?: ActivityProfile.EVERYDAY
-    val values = kustomValues(place, cache, MasterCatalog.get(context), ActivityRequest(activity), weather, clothing, now)
-    val changes = prefs.edit()
-    val revision = kustomRevision(values)
-    for (slot in slots) {
-        if (prefs.getString("revision.$slot", null) == revision) continue
-        sendKustom(context, slot, values)
-        changes.putString("revision.$slot", revision).putString("status", "Sent slot $slot from saved forecast at $now.")
+    val values = kustomPayload(context, prefs, place, cache)
+    slots.forEach { dispatchKustomSlot(context, it, values, manual = false) }
+}
+
+internal fun syncKustomFromSavedCities(context: Context, afterBoot: Boolean = false) = synchronized(bridgeLock) {
+    val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
+    if (!prefs.getBoolean("enabled", false) || !prefs.getBoolean("auto", false)) return@synchronized
+    if (afterBoot) {
+        val edit = prefs.edit()
+        (1..3).forEach { edit.remove("revision.$it") }
+        edit.apply()
     }
-    changes.apply()
+    val store = PlaceStore(context)
+    val cityIds = (1..3).mapNotNull { prefs.getString("city.$it", null) }.toSet()
+    store.places().filter { it.id in cityIds }.forEach { updateKustomFromCache(context, it, store.cache(it.id)) }
+}
+
+class KustomBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val pending = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                syncKustomFromSavedCities(context.applicationContext, afterBoot = true)
+            } finally {
+                pending.finish()
+            }
+        }
+    }
 }
 
 internal fun clearKustomPlace(context: Context, placeId: String) = synchronized(bridgeLock) {
@@ -196,14 +229,13 @@ internal fun clearKustomPlace(context: Context, placeId: String) = synchronized(
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProfile,
+internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     wardrobe: WardrobeStore, wardrobeProfile: String, onClose: () -> Unit) {
     val context = LocalContext.current
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     val cities = remember { places.places() }
-    val installed = remember {
-        runCatching { context.packageManager.getApplicationInfo(KWGT_PACKAGE, 0) }.isSuccess
-    }
+    val receiver = kustomReceiver(context)
+    val installed = receiver != null
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
     var slot by remember { mutableIntStateOf(1) }
     var weather by remember { mutableStateOf(prefs.getBoolean("weather", true)) }
@@ -215,6 +247,18 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
     var status by remember { mutableStateOf(prefs.getString("status", "").orEmpty()) }
     var favoritesPreview by remember { mutableStateOf<String?>(null) }
     var showFormulas by remember { mutableStateOf(false) }
+    var showDiagnostics by remember { mutableStateOf(false) }
+    var showValues by remember { mutableStateOf(false) }
+    var confirmed by remember { mutableStateOf(false) }
+    var copiedTest by remember { mutableStateOf(false) }
+    val testFormula = kustomFormula("wearcast_test", "status")
+    DisposableEffect(prefs) {
+        val listener = android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == "status") status = prefs.getString("status", "").orEmpty()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
     val city = cities.firstOrNull { it.id == prefs.getString("city.$slot", null) } ?: cities.firstOrNull()
     var chosen by remember(slot) { mutableStateOf(city) }
     fun clearSlots() {
@@ -222,105 +266,155 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
         (1..3).forEach { slot -> sendKustom(context, slot, emptyMap()); changes.remove("revision.$slot") }
         changes.apply()
     }
-    AlertDialog(onDismissRequest = onClose, title = { Text("KWGT data bridge") },
-        confirmButton = { TextButton(onClick = onClose) { Text("Close") } },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (installed) "KWGT is installed." else "KWGT is unavailable in this Android profile.")
-                Text("Sends selected cached city weather and general advice. Wardrobe sharing requires a separate confirmation each time.")
-                OutlinedButton(onClick = { showFormulas = true }) { Text("Formula library") }
-                FilterChip(enabled, {
-                    synchronized(bridgeLock) {
-                        enabled = !enabled
-                        prefs.edit().putBoolean("enabled", enabled).apply()
-                        if (!enabled) {
-                            clearSlots()
-                            clearKustomWardrobe(context)
-                            status = "Requested clearing the KWGT city and wardrobe variables."
-                        }
-                        prefs.edit().putString("status", status).apply()
-                    }
-                }, { Text("Enable KWGT sharing") })
-                if (enabled) {
-                    Text("City slot", style = MaterialTheme.typography.titleSmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        (1..3).forEach { number ->
-                            FilterChip(slot == number, { slot = number }, { Text("Slot $number") })
-                        }
-                    }
-                    if (cities.isEmpty()) Text("Add a saved city in WearCast to send cached data.",
-                        style = MaterialTheme.typography.bodySmall)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        cities.forEach { place ->
-                            FilterChip(chosen == place, {
-                                synchronized(bridgeLock) {
-                                    if (chosen != place) sendKustom(context, slot, emptyMap())
-                                    chosen = place
-                                    prefs.edit().putString("city.$slot", place.id).remove("revision.$slot").apply()
-                                }
-                            }, { Text(place.name) })
-                        }
-                    }
-                    Text("Share with KWGT", style = MaterialTheme.typography.titleSmall)
-                    FilterChip(weather, {
-                        synchronized(bridgeLock) {
-                            weather = !weather
-                            prefs.edit().putBoolean("weather", weather).apply()
-                            if (!weather) clearSlots()
-                        }
-                    }, { Text("City weather") })
-                    FilterChip(clothing, {
-                        synchronized(bridgeLock) {
-                            clothing = !clothing
-                            prefs.edit().putBoolean("clothing", clothing).apply()
-                            if (!clothing) clearSlots()
-                        }
-                    }, { Text("General outfit and activity advice") })
-                    if (clothing) {
-                        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            ActivityProfile.entries.forEach { profile ->
-                                FilterChip(selectedActivity == profile, {
-                                    selectedActivity = profile
-                                    prefs.edit().putString("activity", profile.name).apply()
-                                }, { Text(profile.label) })
-                            }
-                        }
-                    }
-                    FilterChip(auto, {
-                        auto = !auto
-                        synchronized(bridgeLock) { prefs.edit().putBoolean("auto", auto).apply() }
-                    }, { Text("Send when selected cities refresh") })
-                    OutlinedButton(enabled = installed && chosen != null && (weather || clothing), onClick = {
-                        val place = requireNotNull(chosen)
-                        val now = Instant.now()
-                        val values = runCatching { kustomValues(place, places.cache(place.id), MasterCatalog.get(context),
-                            ActivityRequest(selectedActivity), weather, clothing, now) }.getOrDefault(emptyMap())
-                        synchronized(bridgeLock) {
-                            prefs.edit().putString("city.$slot", place.id).putString("activity", selectedActivity.name)
-                                .putString("revision.$slot", kustomRevision(values)).apply()
-                            sendKustom(context, slot, values)
-                        }
-                        status = if (values.isEmpty()) "No cached forecast. Requested clearing this slot."
-                            else "Sent slot $slot at $now. Check the KWGT formula preview."
-                        prefs.edit().putString("status", status).apply()
-                    }) { Text("Send cached data") }
-                    TextButton(enabled = installed, onClick = {
-                        val favorites = wardrobe.items(wardrobeProfile).asSequence()
-                            .filter { it.favorite }
-                            .take(8)
-                            .joinToString(" · ") { it.name.take(80).replace('$', '＄') }
-                        if (favorites.isBlank()) status = "This profile has no favorite items to share."
-                        else favoritesPreview = favorites
-                    }) { Text("Preview favorite wardrobe items") }
-                    TextButton(onClick = {
-                        clearKustomWardrobe(context)
-                        status = "Requested clearing shared wardrobe variables."
-                    }) { Text("Clear shared wardrobe items") }
-                }
-                if (status.isNotBlank()) Text(status)
+    BackHandler(onBack = onClose)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedButton(onClick = onClose) { Text("Back to widgets") }
+        Text("KWGT Studio", style = MaterialTheme.typography.headlineSmall)
+        Text(if (installed) "KWGT installed · ${receiver?.versionName ?: "version unavailable"}" else "KWGT is unavailable in this Android profile.")
+        Text("Cached city data stays on this device. Launcher widgets may display it publicly. KWGT can retain values independently. Wardrobe names require separate consent.")
+        OutlinedButton(onClick = { showFormulas = true }) { Text("Formula library") }
+        Button(enabled = enabled && installed, onClick = {
+            confirmed = false
+            status = if (runCatching {
+                sendKustomVariables(context, "wearcast_test", listOf("status"), mapOf("status" to "WearCast connected"))
+            }.isSuccess) "Test broadcast dispatched. Paste the formula in KWGT to check it."
+            else "Test broadcast prepared. Android could not dispatch it."
+        }) { Text("Test KWGT connection") }
+        OutlinedButton(onClick = {
+            context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("KWGT connection test", testFormula))
+            copiedTest = true
+        }) { Text(if (copiedTest) "Test formula copied" else "Copy test formula") }
+        if (status.startsWith("Test broadcast")) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        if (status.startsWith("Test broadcast dispatched") || confirmed) {
+            Text("In KWGT, add a Text item and paste the test formula. Its preview should say WearCast connected.")
+            OutlinedButton(onClick = { confirmed = true }, enabled = !confirmed) {
+                Text(if (confirmed) "Reception confirmed by you" else "I see WearCast connected")
             }
-        })
-    if (showFormulas) KustomFormulaDialog(slot, onClose = { showFormulas = false })
+        }
+        FilterChip(enabled, {
+            synchronized(bridgeLock) {
+                enabled = !enabled
+                if (enabled && !prefs.contains("auto")) auto = true
+                prefs.edit().putBoolean("enabled", enabled).putBoolean("auto", auto).apply()
+                if (enabled && prefs.getString("city.$slot", null) == null) chosen?.let {
+                    prefs.edit().putString("city.$slot", it.id).apply()
+                }
+                if (enabled) syncKustomFromSavedCities(context)
+                if (!enabled) {
+                    clearSlots()
+                    clearKustomWardrobe(context)
+                    sendKustomVariables(context, "wearcast_test", listOf("status"), emptyMap())
+                    confirmed = false
+                    status = "Requested clearing the KWGT city and wardrobe variables."
+                }
+                prefs.edit().putString("status", status).apply()
+            }
+        }, { Text("Enable KWGT sharing") })
+        if (enabled) {
+            Button(enabled = installed && chosen != null && (weather || clothing), onClick = {
+                val place = requireNotNull(chosen)
+                synchronized(bridgeLock) {
+                    prefs.edit().putString("city.$slot", place.id).putString("activity", selectedActivity.name).apply()
+                    dispatchKustomSlot(context, slot, kustomPayload(context, prefs, place, places.cache(place.id)), manual = true)
+                }
+            }) { Text("Send cached data") }
+            Text("City slot", style = MaterialTheme.typography.titleSmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                (1..3).forEach { number ->
+                    FilterChip(slot == number, { slot = number }, { Text("Slot $number") })
+                }
+            }
+            if (cities.isEmpty()) Text("Add a saved city in WearCast to send cached data.",
+                style = MaterialTheme.typography.bodySmall)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                cities.forEach { place ->
+                    FilterChip(chosen == place, {
+                        synchronized(bridgeLock) {
+                            if (chosen != place && !auto) sendKustom(context, slot, emptyMap())
+                            chosen = place
+                            prefs.edit().putString("city.$slot", place.id).apply()
+                            syncKustomFromSavedCities(context)
+                        }
+                    }, { Text(place.name) })
+                }
+            }
+            Text("Share with KWGT", style = MaterialTheme.typography.titleSmall)
+            FilterChip(weather, {
+                synchronized(bridgeLock) {
+                    weather = !weather
+                    prefs.edit().putBoolean("weather", weather).apply()
+                    if (!weather && !auto) clearSlots()
+                    syncKustomFromSavedCities(context)
+                }
+            }, { Text("City weather") })
+            FilterChip(clothing, {
+                synchronized(bridgeLock) {
+                    clothing = !clothing
+                    prefs.edit().putBoolean("clothing", clothing).apply()
+                    if (!clothing && !auto) clearSlots()
+                    syncKustomFromSavedCities(context)
+                }
+            }, { Text("General outfit and activity advice") })
+            if (clothing) {
+                ActivityProfileSelector(selectedActivity) { profile ->
+                    selectedActivity = profile
+                    prefs.edit().putString("activity", profile.name).apply()
+                    syncKustomFromSavedCities(context)
+                }
+            }
+            FilterChip(auto, {
+                auto = !auto
+                synchronized(bridgeLock) {
+                    if (auto) chosen?.let { prefs.edit().putString("city.$slot", it.id).apply() }
+                    prefs.edit().putBoolean("auto", auto).apply()
+                    if (auto) syncKustomFromSavedCities(context)
+                }
+            }, { Text("Automatic synchronization") })
+            TextButton(enabled = installed, onClick = {
+                val favorites = wardrobe.items(wardrobeProfile).asSequence()
+                    .filter { it.favorite }
+                    .take(8)
+                    .joinToString(" · ") { it.name.take(80).replace('$', '＄') }
+                if (favorites.isBlank()) status = "This profile has no favorite items to share."
+                else favoritesPreview = favorites
+            }) { Text("Preview favorite wardrobe items") }
+            TextButton(onClick = {
+                clearKustomWardrobe(context)
+                status = "Requested clearing shared wardrobe variables."
+            }) { Text("Clear shared wardrobe items") }
+        }
+        OutlinedButton(onClick = { showDiagnostics = !showDiagnostics }) {
+            Text(if (showDiagnostics) "Hide diagnostics" else "Connection diagnostics")
+        }
+        if (showDiagnostics) {
+            Text("Slot $slot · ${chosen?.name ?: "No saved city"}")
+            Text("City weather ${if (weather) "on" else "off"} · General advice ${if (clothing) "on" else "off"}")
+            val available = chosen?.let { places.cache(it.id) }
+            Text(when {
+                available == null || available.updated <= 0 -> "Cached forecast unavailable."
+                System.currentTimeMillis() - available.updated > WeatherService.STALE_MILLIS -> "Cached forecast is stale."
+                else -> "Cached forecast is current."
+            })
+            val time = prefs.getLong("dispatch.time", 0)
+            if (time > 0) Text("Last city dispatch: ${Instant.ofEpochMilli(time)} · slot ${prefs.getInt("dispatch.slot", 0)} · ${prefs.getInt("dispatch.count", 0)} fields")
+            OutlinedButton(onClick = { showValues = !showValues }) {
+                Text(if (showValues) "Hide cached values" else "Preview shared city values")
+            }
+            if (showValues && enabled) chosen?.let { city ->
+                kustomPayload(context, prefs, city, places.cache(city.id)).forEach { (field, value) ->
+                    Text("$field: ${value.ifEmpty { "Unavailable" }}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            Text("If KWGT stays blank, check that the slot in its formula matches this slot. Save the widget, then send cached data again.")
+        }
+        if (status.isNotBlank() && !status.startsWith("Test broadcast")) {
+            Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
+    }
+    if (showFormulas) KustomFormulaDialog(slot, places.prefs.getBoolean("fahrenheit", true), cached = { number ->
+        val cityId = if (number == slot) chosen?.id else prefs.getString("city.$number", null)
+        cities.firstOrNull { it.id == cityId }?.let { kustomPayload(context, prefs, it, places.cache(it.id)) }.orEmpty()
+    }, onClose = { showFormulas = false })
     favoritesPreview?.let { favorites ->
         AlertDialog(onDismissRequest = { favoritesPreview = null },
             title = { Text("Share favorite item names with KWGT?") },
@@ -340,53 +434,4 @@ internal fun KustomBridgeDialog(places: PlaceStore, activeActivity: ActivityProf
             },
             dismissButton = { TextButton(onClick = { favoritesPreview = null }) { Text("Cancel") } })
     }
-}
-
-@Composable
-@OptIn(ExperimentalLayoutApi::class)
-private fun KustomFormulaDialog(slot: Int, onClose: () -> Unit) {
-    val context = LocalContext.current
-    var useRecipes by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
-    var selected by remember(slot, useRecipes) { mutableStateOf(if (useRecipes) "City weather" else "temp_c") }
-    var status by remember(slot, useRecipes, selected) { mutableStateOf("") }
-    val entries = remember(slot, useRecipes) { if (useRecipes) kustomRecipes(slot) else kustomFormulas(slot) }
-    val formula = entries.getValue(selected)
-    AlertDialog(onDismissRequest = onClose, title = { Text("KWGT formula library") },
-        confirmButton = { TextButton(onClick = onClose) { Text("Done") } },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Slot $slot. Add a Text item in KWGT, open its formula editor, paste the copied text and save. Then send cached data from WearCast.")
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(!useRecipes, { useRecipes = false }, { Text("Variables") })
-                    FilterChip(useRecipes, { useRecipes = true }, { Text("Templates") })
-                }
-                Box(Modifier.fillMaxWidth()) {
-                    OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text(selected, Modifier.weight(1f))
-                        WearIcon(R.drawable.wc_chevron, size = 18)
-                    }
-                    DropdownMenu(expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 320.dp)) {
-                        entries.keys.forEach { item ->
-                            DropdownMenuItem(text = { Text(item) }, onClick = {
-                                selected = item
-                                expanded = false
-                            })
-                        }
-                    }
-                }
-                Text(formula, style = MaterialTheme.typography.bodySmall)
-                when {
-                    selected.startsWith("Wardrobe ·") -> Text("Copying shares no item names. Use Share once in the bridge if you want your favorites to appear.")
-                    selected == "Two cities" -> Text("Configure and send both slots 1 and 2.")
-                    useRecipes -> Text("Paste this template into one Text item. Clothing and activity lines need general advice enabled.")
-                }
-                OutlinedButton(onClick = {
-                    context.getSystemService(ClipboardManager::class.java)
-                        ?.setPrimaryClip(ClipData.newPlainText("KWGT formula", formula))
-                    status = "Copied $selected."
-                }) { Text(if (useRecipes) "Copy template" else "Copy formula") }
-                if (status.isNotEmpty()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            }
-        })
 }

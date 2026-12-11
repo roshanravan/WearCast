@@ -521,18 +521,18 @@
     {
       "id": "WGT-KWGT",
       "category": "Widgets",
-      "description": "Configurable opt-in Kustom bridge and two prototypes",
+      "description": "KWGT Studio, cache-only synchronization, diagnostics, formula builder and 16 templates",
       "originalAuthorization": "Historical release or approved development scope; see KUSTOM_INTEGRATION_GUIDE.md",
       "targetRelease": "v1.5.1",
       "priority": "Normal",
       "dependencies": [],
-      "implementation": "Released",
+      "implementation": "Partially implemented",
       "testing": "Testing",
       "documentation": "Verified",
-      "physicalAcceptance": "Pending if applicable; see evidence",
+      "physicalAcceptance": "Owner reported manual weather and clothing reception on Galaxy S25 Ultra with official v1.5.0. Automatic v1.5.1 reception remains unverified.",
       "distributionImplications": "Inherited per-channel acceptance; see release strategy",
-      "acceptanceCriteria": "Verify sharing lifecycle and physical receivers",
-      "remainingBlockers": "Verify sharing lifecycle and physical receivers",
+      "acceptanceCriteria": "Verify first enable, restart, reboot, refresh, clearing, installed receiver and clipboard results for the development candidate",
+      "remainingBlockers": "Physical automatic synchronization and independent preset import remain open",
       "evidence": [
         "KUSTOM_INTEGRATION_GUIDE.md",
         "V1.5_RELEASE_READINESS.md"

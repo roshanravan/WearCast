@@ -5,11 +5,63 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** Manual, weather-only sender for the Option A receiver test. */
 class KustomReceptionProbe {
+    @Test
+    fun cachedSynchronizationDispatchesChangesOnceAndRespectsOptOut() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("kustomSync") == "fixture")
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(android.os.Build.HARDWARE in setOf("ranchu", "goldfish"))
+        context.packageManager.getPackageInfo("org.kustom.widget", 0)
+        val store = PlaceStore(context)
+        val cities = store.places()
+        check(cities.map(Place::name).toSet() == setOf("New York", "Oslo")) { "Use the isolated synthetic fixture." }
+        val place = cities.first { it.name == "New York" }
+        val cache = store.cache(place.id)
+        check(cache.updated > 0)
+        val prefs = context.getSharedPreferences("kustomBridge", 0)
+        val prior = prefs.all
+        try {
+            val configured = prefs.edit().clear().putBoolean("enabled", true).putBoolean("auto", true)
+            (1..3).forEach { configured.putString("city.$it", place.id) }
+            check(configured.commit())
+            syncKustomFromSavedCities(context)
+            val revisions = (1..3).associateWith { checkNotNull(prefs.getString("revision.$it", null)) }
+            assertTrue(prefs.getLong("dispatch.time", 0) > 0)
+            assertEquals(3, prefs.getInt("dispatch.slot", 0))
+            prefs.edit().putLong("dispatch.time", -1).commit()
+            syncKustomFromSavedCities(context)
+            assertEquals(-1L, prefs.getLong("dispatch.time", 0))
+
+            prefs.edit().putBoolean("clothing", true).commit()
+            updateKustomFromCache(context, place, cache)
+            revisions.forEach { (slot, revision) -> assertNotEquals(revision, prefs.getString("revision.$slot", null)) }
+            prefs.edit().putLong("dispatch.time", -1).commit()
+            syncKustomFromSavedCities(context, afterBoot = true)
+            assertTrue(prefs.getLong("dispatch.time", 0) > 0)
+            updateKustomFromCache(context, place, cache.copy(updated = 0))
+            assertTrue(prefs.getString("revision.1", "").orEmpty().endsWith(kustomRevision(emptyMap())))
+            assertTrue(prefs.getString("status", "").orEmpty().contains("Empty slot"))
+            prefs.edit().putBoolean("auto", false).putLong("dispatch.time", -1).commit()
+            updateKustomFromCache(context, place, cache.copy(updated = 0))
+            assertEquals(-1L, prefs.getLong("dispatch.time", 0))
+            assertTrue(!prefs.getBoolean("wardrobeShared", false))
+        } finally {
+            val edit = prefs.edit().clear()
+            for ((key, value) in prior) when (value) {
+                is Long -> edit.putLong(key, value)
+                is Int -> edit.putInt(key, value)
+                is Boolean -> edit.putBoolean(key, value)
+                is String -> edit.putString(key, value)
+            }
+            edit.commit()
+        }
+    }
+
     @Test
     fun revisionTracksFreshnessAndClearedFields() {
         val fresh = mapOf("freshness" to "current", "aqi" to "41", "outfit" to "Rain shell")

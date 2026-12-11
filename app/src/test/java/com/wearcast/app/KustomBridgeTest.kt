@@ -20,20 +20,26 @@ class KustomBridgeTest {
         }
     }
 
-    @Test fun templatesUseKnownFieldsAndOnlyCitySlots() {
-        val expression = Regex("""[$]br\(wearcast[1-3],[a-z_]+\)[$]""")
-        val known = (1..3).flatMap { kustomFormulas(it).values }.toSet()
+    @Test fun templatesAndBuilderSupportUnitsOrderAndMissingValues() {
         for (slot in 1..3) {
-            val recipes = kustomRecipes(slot)
-            assertEquals(4, recipes.size)
-            for ((label, content) in recipes) {
-                val formulas = expression.findAll(content).map { it.value }.toList()
-                assertTrue(formulas.isNotEmpty() && formulas.all(known::contains))
-                if (label != "Two cities") assertTrue(formulas.all { "wearcast$slot," in it })
+            val templates = kustomTemplateFields(slot)
+            assertEquals(16, templates.size)
+            for (fields in templates.values) for (imperial in listOf(false, true)) {
+                assertTrue(kustomText(fields, imperial, labels = true, multiline = true, precision = 1).isNotBlank())
             }
-            assertEquals(listOf("wearcast1", "wearcast2"),
-                expression.findAll(recipes.getValue("Two cities")).map { it.value.substringAfter('(').substringBefore(',') }.distinct().toList())
         }
+        val fields = listOf(KustomField(2, "temp_c"), KustomField(3, "wind_kmh"))
+        val content = kustomText(fields, imperial = true, labels = false, multiline = false, separator = " | ")
+        assertEquals("${'$'}br(wearcast2,temp_f)${'$'} °F | ${'$'}br(wearcast3,wind_mph)${'$'} mph", content)
+        val missing = kustomText(fields, imperial = false, labels = true, multiline = true, showMissing = true)
+        assertTrue(missing.contains("if(br(wearcast2,temp_c)"))
+        assertTrue(missing.contains("Slot 3 Wind speed"))
+        assertTrue(kustomText(fields, imperial = true, labels = false, multiline = false, precision = 1)
+            .contains("mu(round, br(wearcast2,temp_f), 1)"))
+        val preview = kustomText(fields, imperial = true, labels = false, multiline = true) {
+            if (it.key == "temp_f") "41" else null
+        }
+        assertEquals("41 °F\n—", preview)
     }
 
     @Test fun weatherAndClothingCanBeSharedIndependently() {

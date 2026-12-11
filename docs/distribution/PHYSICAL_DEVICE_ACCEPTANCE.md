@@ -20,7 +20,7 @@ Use only a privately delivered production-signed candidate whose SHA-256 matches
 
 | Tester and device | What to check |
 | --- | --- |
-| Farshid · Galaxy S25 Ultra | Try Light and AMOLED appearance, raise the system font size one step, check Today and Settings, then restore your normal size. If you already use KWGT, send sample weather and try exporting a test preset. |
+| Farshid · Galaxy S25 Ultra | Try Light and AMOLED appearance, raise the system font size one step, check Today and Settings, then restore your normal size. For v1.5.1 KWGT, try first enable, a changed slot, restart and reboot before repeating manual send and trying a portable export. |
 | Sia · Galaxy Z Fold | Start on the cover screen. Open a planner or wardrobe screen, unfold, rotate the inner screen and fold again. Look for clipped controls and lost form state. Capture both screens if possible. |
 | Sia · Samsung tablet | In landscape and portrait, check Today, Wardrobe, the planner and widget resize. Note any clipped or hard-to-read text. |
 

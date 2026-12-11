@@ -2,7 +2,7 @@
 
 Open **Formula library → Variables** for a copyable expression for each of the 36 city-slot variables and both wardrobe variables. Choose a slot in the bridge before opening the library. The wardrobe formulas always use their separate namespace. The library works before you enable sharing and copies formula text only.
 
-Open **Settings → KWGT data bridge**. Sharing starts disabled. Enable it, choose a slot and a saved city, select the data categories, then tap **Send cached data**. Slot namespaces are `wearcast1`, `wearcast2` and `wearcast3`. For example, use `$br(wearcast1,temp_c)$` in a Text item.
+Open **Settings → Widgets and KWGT → Open KWGT Studio**. Sharing starts disabled. Enable it, choose a slot and a saved city, and select the data categories. If **Automatic synchronization** is off, select **Send cached data**. Slot namespaces are `wearcast1`, `wearcast2` and `wearcast3`. The separate connection test uses `$br(wearcast_test,status)$`.
 
 | Category | Variables |
 | --- | --- |

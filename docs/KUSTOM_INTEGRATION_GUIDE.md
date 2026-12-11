@@ -53,11 +53,40 @@ $br(wearcast1,base)$
 
 For a second city, add a separate Text layer with `$br(wearcast2,city)$  $br(wearcast2,temp_c)$ °C`, then configure and send slot 2. If advice is empty, check whether general advice is enabled and the cache is current. If the temperature is empty, confirm the slot number and send cached data again. The formulas are editable recipes. A portable `.kwgt` file still requires a successful export and an import on a separate installation. [Variable reference](KUSTOM_VARIABLE_REFERENCE.md) · [Verified launcher prototype](screenshots/v1.5/kustom-option-b-clothing-launcher.png)
 
-## Copy a ready-made text template
+## KWGT Studio in v1.5.1
 
-1. In the bridge, select a city slot and open **Formula library → Templates**.
-2. Choose **City weather**, **Weather and layers**, **Outdoor activity** or **Two cities**, then select **Copy template**.
-3. In KWGT, add one Text item. Open its formula editor and paste the full template, including line breaks. Save the Text item and the widget.
-4. In WearCast, select the matching city and tap **Send cached data**. Enable general advice for layers or activity output. For **Two cities**, set up and send slots 1 and 2.
+The owner confirmed manual weather and clothing reception with the official v1.5.0 GitHub edition on a Samsung Galaxy S25 Ultra. The launcher showed blank values until **Send cached data** was tapped. This result covers that manual path. Automatic reception and preset portability were not tested on the Samsung device.
 
-The **Variables** tab copies individual fields, including Fahrenheit, wind, source and freshness. To display favorite garment names, copy the wardrobe formula and separately choose **Share once** in the bridge. The built-in templates are paste-ready Text items. For a portable widget file, export from a KWGT installation that produces a genuine preset, then use **Load Preset → Import** on a separate installation. [Official KWGT import steps](https://docs.kustom.rocks/docs/faq/faq_kwgt/)
+1. Add a blank KWGT widget to the launcher and resize its frame. Tap it, add a **Text** item and open the formula editor.
+2. Open **WearCast → Settings → Widgets and KWGT → Open KWGT Studio**. Enable sharing, choose a slot and saved city, and enable the data categories you want.
+3. Select **Copy test formula** and paste it into KWGT. Save both the formula and widget. In WearCast, tap **Test KWGT connection**. If the widget says **WearCast connected**, confirm that result in Studio. Android dispatch and visible reception are different checks.
+4. Open **Formula library**. In **Variables**, choose a slot and units, then search by name or filter by category. Use the cached preview and select **Copy formula**. The optional unit label adds a suffix such as °F or mph.
+5. Paste the expression into your KWGT Text item and save. Select **Send cached data** if the widget remains blank, then compare the slot and units. Expand **Connection diagnostics** for the selected city, forecast age and last city broadcast. Expand the city value preview only if you want to inspect the proposed payload.
+
+Automatic synchronization starts on first opt-in unless an existing explicit preference is present. Configured slots use city caches after setup, changes to categories, successful refreshes, foreground resume and device startup. WearCast checks the receiver package before sending and uses the package installation timestamps and outgoing values to avoid repeating an unchanged broadcast. Reopening WearCast after installing or replacing KWGT lets it detect the receiver. The bridge does not schedule additional weather requests. Clearing categories or turning off sharing requests clearing for the affected data. KWGT may retain copies independently.
+
+## Templates and custom layout
+
+| Templates | Suggested starting size |
+| --- | --- |
+| Minimal temperature, Compact current weather | 2 × 1 or 3 × 1 |
+| Daily clothing, Smart layering, Equipment and precautions, Personal wardrobe favorites, Weather intelligence and freshness | 4 × 2 |
+| Detailed weather dashboard, Weather and clothing dashboard, Outdoor activity planner, Cycling preparation, Hiking preparation, Motorcycling preparation | 4 × 3 |
+| Two-city weather comparison, Three-city weather comparison | 4 × 2 or 4 × 3 |
+| Comprehensive WearCast | 4 × 4 |
+
+Choose **Templates**, select a design, review the required sharing category, then select **Copy complete formula**. Paste into one KWGT Text item. For Cycling, Hiking or Motorcycling, select that activity in the bridge before sending. The multi-city layouts need each referenced slot to be set up. The wardrobe template requires **Share once** in Studio. A copied formula contains no garment names.
+
+Choose **Builder** to add fields one at a time from any city slot. Move a field up or remove it, choose a unit system, and adjust labels, line breaks, headings, separators and missing-value markers. See the cached preview, then copy the complete formula. To style two columns independently, copy one set of fields for the first Text item, then adjust the selection and copy the second set into another item.
+
+## Wrap long recommendations in KWGT
+
+- In the KWGT Text item, choose **Type → Fixed Width** and fit the Width inside the launcher widget. Allow several lines for outfit and safety advice with **Max Lines** when available. Use one line for temperature or provider labels if the widget is narrow.
+- Set font size and alignment in the Text item. For separate spacing or styling, put individual Text items into a vertical Stack Group and adjust their padding. To create columns, use horizontal placement with a separate Text item or group in each column.
+- Resize the launcher widget before adjusting **Layer → Scale**. Preview the largest outfit and equipment values you expect, then save and check the actual launcher display. Use a compact template if text still overflows.
+
+The formula sets text content and explicit breaks. Width, automatic wrapping, spacing, font, alignment and widget scale are KWGT settings. The controls can differ by edition and version. [Fixed-width and line-limit example](https://forum.kustom.rocks/t/how-do-i-make-a-sliding-text/13016) · [Kustom sizing tips](https://docs.kustom.rocks/docs/faq/faq_kwgt/) · [Stack and overlap groups](https://docs.kustom.rocks/docs/general_information/groups/)
+
+## Portable presets
+
+For a genuine exported file, open **Load Preset → Import** on a second installation and verify that it renders after sending the same slots. Standard KWGT may require Pro for third-party preset import. Kustom provides separate AOSP downloads. The tested AOSP installations rendered the bridge formulas, but the export attempts did not produce a portable file. The 16 Studio templates can be pasted directly into Text items while this check is pending. [Official import instructions](https://docs.kustom.rocks/docs/faq/faq_kwgt/) · [Official AOSP downloads](https://docs.kustom.rocks/docs/downloads/download-kwgt/) · [Import licensing](https://docs.kustom.rocks/docs/general_information/cracked_free/)

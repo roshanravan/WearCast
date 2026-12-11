@@ -10,7 +10,7 @@
 
 | Phase | Planning focus |
 | --- | --- |
-| [v1.5.1](docs/roadmap/V1.5.1.md) | Optional multi-provider AI, SmartScan refinement, application-wide UI modernization, independent Wardrobe and Travel screens, searchable Settings, widgets, compatibility and distribution gates. |
+| [v1.5.1](docs/roadmap/V1.5.1.md) | Optional multi-provider AI, SmartScan refinement, application-wide UI modernization, independent Wardrobe and Travel screens, searchable Settings, KWGT Studio and widget portability, compatibility and distribution gates. |
 | [v1.6.0](docs/roadmap/V1.6.0.md) | Ask WearCast, personal styling, household inventory, local recognition and adaptive comfort. |
 | [v1.7.0](docs/roadmap/V1.7.0.md) | GPX route weather, motorcycle exposure and luggage, richer travel packing and optional calendar research. |
 | [v1.8.0](docs/roadmap/V1.8.0.md) | Tasker, shortcuts, reminders, Kustom integrations and privacy-scoped connectivity. |

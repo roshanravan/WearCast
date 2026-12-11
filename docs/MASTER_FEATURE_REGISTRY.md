@@ -31,7 +31,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `TRIP-CORE` | Multi-stop packing, profiles, variants, laundry, quantities and editable export | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `UI-STYLE` | Dashboard, detail, units and six effective appearance examples | v1.5.1 | Released | Testing | Implemented | [Record source](SETTINGS.md) |
 | `WGT-CORE` | Nine real native layouts and per-instance settings | v1.5.1 | Released | Testing | Verified | [Record source](WIDGET_GUIDE.md) |
-| `WGT-KWGT` | Configurable opt-in Kustom bridge and two prototypes | v1.5.1 | Released | Testing | Verified | [Record source](KUSTOM_INTEGRATION_GUIDE.md) |
+| `WGT-KWGT` | KWGT Studio, automatic cache synchronization, formula builder and 16 templates | v1.5.1 | Partially implemented | Testing | Verified | [Record source](KUSTOM_INTEGRATION_GUIDE.md) |
 | `WGT-PRESET` | Portable export and import of Kustom prototypes | v1.5.1 | Blocked | Blocked | Implemented | [Record source](KUSTOM_INTEGRATION_GUIDE.md) |
 | `SUP-HELP` | Help, bug reports, feedback, opt-in diagnostics and Ko-fi | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_HELP_SUPPORT.md) |
 | `UPD-CHECK` | Stable GitHub discovery, checksum, signed APK checks, preferences and history | v1.5.0 | Released | Verified | Verified | [Record source](APP_UPDATE_MANAGER.md) |

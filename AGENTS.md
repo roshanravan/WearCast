@@ -19,3 +19,5 @@ Keep v1.5 GitHub release evidence separate from store acceptance. Record public 
 Use the [master roadmap](ROADMAP.md), [feature registry](docs/MASTER_FEATURE_REGISTRY.md) and [release strategy](docs/RELEASE_STRATEGY.md) as the current planning references. Preserve registry IDs and unfinished commitments. Update implementation, testing, documentation, physical and distribution evidence independently. Planning approval does not authorize app implementation or publication.
 
 Future AI may use optional user-configured free, paid or local providers, with an independent free and account-free core. Apply the [AI architecture](docs/AI_ARCHITECTURE.md) and [privacy requirements](docs/PRIVACY_AND_AI.md). Preserve released behavior until an authorized app version changes it.
+
+Maintain [KWGT Studio](docs/KUSTOM_INTEGRATION_GUIDE.md) from the broadcast field registry. Automatic synchronization is cache-only and opt-in. Personal wardrobe sharing requires separate consent each time. Record Android dispatch, receiver rendering, and portable export/import as separate evidence. The owner’s Galaxy S25 Ultra result covers manual v1.5.0 reception.
