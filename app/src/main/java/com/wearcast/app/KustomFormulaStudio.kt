@@ -104,6 +104,13 @@ private fun fieldCategory(key: String) = when (key) {
 
 internal fun kustomTemplateFields(slot: Int) = kustomTemplates(slot).associate { it.name to it.fields }
 
+internal fun kustomDisplayFormula(formula: String, prefix: String, suffix: String, missing: String, precision: Int?): String {
+    if (prefix.isEmpty() && suffix.isEmpty() && missing.isEmpty() && precision == null) return formula
+    val expression = formula.trim('$')
+    val value = if (precision == null) expression else "mu(round, $expression, $precision)"
+    return "${'$'}if(tc(len, $expression)=0, \"$missing\", \"$prefix\" + $value + \"$suffix\")${'$'}"
+}
+
 internal fun kustomText(fields: List<KustomField>, imperial: Boolean, labels: Boolean, multiline: Boolean,
                         separator: String = " · ", showMissing: Boolean = false,
                         precision: Int? = null, headings: Boolean = false,
@@ -122,18 +129,14 @@ internal fun kustomText(fields: List<KustomField>, imperial: Boolean, labels: Bo
         val heading = if (headings && multiline && lastCategory != category) "$category\n" else ""
         lastCategory = category
         val digits = precision.takeIf { key in unitPairs || key in unitPairs.values }
-        val expression = formula.trim('$')
-        val valueExpression = if (digits != null) "mu(round, $expression, $digits)" else expression
         val row = if (cached != null) {
             val value = cached(field.copy(key = key)).orEmpty()
             val rounded = if (digits == null) value else value.toBigDecimalOrNull()
                 ?.setScale(digits, java.math.RoundingMode.HALF_UP)?.stripTrailingZeros()?.toPlainString() ?: value
             if (value.isEmpty()) "$prefix—" else "$prefix$rounded$suffix"
-        } else if (showMissing || digits != null) {
-            val missing = if (showMissing) "${prefix}—" else ""
-            "${'$'}if($expression=\"\", \"$missing\", \"$prefix\" + $valueExpression + \"$suffix\")${'$'}"
         } else {
-            "$prefix$formula$suffix"
+            val missing = if (showMissing) "${prefix}—" else ""
+            kustomDisplayFormula(formula, prefix, suffix, missing, digits)
         }
         heading + row
     }
@@ -201,8 +204,9 @@ internal fun KustomFormulaDialog(initialSlot: Int, appImperial: Boolean, cached:
     val fields = if (mode == "Templates") template.fields else builder
     val icon = if (useEmoji) "☀ " else ""
     val formula = if (mode == "Variables") selected?.let {
-        registry.getValue(it) +
-            fieldUnit(it).takeIf { unit -> formatted && unit.isNotEmpty() && unit != "Unix seconds" }?.let { unit -> " $unit" }.orEmpty()
+        val suffix = fieldUnit(it).takeIf { unit -> formatted && unit.isNotEmpty() && unit != "Unix seconds" }
+            ?.let { unit -> " $unit" }.orEmpty()
+        kustomDisplayFormula(registry.getValue(it), "", suffix, "", null)
     } else fields.takeIf(List<KustomField>::isNotEmpty)?.let {
         icon + kustomText(it, imperial, labels, multiline, separator, showMissing, precision, useHeading)
     }

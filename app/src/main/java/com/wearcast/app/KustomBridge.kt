@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.BroadcastReceiver
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -51,7 +52,7 @@ private val kustomFields = listOf("version", "city", "temp_c", "feels_c", "high_
     "accessories", "weather_protection", "outfit", "activity", "duration_minutes", "equipment", "precautions",
     "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph")
 
-internal fun kustomValues(place: Place, cached: CachedWeather, catalog: ClothingCatalog, request: ActivityRequest,
+internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> ClothingCatalog, request: ActivityRequest,
     weather: Boolean, clothing: Boolean, now: Instant): Map<String, String> {
     val data = JSONObject(cached.json)
     val current = data.optJSONObject("current")
@@ -98,7 +99,7 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: Clothing
             put("provider", data.sourceName())
         }
         if (clothing && !forecast.isStale(now)) {
-            val outfit = RecommendationEngine(catalog).recommend(request, hours)
+            val outfit = RecommendationEngine(catalog()).recommend(request, hours)
             val groups = outfit.items.groupBy(CatalogItem::category)
             for ((category, key) in mapOf(ClothingCategory.BASE to "base", ClothingCategory.MIDDLE to "middle",
                 ClothingCategory.OUTER to "outer", ClothingCategory.LOWER to "lower", ClothingCategory.FOOTWEAR to "footwear",
@@ -154,6 +155,10 @@ internal fun clearKustomWardrobe(context: Context) = synchronized(bridgeLock) {
 
 private fun kustomReceiver(context: Context) = runCatching {
     context.packageManager.getPackageInfo(KWGT_PACKAGE, 0)
+}.getOrNull()?.takeIf { it.applicationInfo?.enabled == true }
+
+private fun kustomBootCount(context: Context): Int? = runCatching {
+    Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT)
 }.getOrNull()
 
 private fun kustomPayload(context: Context, prefs: android.content.SharedPreferences, place: Place,
@@ -164,14 +169,17 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
     val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
         ?: ActivityProfile.EVERYDAY
     return runCatching {
-        kustomValues(place, cache, MasterCatalog.get(context), ActivityRequest(activity), weather, clothing, Instant.now())
+        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity), weather, clothing, Instant.now())
     }.getOrDefault(emptyMap())
 }
 
 private fun dispatchKustomSlot(context: Context, slot: Int, values: Map<String, String>, manual: Boolean) {
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
-    val receiver = kustomReceiver(context) ?: return
-    val revision = "${receiver.firstInstallTime}:${receiver.lastUpdateTime}:${kustomRevision(values)}"
+    val receiver = kustomReceiver(context) ?: run {
+        if (prefs.contains("revision.$slot")) prefs.edit().remove("revision.$slot").apply()
+        return
+    }
+    val revision = "${kustomBootCount(context)}:${receiver.firstInstallTime}:${receiver.lastUpdateTime}:${kustomRevision(values)}"
     if (!manual && prefs.getString("revision.$slot", null) == revision) return
     val sent = runCatching { sendKustom(context, slot, values) }.isSuccess
     val edit = prefs.edit().putLong("dispatch.time", System.currentTimeMillis())
@@ -197,7 +205,8 @@ internal fun updateKustomFromCache(context: Context, place: Place, cache: Cached
 internal fun syncKustomFromSavedCities(context: Context, afterBoot: Boolean = false) = synchronized(bridgeLock) {
     val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
     if (!prefs.getBoolean("enabled", false) || !prefs.getBoolean("auto", false)) return@synchronized
-    if (afterBoot) {
+    // Android 15 may also deliver BOOT_COMPLETED after a force-stopped app is relaunched.
+    if (afterBoot && kustomBootCount(context) == null) {
         val edit = prefs.edit()
         (1..3).forEach { edit.remove("revision.$it") }
         edit.apply()

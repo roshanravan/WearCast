@@ -44,7 +44,9 @@ class KustomReceptionProbe {
             revisions.forEach { (slot, revision) -> assertNotEquals(revision, prefs.getString("revision.$slot", null)) }
             prefs.edit().putLong("dispatch.time", -1).commit()
             syncKustomFromSavedCities(context, afterBoot = true)
-            assertTrue(prefs.getLong("dispatch.time", 0) > 0)
+            if (android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1) >= 0) {
+                assertEquals(-1L, prefs.getLong("dispatch.time", 0))
+            }
             updateKustomFromCache(context, place, cache.copy(updated = 0))
             assertTrue(prefs.getString("revision.1", "").orEmpty().endsWith(kustomRevision(emptyMap())))
             assertTrue(prefs.getString("status", "").orEmpty().contains("Empty slot"))

@@ -2,6 +2,9 @@
 
 ## 1.5.1 — In development
 
+- Prevented duplicate KWGT dispatches on Android 15 force-stop relaunch, handled disabled receivers, and kept missing formatted fields from displaying a unit by itself.
+- Switched SmartScan to Android’s image picker with an eight-image limit, more visible camera access, and accessible batch status.
+
 - Added dedicated KWGT Studio with automatic cached synchronization, connection diagnostics, a searchable formula library, a multi-city builder and 16 text templates.
 
 - Added a KWGT formula library with copyable expressions for every bridge variable and four ready-to-paste Text templates.

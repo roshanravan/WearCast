@@ -3,6 +3,7 @@ package com.wearcast.app
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,6 +16,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -26,7 +29,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.padding
 import androidx.core.content.FileProvider
 import java.io.File
 import kotlinx.coroutines.CancellationException
@@ -101,7 +108,7 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
             }
         }
     }
-    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { scan(it) }
+    val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(8)) { scan(it) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
         val file = cameraPath?.let(::File)
         cameraPath = null
@@ -127,8 +134,10 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(enabled = !busy, onClick = { gallery.launch("image/*") }) { Text("Choose images") }
-                    TextButton(enabled = !busy, onClick = {
+                    Button(enabled = !busy, onClick = {
+                        gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }) { Text("Choose up to 8 images") }
+                    OutlinedButton(enabled = !busy, onClick = {
                         try {
                             val file = newWardrobeCapture(context)
                             cameraPath = file.absolutePath
@@ -138,10 +147,16 @@ internal fun SmartScanDialog(catalog: ClothingCatalog, onDrafts: (List<WardrobeD
                             cameraPath = null
                             status = "Camera unavailable. Choose an existing photo."
                         }
-                    }) { Text("Take photo") }
+                    }) {
+                        WearIcon(R.drawable.wc_camera, size = 18, tint = LocalContentColor.current)
+                        Text("Take photo", Modifier.padding(start = 8.dp))
+                    }
                 }
-                if (status.isNotBlank()) Text(status)
-                if (busy && selectedCount > 0) LinearProgressIndicator(progress = { finished.toFloat() / selectedCount })
+                if (status.isNotBlank()) Text(status, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                if (busy && selectedCount > 0) {
+                    Text("$finished of $selectedCount images processed", style = MaterialTheme.typography.bodySmall)
+                    LinearProgressIndicator(progress = { finished.toFloat() / selectedCount })
+                }
             }
         }, confirmButton = { TextButton(onClick = onClose) { Text(if (busy) "Cancel" else "Close") } })
 }

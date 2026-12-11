@@ -30,9 +30,10 @@ class KustomBridgeTest {
         }
         val fields = listOf(KustomField(2, "temp_c"), KustomField(3, "wind_kmh"))
         val content = kustomText(fields, imperial = true, labels = false, multiline = false, separator = " | ")
-        assertEquals("${'$'}br(wearcast2,temp_f)${'$'} °F | ${'$'}br(wearcast3,wind_mph)${'$'} mph", content)
+        assertEquals("${'$'}if(tc(len, br(wearcast2,temp_f))=0, \"\", \"\" + br(wearcast2,temp_f) + \" °F\")${'$'} | " +
+            "${'$'}if(tc(len, br(wearcast3,wind_mph))=0, \"\", \"\" + br(wearcast3,wind_mph) + \" mph\")${'$'}", content)
         val missing = kustomText(fields, imperial = false, labels = true, multiline = true, showMissing = true)
-        assertTrue(missing.contains("if(br(wearcast2,temp_c)"))
+        assertTrue(missing.contains("if(tc(len, br(wearcast2,temp_c))=0"))
         assertTrue(missing.contains("Slot 3 Wind speed"))
         assertTrue(kustomText(fields, imperial = true, labels = false, multiline = false, precision = 1)
             .contains("mu(round, br(wearcast2,temp_f), 1)"))
@@ -40,25 +41,49 @@ class KustomBridgeTest {
             if (it.key == "temp_f") "41" else null
         }
         assertEquals("41 °F\n—", preview)
+        assertEquals("0 °F\n—", kustomText(fields, imperial = true, labels = false, multiline = true) {
+            if (it.key == "temp_f") "0" else ""
+        })
+    }
+
+    @Test fun completePayloadMatchesLibraryAndConvertsAllPairedUnits() {
+        val now = Instant.parse("2026-12-10T10:00:00Z")
+        val cached = CachedWeather("""
+            {"timezone":"UTC","wc_aqi_updated":${now.toEpochMilli()},
+             "current":{"temperature_2m":0,"apparent_temperature":-10,"weather_code":3,
+                        "wind_speed_10m":16.09344,"wind_gusts_10m":32.18688,"relative_humidity_2m":72},
+             "hourly":{"time":["2026-12-10T10:00"],"precipitation_probability":[0],"uv_index":[1]},
+             "daily":{"time":["2026-12-10"],"temperature_2m_max":[10],"temperature_2m_min":[-18]}}
+        """.trimIndent(), 0, now.toEpochMilli())
+        val values = kustomValues(Place("Fixture", 40.0, -70.0), cached, ::readCatalog,
+            ActivityRequest(ActivityProfile.HIKING), weather = true, clothing = true, now = now)
+        assertEquals(kustomFormulas(1).keys.filterNot { it.startsWith("Wardrobe ·") }.toSet(), values.keys)
+        val expected = mapOf("temp_c" to 0.0, "temp_f" to 32.0, "feels_c" to -10.0, "feels_f" to 14.0,
+            "high_c" to 10.0, "high_f" to 50.0, "low_c" to -18.0, "low_f" to -0.4,
+            "wind_kmh" to 16.09344, "wind_mph" to 10.0, "gust_kmh" to 32.18688, "gust_mph" to 20.0,
+            "rain_chance" to 0.0, "aqi" to 0.0, "humidity" to 72.0, "uv" to 1.0, "weather_code" to 3.0)
+        expected.forEach { (key, value) -> assertEquals(key, value, values.getValue(key).toDouble(), 0.00001) }
     }
 
     @Test fun weatherAndClothingCanBeSharedIndependently() {
         val now = Instant.parse("2026-12-10T10:00:00Z")
         val cached = CachedWeather("""{"timezone":"UTC","current":{"temperature_2m":4.1}}""", -1, now.toEpochMilli())
-        val catalog = MasterCatalog.read(
-            listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json"))
-                .first(File::isFile).readText()
-        )
         val city = Place("Test city", 40.0, -70.0)
         val request = ActivityRequest(ActivityProfile.CYCLING)
-        val weather = kustomValues(city, cached, catalog, request, weather = true, clothing = false, now = now)
+        val noCatalog = { error("Only fresh clothing advice should load the catalog") }
+        val weather = kustomValues(city, cached, noCatalog, request, weather = true, clothing = false, now = now)
         assertEquals("4.1", weather["temp_c"])
         assertFalse(weather.containsKey("outfit"))
-        val clothes = kustomValues(city, cached, catalog, request, weather = false, clothing = true, now = now)
+        val clothes = kustomValues(city, cached, ::readCatalog, request, weather = false, clothing = true, now = now)
         assertEquals("Cycling", clothes["activity"])
         assertFalse(clothes.containsKey("city"))
-        val stale = kustomValues(city, cached, catalog, request, weather = false, clothing = true, now = now.plusSeconds(20_000))
+        val stale = kustomValues(city, cached, noCatalog, request, weather = false, clothing = true, now = now.plusSeconds(20_000))
         assertEquals("stale", stale["freshness"])
         assertFalse(stale.containsKey("outfit"))
     }
+
+    private fun readCatalog() = MasterCatalog.read(
+        listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json"))
+            .first(File::isFile).readText()
+    )
 }
