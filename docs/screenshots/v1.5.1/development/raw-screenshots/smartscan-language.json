@@ -1,0 +1,26 @@
+{
+  "filename": "smartscan-language.png",
+  "package": "com.wearcast.app",
+  "version": "1.5.1",
+  "version_code": 11,
+  "installed_apks": {
+    "base.apk": "b6d6974ad4c9421ad935fabe971c546a794cfcf865e0d33c1b06b380cdb0cce9"
+  },
+  "apk_sha256": "b6d6974ad4c9421ad935fabe971c546a794cfcf865e0d33c1b06b380cdb0cce9",
+  "edition": "github",
+  "source_commit": "edce61aca83582381a8eac29f24783330deb229b",
+  "feature": "SmartScan offline label and receipt modes with the French language selected",
+  "device_profile": "Android 15 acceptance emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "App default",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-11T03:49:19+00:00",
+  "data": "Synthetic test setup",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "986251134eebbe691d34c3b95811118e0861e925f282c768b4d8c905690bf897"
+}
