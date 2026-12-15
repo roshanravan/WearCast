@@ -58,7 +58,7 @@ object MasterCatalog {
                 ClothingCategory.valueOf(row.getString("category")), row.getString("subcategory"),
                 EquipmentRole.valueOf(row.getString("role")),
                 (0 until uses.length()).map(uses::getString).toSet(),
-                listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure", "weather")
+                listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure", "weather", "uv")
                     .associateWith { if (row.isNull(it)) null else row.getString(it) })
         })
     }
@@ -99,9 +99,13 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val coldWeather = comfort != null && comfort < 5
         val freezing = comfort != null && comfort < 0
         val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.hasPrecipitation() }
+        val sustainedRain = hours.zipWithNext().any { (first, next) ->
+            first.start.plusSeconds(3600) == next.start && first.hasPrecipitation() && next.hasPrecipitation()
+        }
+        val heavyRain = hours.any(ForecastHour::hasHeavyRain)
         val wind = hours.any { (it.gusts ?: it.wind ?: 0.0) >= 25 }
         val snow = hours.any { (it.snowDepth ?: 0.0) > 0.02 || it.code in setOf(71, 73, 75, 77, 85, 86) }
-        val sun = hours.any { (it.uv ?: 0.0) >= 3 }
+        val sun = hours.any { it.daylight != false && (it.uv ?: 0.0) >= 3 }
         val cycling = request.profile == ActivityProfile.CYCLING
         val running = request.profile == ActivityProfile.RUNNING
         val matched = catalog.items.filter { it.matches(request) && (it.uses.isNotEmpty()) }
@@ -116,7 +120,11 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
                 removeAll { it.category == category }
                 addItem(id)
             }
-            if (coldWeather && request.profile != ActivityProfile.WINTER_SPORTS) replace(ClothingCategory.BASE, "thermal-top")
+            if (coldWeather && request.profile != ActivityProfile.WINTER_SPORTS) {
+                if (request.profile in setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING)) {
+                    replace(ClothingCategory.BASE, "thermal-top")
+                } else addItem("thermal-top")
+            }
             if (request.profile == ActivityProfile.EVERYDAY && comfort != null && comfort >= 26) replace(ClothingCategory.LOWER, "shorts")
             if (freezing) addItem("thermal-leggings")
             if (comfort != null && comfort < (if (moving && !resting) 9 else 15)) addItem("fleece-midlayer")
@@ -147,7 +155,10 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             } else if (comfort != null && comfort in 0.0..<16.0 && (!moving || exposed)) {
                 addItem("light-everyday-jacket")
             }
-            if (rain && !snow && request.profile == ActivityProfile.HIKING &&
+            if (!snow && (heavyRain || sustainedRain) && request.profile in
+                setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING)) {
+                replace(ClothingCategory.FOOTWEAR, "waterproof-walking-shoes")
+            } else if (rain && !snow && request.profile == ActivityProfile.HIKING &&
                 none { it.category == ClothingCategory.FOOTWEAR && variantUse in it.uses }) replace(ClothingCategory.FOOTWEAR, "water-resistant-trail-footwear")
             if (request.profile == ActivityProfile.CAMPING && comfort != null && comfort >= 22 && !rain) addItem("camp-sandals")
             if (snow && !cycling && !running && request.profile !in setOf(ActivityProfile.WINTER_SPORTS, ActivityProfile.OUTDOOR_WORK) &&
@@ -193,6 +204,8 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (cycling && (wind || coldWeather)) add("Pack a wind layer for exposed riding and descents.")
             if (hours.any { it.daylight == false } && request.profile != ActivityProfile.EVERYDAY) add("Carry lighting and make yourself visible in low light.")
             if (hours.any(ForecastHour::hasThunderstorm)) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
+            if (hours.any(ForecastHour::hasFreezingRain)) add("Freezing rain is indicated. Check ice and route advisories before going out.")
+            if (sun) add("Check sunglasses for a UV400 or 99–100% UVA/UVB label. Tint and polarization alone do not establish UV protection.")
             if (cold != null && cold <= -20) add("Very cold conditions. Limit exposure and cover exposed skin.")
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
             if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")

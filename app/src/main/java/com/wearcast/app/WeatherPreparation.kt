@@ -19,11 +19,15 @@ enum class RecommendationMode(val label: String) {
 
 private val rainyCodes = setOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99)
 private val thunderstormCodes = setOf(95, 96, 99)
+private val freezingRainCodes = setOf(56, 57, 66, 67)
+private val heavyRainCodes = setOf(55, 65, 82)
 
 internal fun ForecastHour.hasPrecipitation(): Boolean =
     code in rainyCodes || (precipitationMm ?: 0.0) > 0
 
 internal fun ForecastHour.hasThunderstorm(): Boolean = code in thunderstormCodes
+internal fun ForecastHour.hasFreezingRain(): Boolean = code in freezingRainCodes
+internal fun ForecastHour.hasHeavyRain(): Boolean = code in heavyRainCodes
 
 internal data class WeatherPreparation(val carry: List<String>, val precautions: List<String>)
 
@@ -64,22 +68,46 @@ internal fun clothingTimeline(
     }
 }
 
-internal fun prepareForLater(forecast: HourlyForecast, current: ForecastHour?, now: Instant): WeatherPreparation {
+internal fun prepareForLater(
+    forecast: HourlyForecast, current: ForecastHour?, now: Instant,
+    request: ActivityRequest = ActivityRequest(), aqi: Int? = null
+): WeatherPreparation {
     if (forecast.isStale(now)) return WeatherPreparation(emptyList(), emptyList())
     val localDate = now.atZone(forecast.zone).toLocalDate()
     val later = forecast.hours.filter { it.start > now && it.start.atZone(forecast.zone).toLocalDate() == localDate }
     val storm = current?.hasThunderstorm() == true || later.any(ForecastHour::hasThunderstorm)
-    val rainLater = later.any { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40 }
+    val wetHours = later.filter { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40 }
+    val freezing = current?.hasFreezingRain() == true || later.any(ForecastHour::hasFreezingRain)
+    val umbrella = request.profile in setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING) &&
+        wetHours.isNotEmpty() && wetHours.all { hour ->
+            (hour.gusts ?: hour.wind)?.let { it < 25 } == true &&
+                !hour.hasHeavyRain() && !hour.hasFreezingRain()
+        }
     val uv = later.filter { it.daylight != false }.mapNotNull(ForecastHour::uv).maxOrNull()
+    val heat = (listOfNotNull(current) + later).any { (it.apparent ?: it.temperature ?: 0.0) >= 35 }
     val carry = buildList {
-        if (rainLater && current?.hasPrecipitation() != true && !storm)
-            add("Pack a waterproof shell for possible rain later today.")
+        if (wetHours.isNotEmpty() && current?.hasPrecipitation() != true && !storm && !freezing) {
+            add(if (umbrella) "Pack a compact umbrella or waterproof shell for possible rain later today."
+                else "Pack a waterproof shell for possible rain later today.")
+        }
         if (uv != null && uv >= 3 && (current?.uv ?: 0.0) < 3)
             add("Pack a hat, UV-protective sunglasses and broad-spectrum sunscreen for later today.")
+        if (heat) add("Carry drinking water if you will be outdoors.")
     }
     val precautions = buildList {
         if (storm) add("Thunderstorms are indicated. Check official local alerts and move indoors if you hear thunder.")
+        if (freezing) add("Freezing rain is indicated. Check local ice advisories and postpone travel if routes are unsafe.")
+        if (current?.hasHeavyRain() == true) add("Heavy rain is indicated. Consider waterproof footwear and avoid flooded routes.")
+        if (heat) add("High heat is indicated. Plan shade, water and breaks, and reduce strenuous outdoor activity.")
         if (uv != null && uv >= 8) add("Very high or extreme UV is forecast. Plan shade and reduce midday exposure.")
+        if (aqi != null && aqi >= 101) add(if (aqi <= 150) {
+            "Air quality may affect sensitive groups. Check local guidance and reduce prolonged or heavy outdoor exertion if affected."
+        } else "Unhealthy air quality is indicated. Check local guidance and reduce prolonged or heavy outdoor exertion.")
     }
     return WeatherPreparation(carry, precautions)
+}
+
+internal fun freshUsAqi(value: Int, updatedMillis: Long, now: Instant): Int? {
+    val age = now.toEpochMilli() - updatedMillis
+    return value.takeIf { it in 0..500 && updatedMillis > 0 && age in 0..WeatherService.STALE_MILLIS }
 }

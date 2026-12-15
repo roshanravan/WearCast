@@ -606,7 +606,7 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                     "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
                     "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
                     "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier",
-                    "certification" to "Certification shown on label")
+                    "certification" to "Certification shown on label", "uv_rating" to "UV rating on label, such as UV400")
                     .forEach { (key, label) ->
                         val value = attributes[key].orEmpty()
                         val source = if (value.trim() != item.fields[key].orEmpty()) "user" else item.fields["${key}_source"]

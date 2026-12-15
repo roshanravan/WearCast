@@ -16,6 +16,29 @@ class CatalogTest {
     private fun hour(temp: Double, rain: Double? = 0.0, uv: Double? = 0.0) =
         ForecastHour(Instant.EPOCH, temp, temp, rain, 10.0, uv = uv)
 
+    @Test fun sustainedRainChangesFootwearAndColdChoosesOneBaseLayer() {
+        val wet = hour(4.0).copy(code = 61)
+        val later = wet.copy(start = Instant.EPOCH.plusSeconds(3600))
+        val outfit = engine.recommend(ActivityRequest(), listOf(wet, later))
+        assertEquals(listOf("thermal-top"), outfit.items.filter { it.category == ClothingCategory.BASE }.map { it.id })
+        assertEquals(listOf("waterproof-walking-shoes"), outfit.items.filter { it.category == ClothingCategory.FOOTWEAR }.map { it.id })
+    }
+
+    @Test fun uvProtectionRequiresAnExplicitOwnedLabelAndAppliesWhenCold() {
+        val sunny = hour(1.0, uv = 3.0).copy(daylight = true)
+        val outfit = engine.recommend(ActivityRequest(), listOf(sunny))
+        val glasses = outfit.items.single { it.id == "sunglasses" }
+        assertTrue(outfit.advice.any { "UV400" in it })
+        val owned = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = glasses.id,
+            name = "Favorite glasses", category = glasses.category)
+        assertNull(wardrobeMatch(glasses, listOf(owned), catalog))
+        assertNull(wardrobeMatch(glasses, listOf(owned.copy(fields = mapOf("uv_rating" to "Polarized",
+            "uv_rating_source" to "user"))), catalog))
+        val marked = owned.copy(fields = mapOf("uv_rating" to "UV400", "uv_rating_source" to "user"))
+        assertEquals(marked, wardrobeMatch(glasses, listOf(marked), catalog)?.garment)
+        assertFalse(engine.recommend(ActivityRequest(), listOf(sunny.copy(daylight = false))).items.any { it.id == glasses.id })
+    }
+
     @Test fun motorcycleTripInputsAddRemindersWithoutReplacingProtectiveEquipment() {
         val baseline = ActivityRequest(ActivityProfile.MOTORCYCLING)
         val setup = suggestedMotorcycleSetup(baseline.variant).copy(restMinutes = 45, luggageLiters = 28, elevationGainMeters = 500)

@@ -9,6 +9,8 @@
 
 - Added a Typography preview with independently adjustable heading and body size, system font choices, contrast-checked surface text color, and reset.
 
+- Refined rain and UV protection, added waterproof walking footwear and compact umbrellas, and required an explicit entered UV label for protective eyewear matching.
+
 The v1.5.1 development changes below are incorporated into the v1.6.0 development branch.
 
 ## 1.5.1 — Development history

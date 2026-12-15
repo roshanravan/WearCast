@@ -80,6 +80,7 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                     matched != null -> "${item.name} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
                     owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
+                    owned != null && item.properties["uv"] != null -> "${item.name} · check the UV rating on your label"
                     else -> item.name
                 }
                 Column {
@@ -166,7 +167,9 @@ internal fun TodayForecast(
         RecommendationMode.CURRENT_NOW.hours(forecast, nowWeather, now, request)
             .takeIf { it.isNotEmpty() }?.let { engine.recommend(request, it) }
     }
-    val preparation = remember(forecast, nowWeather?.hour, now) { prepareForLater(forecast, nowWeather?.hour, now) }
+    val preparation = remember(forecast, nowWeather?.hour, now, root, aqi, request) {
+        prepareForLater(forecast, nowWeather?.hour, now, request, freshUsAqi(aqi, root.optLong("wc_aqi_updated", 0), now))
+    }
     val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
     val current = nowWeather?.hour
     val visual = weatherVisual(current?.code, current?.daylight)
@@ -206,7 +209,6 @@ internal fun TodayForecast(
             }
             Text("US AQI · Open-Meteo / CAMS · $freshness", style = MaterialTheme.typography.bodySmall)
         }
-        if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
     if (preparation.precautions.isNotEmpty()) {
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }

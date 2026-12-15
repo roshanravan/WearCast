@@ -334,8 +334,26 @@
       "subcategory": "headwear"
     },
     {
+      "id": "compact-umbrella",
+      "name": "Compact umbrella",
+      "category": "EQUIPMENT",
+      "subcategory": "rain-protection",
+      "role": "CONDITIONAL",
+      "uses": [],
+      "water": "rain barrier"
+    },
+    {
+      "id": "waterproof-walking-shoes",
+      "name": "Waterproof walking shoes or boots",
+      "category": "FOOTWEAR",
+      "subcategory": "wet-weather-footwear",
+      "role": "CONDITIONAL",
+      "uses": [],
+      "water": "waterproof"
+    },
+    {
       "id": "sunglasses",
-      "name": "Sunglasses",
+      "name": "UV-protective sunglasses",
       "category": "ACCESSORY",
       "role": "COMFORT",
       "uses": [],
@@ -348,7 +366,8 @@
       "intensity": null,
       "exposure": null,
       "weather": null,
-      "subcategory": "eyewear"
+      "subcategory": "eyewear",
+      "uv": "UV400 or equivalent label"
     },
     {
       "id": "sunscreen",

@@ -19,18 +19,26 @@ internal data class WeatherVisual(val label: String, @DrawableRes val icon: Int)
 
 internal fun weatherVisual(code: Int?, daylight: Boolean? = null): WeatherVisual = when (code) {
     0 -> if (daylight == false) WeatherVisual("Clear night", R.drawable.wc_moon) else WeatherVisual("Clear", R.drawable.wc_sun)
-    1, 2 -> WeatherVisual("Partly cloudy", if (daylight == false) R.drawable.wc_partly_night else R.drawable.wc_partly)
+    1 -> WeatherVisual("Mostly clear", if (daylight == false) R.drawable.wc_partly_night else R.drawable.wc_partly)
+    2 -> WeatherVisual("Partly cloudy", if (daylight == false) R.drawable.wc_partly_night else R.drawable.wc_partly)
     3 -> WeatherVisual("Overcast", R.drawable.wc_overcast)
     45 -> WeatherVisual("Fog", R.drawable.wc_fog)
     48 -> WeatherVisual("Freezing fog", R.drawable.wc_fog)
-    51, 53, 55 -> WeatherVisual("Drizzle", R.drawable.wc_drizzle)
+    51 -> WeatherVisual("Light drizzle", R.drawable.wc_drizzle)
+    53 -> WeatherVisual("Moderate drizzle", R.drawable.wc_drizzle)
+    55 -> WeatherVisual("Dense drizzle", R.drawable.wc_drizzle)
     56, 57 -> WeatherVisual("Freezing drizzle", R.drawable.wc_freezing)
     61, 80 -> WeatherVisual("Light rain", R.drawable.wc_rain_light)
     63, 81 -> WeatherVisual("Moderate rain", R.drawable.wc_rain)
     65, 82 -> WeatherVisual("Heavy rain", R.drawable.wc_rain_heavy)
     66, 67 -> WeatherVisual("Freezing rain", R.drawable.wc_freezing)
-    71, 73, 75, 77, 85, 86 -> WeatherVisual("Snow", R.drawable.wc_snow)
-    95, 96, 99 -> WeatherVisual("Thunderstorms", R.drawable.wc_storm)
+    71 -> WeatherVisual("Light snow", R.drawable.wc_snow)
+    73 -> WeatherVisual("Moderate snow", R.drawable.wc_snow)
+    75 -> WeatherVisual("Heavy snow", R.drawable.wc_snow)
+    77 -> WeatherVisual("Snow grains", R.drawable.wc_snow)
+    85, 86 -> WeatherVisual("Snow showers", R.drawable.wc_snow)
+    95 -> WeatherVisual("Thunderstorms", R.drawable.wc_storm)
+    96, 99 -> WeatherVisual("Thunderstorms with hail", R.drawable.wc_storm)
     else -> WeatherVisual("Conditions unavailable", R.drawable.wc_info)
 }
 
@@ -80,6 +88,7 @@ internal fun CatalogItem.icon(): Int = when (id) {
     "sun-hat" -> R.drawable.wc_cap
     "neck-gaiter", "gaiters", "arm-warmers", "sun-sleeves" -> R.drawable.wc_scarf
     "sunglasses", "cycling-glasses", "polarized-glasses", "snow-goggles" -> R.drawable.wc_glasses
+    "compact-umbrella" -> R.drawable.wc_umbrella
     "cycling-helmet", "snow-sport-helmet" -> R.drawable.wc_helmet
     "daypack", "pack-cover", "dry-bag", "waterproof-camera-pack-cover" -> R.drawable.wc_pack
     "water-bottle", "water-bottles", "insulated-water-bottle" -> R.drawable.wc_bottle

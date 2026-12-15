@@ -16,7 +16,7 @@ internal data class SavedWardrobeOutfit(val id: String, val name: String, val it
 internal enum class GarmentAvailability { READY, LAUNDRY, UNAVAILABLE }
 
 internal val garmentPropertyKeys = setOf("brand", "model", "subcategory", "material", "color", "pattern", "size",
-    "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification")
+    "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification", "uv_rating")
 
 internal data class WardrobeItem(
     val id: String = UUID.randomUUID().toString(),
@@ -35,7 +35,7 @@ internal data class WardrobeItem(
         require(name.isNotBlank() && name.length <= 120)
         require(catalogId == null || catalogId.length <= 100 && catalogId.matches(Regex("[a-z0-9]+(-[a-z0-9]+)*")))
         require(quantity in 1..99)
-        require(fields.size <= 40 && fields.all { (key, value) -> key in allowedFields && value.length <= 500 })
+        require(fields.size <= allowedFields.size && fields.all { (key, value) -> key in allowedFields && value.length <= 500 })
     }
 
     private companion object {
@@ -423,10 +423,15 @@ internal data class OwnedWardrobeMatch(val garment: WardrobeItem, val exact: Boo
 internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, catalog: ClothingCatalog): OwnedWardrobeMatch? {
     val ready = wardrobe.filter { it.category == item.category && it.availability == GarmentAvailability.READY }
         .sortedWith(compareByDescending<WardrobeItem> { it.favorite }.thenBy { it.name })
-    ready.firstOrNull { it.catalogId == item.id }?.let { return OwnedWardrobeMatch(it, true) }
+    ready.firstOrNull { garment ->
+        garment.catalogId == item.id && (item.properties["uv"] == null ||
+            (garment.fields["uv_rating_source"] == "user" &&
+                garment.fields["uv_rating"]?.trim()?.uppercase() in setOf("UV400", "100% UV", "99–100% UVA/UVB")))
+    }?.let { return OwnedWardrobeMatch(it, true) }
     if (item.category !in setOf(ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.SOCKS) ||
         item.role != EquipmentRole.COMFORT || item.id.startsWith("moto-") ||
         item.properties["weather"] != null || item.properties["water"] != null || item.properties["wind"] != null ||
+        item.properties["uv"] != null ||
         item.properties["insulation"] == null && item.properties["moisture"] == null) return null
     ready.firstOrNull { garment ->
         val linked = garment.catalogId?.let { id -> runCatching { catalog.item(id) }.getOrNull() }

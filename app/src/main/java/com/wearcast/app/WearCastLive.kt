@@ -100,7 +100,8 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
         val details = if (reading != null && !reading.stale && forecast != null) {
             val hours = RecommendationMode.CURRENT_NOW.hours(forecast, reading, now, request)
             val outfit = RecommendationEngine(MasterCatalog.get(context)).recommend(request, hours)
-            val preparation = prepareForLater(forecast, reading.hour, now)
+            val aqi = freshUsAqi(cached?.aqi ?: -1, root?.optLong("wc_aqi_updated", 0) ?: 0, now)
+            val preparation = prepareForLater(forecast, reading.hour, now, request, aqi)
             val timestamp = reading.hour.start.atZone(forecast.zone)
                 .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             listOf("${reading.basis.label} · $timestamp · ${weather?.choice?.sourceLabel.orEmpty()}",
@@ -112,7 +113,9 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             Intent(context, WearCastLiveActionReceiver::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
         manager.createNotificationChannel(NotificationChannel(LIVE_CHANNEL, "WearCast Live", NotificationManager.IMPORTANCE_LOW))
         val alert = Notification.Builder(context, LIVE_CHANNEL)
-            .setSmallIcon(R.drawable.wc_shirt)
+            .setSmallIcon(reading?.takeUnless { it.stale }?.let {
+                weatherVisual(it.hour.code, it.hour.daylight).icon
+            } ?: R.drawable.wc_shirt)
             .setContentTitle("WearCast Live — What to Wear Now")
             .setContentText(headline)
             .setContentIntent(open)

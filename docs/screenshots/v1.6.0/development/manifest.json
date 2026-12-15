@@ -24,5 +24,31 @@
     "platform": "documentation",
     "verification": "visually-verified",
     "png_sha256": "498a33cd6bc71acd656d4357df273a2b8a54ce8daa07fdb5117c66642c3d50f0"
+  },
+  {
+    "filename": "typography-settings.png",
+    "package": "com.wearcast.app",
+    "version": "1.6.0",
+    "version_code": 12,
+    "installed_apks": {
+      "base.apk": "cf462a7a585a2c6b2beabee2a3f18b244e1e5bcc43d19a3ad9a50f98cc6126c7"
+    },
+    "apk_sha256": "cf462a7a585a2c6b2beabee2a3f18b244e1e5bcc43d19a3ad9a50f98cc6126c7",
+    "edition": "github",
+    "source_commit": "dfb29a3c73bda3cee7ab7fae8355af2f7ea61a18",
+    "feature": "Typography family, sizes and contrast controls",
+    "device_profile": "Android 15 emulator phone",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-15T02:27:33+00:00",
+    "data": "Synthetic New York weather profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "ad3eadc530a6018fc753560aa7dbba822fa39c3672e096a41d797f319107f5ae"
   }
 ]

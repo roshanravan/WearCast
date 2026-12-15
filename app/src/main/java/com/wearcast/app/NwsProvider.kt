@@ -50,13 +50,19 @@ private fun nwsCondition(text: String): Int? {
     val value = text.lowercase(java.util.Locale.ROOT)
     return when {
         "lightning" in value || "thunder" in value || "tsra" in value -> 95
+        "freezing drizzle" in value -> 56
         "freezing rain" in value || "fzra" in value || "rain_fzra" in value -> 66
+        "heavy snow" in value -> 75
+        "light snow" in value -> 71
         "snow" in value || "sleet" in value || "ice pellets" in value -> 73
         "fog" in value || "mist" in value -> 45
         "drizzle" in value -> 51
+        "heavy rain" in value || "heavy showers" in value -> 65
+        "light rain" in value || "light showers" in value -> 61
         "rain" in value || "shower" in value -> 63
         "overcast" in value || "cloudy" in value && "mostly" in value -> 3
-        "partly cloudy" in value || "partly sunny" in value || "mostly sunny" in value || "few clouds" in value -> 2
+        "partly cloudy" in value || "partly sunny" in value -> 2
+        "mostly sunny" in value || "mostly clear" in value || "few clouds" in value -> 1
         "clear" in value || value == "sunny" || value == "fair" -> 0
         "cloudy" in value -> 3
         else -> null
