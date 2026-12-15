@@ -22,6 +22,7 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import kotlinx.coroutines.delay
 import org.json.JSONObject
 import kotlin.math.roundToInt
 
@@ -149,34 +150,45 @@ internal fun TodayForecast(
     owned: List<WardrobeItem>? = null,
     onShare: (String) -> Unit
 ) {
-    val current = root.optJSONObject("current")
     val days = remember(forecast) { forecast.byLocalDay() }
-    val today = Instant.now().atZone(forecast.zone).toLocalDate()
+    val now by produceState(Instant.now()) {
+        while (true) {
+            value = Instant.now()
+            delay(60_000 - value.toEpochMilli() % 60_000)
+        }
+    }
+    val today = now.atZone(forecast.zone).toLocalDate()
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
     val request = remember(sensitivity) { ActivityRequest(sensitivity = sensitivity) }
-    val outfit = remember(engine, request, todayHours) { engine.recommend(request, todayHours) }
+    val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
+    val nowOutfit = remember(engine, request, nowWeather?.hour) {
+        RecommendationMode.CURRENT_NOW.hours(forecast, nowWeather, now, request)
+            .takeIf { it.isNotEmpty() }?.let { engine.recommend(request, it) }
+    }
+    val preparation = remember(forecast, nowWeather?.hour, now) { prepareForLater(forecast, nowWeather?.hour, now) }
     val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
-    val visual = weatherVisual(current?.number("weather_code")?.toInt(), current?.number("is_day")?.let { it == 1.0 })
+    val current = nowWeather?.hour
+    val visual = weatherVisual(current?.code, current?.daylight)
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val foreground = MaterialTheme.colorScheme.onPrimaryContainer
             Text(today.format(dateFormat), style = MaterialTheme.typography.labelLarge, color = foreground)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 WearIcon(visual.icon, size = 58, tint = foreground)
-                Text(temperature(current?.number("temperature_2m"), fahrenheit), Modifier.weight(1f),
+                Text(temperature(current?.temperature, fahrenheit), Modifier.weight(1f),
                     style = MaterialTheme.typography.displaySmall, color = foreground)
             }
             Text(visual.label, style = MaterialTheme.typography.titleLarge, color = foreground)
-            Text("Feels like ${temperature(current?.number("apparent_temperature"), fahrenheit)}", color = foreground)
-            root.optString("current_kind").takeIf { it.isNotBlank() }?.let { Text(it, color = foreground, style = MaterialTheme.typography.labelSmall) }
+            Text("Feels like ${temperature(current?.apparent, fahrenheit)}", color = foreground)
+            nowWeather?.let { Text(it.basis.label, color = foreground, style = MaterialTheme.typography.labelSmall) }
         }
     }
     if (detail != DisplayMode.SIMPLE) {
         val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
         val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.number("wind_speed_10m"), fahrenheit), Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.wind, fahrenheit), Modifier.weight(1f))
             WeatherMetric(R.drawable.wc_umbrella, "Rain today", rain?.roundToInt()?.let { "$it%" } ?: "Unavailable", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -195,13 +207,60 @@ internal fun TodayForecast(
         }
         if (aqi > 100) Text("Check local air quality guidance before prolonged exertion.", style = MaterialTheme.typography.bodySmall)
     }
-    ForecastCard("What to wear") {
-        OutfitRows(outfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
-        outfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-        TextButton(onClick = { onShare(outfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
+    if (preparation.precautions.isNotEmpty()) {
+        ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
+    }
+    ForecastCard("What to Wear Now") {
+        if (nowWeather == null || nowOutfit == null) {
+            Text("Current conditions unavailable. Refresh or check the daily forecast below.")
+        } else {
+            val timestamp = nowWeather.hour.start.atZone(forecast.zone)
+                .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+            Text("${nowWeather.basis.label} · $timestamp", style = MaterialTheme.typography.bodySmall)
+            if (nowWeather.stale) Text("Stale cached weather", style = MaterialTheme.typography.labelLarge)
+            OutfitRows(nowOutfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
+            nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+            if (detail != DisplayMode.SIMPLE) {
+                Text("Why this recommendation?", style = MaterialTheme.typography.labelLarge)
+                val thermal = nowWeather.hour.apparent ?: nowWeather.hour.temperature
+                Text("Conditions at the displayed time guide your layers. Clothing input: ${temperature(thermal, fahrenheit)}.",
+                    style = MaterialTheme.typography.bodySmall)
+            }
+            TextButton(onClick = { onShare(nowOutfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
+        }
+    }
+    if (preparation.carry.isNotEmpty()) {
+        ForecastCard("What to Carry") { preparation.carry.forEach { Text(it) } }
+    }
+    if (todayHours.isNotEmpty() && detail != DisplayMode.SIMPLE) {
+        val timeline = remember(forecast, now, engine, request, todayHours) {
+            clothingTimeline(todayHours, forecast, now, engine, request)
+        }
+        if (timeline.isNotEmpty()) ForecastCard("Today's Clothing Timeline") {
+            val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            timeline.forEachIndexed { index, entry ->
+                val start = entry.start.atZone(forecast.zone).format(timeFormat)
+                Text("${entry.period.label} · $start", style = MaterialTheme.typography.labelLarge)
+                Text(entry.outfit.lines().take(3).joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
+                val previous = timeline.getOrNull(index - 1)?.outfit
+                if (previous != null) {
+                    val priorLayers = previous.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
+                    val nextLayers = entry.outfit.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
+                    (nextLayers - priorLayers).takeIf { it.isNotEmpty() }?.let { additions ->
+                        Text("Consider adding ${additions.joinToString { it.name }}.")
+                    }
+                    (priorLayers - nextLayers).takeIf { it.isNotEmpty() }?.let { removals ->
+                        Text("Reassess whether you still need ${removals.joinToString { it.name }}.")
+                    }
+                }
+            }
+        }
+        val dailyOutfit = remember(engine, request, todayHours) {
+            engine.recommend(request, RecommendationMode.FULL_DAY.hours(forecast, nowWeather, now, request))
+        }
+        ForecastCard("Full-day preparation") { OutfitRows(dailyOutfit, catalog, owned = owned) }
     }
     if (detail != DisplayMode.SIMPLE) {
-        val now = Instant.now()
         val upcoming = remember(forecast, now.epochSecond / 3600) {
             forecast.hours.asSequence().filter { it.start.plusSeconds(3600) > now }.take(24).toList()
         }
@@ -241,11 +300,10 @@ internal fun TodayForecast(
                     ?.takeIf { it.isNotEmpty() }?.let { summaries ->
                         ForecastCard("NWS daily outlook") { summaries.forEach { Text(it) } }
                     }
-                val periods = listOf("Morning" to 6..10, "Afternoon" to 11..15, "Evening" to 16..20, "Night" to (0..5))
-                periods.forEach { (label, range) ->
-                    val period = hours.filter { it.start.atZone(forecast.zone).hour.let { hour -> hour in range || label == "Night" && hour >= 21 } }
+                ClothingPeriod.entries.forEach { slot ->
+                    val period = hours.filter { ClothingPeriod.at(it.start.atZone(forecast.zone).hour) == slot }
                     val wear = remember(period, request) { engine.recommend(request, period) }
-                    ForecastCard(label) {
+                    ForecastCard(slot.label) {
                         if (period.isEmpty()) Text("Forecast unavailable") else {
                             Text("Feels like ${temperature(period.mapNotNull { it.apparent }.minOrNull(), fahrenheit)}")
                             OutfitRows(wear, catalog, if (detail == DisplayMode.SIMPLE) 2 else 8, owned)

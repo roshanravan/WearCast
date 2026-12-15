@@ -135,6 +135,8 @@ The creator story records ideas as they were originally envisioned. The released
 
 The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
 
+WearCast v1.6.0 development focuses on current-time clothing, what to carry and how to prepare for changing weather. The development matrix tracks what is implemented and what still needs acceptance. [WearCast v1.6.0 development](docs/V1.6.0_DEVELOPMENT.md)
+
 ## What's new in v1.5.0
 
 - **My Wardrobe** · Keep local household profiles, garment photos, quantities, availability and outfits. Turn on owned-item matching for Today and Activities. Export or restore JSON backups. [Wardrobe guide](docs/WARDROBE_USER_GUIDE.md)

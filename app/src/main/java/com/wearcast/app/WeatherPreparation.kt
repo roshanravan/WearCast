@@ -1,0 +1,85 @@
+package com.wearcast.app
+
+import java.time.Instant
+
+enum class RecommendationMode(val label: String) {
+    ACTIVITY_WINDOW("Activity window"), CURRENT_NOW("What to Wear Now"), FULL_DAY("Full day");
+
+    internal fun hours(forecast: HourlyForecast, current: CurrentWeather?, now: Instant, request: ActivityRequest) =
+        when (this) {
+            ACTIVITY_WINDOW -> forecast.window(now, request.duration)
+            CURRENT_NOW -> listOfNotNull(current?.hour)
+            FULL_DAY -> forecast.byLocalDay()[now.atZone(forecast.zone).toLocalDate()].orEmpty()
+        }
+
+    companion object {
+        fun from(value: String?) = entries.firstOrNull { it.name == value } ?: ACTIVITY_WINDOW
+    }
+}
+
+private val rainyCodes = setOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99)
+private val thunderstormCodes = setOf(95, 96, 99)
+
+internal fun ForecastHour.hasPrecipitation(): Boolean =
+    code in rainyCodes || (precipitationMm ?: 0.0) > 0
+
+internal fun ForecastHour.hasThunderstorm(): Boolean = code in thunderstormCodes
+
+internal data class WeatherPreparation(val carry: List<String>, val precautions: List<String>)
+
+internal enum class ClothingPeriod(val label: String) {
+    MORNING("Morning"), AFTERNOON("Afternoon"), EVENING("Evening"), NIGHT("Night");
+
+    companion object {
+        fun at(hour: Int) = when (hour) {
+            in 6..10 -> MORNING
+            in 11..15 -> AFTERNOON
+            in 16..20 -> EVENING
+            else -> NIGHT
+        }
+    }
+}
+
+internal data class ClothingPeriodAdvice(val period: ClothingPeriod, val start: Instant, val outfit: Outfit)
+
+internal fun clothingTimeline(
+    hours: List<ForecastHour>, forecast: HourlyForecast, now: Instant,
+    engine: RecommendationEngine, request: ActivityRequest
+): List<ClothingPeriodAdvice> {
+    val intervals = mutableListOf<MutableList<ForecastHour>>()
+    fun period(hour: ForecastHour) = ClothingPeriod.at(hour.start.atZone(forecast.zone).hour)
+    for (hour in hours) {
+        if (now >= hour.start.plusSeconds(3600)) continue
+        val latest = intervals.lastOrNull()
+        val prior = latest?.lastOrNull()
+        if (latest != null && prior != null && prior.start.plusSeconds(3600) == hour.start && period(prior) == period(hour)) {
+            latest.add(hour)
+        } else {
+            intervals.add(mutableListOf(hour))
+        }
+    }
+    return intervals.map { interval ->
+        val first = interval.first()
+        ClothingPeriodAdvice(period(first), first.start, engine.recommend(request, interval))
+    }
+}
+
+internal fun prepareForLater(forecast: HourlyForecast, current: ForecastHour?, now: Instant): WeatherPreparation {
+    if (forecast.isStale(now)) return WeatherPreparation(emptyList(), emptyList())
+    val localDate = now.atZone(forecast.zone).toLocalDate()
+    val later = forecast.hours.filter { it.start > now && it.start.atZone(forecast.zone).toLocalDate() == localDate }
+    val storm = current?.hasThunderstorm() == true || later.any(ForecastHour::hasThunderstorm)
+    val rainLater = later.any { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40 }
+    val uv = later.filter { it.daylight != false }.mapNotNull(ForecastHour::uv).maxOrNull()
+    val carry = buildList {
+        if (rainLater && current?.hasPrecipitation() != true && !storm)
+            add("Pack a waterproof shell for possible rain later today.")
+        if (uv != null && uv >= 3 && (current?.uv ?: 0.0) < 3)
+            add("Pack a hat, UV-protective sunglasses and broad-spectrum sunscreen for later today.")
+    }
+    val precautions = buildList {
+        if (storm) add("Thunderstorms are indicated. Check official local alerts and move indoors if you hear thunder.")
+        if (uv != null && uv >= 8) add("Very high or extreme UV is forecast. Plan shade and reduce midday exposure.")
+    }
+    return WeatherPreparation(carry, precautions)
+}

@@ -46,7 +46,7 @@ private fun kustomTemplates(slot: Int): List<KustomTemplate> {
         template("Compact current weather", "3 × 1", "City, current reading and feels-like temperature.", "city temp_c feels_c"),
         template("Detailed weather dashboard", "4 × 3", "Daily range, wind, rain, humidity, UV and air quality.",
             "city temp_c feels_c high_c low_c wind_kmh gust_kmh rain_chance humidity uv aqi"),
-        template("Daily clothing", "4 × 2", "The complete general outfit recommendation.", "city outfit"),
+        template("Daily clothing", "4 × 2", "Select Full day in the bridge for a general daily outfit.", "city advice_mode outfit"),
         template("Smart layering", "4 × 2", "Three layers and weather protection.", "base middle outer weather_protection"),
         template("Weather and clothing dashboard", "4 × 3", "Current conditions with a short outfit summary.",
             "city temp_c rain_chance base middle outer footwear"),
@@ -97,7 +97,7 @@ private fun fieldName(key: String): String {
 private fun fieldCategory(key: String) = when (key) {
     "version", "updated_epoch", "freshness" -> "Bridge metadata"
     "base", "middle", "outer", "lower", "footwear", "socks", "accessories", "weather_protection", "outfit" -> "General clothing"
-    "activity", "duration_minutes", "equipment", "precautions" -> "Activity advice"
+    "activity", "duration_minutes", "equipment", "precautions", "advice_mode" -> "Activity advice"
     "Wardrobe · version", "Wardrobe · favorites" -> "Private wardrobe"
     else -> "City weather"
 }

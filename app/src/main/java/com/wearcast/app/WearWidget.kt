@@ -122,13 +122,19 @@ class WearWidget : AppWidgetProvider() {
             val now = Instant.now()
             val forecast = root.hourlyForecast(cache?.updated ?: 0)
             val current = root.optJSONObject("current")
-            val temp = temperature(current?.number("temperature_2m"), config.fahrenheit)
-            val feels = temperature(current?.number("apparent_temperature"), config.fahrenheit)
+            val adviceMode = if (config.layout in setOf(WidgetLayout.TRANSPARENT, WidgetLayout.MINIMAL, WidgetLayout.PLANNER))
+                RecommendationMode.ACTIVITY_WINDOW else config.adviceMode
+            val nowWeather = if (adviceMode == RecommendationMode.CURRENT_NOW) root.weatherForNow(forecast, now) else null
+            val temp = temperature(if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.temperature
+                else current?.number("temperature_2m"), config.fahrenheit)
+            val feels = temperature(if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.apparent
+                else current?.number("apparent_temperature"), config.fahrenheit)
             val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             val stale = forecast.isStale(now)
             val freshness = if (stale) "Stale" else "Updated"
             val source = WeatherRegistry.choice(root.optString("wc_source"))?.vendor?.label ?: WeatherVendor.OPEN_METEO.label
-            val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source
+            val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source +
+                (nowWeather?.let { " · ${it.basis.label}" } ?: "")
             val name = place.name.substringBefore(",")
             if (config.layout == WidgetLayout.TRANSPARENT) return "$name · $temp · $stamp"
             if (config.layout == WidgetLayout.MINIMAL) return "$name\n$temp\n$stamp"
@@ -137,7 +143,9 @@ class WearWidget : AppWidgetProvider() {
             }
             val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
             val outfit by lazy(LazyThreadSafetyMode.NONE) {
-                RecommendationEngine(MasterCatalog.get(context)).recommend(request, forecast.window(now, request.duration))
+                val hours = adviceMode.hours(forecast, nowWeather, now, request)
+                if (hours.isEmpty() && adviceMode != RecommendationMode.ACTIVITY_WINDOW) Outfit(emptyList(), emptyList())
+                else RecommendationEngine(MasterCatalog.get(context)).recommend(request, hours)
             }
             val layers by lazy(LazyThreadSafetyMode.NONE) {
                 outfit.lines().take(when (config.detail) {
@@ -146,13 +154,19 @@ class WearWidget : AppWidgetProvider() {
                     DisplayMode.DETAILED -> 6
                 })
             }
+            val adviceLabel = when (adviceMode) {
+                RecommendationMode.ACTIVITY_WINDOW -> null
+                RecommendationMode.CURRENT_NOW -> if (nowWeather == null) "Current conditions unavailable" else adviceMode.label
+                RecommendationMode.FULL_DAY -> adviceMode.label
+            }
             val lines = when (config.layout) {
                 WidgetLayout.PLANNER -> {
                     val date = now.atZone(forecast.zone).toLocalDate()
                     val today = forecast.byLocalDay()[date].orEmpty()
-                    listOf(6..10 to "Morning", 11..15 to "Afternoon", 16..20 to "Evening", 0..5 to "Night").map { (range, label) ->
-                        val value = today.filter { it.start.atZone(forecast.zone).hour.let { hour -> hour in range || label == "Night" && hour >= 21 } }.mapNotNull { it.apparent }.minOrNull()
-                        "$label · ${temperature(value, config.fahrenheit)}"
+                    ClothingPeriod.entries.map { period ->
+                        val value = today.filter { ClothingPeriod.at(it.start.atZone(forecast.zone).hour) == period }
+                            .mapNotNull { it.apparent }.minOrNull()
+                        "${period.label} · ${temperature(value, config.fahrenheit)}"
                     }
                 }
                 WidgetLayout.DASHBOARD -> listOf("Wind · ${current?.number("wind_speed_10m")?.let {
@@ -164,14 +178,15 @@ class WearWidget : AppWidgetProvider() {
                     val gear = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }.take(2).joinToString(" · ") { it.name }
                     val cue = if (config.detail == DisplayMode.DETAILED)
                         window?.concerns?.firstOrNull() ?: window?.reasons?.firstOrNull() else null
-                    val middle = listOfNotNull(gear.takeIf(String::isNotBlank), cue).joinToString("\n")
+                    val middle = (listOfNotNull(adviceLabel, gear.takeIf(String::isNotBlank), cue) +
+                        if (adviceLabel == null) emptyList() else layers.take(2)).joinToString("\n")
                     return listOf("$name · ${config.activity.label} · $temp", middle, stamp)
                         .filter(String::isNotBlank).joinToString("\n")
                 }
                 else -> layers
             }
             val activity = if (config.activity == ActivityProfile.EVERYDAY) "" else " · ${config.activity.label}"
-            return (listOf("$name$activity · $temp", "Feels $feels · $stamp") + lines).joinToString("\n")
+            return (listOfNotNull("$name$activity · $temp", "Feels $feels · $stamp", adviceLabel) + lines).joinToString("\n")
         }
     }
 }

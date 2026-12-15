@@ -4,6 +4,7 @@ import java.io.File
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -11,7 +12,7 @@ class KustomBridgeTest {
     @Test fun everySlotAndWardrobeFieldHasACopyableFormula() {
         val publicFields = ("version updated_epoch freshness city temp_c feels_c high_c low_c temp_f feels_f high_f low_f " +
             "weather_code wind_kmh gust_kmh wind_mph gust_mph rain_chance humidity uv aqi provider units " +
-            "base middle outer lower footwear socks accessories weather_protection outfit activity duration_minutes equipment precautions")
+            "base middle outer lower footwear socks accessories weather_protection outfit activity duration_minutes equipment precautions advice_mode")
             .split(' ')
         for (slot in 1..3) {
             val expected = publicFields.associateWith { "${'$'}br(wearcast$slot,$it)${'$'}" } +
@@ -80,6 +81,23 @@ class KustomBridgeTest {
         val stale = kustomValues(city, cached, noCatalog, request, weather = false, clothing = true, now = now.plusSeconds(20_000))
         assertEquals("stale", stale["freshness"])
         assertFalse(stale.containsKey("outfit"))
+    }
+
+    @Test fun currentClothingMatchesSharedEngineAndIgnoresEarlierColdHours() {
+        val now = Instant.parse("2026-12-14T18:15:00Z")
+        val json = """{"timezone":"UTC","current":{"time":"2026-12-14T18:00","temperature_2m":19},
+            "hourly":{"time":["2026-12-14T07:00","2026-12-14T18:00"],"temperature_2m":[-15,19]}}"""
+        val cached = CachedWeather(json, -1, now.toEpochMilli())
+        val request = ActivityRequest()
+        val city = Place("Fixture", 40.0, -70.0)
+        val mode = RecommendationMode.CURRENT_NOW
+        val payload = kustomValues(city, cached, ::readCatalog, request, true, true, now, mode)
+        val expected = RecommendationEngine(readCatalog())
+            .recommend(request, listOf(ForecastHour(Instant.parse("2026-12-14T18:00:00Z"), null, 19.0, null, null)))
+        assertEquals(mode.label, payload["advice_mode"])
+        assertEquals(expected.lines().joinToString(" · "), payload["outfit"])
+        val fullDay = kustomValues(city, cached, ::readCatalog, request, true, true, now, RecommendationMode.FULL_DAY)
+        assertNotEquals(payload["outfit"], fullDay["outfit"])
     }
 
     private fun readCatalog() = MasterCatalog.read(

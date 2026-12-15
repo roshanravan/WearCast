@@ -113,7 +113,9 @@ class PlaceMigrationTest {
     @Test fun testWidgetSettingsAreIndependentAndInheritLegacyAppearance() {
         prefs.edit().putInt("widgetBg", 0xff008800.toInt()).putFloat("widgetSize", 18f).commit()
         val original = WidgetConfig.read(prefs, 100)
-        val custom = original.copy(activity = ActivityProfile.HIKING, layout = WidgetLayout.HIKING, fahrenheit = false, font = 22f)
+        assertEquals(RecommendationMode.ACTIVITY_WINDOW, original.adviceMode)
+        val custom = original.copy(activity = ActivityProfile.HIKING, layout = WidgetLayout.HIKING,
+            fahrenheit = false, font = 22f, adviceMode = RecommendationMode.CURRENT_NOW)
         custom.save(prefs, 100)
         assertEquals(custom, WidgetConfig.read(prefs, 100))
         assertEquals(original, WidgetConfig.read(prefs, 101))

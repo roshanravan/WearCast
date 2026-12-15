@@ -25,3 +25,5 @@ Record startup and memory comparisons from equivalent build modes, signers and d
 Future AI may use optional user-configured free, paid or local providers, with an independent free and account-free core. Apply the [AI architecture](docs/AI_ARCHITECTURE.md) and [privacy requirements](docs/PRIVACY_AND_AI.md). Preserve released behavior until an authorized app version changes it.
 
 Maintain [KWGT Studio](docs/KUSTOM_INTEGRATION_GUIDE.md) from the broadcast field registry. Automatic synchronization is cache-only and opt-in. Personal wardrobe sharing requires separate consent each time. Record Android dispatch, receiver rendering, and portable export/import as separate evidence. The owner’s Galaxy S25 Ultra result covers manual v1.5.0 reception.
+
+For v1.6.0, the active release channel is GitHub, including APK installs, in-app updates and Obtainium. Keep Samsung, F-Droid, Play and IzzyOnDroid materials and source flavors for later work. Exclude inactive editions from v1.6.0 builds and active release gate counts. Maintain the [v1.6.0 development and acceptance matrix](docs/V1.6.0_DEVELOPMENT.md).

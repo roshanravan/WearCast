@@ -8,6 +8,54 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ForecastDataTest {
+    @Test fun currentObservationDoesNotUseDailyExtremesOrRainChances() {
+        val now = Instant.parse("2026-12-14T18:20:00Z")
+        val payload = JSONObject("""{
+            "timezone":"UTC","current_kind":"Observation",
+            "current":{"time":"2026-12-14T18:00:00","temperature_2m":18},
+            "hourly":{"time":["2026-12-14T06:00","2026-12-14T18:00"],
+                      "temperature_2m":[-10,20],"precipitation_probability":[90,80]}
+        }""")
+        val result = requireNotNull(payload.weatherForNow(payload.hourlyForecast(now.toEpochMilli()), now))
+        assertEquals(CurrentWeatherBasis.OBSERVATION, result.basis)
+        assertEquals(18.0, result.hour.temperature!!, 0.0)
+        assertNull(result.hour.rain)
+        assertFalse(result.stale)
+    }
+
+    @Test fun expiredModelUsesOnlyCoveringHourAndLabelsStaleCache() {
+        val now = Instant.parse("2026-12-14T18:20:00Z")
+        val payload = JSONObject("""{
+            "timezone":"UTC","current":{"time":"2026-12-14T06:00","temperature_2m":-10},
+            "hourly":{"time":["2026-12-14T18:00","2026-12-14T19:00"],"temperature_2m":[20,21]}
+        }""")
+        val forecast = payload.hourlyForecast(0)
+        val result = requireNotNull(payload.weatherForNow(forecast, now))
+        assertEquals(CurrentWeatherBasis.HOURLY, result.basis)
+        assertEquals(20.0, result.hour.temperature!!, 0.0)
+        assertTrue(result.stale)
+        assertNull(payload.weatherForNow(forecast, Instant.parse("2026-12-14T20:00:00Z")))
+    }
+
+    @Test fun laterRainIsACarryCueAndThunderstormsPrioritizeShelter() {
+        val now = Instant.parse("2026-12-14T18:20:00Z")
+        val payload = JSONObject("""{
+            "timezone":"UTC","hourly":{"time":["2026-12-14T18:00","2026-12-14T19:00"],
+            "temperature_2m":[16,14],"precipitation_probability":[0,70],"weather_code":[0,61]}}
+        """)
+        val forecast = payload.hourlyForecast(now.toEpochMilli())
+        val current = requireNotNull(payload.weatherForNow(forecast, now))
+        assertFalse(current.hour.hasPrecipitation())
+        val rain = prepareForLater(forecast, current.hour, now)
+        assertEquals(1, rain.carry.size)
+        assertTrue(rain.precautions.isEmpty())
+        val storm = forecast.copy(hours = forecast.hours.map { it.copy(code = 95) })
+        val preparation = prepareForLater(storm, current.hour, now)
+        assertTrue(preparation.carry.isEmpty())
+        assertTrue(preparation.precautions.single().contains("move indoors"))
+        assertTrue(prepareForLater(forecast.copy(updated = null), current.hour, now).carry.isEmpty())
+    }
+
     @Test fun groupsEpochHoursByLocalDateAndKeepsMissingValues() {
         val root = JSONObject("""{
           "timezone":"America/New_York","hourly":{

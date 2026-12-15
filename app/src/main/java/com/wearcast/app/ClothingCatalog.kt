@@ -98,7 +98,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val exposed = request.variant in setOf("Mountain", "Winter", "Boat", "Road", "Ice")
         val coldWeather = comfort != null && comfort < 5
         val freezing = comfort != null && comfort < 0
-        val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.code in setOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99) }
+        val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.hasPrecipitation() }
         val wind = hours.any { (it.gusts ?: it.wind ?: 0.0) >= 25 }
         val snow = hours.any { (it.snowDepth ?: 0.0) > 0.02 || it.code in setOf(71, 73, 75, 77, 85, 86) }
         val sun = hours.any { (it.uv ?: 0.0) >= 3 }
@@ -192,7 +192,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (hours.any { (it.humidity ?: 0.0) >= 80 && (it.temperature ?: it.apparent ?: 0.0) >= 20 }) add("Humid conditions favor quick-drying, ventilated fabrics.")
             if (cycling && (wind || coldWeather)) add("Pack a wind layer for exposed riding and descents.")
             if (hours.any { it.daylight == false } && request.profile != ActivityProfile.EVERYDAY) add("Carry lighting and make yourself visible in low light.")
-            if (hours.any { (it.code ?: 0) >= 95 }) add("Thunderstorms forecast. Check official alerts and plan indoor shelter.")
+            if (hours.any(ForecastHour::hasThunderstorm)) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
             if (cold != null && cold <= -20) add("Very cold conditions. Limit exposure and cover exposed skin.")
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
             if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")

@@ -87,6 +87,7 @@ internal fun normalizeOpenMeteo(raw: JSONObject): JSONObject {
     val result = JSONObject(raw.toString())
     val current = result.optJSONObject("current")
     if (current != null && !current.isNull("time")) {
+        current.put("epoch_time", current.getLong("time"))
         current.put("time", Instant.ofEpochSecond(current.getLong("time")).atZone(zone).toLocalDateTime().toString())
     }
     val hourly = result.getJSONObject("hourly")
@@ -137,7 +138,8 @@ internal fun canonicalHourly(zone: ZoneId, hours: List<ForecastHour>): JSONObjec
 }
 
 internal fun ForecastHour.toCurrent(zone: ZoneId): JSONObject = JSONObject()
-    .put("time", start.atZone(zone).toLocalDateTime().toString()).put("temperature_2m", temperature)
+    .put("time", start.atZone(zone).toLocalDateTime().toString()).put("epoch_time", start.epochSecond)
+    .put("temperature_2m", temperature)
     .put("apparent_temperature", apparent).put("weather_code", code).put("wind_speed_10m", wind)
     .put("is_day", daylight?.let { if (it) 1 else 0 })
 

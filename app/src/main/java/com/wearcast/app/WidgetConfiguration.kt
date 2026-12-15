@@ -42,7 +42,8 @@ data class WidgetConfig(
     val detail: DisplayMode,
     val bg: Int,
     val fg: Int,
-    val font: Float
+    val font: Float,
+    val adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW
 ) {
     fun save(prefs: SharedPreferences, id: Int) {
         write(prefs.edit(), id).apply()
@@ -53,6 +54,7 @@ data class WidgetConfig(
         return editor.putString(key+"location", location).putString(key+"activity", activity.name)
             .putString(key+"layout", layout.name).putBoolean(key+"f", fahrenheit).putString(key+"detail", detail.name)
             .putInt(key+"bg", bg).putInt(key+"fg", fg).putFloat(key+"font", font)
+            .putString(key+"adviceMode", adviceMode.name)
     }
 
     companion object {
@@ -85,17 +87,19 @@ data class WidgetConfig(
                 DisplayMode.entries.firstOrNull { it.name == prefs.getString(key+"detail", null) } ?: DisplayMode.BALANCED,
                 prefs.getInt(key+"bg", prefs.getInt("widgetBg", 0xFF173B57.toInt())),
                 prefs.getInt(key+"fg", prefs.getInt("widgetFg", -1)),
-                prefs.getFloat(key+"font", prefs.getFloat("widgetSize", 14f)).coerceIn(10f, 24f)
+                prefs.getFloat(key+"font", prefs.getFloat("widgetSize", 14f)).coerceIn(10f, 24f),
+                RecommendationMode.from(prefs.getString(key+"adviceMode", null))
             )
         }
     }
 }
 
 private val widgetDraftSaver = listSaver<WidgetConfig, Any>(
-    save = { listOf(it.location, it.activity.name, it.layout.name, it.fahrenheit, it.detail.name, it.bg, it.fg, it.font) },
+    save = { listOf(it.location, it.activity.name, it.layout.name, it.fahrenheit, it.detail.name, it.bg, it.fg, it.font, it.adviceMode.name) },
     restore = {
         WidgetConfig(it[0] as String, ActivityProfile.valueOf(it[1] as String), WidgetLayout.valueOf(it[2] as String),
-            it[3] as Boolean, DisplayMode.valueOf(it[4] as String), it[5] as Int, it[6] as Int, it[7] as Float)
+            it[3] as Boolean, DisplayMode.valueOf(it[4] as String), it[5] as Int, it[6] as Int, it[7] as Float,
+            RecommendationMode.from(it.getOrNull(8) as? String))
     }
 )
 
@@ -158,6 +162,15 @@ class WidgetConfiguration : ComponentActivity() {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ActivityProfile.entries.forEach { activity ->
                                 FilterChip(config.activity == activity, { config = config.copy(activity = activity) }, { Text(activity.label) }, leadingIcon = { WearIcon(activity.icon(), size = 18) })
+                            }
+                        }
+                        if (config.layout !in setOf(WidgetLayout.TRANSPARENT, WidgetLayout.MINIMAL, WidgetLayout.PLANNER)) {
+                            Text("Clothing advice", style = MaterialTheme.typography.titleMedium)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                RecommendationMode.entries.forEach { mode ->
+                                    FilterChip(config.adviceMode == mode, { config = config.copy(adviceMode = mode) },
+                                        { Text(mode.label) })
+                                }
                             }
                         }
                         Text("Units and detail", style = MaterialTheme.typography.titleMedium)

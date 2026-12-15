@@ -50,15 +50,17 @@ private val kustomFields = listOf("version", "city", "temp_c", "feels_c", "high_
     "weather_code", "wind_kmh", "gust_kmh", "rain_chance", "humidity", "uv", "aqi", "provider",
     "updated_epoch", "freshness", "units", "base", "middle", "outer", "lower", "footwear", "socks",
     "accessories", "weather_protection", "outfit", "activity", "duration_minutes", "equipment", "precautions",
-    "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph")
+    "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph", "advice_mode")
 
 internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> ClothingCatalog, request: ActivityRequest,
-    weather: Boolean, clothing: Boolean, now: Instant): Map<String, String> {
+    weather: Boolean, clothing: Boolean, now: Instant,
+    adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW): Map<String, String> {
     val data = JSONObject(cached.json)
     val current = data.optJSONObject("current")
     val forecast = data.hourlyForecast(cached.updated)
     val currentHour = forecast.hours.firstOrNull { it.start <= now && it.start.plusSeconds(3600) > now }
-    val hours = forecast.window(now, request.duration)
+    val nowWeather = if (adviceMode == RecommendationMode.CURRENT_NOW) data.weatherForNow(forecast, now) else null
+    val hours = adviceMode.hours(forecast, nowWeather, now, request)
     val daily = data.optJSONObject("daily")
     val today = now.atZone(forecast.zone).toLocalDate()
     val dayIndex = daily?.optJSONArray("time")?.let { times ->
@@ -71,8 +73,10 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
         put("freshness", if (forecast.isStale(now)) "stale" else "current")
         putNumber("updated_epoch", forecast.updated?.epochSecond)
         if (weather) {
-            val currentC = current?.number("temperature_2m") ?: currentHour?.temperature
-            val apparentC = current?.number("apparent_temperature") ?: currentHour?.apparent
+            val currentC = if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.temperature
+                else current?.number("temperature_2m") ?: currentHour?.temperature
+            val apparentC = if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.apparent
+                else current?.number("apparent_temperature") ?: currentHour?.apparent
             val windKmh = current?.number("wind_speed_10m") ?: currentHour?.wind
             val gustKmh = current?.number("wind_gusts_10m") ?: currentHour?.gusts
             put("city", place.name)
@@ -98,8 +102,9 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             }
             put("provider", data.sourceName())
         }
-        if (clothing && !forecast.isStale(now)) {
+        if (clothing && !forecast.isStale(now) && (hours.isNotEmpty() || adviceMode == RecommendationMode.ACTIVITY_WINDOW)) {
             val outfit = RecommendationEngine(catalog()).recommend(request, hours)
+            put("advice_mode", adviceMode.label)
             val groups = outfit.items.groupBy(CatalogItem::category)
             for ((category, key) in mapOf(ClothingCategory.BASE to "base", ClothingCategory.MIDDLE to "middle",
                 ClothingCategory.OUTER to "outer", ClothingCategory.LOWER to "lower", ClothingCategory.FOOTWEAR to "footwear",
@@ -169,7 +174,8 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
     val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
         ?: ActivityProfile.EVERYDAY
     return runCatching {
-        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity), weather, clothing, Instant.now())
+        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity), weather, clothing, Instant.now(),
+            RecommendationMode.from(prefs.getString("adviceMode", null)))
     }.getOrDefault(emptyMap())
 }
 
@@ -252,6 +258,7 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     var slot by remember { mutableIntStateOf(1) }
     var weather by remember { mutableStateOf(prefs.getBoolean("weather", true)) }
     var clothing by remember { mutableStateOf(prefs.getBoolean("clothing", false)) }
+    var adviceMode by remember { mutableStateOf(RecommendationMode.from(prefs.getString("adviceMode", null))) }
     var auto by remember { mutableStateOf(prefs.getBoolean("auto", false)) }
     var selectedActivity by remember {
         mutableStateOf(ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") } ?: activeActivity)
@@ -378,6 +385,13 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
                 }
             }, { Text("General outfit and activity advice") })
             if (clothing) {
+                RecommendationMode.entries.forEach { mode ->
+                    FilterChip(adviceMode == mode, {
+                        adviceMode = mode
+                        prefs.edit().putString("adviceMode", mode.name).apply()
+                        syncKustomFromSavedCities(context)
+                    }, { Text(mode.label) })
+                }
                 ActivityProfileSelector(selectedActivity) { profile ->
                     selectedActivity = profile
                     prefs.edit().putString("activity", profile.name).apply()

@@ -74,3 +74,44 @@ fun JSONObject.hourlyForecast(updated: Long): HourlyForecast {
 }
 
 fun HourlyForecast.byLocalDay(): Map<LocalDate, List<ForecastHour>> = hours.groupBy { it.start.atZone(zone).toLocalDate() }
+
+internal enum class CurrentWeatherBasis(val label: String) {
+    OBSERVATION("Weather observation"),
+    MODEL("Modeled current conditions"),
+    HOURLY("Hourly forecast estimate")
+}
+
+internal data class CurrentWeather(
+    val hour: ForecastHour,
+    val basis: CurrentWeatherBasis,
+    val stale: Boolean
+)
+
+internal fun JSONObject.weatherForNow(forecast: HourlyForecast, now: Instant): CurrentWeather? {
+    val hourly = forecast.hours.lastOrNull { it.start <= now && now < it.start.plusSeconds(3600) }
+    val stale = forecast.isStale(now)
+    val current = optJSONObject("current")
+    val kind = optString("current_kind")
+    if (current != null && kind != "Hourly forecast") {
+        val stamp = current.number("epoch_time")?.let { runCatching { Instant.ofEpochSecond(it.toLong()) }.getOrNull() }
+            ?: runCatching {
+                val local = LocalDateTime.parse(current.optString("time"))
+                forecast.zone.rules.getValidOffsets(local).singleOrNull()?.let(local::toInstant)
+            }.getOrNull()
+        val temperature = current.number("temperature_2m")
+        val apparent = current.number("apparent_temperature")
+        if (stamp != null && stamp <= now && (temperature != null || apparent != null) &&
+            now < stamp.plusSeconds(if (kind == "Observation") 7200 else 3600)) {
+            return CurrentWeather(ForecastHour(
+                start = stamp, apparent = apparent, temperature = temperature, rain = null,
+                wind = current.number("wind_speed_10m"), gusts = current.number("wind_gusts_10m"),
+                uv = hourly?.uv, humidity = current.number("relative_humidity_2m"),
+                daylight = current.number("is_day")?.let { it == 1.0 } ?: hourly?.daylight,
+                code = current.number("weather_code")?.toInt(),
+                precipitationMm = current.number("precipitation")?.takeIf { it >= 0 }
+            ), if (kind == "Observation") CurrentWeatherBasis.OBSERVATION else CurrentWeatherBasis.MODEL, stale)
+        }
+    }
+    return hourly?.takeIf { it.temperature != null || it.apparent != null }
+        ?.let { CurrentWeather(it.copy(rain = null), CurrentWeatherBasis.HOURLY, stale) }
+}

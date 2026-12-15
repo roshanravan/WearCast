@@ -1,7 +1,7 @@
 name: Build WearCast APK
 on:
   push:
-    branches: [main, codex/wearcast-1.5.1]
+    branches: [main, codex/wearcast-1.5.1, codex/wearcast-1.6.0]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -24,6 +24,10 @@ jobs:
       - run: >-
           gradle
           :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest
+          --stacktrace
+      - if: github.ref_name == 'codex/wearcast-1.5.1' || github.head_ref == 'codex/wearcast-1.5.1'
+        run: >-
+          gradle
           :app:assembleFossDebug :app:lintFossDebug :app:testFossDebugUnitTest
           :app:assemblePlayDebug :app:lintPlayDebug :app:testPlayDebugUnitTest
           :app:assembleSamsungDebug :app:lintSamsungDebug :app:testSamsungDebugUnitTest
@@ -31,7 +35,11 @@ jobs:
       - name: Verify APK identity, alignment, signatures and updater isolation
         run: |
           tools="$ANDROID_HOME/build-tools/35.0.0"
-          for flavor in github foss play samsung; do
+          flavors=(github)
+          if [[ "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" == codex/wearcast-1.5.1 ]]; then
+            flavors+=(foss play samsung)
+          fi
+          for flavor in "${flavors[@]}"; do
             apk="app/build/outputs/apk/$flavor/debug/app-$flavor-debug.apk"
             "$tools/zipalign" -c -P 16 4 "$apk"
             "$tools/apksigner" verify "$apk"
