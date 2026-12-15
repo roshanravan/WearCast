@@ -27,3 +27,5 @@ Future AI may use optional user-configured free, paid or local providers, with a
 Maintain [KWGT Studio](docs/KUSTOM_INTEGRATION_GUIDE.md) from the broadcast field registry. Automatic synchronization is cache-only and opt-in. Personal wardrobe sharing requires separate consent each time. Record Android dispatch, receiver rendering, and portable export/import as separate evidence. The owner’s Galaxy S25 Ultra result covers manual v1.5.0 reception.
 
 For v1.6.0, the active release channel is GitHub, including APK installs, in-app updates and Obtainium. Keep Samsung, F-Droid, Play and IzzyOnDroid materials and source flavors for later work. Exclude inactive editions from v1.6.0 builds and active release gate counts. Maintain the [v1.6.0 development and acceptance matrix](docs/V1.6.0_DEVELOPMENT.md).
+
+For v1.6.0 only, the owner has authorized stable GitHub publication after the mandatory GitHub gates pass. That authorization covers the existing secure workflow for production signing and publishing. Keep security, upgrade and data preservation, essential compatibility and applicable physical acceptance blocking. Phone and emulator evidence remain distinct.

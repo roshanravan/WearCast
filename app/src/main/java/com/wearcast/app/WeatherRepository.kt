@@ -84,6 +84,7 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
         val snapshot = withAir.copy(cached = withAir.cached.copy(json = root.toString()))
         store.write(place, snapshot.cached, live)
         if (!live) runCatching { updateKustomFromCache(context, place, store.cache(place.id)) }
+        WearCastLiveWorker.refresh(context)
         return snapshot
     }
 

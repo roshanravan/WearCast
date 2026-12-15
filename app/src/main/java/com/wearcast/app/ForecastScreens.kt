@@ -195,7 +195,8 @@ internal fun TodayForecast(
             WeatherMetric(R.drawable.wc_uv, "Peak UV", uv?.roundToInt()?.toString() ?: "Unavailable", Modifier.weight(1f))
             WeatherMetric(R.drawable.wc_air, "US AQI", aqi.takeIf { it >= 0 }?.toString() ?: "Unavailable", Modifier.weight(1f))
         }
-        if (uv != null && uv >= 3) Text("Use sun protection.", style = MaterialTheme.typography.bodySmall)
+        if (current?.daylight != false && (current?.uv ?: 0.0) >= 3)
+            Text("Use sun protection outdoors now.", style = MaterialTheme.typography.bodySmall)
         if (aqi >= 0) {
             val stamp = root.optLong("wc_aqi_updated", 0)
             val freshness = when {

@@ -1,0 +1,26 @@
+{
+  "filename": "current-clothing.png",
+  "package": "com.wearcast.app",
+  "version": "1.6.0",
+  "version_code": 12,
+  "installed_apks": {
+    "base.apk": "08074cad80ad29896548ab6acd22a53905ff0e7ffdd70c17c79e2d3f5d87fc9e"
+  },
+  "apk_sha256": "08074cad80ad29896548ab6acd22a53905ff0e7ffdd70c17c79e2d3f5d87fc9e",
+  "edition": "github",
+  "source_commit": "5e67797642b0eb219f6219770b2a042231532c02",
+  "feature": "What to Wear Now with a timestamped cached forecast estimate",
+  "device_profile": "Android 15 emulator phone",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-15T02:11:58+00:00",
+  "data": "Synthetic New York and Oslo weather and wardrobe fixture",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "498a33cd6bc71acd656d4357df273a2b8a54ce8daa07fdb5117c66642c3d50f0"
+}

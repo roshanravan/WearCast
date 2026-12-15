@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -34,7 +35,9 @@ private val night = darkColorScheme(
 )
 
 @Composable
-internal fun ComponentActivity.WearTheme(mode: String, dynamic: Boolean, content: @Composable () -> Unit) {
+internal fun ComponentActivity.WearTheme(
+    mode: String, dynamic: Boolean, type: WearTypeSettings = WearTypeSettings(), content: @Composable () -> Unit
+) {
     val amoled = mode == "amoled"
     val systemDark = isSystemInDarkTheme()
     val dark = amoled || mode == "dark" || mode == "system" && systemDark
@@ -51,5 +54,5 @@ internal fun ComponentActivity.WearTheme(mode: String, dynamic: Boolean, content
         }
         window.isNavigationBarContrastEnforced = false
     }
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = type.colorScheme(colors), typography = type.typography(Typography()), content = content)
 }

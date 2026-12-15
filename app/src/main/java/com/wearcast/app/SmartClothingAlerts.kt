@@ -1,0 +1,80 @@
+package com.wearcast.app
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import java.time.Instant
+
+private const val ALERT_CHANNEL = "wearcast_clothing_alerts"
+private const val ALERT_ID = 62
+
+internal data class ClothingAlertState(val thermalBand: Int?, val wet: Boolean?, val uv: Boolean?)
+
+internal fun clothingAlertState(hour: ForecastHour, previous: ClothingAlertState?): ClothingAlertState {
+    val value = hour.apparent ?: hour.temperature
+    val band = value?.let {
+        when (previous?.thermalBand) {
+            0 -> if (it >= 26.0) 2 else if (it >= 12.0) 1 else 0
+            2 -> if (it <= 8.0) 0 else if (it <= 22.0) 1 else 2
+            else -> when {
+                it <= 8.0 -> 0
+                it >= 26.0 -> 2
+                else -> 1
+            }
+        }
+    }
+    val wet = if (hour.code != null || hour.precipitationMm != null) hour.hasPrecipitation() else null
+    val uv = if (hour.daylight == false) false else hour.uv?.let { it >= 3.0 }
+    return ClothingAlertState(band, wet, uv)
+}
+
+internal fun clothingAlertMessages(previous: ClothingAlertState, current: ClothingAlertState): List<String> = buildList {
+    if (previous.wet == false && current.wet == true) add("Conditions are wetter. Reassess rain protection.")
+    if (previous.uv == false && current.uv == true) add("Use sun protection if you will be outdoors.")
+    val before = previous.thermalBand
+    val after = current.thermalBand
+    if (before != null && after != null && after < before) add("It feels cooler. Consider adding a layer.")
+    if (before != null && after != null && after > before) add("It feels warmer. Reassess whether you need an outer layer.")
+}
+
+@Synchronized
+internal fun updateClothingAlerts(context: Context, prefs: SharedPreferences, manager: NotificationManager,
+                                  place: Place, reading: CurrentWeather, now: Instant) {
+    if (!prefs.getBoolean("alerts", false) || reading.stale) return
+    val sameCity = prefs.getString("alert.city", null) == place.id
+    val previous = if (sameCity) ClothingAlertState(
+        prefs.getInt("alert.band", -1).takeIf { it >= 0 },
+        prefs.getInt("alert.wet", -1).takeIf { it >= 0 }?.let { it == 1 },
+        prefs.getInt("alert.uv", -1).takeIf { it >= 0 }?.let { it == 1 }
+    ) else null
+    val hour = reading.hour
+    val current = clothingAlertState(hour, previous)
+    val messages = if (previous == null) emptyList() else clothingAlertMessages(previous, current)
+    val last = prefs.getLong("alert.last", 0)
+    val minutes = prefs.getInt("alert.cooldown", 60).coerceIn(30, 180)
+    if (messages.isNotEmpty() && now.toEpochMilli() - last < minutes * 60_000L) return
+    fun encoded(value: Boolean?) = when (value) { true -> 1; false -> 0; null -> -1 }
+    prefs.edit().putString("alert.city", place.id).putInt("alert.band", current.thermalBand ?: -1)
+        .putInt("alert.wet", encoded(current.wet)).putInt("alert.uv", encoded(current.uv)).apply()
+    if (messages.isEmpty() || !prefs.getBoolean("alerts", false)) return
+    manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Smart Clothing Alerts", NotificationManager.IMPORTANCE_LOW))
+    val open = PendingIntent.getActivity(context, ALERT_ID, Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    val safety = if (hour.hasThunderstorm()) listOf("Thunderstorms are indicated. Check official alerts and seek safe shelter.") else emptyList()
+    val details = safety + messages
+    manager.notify(ALERT_ID, Notification.Builder(context, ALERT_CHANNEL).setSmallIcon(R.drawable.wc_shirt)
+        .setContentTitle("WearCast clothing change · ${place.name}")
+        .setContentText(details.first()).setStyle(Notification.BigTextStyle().bigText(details.joinToString("\n")))
+        .setVisibility(Notification.VISIBILITY_PRIVATE).setContentIntent(open).setAutoCancel(true).build())
+    prefs.edit().putLong("alert.last", now.toEpochMilli()).apply()
+}
+
+@Synchronized
+internal fun cancelClothingAlerts(context: Context, prefs: SharedPreferences) {
+    context.getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
+    prefs.edit().remove("alert.city").remove("alert.band").remove("alert.wet").remove("alert.uv").remove("alert.last").apply()
+}

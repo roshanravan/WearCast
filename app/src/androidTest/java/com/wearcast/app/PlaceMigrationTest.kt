@@ -120,4 +120,15 @@ class PlaceMigrationTest {
         assertEquals(custom, WidgetConfig.read(prefs, 100))
         assertEquals(original, WidgetConfig.read(prefs, 101))
     }
+
+    @Test fun typographyRoundTripsAndKeepsDefaultWidgetPreferences() {
+        assertEquals(WearTypeSettings(), WearTypeSettings.read(prefs))
+        val before = WidgetConfig.read(prefs, 100)
+        val custom = WearTypeSettings("Serif", 1.2f, 1.1f, bold = true, hex = "#112233")
+        custom.save(prefs)
+        assertEquals(custom, WearTypeSettings.read(prefs))
+        assertEquals(before, WidgetConfig.read(prefs, 100))
+        WearTypeSettings().save(prefs)
+        assertEquals(WearTypeSettings(), WearTypeSettings.read(prefs))
+    }
 }

@@ -116,7 +116,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
                 removeAll { it.category == category }
                 addItem(id)
             }
-            if (coldWeather && request.profile != ActivityProfile.WINTER_SPORTS) addItem("thermal-top")
+            if (coldWeather && request.profile != ActivityProfile.WINTER_SPORTS) replace(ClothingCategory.BASE, "thermal-top")
             if (request.profile == ActivityProfile.EVERYDAY && comfort != null && comfort >= 26) replace(ClothingCategory.LOWER, "shorts")
             if (freezing) addItem("thermal-leggings")
             if (comfort != null && comfort < (if (moving && !resting) 9 else 15)) addItem("fleece-midlayer")

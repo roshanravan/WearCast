@@ -96,6 +96,7 @@ class MainActivity : ComponentActivity() {
  }
  override fun onStart() {
  super.onStart()
+ WearCastLiveWorker.refresh(this)
  lifecycleScope.launch(Dispatchers.IO) { WearWidget.updateAll(applicationContext) }
  val snapshot = if (startedOnce) displayedPlace?.let { weather.cached(it, displayedLive) } else displaySnapshot
  startedOnce = true
@@ -220,6 +221,7 @@ class MainActivity : ComponentActivity() {
  if(mode=="city"){ requestId++;showCache(store.active());refresh() }
  }
  WearWidget.updateAll(this)
+ WearCastLiveWorker.refresh(this)
  }
  private fun load(lat:Double,lon:Double,name:String){
  val token=++requestId
@@ -290,6 +292,8 @@ class MainActivity : ComponentActivity() {
  val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
  var fahrenheit by remember { mutableStateOf(prefs.getBoolean("fahrenheit",true)) }
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
+ var typography by remember { mutableStateOf(WearTypeSettings.read(prefs)) }
+ var typographyOpen by rememberSaveable { mutableStateOf(false) }
  var settingsArea by rememberSaveable { mutableStateOf<SettingsArea?>(null) }
  var settingsSearch by rememberSaveable { mutableStateOf("") }
  var wardrobeArea by rememberSaveable { mutableStateOf(WardrobeArea.GARMENTS) }
@@ -325,7 +329,7 @@ class MainActivity : ComponentActivity() {
          }
      }
  }
- WearTheme(theme,dynamic){
+ WearTheme(theme,dynamic,typography){
  val todayScroll = rememberScrollState()
  val activityScroll = rememberScrollState()
  val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
@@ -473,6 +477,7 @@ class MainActivity : ComponentActivity() {
      dynamic = it
      prefs.edit().putBoolean("dynamic", it).apply()
  }
+ Button(onClick={typographyOpen=true}){Text("Typography")}
  SettingsHeading("Dashboard detail", R.drawable.wc_home)
  Text("Simple shows the essentials. Balanced adds outfit and weather details. Detailed adds period advice.",style=MaterialTheme.typography.bodySmall)
  FlowRow { DisplayMode.entries.forEach { option ->
@@ -488,6 +493,7 @@ class MainActivity : ComponentActivity() {
      DailyWorker.schedule(this@MainActivity)
  }
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
+ WearCastLiveSettings(savedPlaces)
  }
  SettingsArea.COMFORT -> {
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
@@ -520,6 +526,11 @@ class MainActivity : ComponentActivity() {
  }
  }
  if(appUpdates) AppUpdateDialog{appUpdates=false}
+ if(typographyOpen) WearTypographyDialog(typography, onApply = {
+     typography = it
+     it.save(prefs)
+     typographyOpen = false
+ }) { typographyOpen = false }
  if(helpSupport) HelpSupportDialog(theme, fahrenheit) { helpSupport=false }
  if(weatherSettings) WeatherPreferencesDialog(store,weather,displayedPlace,
  onDismiss={weatherSettings=false;refresh()},onApply={weatherSettings=false;refresh()})

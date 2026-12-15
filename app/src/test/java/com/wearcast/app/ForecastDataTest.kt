@@ -56,6 +56,19 @@ class ForecastDataTest {
         assertTrue(prepareForLater(forecast.copy(updated = null), current.hour, now).carry.isEmpty())
     }
 
+    @Test fun clothingAlertsIgnoreBandJitterAndUnknownWeather() {
+        val cold = ForecastHour(Instant.EPOCH, 7.0, null, null, null, uv = 1.0, code = 0)
+        val previous = clothingAlertState(cold, null)
+        val jitter = clothingAlertState(cold.copy(apparent = 9.0), previous)
+        assertTrue(clothingAlertMessages(previous, jitter).isEmpty())
+        val changed = clothingAlertState(cold.copy(apparent = 27.0, uv = 5.0, code = 61), previous)
+        assertEquals(2, changed.thermalBand)
+        assertEquals(3, clothingAlertMessages(previous, changed).size)
+        assertTrue(clothingAlertMessages(changed, changed).isEmpty())
+        val missing = clothingAlertState(cold.copy(apparent = null, uv = null, code = null), previous)
+        assertTrue(clothingAlertMessages(previous, missing).isEmpty())
+    }
+
     @Test fun groupsEpochHoursByLocalDateAndKeepsMissingValues() {
         val root = JSONObject("""{
           "timezone":"America/New_York","hourly":{
