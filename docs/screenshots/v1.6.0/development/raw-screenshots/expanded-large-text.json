@@ -1,0 +1,26 @@
+{
+  "filename": "expanded-large-text.png",
+  "package": "com.wearcast.app",
+  "version": "1.6.0",
+  "version_code": 12,
+  "installed_apks": {
+    "base.apk": "eff14e53abd73cfe7e60f5e0fd4552eb669286cd02596d304f856c41ea0118c9"
+  },
+  "apk_sha256": "eff14e53abd73cfe7e60f5e0fd4552eb669286cd02596d304f856c41ea0118c9",
+  "edition": "github",
+  "source_commit": "5e360f641600a2ccb7ca9123ada4fb8a1808c9b9",
+  "feature": "Five destinations and weather in an expanded viewport with system font scale 200%",
+  "device_profile": "Android 15 emulator, expanded 1920x2400 viewport",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1920,
+  "height": 2400,
+  "aspect_ratio": "4:5",
+  "capture_at": "2026-12-15T02:32:01+00:00",
+  "data": "Synthetic wardrobe and weather retained from v1.5.1 debug",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "29140dd61fc3b6f0a4b009c4cad85f4c21211a1102f71829701d05337d2b6f30"
+}
