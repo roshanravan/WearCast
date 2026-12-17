@@ -54,8 +54,9 @@ def recapture(name, marker):
 def settings():
     if area("Appearance") and click("Typography", move=True):
         save("typography", "Typography")
-    if area("AI Intelligence Center"):
-        save("ai-intelligence", "AI Intelligence Center")
+    if area("AI Intelligence Center") and click("AI Intelligence"):
+        if click("Optional AI off"):
+            save("ai-intelligence", "Routing mode")
     if area("Widgets and KWGT") and click("Open KWGT Studio", move=True):
         save("kwgt-studio", "KWGT Studio")
         if click("Formula library") and click("Builder"):
