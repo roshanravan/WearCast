@@ -92,12 +92,18 @@ def widget():
     adb("shell", "input", "swipe", width // 2, height * 3 // 5, width // 2, height * 3 // 5, 1100)
     if not click("Widgets"):
         return
-    if click("Search widgets"):
+    if click("Search"):
         adb("shell", "input", "text", "WearCast")
-        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        time.sleep(1)
     if not click("WearCast", move=True):
         return
-    cells = [n for n in tree() if n.get("resource-id", "").endswith(("/widget_cell", "/widget_preview", "/widget_preview_container"))]
+    time.sleep(1)
+    def preview_nodes():
+        return [n for n in tree() if n.get("resource-id", "").endswith(("/widget_cell", "/widget_preview", "/widget_preview_container"))]
+    cells = preview_nodes()
+    if not cells:
+        swipe()
+        cells = preview_nodes()
     if not cells:
         cells = [n for n in tree() if "WearCast" in (n.get("text", "") + n.get("content-desc", "")) and n.get("long-clickable") == "true"]
     if cells:
@@ -114,8 +120,8 @@ def widget():
     else:
         click("Add") or click("Add to home screen")
         print("Widget picker diagnostics", [(n.get("resource-id"), n.get("text"), n.get("long-clickable")) for n in tree() if n.get("text") or n.get("long-clickable") == "true"], flush=True)
-    if locate("Dashboard", move=True) is not None:
-        click("Dashboard")
+    if locate("Detailed Dashboard 4×4", move=True) is not None:
+        click("Detailed Dashboard 4×4")
         click("Save widget", move=True) or click("Save", move=True) or click("Add widget", move=True)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
