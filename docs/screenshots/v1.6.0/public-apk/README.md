@@ -6,6 +6,7 @@ These full-resolution captures show the GitHub release running on disposable And
 - [Accepted APK SHA-256](../../../V1.6.0_ACCEPTED_APK_SHA256.txt) and [full-resolution image checksums](IMAGE-SHA256SUMS.txt)
 - [Settings, wardrobe and notification capture run](https://github.com/roshanravan/WearCast/actions/runs/49986475828)
 - [AI Intelligence dialog](https://github.com/roshanravan/WearCast/actions/runs/49987248261) and [detailed planning capture run](https://github.com/roshanravan/WearCast/actions/runs/49987344968)
+- [Native Dashboard on the Android 16 home screen](native-dashboard.png) · [Launcher capture run](https://github.com/roshanravan/WearCast/actions/runs/49988507958)
 - [Earlier signed captures and provenance](../signed-candidate/README.md)
 - [Inline gallery](../../../../README.md#wearcast-v160-in-screenshots) and [historical screenshot archive](../../../SCREENSHOT_ARCHIVE.md)
 

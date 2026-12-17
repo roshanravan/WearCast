@@ -51,8 +51,9 @@ Captured on Android from the production-signed v1.6.0 APK with example weather a
 
 <table>
 <tr>
-<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-studio.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-studio.webp" width="154" alt="KWGT Studio"></a><br><strong>KWGT Studio</strong></td>
-<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-builder.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-builder.webp" width="154" alt="KWGT formula builder"></a><br><strong>KWGT formula builder</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/native-dashboard.png"><img src="docs/screenshots/v1.6.0/readme-previews/native-dashboard.webp" width="100" alt="Native Dashboard widget"></a><br><strong>Native Dashboard widget</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-studio.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-studio.webp" width="100" alt="KWGT Studio"></a><br><strong>KWGT Studio</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-builder.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-builder.webp" width="100" alt="KWGT formula builder"></a><br><strong>KWGT formula builder</strong></td>
 </tr>
 </table>
 
