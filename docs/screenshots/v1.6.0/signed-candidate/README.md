@@ -12,3 +12,9 @@ These untouched Android emulator captures run the same production-signed GitHub 
 | Searchable application settings | [Settings](settings.png) |
 
 The emulator’s system appearance was light. Physical-device acceptance and stability evidence are tracked in the [release acceptance matrix](../../../V1.6.0_DEVELOPMENT.md). For earlier releases, see the [historical screenshot archive](../../../SCREENSHOT_ARCHIVE.md).
+
+The [supplemental capture run](https://github.com/roshanravan/WearCast/actions/runs/49981060092) verified the same signed checksum and saved these frames before the emulator package service stopped responding. Its remaining captures did not finish.
+
+- [What to Wear Now](what-to-wear-now.png)
+- [Today's Clothing Timeline](clothing-timeline.png)
+- [Travel planning](travel.png)

@@ -4,6 +4,10 @@
 
 The [v1.5.0 public APK gallery](screenshots/v1.5/public-apk/README.md) separates current release images from the earlier development and signed-candidate captures. [Coverage matrix](V1.5_VISUAL_COVERAGE.md) · [Visual production](V1.5_VISUAL_PRODUCTION.md).
 
+## Version 1.6.0 signed candidate
+
+[Production-signed candidate captures](screenshots/v1.6.0/signed-candidate/README.md) document the verified GitHub APK with synthetic data. Development captures remain in the [illustrated v1.6.0 guide](V1.6.0_USER_GUIDE.md).
+
 ## Version 1.5.0 development evidence
 
 These receiver captures use an Android 15 emulator and intentionally synthetic wardrobe data. [KWGT favorite visible](screenshots/v1.5/kustom-private-favorite-preview.png) · [Same formula after clearing](screenshots/v1.5/kustom-private-favorite-cleared.png).
