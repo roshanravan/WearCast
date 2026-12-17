@@ -129,6 +129,8 @@ class WearWidget : AppWidgetProvider() {
                 else current?.number("temperature_2m"), config.fahrenheit)
             val feels = temperature(if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.apparent
                 else current?.number("apparent_temperature"), config.fahrenheit)
+            val windKmh = if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.wind
+                else current?.number("wind_speed_10m")
             val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             val stale = forecast.isStale(now)
             val freshness = if (stale) "Stale" else "Updated"
@@ -169,7 +171,7 @@ class WearWidget : AppWidgetProvider() {
                         "${period.label} · ${temperature(value, config.fahrenheit)}"
                     }
                 }
-                WidgetLayout.DASHBOARD -> listOf("Wind · ${current?.number("wind_speed_10m")?.let {
+                WidgetLayout.DASHBOARD -> listOf("Wind · ${windKmh?.let {
                     if (config.fahrenheit) "${(it / 1.609344).toInt()} mph" else "${it.toInt()} km/h"
                 } ?: "Unavailable"}",
                     "US AQI · ${cache?.aqi?.takeIf { it >= 0 } ?: "Unavailable"}") + layers

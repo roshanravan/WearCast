@@ -106,3 +106,5 @@ A follow-up shared-storage inventory on four development emulators found no `.kw
 ## Recommendation modes in v1.6.0 development
 
 With general clothing sharing enabled, select **Activity window**, **What to Wear Now** or **Full day**. Activity window remains the default for existing configurations. Choose daily advice for packing ahead, or current advice to see clothing based on the weather sample covering the current instant. Use the `advice_mode` variable to label the mode in KWGT. For slot 1, the formula is `$br(wearcast1, advice_mode)$`; substitute `wearcast2` or `wearcast3` for the other slots. Automatic dispatch remains opt-in and cache-only. Missing or stale current advice is cleared. Receiver verification and portable presets remain open. [Development evidence](V1.6.0_DEVELOPMENT.md)
+
+Current-mode weather formulas use the temperature, wind and condition code from the same sample used for current outfit advice. General outfit advice uses the default profile’s comfort preference. [Development evidence](V1.6.0_DEVELOPMENT.md)

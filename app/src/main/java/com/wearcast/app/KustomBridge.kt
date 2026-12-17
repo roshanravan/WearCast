@@ -59,7 +59,8 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
     val current = data.optJSONObject("current")
     val forecast = data.hourlyForecast(cached.updated)
     val currentHour = forecast.hours.firstOrNull { it.start <= now && it.start.plusSeconds(3600) > now }
-    val nowWeather = if (adviceMode == RecommendationMode.CURRENT_NOW) data.weatherForNow(forecast, now) else null
+    val currentMode = adviceMode == RecommendationMode.CURRENT_NOW
+    val nowWeather = if (currentMode) data.weatherForNow(forecast, now) else null
     val hours = adviceMode.hours(forecast, nowWeather, now, request)
     val daily = data.optJSONObject("daily")
     val today = now.atZone(forecast.zone).toLocalDate()
@@ -73,12 +74,12 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
         put("freshness", if (forecast.isStale(now)) "stale" else "current")
         putNumber("updated_epoch", forecast.updated?.epochSecond)
         if (weather) {
-            val currentC = if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.temperature
+            val currentC = if (currentMode) nowWeather?.hour?.temperature
                 else current?.number("temperature_2m") ?: currentHour?.temperature
-            val apparentC = if (adviceMode == RecommendationMode.CURRENT_NOW) nowWeather?.hour?.apparent
+            val apparentC = if (currentMode) nowWeather?.hour?.apparent
                 else current?.number("apparent_temperature") ?: currentHour?.apparent
-            val windKmh = current?.number("wind_speed_10m") ?: currentHour?.wind
-            val gustKmh = current?.number("wind_gusts_10m") ?: currentHour?.gusts
+            val windKmh = if (currentMode) nowWeather?.hour?.wind else current?.number("wind_speed_10m") ?: currentHour?.wind
+            val gustKmh = if (currentMode) nowWeather?.hour?.gusts else current?.number("wind_gusts_10m") ?: currentHour?.gusts
             put("city", place.name)
             put("units", "C/F, km/h/mph")
             putNumber("temp_c", currentC)
@@ -89,13 +90,15 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             putNumber("feels_f", apparentC?.let { it * 1.8 + 32 })
             putNumber("high_f", dailyValue("temperature_2m_max")?.let { it * 1.8 + 32 })
             putNumber("low_f", dailyValue("temperature_2m_min")?.let { it * 1.8 + 32 })
-            putNumber("weather_code", current?.number("weather_code")?.toInt() ?: currentHour?.code)
+            putNumber("weather_code", if (currentMode) nowWeather?.hour?.code
+                else current?.number("weather_code")?.toInt() ?: currentHour?.code)
             putNumber("wind_kmh", windKmh)
             putNumber("gust_kmh", gustKmh)
             putNumber("wind_mph", windKmh?.let { it / 1.609344 })
             putNumber("gust_mph", gustKmh?.let { it / 1.609344 })
             putNumber("rain_chance", currentHour?.rain)
-            putNumber("humidity", current?.number("relative_humidity_2m") ?: currentHour?.humidity)
+            putNumber("humidity", if (currentMode) nowWeather?.hour?.humidity
+                else current?.number("relative_humidity_2m") ?: currentHour?.humidity)
             putNumber("uv", currentHour?.uv)
             if (cached.aqi >= 0 && now.toEpochMilli() - data.optLong("wc_aqi_updated", 0) < WeatherService.STALE_MILLIS) {
                 putNumber("aqi", cached.aqi)
@@ -174,7 +177,8 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
     val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
         ?: ActivityProfile.EVERYDAY
     return runCatching {
-        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity), weather, clothing, Instant.now(),
+        val sensitivity = if (clothing) PlaceStore(context).prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0) else 0
+        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity), weather, clothing, Instant.now(),
             RecommendationMode.from(prefs.getString("adviceMode", null)))
     }.getOrDefault(emptyMap())
 }

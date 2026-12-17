@@ -502,7 +502,11 @@ class MainActivity : ComponentActivity() {
      FilterChip(selected = sensitivity == value, onClick = {
          sensitivity = value
          prefs.edit().putInt(sensitivityKey, value).apply()
-         if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) WearWidget.updateAll(this@MainActivity)
+         WearCastLiveWorker.refresh(this@MainActivity)
+         if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) lifecycleScope.launch(Dispatchers.IO) {
+             WearWidget.updateAll(this@MainActivity)
+             syncKustomFromSavedCities(applicationContext)
+         }
      }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
  }
  }

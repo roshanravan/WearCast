@@ -100,6 +100,20 @@ class KustomBridgeTest {
         assertNotEquals(payload["outfit"], fullDay["outfit"])
     }
 
+    @Test fun currentModeUsesOneWeatherSampleForTemperatureWindAndCondition() {
+        val now = Instant.parse("2026-12-14T18:15:00Z")
+        val data = CachedWeather("""{
+            "timezone":"UTC",
+            "current":{"time":"2026-12-14T07:00","temperature_2m":-10,"wind_speed_10m":5,"weather_code":0},
+            "hourly":{"time":["2026-12-14T18:00"],"temperature_2m":[12],"wind_speed_10m":[25],"weather_code":[63]}
+        }""", -1, now.toEpochMilli())
+        val payload = kustomValues(Place("Fixture", 40.0, -70.0), data, ::readCatalog, ActivityRequest(),
+            weather = true, clothing = true, now = now, adviceMode = RecommendationMode.CURRENT_NOW)
+        assertEquals("12.0", payload["temp_c"])
+        assertEquals("25.0", payload["wind_kmh"])
+        assertEquals("63", payload["weather_code"])
+    }
+
     private fun readCatalog() = MasterCatalog.read(
         listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json"))
             .first(File::isFile).readText()

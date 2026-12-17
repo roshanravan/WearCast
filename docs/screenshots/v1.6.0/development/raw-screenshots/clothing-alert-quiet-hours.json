@@ -1,0 +1,26 @@
+{
+  "filename": "clothing-alert-quiet-hours.png",
+  "package": "com.wearcast.app",
+  "version": "1.6.0",
+  "version_code": 12,
+  "installed_apks": {
+    "base.apk": "ac9cfe2e49f3e3b7dc467c58fb551d35ab1bd23e40893f8e4d12f45a827a211f"
+  },
+  "apk_sha256": "ac9cfe2e49f3e3b7dc467c58fb551d35ab1bd23e40893f8e4d12f45a827a211f",
+  "edition": "github",
+  "source_commit": "2c3293489e65c142cc5a9abfaa57432cfa175084",
+  "feature": "Quiet hours and cooldown for Smart Clothing Alerts",
+  "device_profile": "Android 15 emulator phone",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-17T01:08:59+00:00",
+  "data": "Synthetic weather and notification settings",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "f46735c6a19c76bebe09bbcb4c2197e4692571004cc8fb6d71220a911441b46d"
+}
