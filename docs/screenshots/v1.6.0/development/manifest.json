@@ -260,6 +260,32 @@
     "png_sha256": "8d6aacee0cc0e422d69e70c21974c672e3415eafe9d5664a13c06611e1ce9d34"
   },
   {
+    "filename": "landscape-large-text-navigation.png",
+    "package": "com.wearcast.app",
+    "version": "1.6.0",
+    "version_code": 12,
+    "installed_apks": {
+      "base.apk": "22fdccc9fc92c2965560bb78ea02f0b200f276c7611296cbe599e250c789db6c"
+    },
+    "apk_sha256": "22fdccc9fc92c2965560bb78ea02f0b200f276c7611296cbe599e250c789db6c",
+    "edition": "github",
+    "source_commit": "8791e62a45be7b0c5f0d156fbdc31805eb11dae9",
+    "feature": "All five navigation destinations on an expanded landscape viewport at system font scale 200%",
+    "device_profile": "Android 15 emulator 1800x1440 viewport",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1800,
+    "height": 1440,
+    "aspect_ratio": "5:4",
+    "capture_at": "2026-12-17T04:23:58+00:00",
+    "data": "Synthetic New York and Oslo profile",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "d2c4611e17328d72430adc307b55fd26aa925776bb0348f2020ec6664ae95ef2"
+  },
+  {
     "filename": "native-dashboard-current.png",
     "package": "com.wearcast.app",
     "version": "1.6.0",
