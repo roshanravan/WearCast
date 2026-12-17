@@ -139,6 +139,7 @@ private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, 
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TodayForecast(
     root: JSONObject,
@@ -171,28 +172,19 @@ internal fun TodayForecast(
     val preparation = remember(forecast, nowWeather?.hour, now, root, aqi, request) {
         prepareForLater(forecast, nowWeather?.hour, now, request, freshUsAqi(aqi, root.optLong("wc_aqi_updated", 0), now))
     }
-    val dateFormat = DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)
+
     val current = nowWeather?.hour
     val visual = weatherVisual(current?.code, current?.daylight)
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val foreground = MaterialTheme.colorScheme.onPrimaryContainer
-            Text(today.format(dateFormat), style = MaterialTheme.typography.labelLarge, color = foreground)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                WearIcon(visual.icon, size = 58, tint = foreground)
-                Text(temperature(current?.temperature, fahrenheit), Modifier.weight(1f),
-                    style = MaterialTheme.typography.displaySmall, color = foreground)
+            Text("What to Wear Now", style = MaterialTheme.typography.titleLarge, color = foreground)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                WearIcon(visual.icon, size = 36, tint = foreground)
+                Text("${temperature(current?.temperature, fahrenheit)} · ${visual.label}\nFeels like ${temperature(current?.apparent, fahrenheit)}",
+                    style = MaterialTheme.typography.titleMedium, color = foreground)
             }
-            Text(visual.label, style = MaterialTheme.typography.titleLarge, color = foreground)
-            Text("Feels like ${temperature(current?.apparent, fahrenheit)}", color = foreground)
-            nowWeather?.let { Text(it.basis.label, color = foreground, style = MaterialTheme.typography.labelSmall) }
-        }
-    }
-    if (preparation.precautions.isNotEmpty()) {
-        ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
-    }
-    ForecastCard("What to Wear Now") {
-        ActivityProfileSelector(activity, onActivity)
+            var expanded by rememberSaveable { mutableStateOf(false) }
         if (nowWeather?.stale == true) {
             Text("Stale cached weather. Refresh for current clothing advice.")
         } else if (nowWeather == null || nowOutfit == null) {
@@ -200,17 +192,34 @@ internal fun TodayForecast(
         } else {
             val timestamp = nowWeather.hour.start.atZone(forecast.zone)
                 .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
-            Text("${nowWeather.basis.label} · $timestamp", style = MaterialTheme.typography.bodySmall)
-            OutfitRows(nowOutfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
-            nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
-            if (detail != DisplayMode.SIMPLE) {
-                Text("Why this recommendation?", style = MaterialTheme.typography.labelLarge)
-                val thermal = nowWeather.hour.apparent ?: nowWeather.hour.temperature
-                Text("Conditions at the displayed time guide your layers. Clothing input: ${temperature(thermal, fahrenheit)}.",
-                    style = MaterialTheme.typography.bodySmall)
+            Text("${nowWeather.basis.label} · $timestamp · ${forecast.zone}", style = MaterialTheme.typography.bodySmall)
+            if (!expanded) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    nowOutfit.items.forEach { item ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            WearIcon(item.icon(), size = 22, tint = foreground)
+                            Text(item.name, Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
+            } else OutfitRows(nowOutfit, catalog, owned = owned)
+            TextButton({ expanded = !expanded }) { Text(if (expanded) "Show summary" else "Full outfit · ${activity.label}") }
+            if (expanded) {
+                nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
+                if (detail != DisplayMode.SIMPLE) {
+                    Text("Why this recommendation?", style = MaterialTheme.typography.labelLarge)
+                    val thermal = nowWeather.hour.apparent ?: nowWeather.hour.temperature
+                    Text("Conditions at the displayed time guide your layers. Clothing input: ${temperature(thermal, fahrenheit)}.",
+                        style = MaterialTheme.typography.bodySmall)
+                }
+                TextButton(onClick = { onShare(nowOutfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
+                }
             }
-            TextButton(onClick = { onShare(nowOutfit.summary()) }) { WearIcon(R.drawable.wc_share); Spacer(Modifier.width(8.dp)); Text("Share advice") }
+            if (expanded || nowOutfit == null) ActivityProfileSelector(activity, onActivity)
         }
+    }
+    if (preparation.precautions.isNotEmpty()) {
+        ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
     if (preparation.carry.isNotEmpty()) {
         ForecastCard("What to Carry") { preparation.carry.forEach { Text(it) } }

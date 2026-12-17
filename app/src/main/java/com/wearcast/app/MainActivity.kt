@@ -380,7 +380,7 @@ class MainActivity : ComponentActivity() {
  Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(mode=="live",::selectLive,{Text("Current location")},leadingIcon={WearIcon(R.drawable.wc_pin,size=18)})
  savedPlaces.forEach { p ->
- FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text(p.name.substringBefore(","))},
+ FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text(if(savedPlaces.count { it.name.substringBefore(",")==p.name.substringBefore(",") }>1) p.name else p.name.substringBefore(","))},
  leadingIcon=if(defaultCity==p.id){{WearIcon(R.drawable.wc_star,"Default city",18)}}else null)
  }
  }
@@ -404,7 +404,7 @@ class MainActivity : ComponentActivity() {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
  val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
  val label = if (System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) "Stale forecast" else "Updated"
- Text("$label - $formatted", style=MaterialTheme.typography.bodySmall)
+ Text("$label · $formatted · ${root?.sourceName().orEmpty()}", style=MaterialTheme.typography.bodySmall)
  }
  }
  if(page=="Settings"){
@@ -571,7 +571,17 @@ class MainActivity : ComponentActivity() {
              Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.")
              Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.")
              Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.")
-             Text("Clothing advice is general guidance.")
+             if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
+ if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
+ if(root!=null){
+ val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
+ Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)
+ Text(source.vendor.attribution,style=MaterialTheme.typography.bodySmall)
+ root.optString("wc_issued").takeIf{it.isNotBlank() && it!="null"}?.let{issued->
+ parseInstant(issued)?.atZone(forecast?.zone ?: ZoneId.systemDefault())?.let { Text("Issued ${it.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))}",style=MaterialTheme.typography.bodySmall) }
+ }
+ }
+ Text("Clothing advice is general guidance.")
          }
      }
  )
@@ -617,15 +627,6 @@ class MainActivity : ComponentActivity() {
  }
 
  if (forecastPage) {
- if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
- if(root!=null){
- val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
- Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)
- Text(source.vendor.attribution,style=MaterialTheme.typography.bodySmall)
- root.optString("wc_issued").takeIf{it.isNotBlank() && it!="null"}?.let{issued->
- parseInstant(issued)?.atZone(forecast?.zone ?: ZoneId.systemDefault())?.let { Text("Issued ${it.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))}",style=MaterialTheme.typography.bodySmall) }
- }
- }
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
  if(page=="Activities"){
  key(wardrobeProfile) {
@@ -634,8 +635,6 @@ class MainActivity : ComponentActivity() {
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(root!=null && forecast!=null){
- TextButton(onClick={page="Travel"}){WearIcon(R.drawable.wc_pack, size = 18); Spacer(Modifier.width(8.dp)); Text("Plan travel packing")}
- if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  TodayForecast(root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
      todayActivity, { selected ->
          todayActivity = selected
