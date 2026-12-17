@@ -1,8 +1,8 @@
 # Persistent checkpoint tracker and acceptance
-All checkpoints NOT STARTED at planning publication. Record status, commit, tests, artifacts, limitations and next action per checkpoint; blocked external work stays open and unrelated work continues. No invented completion percentages.
+Development underway. Find each commit with `git log --oneline --grep=^CP`. Source checks include git diff --check. All device acceptance remains open unless explicitly recorded.
 | ID | Scope | Acceptance evidence | Status |
 |---|---|---|---|
-| CP00 | Baseline audit | Verify latest release/tag/version, branch ancestry, existing features, unresolved registry/gates, clean checkout and baseline tests; select unused version | Not started |
+| CP00 | Baseline audit | Verify latest release/tag/version, branch ancestry, existing features, unresolved registry/gates, clean checkout and baseline tests; select unused version | Clean 4d67ead includes main. GitHub latest and tag v1.6.0 code 12 match app. Selected 1.6.1 code 13. Existing registry gates retained. No installed device. Baseline Gradle download refused. |
 | CP01 | Design system | Editable visual references for phone/fold/tablet, themes, typography, icons and spacing; accessibility review | Not started |
 | CP02 | Navigation | Three styles, settings gear, back/deep links, persistence, no overlap at 200% text | Not started |
 | CP03 | Home hero | Current outfit visible first at ordinary phone scale; compact city/source/freshness, alerts and offline state verified | Not started |
