@@ -5,11 +5,11 @@
 - Added current-time clothing recommendations with observation, modeled or hourly provenance and a stale-data label.
 - Separated full-day preparation, later rain and UV carry cues, and remaining-day clothing transitions.
 - Added current and daily modes for native outfit widgets and KWGT Studio while preserving the existing activity-window default.
-- Added an optional, cache-only WearCast Live notification and separate Smart Clothing Alerts for changing warmth, rain, and UV conditions.
-
+- Added an optional, cache-only WearCast Live notification and separate Smart Clothing Alerts for changing warmth, rain, and UV conditions, with cooldown and quiet hours.
 - Added a Typography preview with independently adjustable heading and body size, system font choices, contrast-checked surface text color, and reset.
 
 - Refined rain and UV protection, added waterproof walking footwear and compact umbrellas, and required an explicit entered UV label for protective eyewear matching.
+- Added separate current and upcoming high-UV precautions and equipment artwork for headlamps, footwear traction and flotation gear.
 
 The v1.5.1 development changes below are incorporated into the v1.6.0 development branch.
 

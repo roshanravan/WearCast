@@ -5,6 +5,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.platform.app.InstrumentationRegistry
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -70,6 +72,29 @@ class WidgetRenderingTest {
                     assertTrue("$layout action label", action.contentDescription.isNotBlank())
                 }
             }
+        }
+    }
+
+    @Test
+    fun currentDashboardWidgetRendersCoveringHourInsteadOfExpiredObservation() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val store = PlaceStore(context)
+        val now = Instant.now()
+        val hour = now.truncatedTo(ChronoUnit.HOURS).epochSecond
+        val config = WidgetConfig.read(store.prefs, -100).copy(layout = WidgetLayout.DASHBOARD,
+            fahrenheit = false, adviceMode = RecommendationMode.CURRENT_NOW)
+        val cache = CachedWeather("""{"timezone":"UTC",
+            "current":{"epoch_time":${hour - 14400},"temperature_2m":-19,"wind_speed_10m":99},
+            "hourly":{"time":["${Instant.ofEpochSecond(hour)}","${Instant.ofEpochSecond(hour + 3600)}"],
+                "epoch_time":[$hour,${hour + 3600}],"temperature_2m":[12,12],"wind_speed_10m":[25,25]}}""",
+            -1, now.toEpochMilli())
+        val views = WearWidget.views(context, store, 20_101, config, Place("Fixture city", 40.7, -74.0), cache)
+        instrumentation.runOnMainSync {
+            val text = views.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text.toString()
+            assertTrue(text, text.contains("12 °C"))
+            assertTrue(text, text.contains("25 km/h"))
+            assertTrue(text, text.contains("What to Wear Now"))
         }
     }
 

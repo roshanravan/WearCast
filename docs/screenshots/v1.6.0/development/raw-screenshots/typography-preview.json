@@ -1,0 +1,26 @@
+{
+  "filename": "typography-preview.png",
+  "package": "com.wearcast.app",
+  "version": "1.6.0",
+  "version_code": 12,
+  "installed_apks": {
+    "base.apk": "76e05ee722308f6881ec59573fcfbe9d69a18777e7400019f6c7e46753714baf"
+  },
+  "apk_sha256": "76e05ee722308f6881ec59573fcfbe9d69a18777e7400019f6c7e46753714baf",
+  "edition": "github",
+  "source_commit": "3d39f96531d994b1a56549f5a070943c16c3e49a",
+  "feature": "Live typography preview and controls",
+  "device_profile": "Pixel phone emulator",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "system",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-17T01:19:42+00:00",
+  "data": "Synthetic New York and Oslo profile",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "e654fcf6bd16d88a840e72211e2f6433e718bee7c84c40483264ec273cddb445"
+}
