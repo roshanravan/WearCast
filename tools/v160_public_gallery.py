@@ -127,27 +127,37 @@ def widget():
 
 
 def planning():
-    if click("Today") and locate("Today's Clothing Timeline", move=True):
-        if not locate("Show earlier periods"):
-            swipe()
-        click("Show earlier periods")
-        save("clothing-timeline-detail", "Today's Clothing Timeline")
-    adb("shell", "am", "force-stop", PACKAGE)
-    launch("1.6.0")
-    if click("Activities"):
-        click("Activity · Walking")
-        click("Cycling") or click("Hiking")
-        if locate("Outfit and equipment", move=True):
-            save("activity-equipment", "Outfit and equipment")
-    adb("shell", "am", "force-stop", PACKAGE)
-    launch("1.6.0")
-    if click("Travel") and click("Generate checklist", move=True):
-        time.sleep(2)
-        if locate("Back to trip setup"):
-            for _ in range(4):
-                swipe(False)
-        recapture("packing-checklist", "Unpacked only")
+    width, height = screen_size()
+    def center(label):
+        for _ in range(12):
+            for node in tree():
+                if label.lower() in node.get("text", "").lower():
+                    _, y1, _, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
+                    if y2 > height * 2 // 3:
+                        adb("shell", "input", "swipe", width // 2, height * 3 // 4, width // 2, height // 2, 450)
+                    return True
+            adb("shell", "input", "swipe", width // 2, height * 3 // 4, width // 2, height // 2, 450)
+        print(f"Could not center {label}", flush=True)
+        return False
 
+    timeline = "Today's Clothing Timeline"
+    if center(timeline):
+        click("Show earlier periods")
+        save("clothing-timeline-detail", timeline)
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch("1.6.0")
+    if click("Activities") and center("Outfit and equipment"):
+        save("activity-equipment", "Outfit and equipment")
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch("1.6.0")
+    if click("Travel") and click("Add destination dates", move=True) and click("Generate checklist", move=True):
+        time.sleep(2)
+        for _ in range(3):
+            if locate("Show unpacked only"):
+                break
+            swipe(False)
+        if center("Show unpacked only"):
+            save("packing-checklist", "Show unpacked only")
 
 
 if __name__ == "__main__":
