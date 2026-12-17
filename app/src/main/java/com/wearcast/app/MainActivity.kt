@@ -274,6 +274,19 @@ class MainActivity : ComponentActivity() {
  }
  override fun onCreate(savedInstanceState:Bundle?){
  super.onCreate(savedInstanceState)
+ if (!prefs.contains("setup.step")) {
+     val info = packageManager.getPackageInfo(packageName, 0)
+     val fresh = info.firstInstallTime == info.lastUpdateTime && store.places().isEmpty() && prefs.all.keys.none {
+         it in setOf("theme", "mode", "fahrenheit", "displayMode", "notify", "wardrobeProfile")
+     }
+     val edit = prefs.edit().putInt("setup.step", if (fresh) 0 else -1)
+     if (fresh) {
+         val region = Locale.getDefault().country
+         edit.putBoolean("fahrenheit", region in setOf("US","BS","BZ","KY","PW"))
+             .putBoolean("wind.mph", region in setOf("US","GB"))
+     }
+     edit.apply()
+ }
  scheduleAppUpdates(this)
  appUpdates=intent.getBooleanExtra("openAppUpdates",false)
  mode=prefs.getString("mode","city") ?: "city"
@@ -289,7 +302,7 @@ class MainActivity : ComponentActivity() {
  setContent {
  var illustrations by remember { mutableStateOf(prefs.getBoolean("home.icons", true)) }
  var adaptive by remember { mutableStateOf(prefs.getBoolean("adaptive", true)) }
- var mph by remember { mutableStateOf(prefs.getBoolean("wind.mph", fahrenheit)) }
+ var mph by remember { mutableStateOf(prefs.getBoolean("wind.mph", prefs.getBoolean("fahrenheit",true))) }
  var dashboard by remember { mutableStateOf(Dashboard.read(prefs)) }
  var nav by remember { mutableStateOf(prefs.getString("navigation",null) ?: "Floating") }
  val navigate: (String) -> Unit = { target ->
@@ -348,10 +361,19 @@ class MainActivity : ComponentActivity() {
  val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
  val settingsScroll = key(settingsArea) { rememberScrollState() }
  val destinationState = rememberSaveableStateHolder()
- val forecastPage = page == "Home" || page == "Activities"
+ var step by remember { mutableIntStateOf(prefs.getInt("setup.step",-1)) }
+ val wizard = step in 0..7 && !appUpdates
+ fun setup(next: Int) {
+     step=next
+     prefs.edit().putInt("setup.step",next).apply()
+     settingsArea=null
+     page="Home"
+ }
+ val forecastPage = !wizard && ( page == "Home" || page == "Activities")
  BackHandler(enabled = page != "Home") {
      if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
  }
+ BackHandler(wizard) { setup(step-1) }
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=forecastPage && (status.startsWith("Refreshing") || status.startsWith("Finding")),
      onRefresh={ if (forecastPage) refresh() }){
@@ -363,10 +385,113 @@ class MainActivity : ComponentActivity() {
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
-  IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_settings,"Settings")}
- if(nav=="Three-dot menu") DestinationMenu(navigate)
+  if (!wizard) IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_settings,"Settings")}
+ if(!wizard && nav=="Three-dot menu") DestinationMenu(navigate)
  }
- if (page == "Travel") {
+ val LocationControls: @Composable () -> Unit = {
+ Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
+ TextButton(onClick=::selectLive){Text("Use current location")}
+ savedPlaces.forEachIndexed { index, place ->
+ TextButton(onClick={selectPlace(place)}){Text(place.name)}
+ FlowRow {
+ TextButton(onClick={
+ defaultCity=place.id
+ prefs.edit().putString("defaultPlace",defaultCity).apply()
+ WearWidget.updateAll(this@MainActivity)
+ }){Text(if(defaultCity==place.id)"Default city" else "Set default")}
+ if(index>0)TextButton(onClick={
+ savedPlaces=savedPlaces.toMutableList().apply{add(index-1,removeAt(index))}
+ store.savePlaces(savedPlaces)
+ }){Text("Move up")}
+ TextButton(onClick={remove(place)}){Text("Remove")}
+ }
+ }
+ OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true,leadingIcon={WearIcon(R.drawable.wc_search)})
+ Text(searchStatus,style=MaterialTheme.typography.bodySmall)
+ suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
+ Button(onClick={search(query)}){Text("Search")}
+ }
+ val ComfortControls: @Composable () -> Unit = {
+ Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
+ Text("Applies to the selected wardrobe profile in Home and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
+ listOf(-1, 0, 1).forEach { value ->
+     FilterChip(selected = sensitivity == value, onClick = {
+         sensitivity = value
+         prefs.edit().putInt(sensitivityKey, value).apply()
+         WearCastLiveWorker.refresh(this@MainActivity)
+         if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) lifecycleScope.launch(Dispatchers.IO) {
+             WearWidget.updateAll(this@MainActivity)
+             syncKustomFromSavedCities(applicationContext)
+         }
+     }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
+ }
+ }
+ val NotificationControls: @Composable () -> Unit = {
+ Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
+ SettingsSwitch("Daily clothing advice", notify) {
+     notify = it
+     prefs.edit().putBoolean("notify", it).apply()
+     if (it && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 22)
+     DailyWorker.schedule(this@MainActivity)
+ }
+ TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
+ WearCastLiveSettings(savedPlaces)
+ }
+ if (wizard) {
+     Column(Modifier.weight(1f).verticalScroll(key(step) { rememberScrollState() }), verticalArrangement=sectionGap) {
+         val titles=listOf("Welcome to WearCast","Navigation","Appearance","Home","Location and units","Comfort","Notifications","Review")
+         Text("${step+1} / 8 · ${titles[step]}",style=MaterialTheme.typography.headlineSmall)
+         when(step) {
+             0 -> Text("Know the weather. Dress accordingly. Choices save as you go. Skip to keep your current settings. No account required.")
+             1 -> NavigationChoices(nav) { nav=it; prefs.edit().putString("navigation",it).apply() }
+             2 -> {
+                 Choices("Theme",listOf("system","light","dark","amoled"),theme) {
+                     theme=it; prefs.edit().putString("theme",it).apply()
+                 }
+                 Choices("Typeface",listOf("System","Sans serif","Serif","Monospace"),typography.family) {
+                     typography=typography.copy(family=it); typography.save(prefs)
+                 }
+                 Text("What to Wear Now",style=MaterialTheme.typography.titleLarge)
+                 Text("Light jacket · Walking shoes")
+             }
+             3 -> DashboardEditor(dashboard) { dashboard=it; it.save(prefs) }
+             4 -> {
+                 Choices("Temperature",listOf("°C","°F"),if(fahrenheit)"°F" else "°C") {
+                     fahrenheit=it=="°F"; prefs.edit().putBoolean("fahrenheit",fahrenheit).apply()
+                 }
+                 Choices("Wind",listOf("mph","km/h"),if(mph)"mph" else "km/h") {
+                     mph=it=="mph"; prefs.edit().putBoolean("wind.mph",mph).apply()
+                 }
+                 Text(status)
+                 LocationControls()
+             }
+             5 -> {
+                 ComfortControls()
+                 Choices("Clothing detail",DisplayMode.entries.map { it.label },display.label) { label ->
+                     display=DisplayMode.entries.first { it.label==label }
+                     prefs.edit().putString("displayMode",display.name).apply()
+                 }
+             }
+             6 -> {
+                 NotificationControls()
+                 var official by remember { mutableStateOf(prefs.getBoolean("weatherAlerts",false)) }
+                 SettingsSwitch("Official weather alerts where available",official) {
+                     official=it; prefs.edit().putBoolean("weatherAlerts",it).apply()
+                 }
+             }
+             7 -> {
+                 Text("$nav · $theme · ${typography.family} · ${dashboard.mode}")
+                 Text("${city.ifBlank { "No city yet" }} · ${if(fahrenheit)"°F" else "°C"} · ${if(mph)"mph" else "km/h"}")
+                 Text("${display.label} clothing · Daily advice ${if(notify)"on" else "off"}")
+             }
+         }
+     }
+     FlowRow {
+         if(step>0) TextButton({ setup(step-1) }) { Text("Back") }
+         if(step<7) TextButton({ setup(-1) }) { Text("Skip") }
+         Button({ setup(if(step==7)-1 else step+1) }) { Text(if(step==7)"Finish" else "Continue") }
+     }
+ } else if (page == "Travel") {
      destinationState.SaveableStateProvider("Travel") {
          TravelPackingScreen(store, wardrobeStore, wardrobeProfile, Modifier.weight(1f)) {
              settingsArea = SettingsArea.LOCATIONS
@@ -436,29 +561,10 @@ class MainActivity : ComponentActivity() {
  Text(area.label, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
  when (area) {
  SettingsArea.LOCATIONS -> {
- Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
- TextButton(onClick=::selectLive){Text("Use current location")}
- savedPlaces.forEachIndexed { index, place ->
- TextButton(onClick={selectPlace(place)}){Text(place.name)}
- FlowRow {
- TextButton(onClick={
- defaultCity=place.id
- prefs.edit().putString("defaultPlace",defaultCity).apply()
- WearWidget.updateAll(this@MainActivity)
- }){Text(if(defaultCity==place.id)"Default city" else "Set default")}
- if(index>0)TextButton(onClick={
- savedPlaces=savedPlaces.toMutableList().apply{add(index-1,removeAt(index))}
- store.savePlaces(savedPlaces)
- }){Text("Move up")}
- TextButton(onClick={remove(place)}){Text("Remove")}
- }
- }
- OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true,leadingIcon={WearIcon(R.drawable.wc_search)})
- Text(searchStatus,style=MaterialTheme.typography.bodySmall)
- suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
- Button(onClick={search(query)}){Text("Search")}
+ LocationControls()
  }
  SettingsArea.APPEARANCE -> {
+ TextButton({ setup(0) }) { Text("Run setup again") }
  DashboardEditor(dashboard) { dashboard=it; it.save(prefs) }
  NavigationChoices(nav) { nav=it; prefs.edit().putString("navigation",it).apply() }
  SettingsSwitch("Illustrate garments", illustrations) { illustrations=it; prefs.edit().putBoolean("home.icons",it).apply() }
@@ -495,30 +601,10 @@ class MainActivity : ComponentActivity() {
  } }
  }
  SettingsArea.NOTIFICATIONS -> {
- Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
- SettingsSwitch("Daily clothing advice", notify) {
-     notify = it
-     prefs.edit().putBoolean("notify", it).apply()
-     if (it && Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 22)
-     DailyWorker.schedule(this@MainActivity)
- }
- TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
- WearCastLiveSettings(savedPlaces)
+ NotificationControls()
  }
  SettingsArea.COMFORT -> {
- Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
- Text("Applies to the selected wardrobe profile in Home and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
- listOf(-1, 0, 1).forEach { value ->
-     FilterChip(selected = sensitivity == value, onClick = {
-         sensitivity = value
-         prefs.edit().putInt(sensitivityKey, value).apply()
-         WearCastLiveWorker.refresh(this@MainActivity)
-         if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) lifecycleScope.launch(Dispatchers.IO) {
-             WearWidget.updateAll(this@MainActivity)
-             syncKustomFromSavedCities(applicationContext)
-         }
-     }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
- }
+ ComfortControls()
  }
  SettingsArea.WEATHER -> Button(onClick={weatherSettings=true}){Text("Choose forecast sources")}
  SettingsArea.AI -> AiIntelligenceSettings()
@@ -664,7 +750,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
- if(nav!="Three-dot menu") Destinations(nav,page,navigate)
+ if(!wizard && nav!="Three-dot menu") Destinations(nav,page,navigate)
  }
  }
  }
