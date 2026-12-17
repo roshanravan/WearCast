@@ -1,6 +1,7 @@
 """Capture documentation from the public APK on a disposable Android emulator."""
 
 import re
+import subprocess
 import sys
 import time
 
@@ -170,8 +171,16 @@ if __name__ == "__main__":
     scene = sys.argv[1]
     if digest(APK) != EXPECTED or adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
         raise RuntimeError("Expected the verified public APK and a disposable emulator")
-    adb("root")
-    adb("wait-for-device")
+    for attempt in range(3):
+        try:
+            adb("root")
+            adb("wait-for-device")
+            if adb("shell", "id", "-u").strip() == b"0":
+                break
+        except (OSError, RuntimeError, subprocess.SubprocessError):
+            if attempt == 2:
+                raise
+        time.sleep(4)
     if adb("shell", "id", "-u").strip() != b"0" or adb("shell", "pm", "list", "packages", "-u", PACKAGE).strip():
         raise RuntimeError("Expected a clean rooted emulator")
     DEST.mkdir()
