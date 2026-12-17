@@ -221,10 +221,7 @@ internal fun TodayForecast(
     if (preparation.precautions.isNotEmpty()) {
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
-    if (preparation.carry.isNotEmpty()) {
-        ForecastCard("What to Carry") { preparation.carry.forEach { Text(it) } }
-    }
-    if (detail != DisplayMode.SIMPLE) {
+    val metrics: @Composable () -> Unit = {
         val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
         val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,14 +244,16 @@ internal fun TodayForecast(
             Text("US AQI · Open-Meteo / CAMS · $freshness", style = MaterialTheme.typography.bodySmall)
         }
     }
-    if (todayHours.isNotEmpty() && detail != DisplayMode.SIMPLE) {
+    val plan: @Composable () -> Unit = {
+        preparation.carry.distinct().forEach { Text(it) }
+        if (todayHours.isEmpty()) Text("No coverage for today.") else {
         var showEarlier by rememberSaveable { mutableStateOf(false) }
         val start = if (showEarlier) today.atStartOfDay(forecast.zone).toInstant() else now
         val timeline = remember(forecast, start, engine, request, todayHours) {
             clothingTimeline(todayHours, forecast, start, engine, request)
         }
         val hasEarlier = todayHours.any { it.start.plusSeconds(3600) <= now }
-        if (timeline.isNotEmpty() || hasEarlier) ForecastCard("Today's Clothing Timeline") {
+        if (timeline.isNotEmpty() || hasEarlier) ForecastCard("Layer changes") {
             val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             if (hasEarlier) OutlinedButton(onClick = { showEarlier = !showEarlier }) {
                 Text(if (showEarlier) "Hide earlier periods" else "Show earlier periods")
@@ -268,20 +267,22 @@ internal fun TodayForecast(
                     else -> ""
                 }
                 Text("${entry.period.label} · $time$relevance", style = MaterialTheme.typography.labelLarge)
-                Text(entry.outfit.lines().take(3).joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
-                val previous = timeline.getOrNull(index - 1)?.outfit
+                var show by rememberSaveable(entry.start.epochSecond) { mutableStateOf(false) }
+                val previous = timeline.getOrNull(index - 1)?.outfit ?: nowOutfit.takeUnless { showEarlier }
                 if (previous != null) {
-                    val priorLayers = previous.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
-                    val nextLayers = entry.outfit.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
+                    val priorLayers = previous.items.toSet()
+                    val nextLayers = entry.outfit.items.toSet()
                     val additions = (nextLayers - priorLayers).joinToString { it.name }
                     val removals = (priorLayers - nextLayers).joinToString { it.name }
                     when {
                         additions.isNotEmpty() && removals.isNotEmpty() -> Text("Consider replacing $removals with $additions.")
                         additions.isNotEmpty() -> Text("Consider adding $additions.")
                         removals.isNotEmpty() -> Text("Reassess whether you still need $removals.")
-                        else -> Unit
+                        else -> Text("No change")
                     }
                 }
+                TextButton({ show = !show }) { Text(if (show) "Hide outfit" else "Period outfit") }
+                if (show) OutfitRows(entry.outfit, catalog, owned = owned)
             }
         }
         val dailyOutfit = remember(engine, request, todayHours) {
@@ -295,21 +296,23 @@ internal fun TodayForecast(
             if (showFullDay) OutfitRows(dailyOutfit, catalog, owned = owned)
         }
     }
-    if (detail != DisplayMode.SIMPLE) {
+    }
+    val hourly: @Composable () -> Unit = {
         val upcoming = remember(forecast, now.epochSecond / 3600) {
             forecast.hours.asSequence().filter { it.start.plusSeconds(3600) > now }.take(24).toList()
         }
         if (upcoming.isNotEmpty()) HourlyTimeline(upcoming, forecast, fahrenheit)
     }
-    Text("Seven-day forecast", style = MaterialTheme.typography.titleLarge)
-    days.entries.filter { it.key >= today }.take(7).forEach { (date, hours) ->
+    val future: @Composable () -> Unit = {
+    val available = days.entries.filter { it.key > today }.sortedBy { it.key }.take(7)
+    Text("Future days available · ${available.size}")
+    available.forEach { (date, hours) ->
         key(date) {
             var expanded by rememberSaveable { mutableStateOf(false) }
             val values = hours.mapNotNull { it.temperature ?: it.apparent }
             val dominant = hours.mapNotNull { it.code }.groupingBy { it }.eachCount().maxByOrNull { it.value }?.key
             val dayVisual = weatherVisual(dominant)
             val relative = when (date) {
-                today -> "Today"
                 today.plusDays(1) -> "Tomorrow"
                 else -> date.format(DateTimeFormatter.ofPattern("EEEE"))
             }
@@ -349,6 +352,21 @@ internal fun TodayForecast(
             }
         }
     }
+    }
+    metrics()
+    Disclosure("Plan Your Day", plan)
+    Disclosure("Next 24 hours", hourly)
+    Disclosure("Upcoming Forecast", future)
+}
+
+@Composable
+private fun Disclosure(title: String, content: @Composable () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    OutlinedButton({ open = !open }, Modifier.fillMaxWidth()) {
+        Text(title, Modifier.weight(1f))
+        WearIcon(if (open) R.drawable.wc_up else R.drawable.wc_chevron, if (open) "Collapse" else "Expand")
+    }
+    if (open) content()
 }
 
 @OptIn(ExperimentalLayoutApi::class)

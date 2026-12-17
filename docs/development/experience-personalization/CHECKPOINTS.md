@@ -6,7 +6,7 @@ Development underway. Find each commit with `git log --oneline --grep=^CP`. Sour
 | CP01 | Design system | Editable visual references for phone/fold/tablet, themes, typography, icons and spacing; accessibility review | Source checked. Contrast and TalkBack pending. |
 | CP02 | Navigation | Three styles, settings gear, back/deep links, persistence, no overlap at 200% text | Source checked. Device navigation and scaling pending. |
 | CP03 | Home hero | Current outfit visible first at ordinary phone scale; compact city/source/freshness, alerts and offline state verified | Source checked. Verify hero visibility and offline behavior on device. |
-| CP04 | Daily/future planning | Changes and carry list without duplicate outfits; tomorrow-only forecast with honest coverage; DST and timezone tests | Not started |
+| CP04 | Daily/future planning | Changes and carry list without duplicate outfits; tomorrow-only forecast with honest coverage; DST and timezone tests | Source checked. DST and zone regression pending. |
 | CP05 | Dashboard modes | Three modes, accessible reorder/hide/reset, persistence and mandatory warning/hero visibility | Not started |
 | CP06 | Personalization | Theme/font/size previews, independent settings, reset appearance without data loss | Not started |
 | CP07 | Onboarding | Fresh/skip/resume/deny/offline/rerun and existing-user migration tests | Not started |
