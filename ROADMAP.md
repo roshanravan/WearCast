@@ -22,3 +22,6 @@
 WearCast’s core stays free, open source, ad-free, account-free and independent of AI. Future AI may use user-configured free, paid or local routes. The user decides whether to share data or incur costs. Deterministic weather, warnings and equipment protections remain authoritative. [AI architecture](docs/AI_ARCHITECTURE.md) · [Provider matrix](docs/AI_PROVIDER_MATRIX.md) · [Privacy and AI](docs/PRIVACY_AND_AI.md)
 
 [Master feature registry](docs/MASTER_FEATURE_REGISTRY.md) · [Machine-readable registry](docs/MASTER_FEATURE_REGISTRY.json) · [Deferred work](docs/DEFERRED_FEATURES.md) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Original development plan](AI_DEVELOPMENT_PLAN.md) · [Historical suggestions](SUGGESTIONS.md)
+
+## Approved Experience & Personalization milestone (next version TBD)
+[Development blueprint](docs/development/experience-personalization/MASTER_DEVELOPMENT_PLAN.md) · [Checkpoint tracker](docs/development/experience-personalization/CHECKPOINTS.md). Three navigation styles, clothing-first Home, dashboard personalization, onboarding, adaptive layouts and Notification Studio. Preserve existing v1.7+ roadmap; choose unused version at CP00. Planning only.
