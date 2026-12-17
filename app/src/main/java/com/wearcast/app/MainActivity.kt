@@ -554,12 +554,21 @@ class MainActivity : ComponentActivity() {
  }).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
  if (forecastPage) {
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
- Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
- FilterChip(mode=="live",::selectLive,{Text("Current location")},leadingIcon={WearIcon(R.drawable.wc_pin,size=18)})
- savedPlaces.sortedByDescending { it.id == activeCity && mode=="city" }.forEach { p ->
- FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text(if(savedPlaces.count { it.name.substringBefore(",")==p.name.substringBefore(",") }>1) p.name else p.name.substringBefore(","))},
- leadingIcon=if(defaultCity==p.id){{WearIcon(R.drawable.wc_star,"Default city",18)}}else null)
- }
+ val cityScroll = key(mode,activeCity) { rememberScrollState() }
+ Row(Modifier.weight(1f).horizontalScroll(cityScroll), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+     val names = remember(savedPlaces) { savedPlaces.groupingBy { it.name.substringBefore(",") }.eachCount() }
+     val active = savedPlaces.firstOrNull { mode=="city" && it.id==activeCity }
+     val options = listOfNotNull(active) + listOf<Place?>(null) + savedPlaces.filterNot { it == active }
+     options.forEach { place ->
+         if (place == null) {
+             FilterChip(mode=="live", ::selectLive, { Text("Current location") },
+                 leadingIcon={ WearIcon(R.drawable.wc_pin,size=18) })
+         } else {
+             val short = place.name.substringBefore(",")
+             FilterChip(active==place, { selectPlace(place) }, { Text(if(names[short]==1) short else place.name) },
+                 leadingIcon=if(defaultCity==place.id) {{ WearIcon(R.drawable.wc_star,"Default city",18) }} else null)
+         }
+     }
  }
  IconButton(onClick={settingsArea=SettingsArea.LOCATIONS;page="Settings"}){WearIcon(R.drawable.wc_add,"Add a saved city")}
  }
