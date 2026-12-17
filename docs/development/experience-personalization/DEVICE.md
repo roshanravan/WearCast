@@ -3,7 +3,7 @@
 Use the original Windows workstation and Windows account with the protected receiver in `.gradle/v160-private-delivery/receiver.dpapi`. Keep the receiver and signing material local. Use PowerShell 7, the existing Android SDK and Java installation, and the development branch. The scripts expect the same local setup as v1.6.0.
 
 1. Back up the wardrobe including photos. Record the installed official version, cities, units, notification and widget settings, profiles, outfits and packing lists. Keep personal data private.
-2. Save the encrypted artifact ZIP from the [private workflow](https://github.com/roshanravan/WearCast/actions/runs/50101251859) in Downloads. From the updated repository root run the following once. Stop if any verification fails.
+2. Save the encrypted artifact ZIP from the [private workflow](https://github.com/roshanravan/WearCast/actions/runs/50102790445/artifacts/17139147098) in Downloads. From the updated repository root run the following once. Stop if any verification fails.
 
 ```powershell
 ./tools/open_v161_hosted_candidate.ps1 -Archive "$HOME/Downloads/encrypted-v161-device-candidate.zip"

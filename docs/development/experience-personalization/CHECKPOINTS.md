@@ -19,4 +19,4 @@ Exercise every existing weather source/fallback, current and daily clothing, act
 
 ## Resume after CP11
 
-[Builds, runtime evidence and open gates](ACCEPTANCE.md) · [Development guide](../../RELEASE_NOTES_1.6.1.md). Start with outstanding CP10 runtime coverage on a modern 16 KiB device or emulator. Check notification denial, interruption, reboot and large text before physical OEM and fold testing. Retain the existing signed upgrade and security gates. The owner authorized production signing and publication once mandatory gates pass. Record physical results separately.
+[Builds, runtime evidence and open gates](ACCEPTANCE.md) · [Development guide](../../RELEASE_NOTES_1.6.1.md). The [signed emulator matrix](ACCEPTANCE.md#signed-candidate-799c7ab) passed. Continue with [physical acceptance](DEVICE.md). Check notification denial, interruption, reboot and large text before physical OEM and fold testing. Retain the existing signed upgrade and security gates. The owner authorized production signing and publication once mandatory gates pass. Record physical results separately.

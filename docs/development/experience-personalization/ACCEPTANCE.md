@@ -81,3 +81,13 @@ The remaining captures use the same isolated Android 10 emulator and untouched A
 0b746fd35b92113065473a045753a28426adf034c1931b7356735bf4932a6aab  studio.png
 21d9a73e7b58f83f1d271b4c4a342ffffe92b2e6ff595375c2a651afe1cb830c  wide.png
 ```
+
+## Signed candidate 799c7ab
+
+The owner authorized stable publication subject to mandatory checks. Physical acceptance remains open. Follow the [device procedure](DEVICE.md) using the verified candidate.
+
+- [Debug build, tests, lint and package checks](https://github.com/roshanravan/WearCast/actions/runs/50100884689) passed for com.wearcast.app 1.6.1 (13), minimum API 29, target 35. AndroidX Window 1.3.0 is the added direct dependency, covered by the AndroidX Apache 2.0 attribution. The manifest and updater sources are unchanged from v1.6.0.
+- [Runtime matrix](https://github.com/roshanravan/WearCast/actions/runs/50100935830) passed on API 29 and 16 KiB API 35 Google APIs, API 35 Play and API 36 Google APIs. These are x86-64 emulator results.
+- [Signed acceptance](https://github.com/roshanravan/WearCast/actions/runs/50102790445) passed release lint and unit tests, permanent single signer and v2 verification, ZIP and native alignment, fresh launch and all seven upgrades on API 36 with 16 KiB pages. Versions 1.0.0, 1.0.1, 1.3.0, 1.3.1, 1.4.0, 1.5.0 and 1.6.0 retained installation time, both synthetic cities, active and default selection and Celsius. The last two also preserved synthetic profile, garment, outfit and membership rows.
+- Two earlier API 35 signed runs stopped on package service errors ([broken pipe](https://github.com/roshanravan/WearCast/actions/runs/50101141159), [dead object](https://github.com/roshanravan/WearCast/actions/runs/50101251859)). Neither counts as a completed signed matrix. All three builds produced SHA-256 `447cd60770cca3a1be5c80d49476c9ccaa0f04273f5a901bca08eff9fd3a9eb2`.
+- Public latest-release metadata, single APK download and published checksum passed for v1.6.0. After publication run `python3 tools/verify_github_download.py v1.6.1 447cd60770cca3a1be5c80d49476c9ccaa0f04273f5a901bca08eff9fd3a9eb2` and check actual in-app and Obtainium discovery from the prior release. Physical data, notification behavior and installer handoff require separate evidence.
