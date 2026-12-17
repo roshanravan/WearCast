@@ -34,3 +34,12 @@ Forecast estimate · 9:00 AM
 Refresh       Open app       Settings
 ```
 Minimal collapses to one outfit line; Detailed adds metrics only after outfit; Custom previews selected fields. These text wireframes are implementation references, not production artwork. CP01 should create editable visual mockups and CP11 genuine screenshots with provenance.
+
+## Editable wide reference
+```
+Fold (each pane usable)          Tablet
+Rail | Now       | Hourly        Rail | Now + precautions | Hourly
+     | Metrics   | Tomorrow           | Metrics           | Tomorrow
+     | Plan      | …                  | Plan              | …
+```
+Use surface and onSurface for text, primaryContainer and its matching foreground for emphasis across system, light, dark, black and wallpaper palettes. Keep system scaling, 12 dp section gaps and 48 dp actions. Pair existing vectors with names. Check narrow panes with large type and use a single column when needed.
