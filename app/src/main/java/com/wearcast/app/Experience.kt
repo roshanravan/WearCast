@@ -133,3 +133,6 @@ internal fun DashboardEditor(home: Dashboard, change: (Dashboard) -> Unit) {
     }
     TextButton({ change(Dashboard()) }) { Text("Reset dashboard") }
 }
+
+internal val LocalIllustrations = compositionLocalOf { true }
+internal val LocalMph = compositionLocalOf { false }

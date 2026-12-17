@@ -66,7 +66,7 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
         Text(text.substringBefore(" · "), style = MaterialTheme.typography.labelLarge, color = tint)
         groups[category].orEmpty().forEach { item ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
+                if (LocalIllustrations.current) Box(Modifier.background(tint.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(7.dp)) {
                     WearIcon(item.icon(), tint = tint)
                 }
                 val matched = matches?.get(item.id)
@@ -198,7 +198,7 @@ internal fun TodayForecast(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     nowOutfit.items.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            WearIcon(item.icon(), size = 22, tint = foreground)
+                            if (LocalIllustrations.current) WearIcon(item.icon(), size = 22, tint = foreground)
                             Text(item.name, Modifier.padding(start = 6.dp))
                         }
                     }
@@ -226,7 +226,7 @@ internal fun TodayForecast(
         val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
         val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.wind, fahrenheit), Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.wind, LocalMph.current), Modifier.weight(1f))
             WeatherMetric(R.drawable.wc_umbrella, "Rain today", rain?.roundToInt()?.let { "$it%" } ?: "Unavailable", Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -471,8 +471,8 @@ internal fun ActivityForecast(
         Text("Lowest air temperature · ${temperature(ambient, fahrenheit)}")
         if (airflows.isEmpty()) Text("Airflow estimate unavailable. Wind data are missing.")
         else {
-            Text("Estimated open-air airflow · ${wind(airflows.minOf { it.low }, fahrenheit)}–${wind(airflows.maxOf { it.high }, fahrenheit)}")
-            airflows.mapNotNull { it.crosswind }.maxOrNull()?.let { Text("Highest estimated crosswind · ${wind(it, fahrenheit)}") }
+            Text("Estimated open-air airflow · ${wind(airflows.minOf { it.low }, LocalMph.current)}–${wind(airflows.maxOf { it.high }, LocalMph.current)}")
+            airflows.mapNotNull { it.crosswind }.maxOrNull()?.let { Text("Highest estimated crosswind · ${wind(it, LocalMph.current)}") }
             if (motorcycle.heading == null) Text("Range covers possible wind directions. Add a heading if known.")
             Text("Setup · ${motorcycle.windshield.label} windshield · ${motorcycle.fairing.label} fairing")
             Text("The estimate describes open air. Local shielding depends on the motorcycle, equipment and riding position.")
@@ -505,7 +505,7 @@ internal fun ActivityForecast(
         if (selected?.incomplete == true) Text("Some forecast fields are unavailable.")
         val first = hours.firstOrNull()
         if (first != null) {
-            first.gusts?.let { WeatherDetail(R.drawable.wc_gust, "Gusts · ${wind(it, fahrenheit)}") }
+            first.gusts?.let { WeatherDetail(R.drawable.wc_gust, "Gusts · ${wind(it, LocalMph.current)}") }
             first.windDirection?.let { Text("Wind direction · ${it.roundToInt()}°") }
             first.visibility?.let { WeatherDetail(R.drawable.wc_eye, "Visibility · ${"%.1f".format(it / 1000)} km") }
             first.humidity?.let { WeatherDetail(R.drawable.wc_drop, "Humidity · ${it.roundToInt()}%") }

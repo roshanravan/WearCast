@@ -287,6 +287,9 @@ class MainActivity : ComponentActivity() {
  activity = ActivityProfile.entries.firstOrNull { it.name == savedInstanceState.getString("activity") } ?: ActivityProfile.EVERYDAY
  }
  setContent {
+ var illustrations by remember { mutableStateOf(prefs.getBoolean("home.icons", true)) }
+ var adaptive by remember { mutableStateOf(prefs.getBoolean("adaptive", true)) }
+ var mph by remember { mutableStateOf(prefs.getBoolean("wind.mph", fahrenheit)) }
  var dashboard by remember { mutableStateOf(Dashboard.read(prefs)) }
  var nav by remember { mutableStateOf(prefs.getString("navigation",null) ?: "Floating") }
  val navigate: (String) -> Unit = { target ->
@@ -339,6 +342,7 @@ class MainActivity : ComponentActivity() {
      }
  }
  WearTheme(theme,dynamic,typography){
+ CompositionLocalProvider(LocalIllustrations provides illustrations, LocalMph provides mph) {
  val todayScroll = rememberScrollState()
  val activityScroll = rememberScrollState()
  val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
@@ -457,6 +461,17 @@ class MainActivity : ComponentActivity() {
  SettingsArea.APPEARANCE -> {
  DashboardEditor(dashboard) { dashboard=it; it.save(prefs) }
  NavigationChoices(nav) { nav=it; prefs.edit().putString("navigation",it).apply() }
+ SettingsSwitch("Illustrate garments", illustrations) { illustrations=it; prefs.edit().putBoolean("home.icons",it).apply() }
+ SettingsSwitch("Adapt to wide windows", adaptive) { adaptive=it; prefs.edit().putBoolean("adaptive",it).apply() }
+ TextButton({ settingsArea=SettingsArea.NOTIFICATIONS }) { Text("Notification Studio") }
+ TextButton({
+     theme="system"; dynamic=false; typography=WearTypeSettings(); typography.save(prefs)
+     nav="Floating"; illustrations=true; adaptive=true
+     prefs.edit().remove("navigation").remove("theme").remove("dynamic").remove("home.icons").remove("adaptive").apply()
+ }) { Text("Reset theme, type and navigation") }
+ Choices("Wind speed", listOf("mph", "km/h"), if(mph)"mph" else "km/h") {
+     mph=it=="mph"; prefs.edit().putBoolean("wind.mph",mph).apply()
+ }
  SettingsHeading("Temperature units", R.drawable.wc_heat)
  Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
  FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
@@ -473,7 +488,7 @@ class MainActivity : ComponentActivity() {
      prefs.edit().putBoolean("dynamic", it).apply()
  }
  Button(onClick={typographyOpen=true}){Text("Typography")}
- SettingsHeading("Dashboard detail", R.drawable.wc_home)
+ SettingsHeading("Clothing detail", R.drawable.wc_home)
  Text("Simple shows the essentials. Balanced adds outfit and weather details. Detailed adds period advice.",style=MaterialTheme.typography.bodySmall)
  FlowRow { DisplayMode.entries.forEach { option ->
  FilterChip(display==option,{display=option;prefs.edit().putString("displayMode",option.name).apply()},{Text(option.label)})
@@ -650,6 +665,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  if(nav!="Three-dot menu") Destinations(nav,page,navigate)
+ }
  }
  }
  }

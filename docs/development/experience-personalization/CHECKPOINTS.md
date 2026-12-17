@@ -8,7 +8,7 @@ Development underway. Find each commit with `git log --oneline --grep=^CP`. Sour
 | CP03 | Home hero | Current outfit visible first at ordinary phone scale; compact city/source/freshness, alerts and offline state verified | Source checked. Verify hero visibility and offline behavior on device. |
 | CP04 | Daily/future planning | Changes and carry list without duplicate outfits; tomorrow-only forecast with honest coverage; DST and timezone tests | Source checked. DST and zone regression pending. |
 | CP05 | Dashboard modes | Three modes, accessible reorder/hide/reset, persistence and mandatory warning/hero visibility | Source checked. Drag and restoration need runtime verification. |
-| CP06 | Personalization | Theme/font/size previews, independent settings, reset appearance without data loss | Not started |
+| CP06 | Personalization | Theme/font/size previews, independent settings, reset appearance without data loss | Source checked. Appearance reset excludes personal data. Device checks pending. |
 | CP07 | Onboarding | Fresh/skip/resume/deny/offline/rerun and existing-user migration tests | Not started |
 | CP08 | Live/Studio | Four modes, icon toggle, field order, preview/test, collapsed advice, actions, stale/permission/reboot/dedup/privacy tests | Not started |
 | CP09 | Adaptive layout | Phone, landscape, fold/unfold, split-screen and tablet captures; keyboard/TalkBack and 200% text | Not started |
