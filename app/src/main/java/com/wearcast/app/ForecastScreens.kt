@@ -142,7 +142,7 @@ private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TodayForecast(
-    dashboard: Dashboard, update: (Dashboard) -> Unit,
+    wide: Boolean, dashboard: Dashboard, update: (Dashboard) -> Unit,
     root: JSONObject,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -176,6 +176,7 @@ internal fun TodayForecast(
 
     val current = nowWeather?.hour
     val visual = weatherVisual(current?.code, current?.daylight)
+    val hero: @Composable () -> Unit = {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val foreground = MaterialTheme.colorScheme.onPrimaryContainer
@@ -221,6 +222,7 @@ internal fun TodayForecast(
     }
     if (preparation.precautions.isNotEmpty()) {
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
+    }
     }
     val metrics: @Composable () -> Unit = {
         val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
@@ -355,7 +357,7 @@ internal fun TodayForecast(
     }
     }
     val panels = sections.zip(listOf(metrics, plan, hourly, future)).toMap()
-    dashboard.visible.forEach { name ->
+    val panel: @Composable (String) -> Unit = { name ->
         key(name) {
             val token = "${dashboard.mode}:$name"
             val defaultOpen = dashboard.mode == "Comprehensive" || name == "Metrics"
@@ -365,6 +367,21 @@ internal fun TodayForecast(
                 update(dashboard.copy(folded = toggled))
             }, panels.getValue(name))
         }
+    }
+    val (left, right) = dashboard.visible.partition { it in sections.take(2) }
+    if (wide && right.isNotEmpty() && dashboard.mode != "Custom") {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = sectionGap) {
+                hero()
+                left.forEach { panel(it) }
+            }
+            Column(Modifier.weight(1f), verticalArrangement = sectionGap) {
+                right.forEach { panel(it) }
+            }
+        }
+    } else {
+        hero()
+        dashboard.visible.forEach { panel(it) }
     }
 }
 

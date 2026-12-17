@@ -399,8 +399,32 @@ class MainActivity : ComponentActivity() {
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=forecastPage && (status.startsWith("Refreshing") || status.startsWith("Finding")),
      onRefresh={ if (forecastPage) refresh() }){
- Box(Modifier.fillMaxWidth(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
- Column(Modifier.safeDrawingPadding().widthIn(max=720.dp).fillMaxSize().padding(horizontal=16.dp),
+ BoxWithConstraints(Modifier.fillMaxSize()) {
+ val windowHeight = maxHeight
+ val layouts = remember { androidx.window.layout.WindowInfoTracker.getOrCreate(this@MainActivity)
+     .windowLayoutInfo(this@MainActivity) }
+ val layout by layouts.collectAsState(initial = null)
+ val fold = layout?.displayFeatures?.filterIsInstance<androidx.window.layout.FoldingFeature>()
+     ?.firstOrNull { it.isSeparating || it.occlusionType == androidx.window.layout.FoldingFeature.OcclusionType.FULL }
+ val density = LocalDensity.current
+ val safePane = with(density) {
+     when (fold?.orientation) {
+         androidx.window.layout.FoldingFeature.Orientation.VERTICAL -> Modifier.padding(start = fold.bounds.right.toDp())
+         androidx.window.layout.FoldingFeature.Orientation.HORIZONTAL -> Modifier.padding(bottom =
+             (windowHeight - fold.bounds.top.toDp()).coerceAtLeast(0.dp))
+         else -> Modifier
+     }
+ }
+ BoxWithConstraints(safePane.safeDrawingPadding().fillMaxSize(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
+ val wide = adaptive && maxWidth >= 840.dp * density.fontScale && maxHeight >= 400.dp
+ val rail = wide && !wizard && nav!="Three-dot menu"
+ Row(Modifier.widthIn(max=if(wide)1280.dp else 720.dp).fillMaxSize()) {
+ if(rail) NavigationRail {
+     destinations.forEach { (name, icon) ->
+         NavigationRailItem(page==name,{ navigate(name) },{ WearIcon(icon) },label={ Text(name) })
+     }
+ }
+ Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal=16.dp),
  verticalArrangement=Arrangement.spacedBy(8.dp)){
  Spacer(Modifier.height(4.dp))
  Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
@@ -540,7 +564,7 @@ class MainActivity : ComponentActivity() {
  }
  val syncing=status.startsWith("Refreshing") || status.startsWith("Finding")
  val error=status.startsWith("Refresh failed") || status.startsWith("Location unavailable")
- Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+ if(status!="Forecast updated" || lastRefresh==0L) Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
  color=if(error)MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant){
  Row(Modifier.padding(horizontal=12.dp,vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),
  verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
@@ -696,17 +720,7 @@ class MainActivity : ComponentActivity() {
              Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.")
              Text("Weather: Open-Meteo and NOAA/NWS. Place search: Open-Meteo and Android Geocoder when available.")
              Text("Preferences and cached forecasts are stored on your device. Location and search queries are sent to weather and geocoding providers to retrieve results.")
-             if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
- if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
- if(root!=null){
- val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
- Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)
- Text(source.vendor.attribution,style=MaterialTheme.typography.bodySmall)
- root.optString("wc_issued").takeIf{it.isNotBlank() && it!="null"}?.let{issued->
- parseInstant(issued)?.atZone(forecast?.zone ?: ZoneId.systemDefault())?.let { Text("Issued ${it.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))}",style=MaterialTheme.typography.bodySmall) }
- }
- }
- Text("Clothing advice is general guidance.")
+             Text("Clothing advice is general guidance.")
          }
      }
  )
@@ -760,7 +774,7 @@ class MainActivity : ComponentActivity() {
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(root!=null && forecast!=null){
- TodayForecast(dashboard, { dashboard=it; it.save(prefs) }, root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
+ TodayForecast(wide, dashboard, { dashboard=it; it.save(prefs) }, root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
@@ -768,11 +782,23 @@ class MainActivity : ComponentActivity() {
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
+ if(page=="Home") if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
+ if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
+ if(root!=null){
+ val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
+ Text(root.sourceName()+(if(root.optBoolean("wc_fallback"))" · Alternate source" else ""),style=MaterialTheme.typography.labelLarge)
+ Text(source.vendor.attribution,style=MaterialTheme.typography.bodySmall)
+ root.optString("wc_issued").takeIf{it.isNotBlank() && it!="null"}?.let{issued->
+ parseInstant(issued)?.atZone(forecast?.zone ?: ZoneId.systemDefault())?.let { Text("Issued ${it.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))}",style=MaterialTheme.typography.bodySmall) }
+ }
+ }
  Text("Clothing advice is general guidance.",style=MaterialTheme.typography.bodySmall)
  }
  }
  }
- if(!wizard && nav!="Three-dot menu") Destinations(nav,page,navigate)
+ if(!wizard && !rail && nav!="Three-dot menu") Destinations(nav,page,navigate)
+ }
+ }
  }
  }
  }

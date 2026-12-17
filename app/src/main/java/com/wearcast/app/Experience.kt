@@ -6,6 +6,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.draw.rotate
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.input.pointer.pointerInput
 import android.content.SharedPreferences
@@ -31,7 +34,7 @@ internal val destinations = mapOf("Home" to R.drawable.wc_home, "Activities" to 
 internal fun DestinationMenu(select: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton({ open = true }) { Text("⋮", style = MaterialTheme.typography.headlineMedium) }
+        IconButton({ open = true }, Modifier.semantics { contentDescription = "Navigation menu" }) { Text("⋮", style = MaterialTheme.typography.headlineMedium) }
         DropdownMenu(open, { open = false }) {
             destinations.forEach { (name, icon) ->
                 DropdownMenuItem({ Text(name) }, { open = false; select(name) }, leadingIcon = { WearIcon(icon) })
@@ -117,7 +120,7 @@ internal fun FieldOrder(order: List<String>, hidden: Set<String>, update: (List<
                     }
                 }.padding(16.dp))
                 IconButton({ move(-1) }, enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $name up") }
-                IconButton({ move(1) }, enabled = index < order.lastIndex) { WearIcon(R.drawable.wc_chevron, "Move $name down") }
+                IconButton({ move(1) }, enabled = index < order.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $name down") } }
             }
         }
     }
