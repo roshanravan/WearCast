@@ -521,6 +521,7 @@
     },
     {
       "id": "reflective-vest",
+      "reflectivity": "reflective trim",
       "name": "Reflective vest",
       "category": "ACCESSORY",
       "role": "CONDITIONAL",
@@ -1138,6 +1139,7 @@
     },
     {
       "id": "traction-suited-to-terrain",
+      "traction": "terrain-dependent",
       "name": "Traction suited to terrain",
       "category": "EQUIPMENT",
       "role": "CONDITIONAL",
@@ -1157,6 +1159,7 @@
     },
     {
       "id": "technical-running-shirt",
+      "quick_drying": "quick-drying fabric category",
       "name": "Technical running shirt",
       "category": "BASE",
       "role": "COMFORT",
@@ -3932,6 +3935,7 @@
     },
     {
       "id": "moto-reflective-vest",
+      "reflectivity": "reflective trim",
       "name": "Reflective vest",
       "category": "EQUIPMENT",
       "role": "CONDITIONAL",

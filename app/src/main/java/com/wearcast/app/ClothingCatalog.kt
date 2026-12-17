@@ -58,7 +58,8 @@ object MasterCatalog {
                 ClothingCategory.valueOf(row.getString("category")), row.getString("subcategory"),
                 EquipmentRole.valueOf(row.getString("role")),
                 (0 until uses.length()).map(uses::getString).toSet(),
-                listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure", "weather", "uv")
+                listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure",
+                    "weather", "uv", "upf", "quick_drying", "reflectivity", "traction")
                     .associateWith { if (row.isNull(it)) null else row.getString(it) })
         })
     }
@@ -97,7 +98,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val resting = request.variant in setOf("Stationary", "Spectating", "Overnight", "Cart", "Ice", "Shore")
         val exposed = request.variant in setOf("Mountain", "Winter", "Boat", "Road", "Ice")
         val coldWeather = comfort != null && comfort < 5
-        val freezing = comfort != null && comfort < 0
+        val freezing = (comfort ?: 0.0) < 0 || (cold ?: 0.0) < 0 || hours.any { (it.temperature ?: 0.0) < 0 }
         val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.hasPrecipitation() }
         val sustainedRain = hours.zipWithNext().any { (first, next) ->
             first.start.plusSeconds(3600) == next.start && first.hasPrecipitation() && next.hasPrecipitation()
@@ -192,6 +193,8 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             })
         }.distinctBy { it.id }
         val advice = buildList {
+            if (hours.any(ForecastHour::hasThunderstorm)) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
+            if (hours.any(ForecastHour::hasFreezingRain)) add("Freezing rain is indicated. Check ice and route advisories before going out.")
             if (cold == null) add("Forecast temperature unavailable. Check conditions before choosing layers.")
             if (cold != null && warm != null && warm - cold >= 8) add("Use removable layers for the temperature swing.")
             if (moving) add("Start in breathable layers and keep a dry layer for breaks.")
@@ -203,8 +206,6 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (hours.any { (it.humidity ?: 0.0) >= 80 && (it.temperature ?: it.apparent ?: 0.0) >= 20 }) add("Humid conditions favor quick-drying, ventilated fabrics.")
             if (cycling && (wind || coldWeather)) add("Pack a wind layer for exposed riding and descents.")
             if (hours.any { it.daylight == false } && request.profile != ActivityProfile.EVERYDAY) add("Carry lighting and make yourself visible in low light.")
-            if (hours.any(ForecastHour::hasThunderstorm)) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
-            if (hours.any(ForecastHour::hasFreezingRain)) add("Freezing rain is indicated. Check ice and route advisories before going out.")
             if (sun) add("Check sunglasses for a UV400 or 99–100% UVA/UVB label. Tint and polarization alone do not establish UV protection.")
             if (cold != null && cold <= -20) add("Very cold conditions. Limit exposure and cover exposed skin.")
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")

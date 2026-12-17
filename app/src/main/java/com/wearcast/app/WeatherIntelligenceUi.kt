@@ -230,11 +230,20 @@ private fun ForecastSourcePicker(label: String, selected: WeatherChoice, choices
 @Composable
 internal fun OfficialAlertPanel(context: Context, reading: AlertReading, zone: ZoneId) {
     val format = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+    val colors = MaterialTheme.colorScheme
+    val state = reading.presentation()
+    val (background, foreground) = when (state) {
+        AlertPresentation.SEVERE_WARNING -> colors.errorContainer to colors.onErrorContainer
+        AlertPresentation.WATCH, AlertPresentation.WARNING -> colors.tertiaryContainer to colors.onTertiaryContainer
+        AlertPresentation.ADVISORY -> colors.secondaryContainer to colors.onSecondaryContainer
+        else -> colors.surfaceVariant to colors.onSurfaceVariant
+    }
+    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = background, contentColor = foreground)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("Official NWS warnings", style = MaterialTheme.typography.titleMedium)
+            Text("Official NWS alerts", style = MaterialTheme.typography.titleMedium)
+            Text(state.label, style = MaterialTheme.typography.labelLarge)
             if (!reading.available) Text(if (reading.alerts.isEmpty()) "Alert feed unavailable for this location." else "Alert feed unavailable. Showing still-effective cached warnings.")
-            else if (reading.alerts.isEmpty()) Text("The active NWS feed returned no warnings for this point. Check local conditions.")
+            else if (reading.alerts.isEmpty()) Text("The NWS feed returned no active alerts for this point. Check local conditions.")
             reading.alerts.forEach { alert ->
                 Text(alert.title, style = MaterialTheme.typography.titleSmall)
                 Text("${alert.issuer} · ${alert.severity}")

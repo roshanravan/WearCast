@@ -47,7 +47,7 @@ internal enum class ClothingPeriod(val label: String) {
     }
 }
 
-internal data class ClothingPeriodAdvice(val period: ClothingPeriod, val start: Instant, val outfit: Outfit)
+internal data class ClothingPeriodAdvice(val period: ClothingPeriod, val start: Instant, val end: Instant, val outfit: Outfit)
 
 internal fun clothingTimeline(
     hours: List<ForecastHour>, forecast: HourlyForecast, now: Instant,
@@ -67,7 +67,7 @@ internal fun clothingTimeline(
     }
     return intervals.map { interval ->
         val first = interval.first()
-        ClothingPeriodAdvice(period(first), first.start, engine.recommend(request, interval))
+        ClothingPeriodAdvice(period(first), first.start, interval.last().start.plusSeconds(3600), engine.recommend(request, interval))
     }
 }
 

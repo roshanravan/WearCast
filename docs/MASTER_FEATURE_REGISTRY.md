@@ -97,7 +97,7 @@ The [GitHub release assessment](V1.5.1_GITHUB_RELEASE_READINESS.md) classifies r
 
 | ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `V160-NOW` | Current weather selection and deterministic clothing advice | v1.6.0 | Partially implemented | Testing | Drafted | [Dashboard behavior](V1.6.0_DEVELOPMENT.md#current-dashboard-behavior) |
-| `V160-PREP` | Carry cues, protection, timeline and transitions | v1.6.0 | Partially implemented | Testing | Drafted | [Rule coverage](V1.6.0_DEVELOPMENT.md#initial-weather-rule-coverage) |
-| `V160-SURFACES` | Current and daily advice across dashboard, native widgets, KWGT and Live | v1.6.0 | Partially implemented | Widget rendering and KWGT dispatch tested on Android 15; matched-input and physical acceptance open | Development guide | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |
-| `V160-LIVE` | Opt-in WearCast Live and Smart Clothing Alerts | v1.6.0 | Partially implemented | Testing | Drafted | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |
+| `V160-NOW` | Current weather selection and deterministic clothing advice | v1.6.0 | Development build | Timestamp and stale-data tests pass. Final activity walkthrough pending | Development guide | [Dashboard behavior](V1.6.0_DEVELOPMENT.md#current-dashboard-behavior) |
+| `V160-PREP` | Carry cues, protection, timeline and transitions | v1.6.0 | Development build | Forecast, DST and protection fixtures. Final timeline and hazards review pending | Development guide | [Rule coverage](V1.6.0_DEVELOPMENT.md#initial-weather-rule-coverage) |
+| `V160-SURFACES` | Current and daily advice across dashboard, native widgets, KWGT and Live | v1.6.0 | Development build | Native widget and KWGT agreed on a matched Android 15 fixture. Live and physical acceptance open | Development guide | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |
+| `V160-LIVE` | Opt-in WearCast Live and Smart Clothing Alerts | v1.6.0 | Development build | Private notification and quiet-hours tests. Physical and reboot acceptance open | Development guide | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |

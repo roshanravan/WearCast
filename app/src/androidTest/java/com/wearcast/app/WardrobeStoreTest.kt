@@ -78,7 +78,8 @@ class WardrobeStoreTest {
                     val item = WardrobeItem(profileId = sourceProfile.id, name = "Rain shell",
                         category = ClothingCategory.OUTER, favorite = true, quantity = 2,
                         fields = mapOf("care" to "Hand wash", "care_source" to "label_ocr",
-                            "color" to "Blue", "color_source" to "product_page", "size" to "L"))
+                            "color" to "Blue", "color_source" to "product_page", "size" to "L",
+                            "upf" to "50+", "upf_source" to "user", "reflectivity" to "Reflective trim"))
                     source.save(item)
                     source.saveOutfit(sourceProfile.id, "Rain setup", setOf(item.id))
                     val backup = source.export(sourceProfile.id)

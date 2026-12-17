@@ -10,6 +10,10 @@
 
 - Refined rain and UV protection, added waterproof walking footwear and compact umbrellas, and required an explicit entered UV label for protective eyewear matching.
 - Added separate current and upcoming high-UV precautions and equipment artwork for headlamps, footwear traction and flotation gear.
+- Added a saved activity selector for Today, identified the current clothing period and made the full-day outfit expandable.
+- Corrected NWS card styling for empty and unavailable feeds. Advisories, watches and warnings retain their distinct product labels.
+- Added Live quiet hours, feels-like temperature and expanded alerts for wind, freezing conditions and approaching rain.
+- Expanded KWGT formulas with clothing timelines, preparation cues, normalized weather icons and recommendation timestamps.
 
 The v1.5.1 development changes below are incorporated into the v1.6.0 development branch.
 

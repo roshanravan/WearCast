@@ -14,6 +14,30 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 class VisualFixtureProbe {
+    @Test fun seedOfficialAlertPreview() {
+        val args = InstrumentationRegistry.getArguments()
+        val state = args.getString("alertPreview")
+        assumeTrue(state in setOf("clear", "severe"))
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val store = PlaceStore(context)
+        check(store.places().map(Place::name).toSet() == setOf("New York", "Oslo"))
+        val place = checkNotNull(store.active())
+        check(place.name == "New York")
+        val now = Instant.now()
+        val payload = JSONArray()
+        if (state == "severe") {
+            payload.put(JSONObject().put("id", "synthetic-warning").put("title", "Tornado Warning")
+                .put("issuer", "Synthetic test fixture").put("severity", "Extreme").put("area", "Synthetic test area")
+                .put("effective", now.toString()).put("expires", now.plusSeconds(1800).toString())
+                .put("url", "https://www.weather.gov/alerts"))
+        }
+        val key = "weather:alerts:${place.id}"
+        assertTrue(store.prefs.edit().putBoolean("weatherAlerts", true).putString(key, payload.toString())
+            .putLong("$key:updated", now.toEpochMilli()).commit())
+    }
+
     @Test fun generatedDemoForecastHasStableCoverage() {
         val instant = Instant.parse("2026-12-10T15:00:00Z")
         val zone = ZoneId.of("America/New_York")

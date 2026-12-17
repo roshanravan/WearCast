@@ -316,6 +316,10 @@ class MainActivity : ComponentActivity() {
  val plannerPreferences = remember(wardrobeProfile) { PlannerPreferences(applicationContext, wardrobeProfile) }
  val sensitivityKey = temperatureSensitivityKey(wardrobeProfile)
  var sensitivity by remember(sensitivityKey) { mutableIntStateOf(prefs.getInt(sensitivityKey, 0)) }
+ var todayActivity by remember {
+     mutableStateOf(ActivityProfile.entries.firstOrNull { it.name == prefs.getString("todayActivity", null) }
+         ?: ActivityProfile.EVERYDAY)
+ }
  var wardrobeRevision by remember { mutableStateOf(0) }
  var personalize by remember { mutableStateOf(prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)) }
  var owned by remember { mutableStateOf(emptyList<WardrobeItem>()) }
@@ -643,7 +647,11 @@ class MainActivity : ComponentActivity() {
  }else if(root!=null && forecast!=null){
  TextButton(onClick={page="Travel"}){WearIcon(R.drawable.wc_pack, size = 18); Spacer(Modifier.width(8.dp)); Text("Plan travel packing")}
  if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
- TodayForecast(root,forecast,catalog,sensitivity,fahrenheit,aqi,display,owned.takeIf { personalize }){summary->
+ TodayForecast(root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
+     todayActivity, { selected ->
+         todayActivity = selected
+         prefs.edit().putString("todayActivity", selected.name).apply()
+     }) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }

@@ -137,12 +137,8 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
         val key = "weather:alerts:${place.id}"
         val now = Instant.now()
         val previous = store.prefs.getLong("$key:updated", 0)
-        fun cached(available: Boolean): AlertReading {
-            val prior = runCatching { JSONArray(store.prefs.getString(key, "[]")).objects() }.getOrDefault(emptyList())
-            return AlertReading(prior.mapNotNull(::readAlert).filter { it.expires > now }, available, previous)
-        }
-        if (now.toEpochMilli() - previous < 10 * 60 * 1000) return cached(true)
-        if (!fetch) return cached(false)
+        val cached = cachedAlertReading(store.prefs.getString(key, null), previous, now)
+        if (cached.available || !fetch) return cached
         return runCatching {
             once(key) {
                 val active = alerts.alerts(place, now)
@@ -150,7 +146,7 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
                     .putLong("$key:updated", now.toEpochMilli()).apply()
                 AlertReading(active, true, now.toEpochMilli())
             }
-        }.getOrElse { cached(false) }
+        }.getOrElse { cached }
     }
 
     fun compare(place: Place, live: Boolean, first: WeatherChoice, second: WeatherChoice, start: Instant,
@@ -201,6 +197,15 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
 private fun writeAlert(alert: OfficialAlert) = JSONObject().put("id", alert.id).put("title", alert.title)
     .put("issuer", alert.issuer).put("severity", alert.severity).put("effective", alert.effective?.toString())
     .put("expires", alert.expires.toString()).put("area", alert.area).put("url", alert.url).put("instructions", alert.instructions)
+
+internal fun cachedAlertReading(payload: String?, updated: Long, now: Instant): AlertReading {
+    val source = payload?.let { runCatching { JSONArray(it) }.getOrNull() }
+    val alerts = source?.objects()?.mapNotNull(::readAlert).orEmpty()
+    val age = now.toEpochMilli() - updated
+    val complete = source != null && source.length() == alerts.size
+    val fresh = updated > 0 && age in 0 until 10 * 60 * 1000L
+    return AlertReading(alerts.filter { it.expires > now }, complete && fresh, updated)
+}
 
 private fun readAlert(value: JSONObject): OfficialAlert? {
     val expires = parseInstant(value.optString("expires")) ?: return null

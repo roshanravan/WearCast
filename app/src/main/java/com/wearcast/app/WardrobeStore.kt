@@ -16,7 +16,8 @@ internal data class SavedWardrobeOutfit(val id: String, val name: String, val it
 internal enum class GarmentAvailability { READY, LAUNDRY, UNAVAILABLE }
 
 internal val garmentPropertyKeys = setOf("brand", "model", "subcategory", "material", "color", "pattern", "size",
-    "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification", "uv_rating")
+    "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification", "uv_rating",
+    "upf", "breathability", "moisture", "quick_drying", "reflectivity", "traction")
 
 internal data class WardrobeItem(
     val id: String = UUID.randomUUID().toString(),

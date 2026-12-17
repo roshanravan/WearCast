@@ -83,8 +83,15 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
         val root = runCatching { JSONObject(cached?.json.orEmpty()) }.getOrNull()
         val forecast = root?.hourlyForecast(cached?.updated ?: 0)
         val reading = if (root != null && forecast != null) root.weatherForNow(forecast, now) else null
-        if (place != null && reading != null) updateClothingAlerts(context, settings, manager, place, reading, now)
+        if (place != null && reading != null && settings.getBoolean("alerts", false)) {
+            val upcoming = forecast?.hours.orEmpty().filter { it.start > now && it.start <= now.plusSeconds(7200) }
+            updateClothingAlerts(context, settings, manager, place, reading, now, upcoming)
+        }
         if (!settings.getBoolean("enabled", false)) return Result.success()
+        if (settings.getBoolean("live.quiet", false) && isWearCastQuietTime(settings, now)) {
+            manager.cancel(LIVE_ID)
+            return Result.success()
+        }
         val useFahrenheit = when (settings.getString("units", "app")) {
             "c" -> false
             "f" -> true
@@ -98,7 +105,11 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             place == null -> "Choose a WearCast location"
             reading == null -> "${place.name} · Current conditions unavailable"
             reading.stale -> "${place.name} · Stale cached weather"
-            else -> "${place.name} · ${temperature(reading.hour.temperature ?: reading.hour.apparent, useFahrenheit)}"
+            else -> {
+                val value = temperature(reading.hour.temperature ?: reading.hour.apparent, useFahrenheit)
+                val apparent = reading.hour.apparent?.let { " · Feels ${temperature(it, useFahrenheit)}" }.orEmpty()
+                "${place.name} · $value$apparent"
+            }
         }
         val details = if (reading != null && !reading.stale && forecast != null) {
             val hours = RecommendationMode.CURRENT_NOW.hours(forecast, reading, now, request)
@@ -126,6 +137,7 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             .setOnlyAlertOnce(true)
             .setOngoing(settings.getBoolean("ongoing", true))
             .addAction(Notification.Action.Builder(null, "Refresh cached advice", action(1, REFRESH_LIVE)).build())
+            .addAction(Notification.Action.Builder(null, "Open WearCast", open).build())
             .addAction(Notification.Action.Builder(null, "Turn off", action(2, DISABLE_LIVE)).build())
         if (settings.getBoolean("expanded", true)) {
             alert.setStyle(Notification.BigTextStyle().bigText((listOf(headline) + details).joinToString("\n")))
@@ -168,6 +180,7 @@ internal fun WearCastLiveSettings(places: List<Place>) {
     var alerts by remember { mutableStateOf(prefs.getBoolean("alerts", false)) }
     var cooldown by remember { mutableIntStateOf(prefs.getInt("alert.cooldown", 60)) }
     var quiet by remember { mutableStateOf(prefs.getBoolean("alert.quiet", false)) }
+    var liveQuiet by remember { mutableStateOf(prefs.getBoolean("live.quiet", false)) }
     var quietStart by remember { mutableIntStateOf(prefs.getInt("alert.quietStart", DEFAULT_QUIET_START)) }
     var quietEnd by remember { mutableIntStateOf(prefs.getInt("alert.quietEnd", DEFAULT_QUIET_END)) }
     var expanded by remember { mutableStateOf(prefs.getBoolean("expanded", true)) }
@@ -210,24 +223,33 @@ internal fun WearCastLiveSettings(places: List<Place>) {
             quiet = !quiet
             prefs.edit().putBoolean("alert.quiet", quiet).apply()
         }, { Text("Quiet hours for clothing alerts") })
-        if (quiet) {
-            val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-            fun label(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
-            fun pick(minute: Int, change: (Int) -> Unit) {
-                TimePickerDialog(context, { _, hour, part -> change(hour * 60 + part) },
-                    minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context)).show()
-            }
-            Text("Uses your device time. Matching start and end times leave clothing alerts active all day.")
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { pick(quietStart) {
-                    quietStart = it
-                    prefs.edit().putInt("alert.quietStart", it).apply()
-                } }) { Text("Starts ${label(quietStart)}") }
-                TextButton(onClick = { pick(quietEnd) {
-                    quietEnd = it
-                    prefs.edit().putInt("alert.quietEnd", it).apply()
-                } }) { Text("Ends ${label(quietEnd)}") }
-            }
+    }
+    if (enabled) {
+        FilterChip(liveQuiet, {
+            liveQuiet = !liveQuiet
+            prefs.edit().putBoolean("live.quiet", liveQuiet).apply()
+            WearCastLiveWorker.refresh(context)
+        }, { Text("Quiet hours for WearCast Live") })
+    }
+    if ((alerts && quiet) || (enabled && liveQuiet)) {
+        val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+        fun label(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
+        fun pick(minute: Int, change: (Int) -> Unit) {
+            TimePickerDialog(context, { _, hour, part -> change(hour * 60 + part) },
+                minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context)).show()
+        }
+        Text("Uses your device time. Matching start and end times disable the quiet period.")
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { pick(quietStart) {
+                quietStart = it
+                prefs.edit().putInt("alert.quietStart", it).apply()
+                if (liveQuiet) WearCastLiveWorker.refresh(context)
+            } }) { Text("Starts ${label(quietStart)}") }
+            TextButton(onClick = { pick(quietEnd) {
+                quietEnd = it
+                prefs.edit().putInt("alert.quietEnd", it).apply()
+                if (liveQuiet) WearCastLiveWorker.refresh(context)
+            } }) { Text("Ends ${label(quietEnd)}") }
         }
     }
     if (enabled || alerts) {

@@ -149,6 +149,8 @@ internal fun TodayForecast(
     aqi: Int,
     detail: DisplayMode,
     owned: List<WardrobeItem>? = null,
+    activity: ActivityProfile,
+    onActivity: (ActivityProfile) -> Unit,
     onShare: (String) -> Unit
 ) {
     val days = remember(forecast) { forecast.byLocalDay() }
@@ -161,7 +163,7 @@ internal fun TodayForecast(
     val today = now.atZone(forecast.zone).toLocalDate()
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
-    val request = remember(sensitivity) { ActivityRequest(sensitivity = sensitivity) }
+    val request = remember(activity, sensitivity) { ActivityRequest(activity, sensitivity = sensitivity) }
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
     val nowOutfit = remember(engine, request, nowWeather) {
         nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }
@@ -190,6 +192,7 @@ internal fun TodayForecast(
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
     ForecastCard("What to Wear Now") {
+        ActivityProfileSelector(activity, onActivity)
         if (nowWeather?.stale == true) {
             Text("Stale cached weather. Refresh for current clothing advice.")
         } else if (nowWeather == null || nowOutfit == null) {
@@ -243,7 +246,8 @@ internal fun TodayForecast(
             val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
             timeline.forEachIndexed { index, entry ->
                 val start = entry.start.atZone(forecast.zone).format(timeFormat)
-                Text("${entry.period.label} · $start", style = MaterialTheme.typography.labelLarge)
+                val current = if (now >= entry.start && now < entry.end) " · Current period" else ""
+                Text("${entry.period.label} · $start$current", style = MaterialTheme.typography.labelLarge)
                 Text(entry.outfit.lines().take(3).joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
                 val previous = timeline.getOrNull(index - 1)?.outfit
                 if (previous != null) {
@@ -261,7 +265,13 @@ internal fun TodayForecast(
         val dailyOutfit = remember(engine, request, todayHours) {
             engine.recommend(request, RecommendationMode.FULL_DAY.hours(forecast, nowWeather, now, request))
         }
-        ForecastCard("Full-day preparation") { OutfitRows(dailyOutfit, catalog, owned = owned) }
+        var showFullDay by rememberSaveable { mutableStateOf(false) }
+        ForecastCard("Full-day preparation") {
+            OutlinedButton(onClick = { showFullDay = !showFullDay }) {
+                Text(if (showFullDay) "Hide full-day outfit" else "Show full-day outfit")
+            }
+            if (showFullDay) OutfitRows(dailyOutfit, catalog, owned = owned)
+        }
     }
     if (detail != DisplayMode.SIMPLE) {
         val upcoming = remember(forecast, now.epochSecond / 3600) {

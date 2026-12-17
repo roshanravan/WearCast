@@ -8,6 +8,26 @@ import kotlin.math.abs
 data class OfficialAlert(val id: String, val title: String, val issuer: String, val severity: String,
     val effective: Instant?, val expires: Instant, val area: String, val url: String, val instructions: String)
 
+internal enum class AlertPresentation(val label: String) {
+    UNAVAILABLE("Feed unavailable"), CLEAR("No active alerts"), NOTICE("Official alert"),
+    ADVISORY("Advisory"), WATCH("Watch"), WARNING("Warning"), SEVERE_WARNING("Severe warning")
+}
+
+internal fun AlertReading.presentation(): AlertPresentation {
+    if (!available) return AlertPresentation.UNAVAILABLE
+    return alerts.maxOfOrNull { alert ->
+        when {
+            alert.title.endsWith(" Watch", ignoreCase = true) -> AlertPresentation.WATCH
+            alert.title.endsWith(" Advisory", ignoreCase = true) -> AlertPresentation.ADVISORY
+            alert.title.endsWith(" Warning", ignoreCase = true) ->
+                if (alert.severity.equals("Severe", ignoreCase = true) ||
+                    alert.severity.equals("Extreme", ignoreCase = true)) AlertPresentation.SEVERE_WARNING
+                else AlertPresentation.WARNING
+            else -> AlertPresentation.NOTICE
+        }
+    } ?: AlertPresentation.CLEAR
+}
+
 interface AlertProvider {
     fun alerts(place: Place, now: Instant): List<OfficialAlert>
 }

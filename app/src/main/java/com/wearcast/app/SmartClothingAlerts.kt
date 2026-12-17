@@ -21,9 +21,19 @@ internal fun isQuietMinute(minute: Int, start: Int, end: Int): Boolean = when {
     else -> minute >= start || minute < end
 }
 
-internal data class ClothingAlertState(val thermalBand: Int?, val wet: Boolean?, val uv: Boolean?)
+internal fun isWearCastQuietTime(prefs: SharedPreferences, now: Instant): Boolean {
+    val deviceTime = now.atZone(ZoneId.systemDefault())
+    return isQuietMinute(deviceTime.hour * 60 + deviceTime.minute,
+        prefs.getInt("alert.quietStart", DEFAULT_QUIET_START), prefs.getInt("alert.quietEnd", DEFAULT_QUIET_END))
+}
 
-internal fun clothingAlertState(hour: ForecastHour, previous: ClothingAlertState?): ClothingAlertState {
+internal data class ClothingAlertState(
+    val thermalBand: Int?, val wet: Boolean?, val uv: Boolean?,
+    val strongWind: Boolean? = null, val freezing: Boolean? = null, val rainAhead: Boolean? = null
+)
+
+internal fun clothingAlertState(hour: ForecastHour, previous: ClothingAlertState?,
+                                upcoming: List<ForecastHour> = emptyList()): ClothingAlertState {
     val value = hour.apparent ?: hour.temperature
     val band = value?.let {
         when (previous?.thermalBand) {
@@ -38,43 +48,54 @@ internal fun clothingAlertState(hour: ForecastHour, previous: ClothingAlertState
     }
     val wet = if (hour.code != null || hour.precipitationMm != null) hour.hasPrecipitation() else null
     val uv = if (hour.daylight == false) false else hour.uv?.let { it >= 3.0 }
-    return ClothingAlertState(band, wet, uv)
+    val wind = hour.peakWind()?.let { it >= if (previous?.strongWind == true) 45.0 else 50.0 }
+    val freezing = listOfNotNull(hour.temperature, hour.apparent).minOrNull()?.let {
+        it <= if (previous?.freezing == true) 1.0 else 0.0
+    }
+    val knownUpcoming = upcoming.filter { it.rain != null || it.code != null || it.precipitationMm != null }
+    val rainAhead = knownUpcoming.takeIf { it.isNotEmpty() }?.any { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40.0 }
+    return ClothingAlertState(band, wet, uv, wind, freezing, rainAhead)
 }
 
 internal fun clothingAlertMessages(previous: ClothingAlertState, current: ClothingAlertState): List<String> = buildList {
     if (previous.wet == false && current.wet == true) add("Conditions are wetter. Reassess rain protection.")
+    if (previous.rainAhead == false && current.rainAhead == true && current.wet == false)
+        add("Rain is possible soon. Pack rain protection before leaving.")
+    if (previous.strongWind == false && current.strongWind == true)
+        add("Strong winds are indicated. Secure loose layers and reassess exposed routes.")
+    val freezingNow = previous.freezing == false && current.freezing == true
+    if (freezingNow) add("Freezing conditions are indicated. Add warm layers and check for slippery surfaces.")
     if (previous.uv == false && current.uv == true) add("Use sun protection if you will be outdoors.")
     val before = previous.thermalBand
     val after = current.thermalBand
-    if (before != null && after != null && after < before) add("It feels cooler. Consider adding a layer.")
+    if (!freezingNow && before != null && after != null && after < before) add("It feels cooler. Consider adding a layer.")
     if (before != null && after != null && after > before) add("It feels warmer. Reassess whether you need an outer layer.")
 }
 
 @Synchronized
 internal fun updateClothingAlerts(context: Context, prefs: SharedPreferences, manager: NotificationManager,
-                                  place: Place, reading: CurrentWeather, now: Instant) {
+                                  place: Place, reading: CurrentWeather, now: Instant,
+                                  upcoming: List<ForecastHour> = emptyList()) {
     if (!prefs.getBoolean("alerts", false) || reading.stale) return
     val sameCity = prefs.getString("alert.city", null) == place.id
+    fun readFlag(key: String) = prefs.getInt(key, -1).takeIf { it >= 0 }?.let { it == 1 }
     val previous = if (sameCity) ClothingAlertState(
         prefs.getInt("alert.band", -1).takeIf { it >= 0 },
-        prefs.getInt("alert.wet", -1).takeIf { it >= 0 }?.let { it == 1 },
-        prefs.getInt("alert.uv", -1).takeIf { it >= 0 }?.let { it == 1 }
+        readFlag("alert.wet"), readFlag("alert.uv"), readFlag("alert.wind"), readFlag("alert.freezing"),
+        readFlag("alert.rainAhead")
     ) else null
     val hour = reading.hour
-    val current = clothingAlertState(hour, previous)
+    val current = clothingAlertState(hour, previous, upcoming)
     val messages = if (previous == null) emptyList() else clothingAlertMessages(previous, current)
     val last = prefs.getLong("alert.last", 0)
     val minutes = prefs.getInt("alert.cooldown", 60).coerceIn(30, 180)
-    val deviceTime = now.atZone(ZoneId.systemDefault())
-    val quiet = prefs.getBoolean("alert.quiet", false) && isQuietMinute(
-        deviceTime.hour * 60 + deviceTime.minute,
-        prefs.getInt("alert.quietStart", DEFAULT_QUIET_START),
-        prefs.getInt("alert.quietEnd", DEFAULT_QUIET_END)
-    )
+    val quiet = prefs.getBoolean("alert.quiet", false) && isWearCastQuietTime(prefs, now)
     if (!quiet && messages.isNotEmpty() && now.toEpochMilli() - last < minutes * 60_000L) return
     fun encoded(value: Boolean?) = when (value) { true -> 1; false -> 0; null -> -1 }
     prefs.edit().putString("alert.city", place.id).putInt("alert.band", current.thermalBand ?: -1)
-        .putInt("alert.wet", encoded(current.wet)).putInt("alert.uv", encoded(current.uv)).apply()
+        .putInt("alert.wet", encoded(current.wet)).putInt("alert.uv", encoded(current.uv))
+        .putInt("alert.wind", encoded(current.strongWind)).putInt("alert.freezing", encoded(current.freezing))
+        .putInt("alert.rainAhead", encoded(current.rainAhead)).apply()
     if (quiet || messages.isEmpty() || !prefs.getBoolean("alerts", false)) return
     manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Smart Clothing Alerts", NotificationManager.IMPORTANCE_LOW))
     val open = PendingIntent.getActivity(context, ALERT_ID, Intent(context, MainActivity::class.java),
@@ -91,5 +112,6 @@ internal fun updateClothingAlerts(context: Context, prefs: SharedPreferences, ma
 @Synchronized
 internal fun cancelClothingAlerts(context: Context, prefs: SharedPreferences) {
     context.getSystemService(NotificationManager::class.java).cancel(ALERT_ID)
-    prefs.edit().remove("alert.city").remove("alert.band").remove("alert.wet").remove("alert.uv").remove("alert.last").apply()
+    prefs.edit().remove("alert.city").remove("alert.band").remove("alert.wet").remove("alert.uv")
+        .remove("alert.wind").remove("alert.freezing").remove("alert.rainAhead").remove("alert.last").apply()
 }

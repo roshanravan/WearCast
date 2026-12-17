@@ -36,6 +36,15 @@ class CatalogTest {
         assertEquals(listOf("waterproof-walking-shoes"), outfit.items.filter { it.category == ClothingCategory.FOOTWEAR }.map { it.id })
     }
 
+    @Test fun warmerPreferenceKeepsFreezingProtectionAndStormAdviceComesFirst() {
+        val reading = hour(-1.0).copy(code = 95)
+        val outfit = engine.recommend(ActivityRequest(sensitivity = 1), listOf(reading))
+        assertTrue(outfit.items.any { it.id == "thermal-leggings" })
+        assertTrue(outfit.advice.first().contains("Thunderstorms"))
+        assertEquals("reflective trim", catalog.item("reflective-vest").properties["reflectivity"])
+        assertNull(catalog.item("sun-sleeves").properties["upf"])
+    }
+
     @Test fun uvProtectionRequiresAnExplicitOwnedLabelAndAppliesWhenCold() {
         val sunny = hour(1.0, uv = 3.0).copy(daylight = true)
         val outfit = engine.recommend(ActivityRequest(), listOf(sunny))

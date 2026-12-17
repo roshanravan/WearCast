@@ -12,6 +12,29 @@ class WeatherIntelligenceTest {
     private val now = Instant.parse("2026-12-10T15:00:00Z")
     private val ny = Place("New York", 40.71, -74.01)
 
+    @Test fun warningPresentationSeparatesProductTypeSeverityAndFeedAvailability() {
+        fun alert(title: String, severity: String) =
+            OfficialAlert("id", title, "NWS", severity, now, now.plusSeconds(3600), "", "", "")
+        val warning = alert("Tornado Warning", "Extreme")
+        val watch = alert("Tornado Watch", "Severe")
+        val advisory = alert("Wind Advisory", "Moderate")
+        assertEquals(AlertPresentation.CLEAR, AlertReading(emptyList(), true).presentation())
+        assertEquals(AlertPresentation.UNAVAILABLE, AlertReading(listOf(warning), false).presentation())
+        assertEquals(AlertPresentation.ADVISORY, AlertReading(listOf(advisory), true).presentation())
+        assertEquals(AlertPresentation.WATCH, AlertReading(listOf(watch, advisory), true).presentation())
+        assertEquals(AlertPresentation.WARNING, AlertReading(listOf(warning.copy(severity = "Moderate")), true).presentation())
+        assertEquals(AlertPresentation.SEVERE_WARNING, AlertReading(listOf(warning, watch), true).presentation())
+    }
+
+    @Test fun missingOrCorruptAlertCacheIsNotTreatedAsAnEmptyFeed() {
+        val stamp = now.toEpochMilli()
+        assertEquals(AlertPresentation.CLEAR, cachedAlertReading("[]", stamp, now).presentation())
+        for (payload in listOf(null, "bad JSON", "[false]", "[{}]")) {
+            assertEquals(AlertPresentation.UNAVAILABLE, cachedAlertReading(payload, stamp, now).presentation())
+        }
+        assertEquals(AlertPresentation.UNAVAILABLE, cachedAlertReading("[]", stamp + 1, now).presentation())
+    }
+
     @Test fun nwsNormalizesUnitsAndKeepsAbsentFieldsUnknown() {
         val period = JSONObject("""{"startTime":"2026-12-10T10:00:00-05:00","endTime":"2026-12-10T11:00:00-05:00",
             "temperature":50,"temperatureUnit":"F","windSpeed":"8 to 12 mph","windDirection":"NW",

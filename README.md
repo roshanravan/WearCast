@@ -28,7 +28,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 ### Preview v1.6.0 development
 
-The development build adds **What to Wear Now**, later carry cues, the clothing timeline, and new protection guidance. Explore native widget and KWGT clothing modes, WearCast Live, Smart Clothing Alerts, and typography controls. The signed stable download above is v1.5.0.
+The development build adds **What to Wear Now** for the current weather and selected activity, a local-time clothing timeline, and separate carry and safety cues. **WearCast Live** and **Smart Clothing Alerts** share an optional quiet-hours schedule, and the **Typography** preview lets you adjust headings, body text and contrast. Native widget and KWGT modes distinguish current, full-day and activity advice. The signed stable download above is v1.5.0.
 
 [![What to Wear Now on the v1.6.0 Android development build](docs/screenshots/v1.6.0/development/raw-screenshots/current-clothing.png)](docs/V1.6.0_USER_GUIDE.md)
 
