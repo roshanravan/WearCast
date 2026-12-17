@@ -18,3 +18,9 @@ Public claims use the official **v1.6.2 GitHub build (14)**. Use the [master reg
 Run `python tools/build_showcase.py <output-directory>` and serve that directory over HTTP. The build reads the stable Android provider, activity, layout and KWGT registries, and checks that the versioned image sources exist. Site-only changes publish with the Pages workflow. The public canonical address is [roshanravan.omg.lol/WearCast](https://roshanravan.omg.lol/WearCast/).
 
 Website 2.0 reuses 34 previously captured screenshots. The Foldables and tablets group includes labeled v1.5.0 emulator archives. The archived weather comparison and rendered KWGT examples retain their original edition and build captions. No new application screenshots were needed for this redesign. The social sharing graphic is a derivative made from two genuine v1.6.2 captures.
+
+## Public deployment verification
+
+The [Website 2.0 deployment](https://github.com/roshanravan/WearCast/actions/runs/50185343090) passed. Browser checks covered gallery filters, focus return, keyboard controls, clipboard, documentation search, theme selection, wardrobe and comfort simulations, notification and dashboard previews, and KWGT slot 3 with Fahrenheit. Responsive checks covered 390, 768 and 1366 pixel viewports. Separate runs verified no-JavaScript content, reduced motion and full-resolution zoom. No physical form-factor or screen reader session was performed for the website.
+
+All 34 deployed previews returned successfully, along with the social image, robots file and sitemap. The initial first-party HTML, CSS, JavaScript, manifest, icon and hero image total about 81 KiB before compression. Deferred gallery thumbnails total about 1.06 MiB. Stable release discovery continues to show v1.6.2.
