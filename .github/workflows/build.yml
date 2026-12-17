@@ -16,18 +16,14 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
-      - run: >-
-          gradle
-          :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest
-          --stacktrace
+      - name: Build, lint and test GitHub APK
+        run: bash ./gradlew :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest --stacktrace
       - if: github.ref_name == 'codex/wearcast-1.5.1' || github.head_ref == 'codex/wearcast-1.5.1'
         run: >-
-          gradle
+          bash ./gradlew
           :app:assembleFossDebug :app:lintFossDebug :app:testFossDebugUnitTest
           :app:assemblePlayDebug :app:lintPlayDebug :app:testPlayDebugUnitTest
           :app:assembleSamsungDebug :app:lintSamsungDebug :app:testSamsungDebugUnitTest
