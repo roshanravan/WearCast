@@ -173,6 +173,18 @@ def test():
     system = adb("shell", "pidof", "system_server").strip()
     if not system or adb("shell", "getconf", "PAGE_SIZE").strip() != b"16384":
         raise RuntimeError("A running 16 KiB emulator is required")
+    adb("shell", "svc", "power", "stayon", "true")
+    adb("shell", "wm", "dismiss-keyguard")
+    if b"Status: ok" not in adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS"):
+        raise RuntimeError("Settings preflight failed")
+    for i in range(3):
+        path = f"/sdcard/wearcast-preflight-{i}.xml"
+        adb("shell", "uiautomator", "dump", path)
+        if b'package="com.android.settings"' not in adb("shell", "cat", path):
+            raise RuntimeError("Settings hierarchy unavailable")
+        if adb("shell", "pidof", "system_server").strip() != system:
+            raise RuntimeError("Android restarted during preflight")
+    print("16 KiB Settings and UiAutomation preflight passed", flush=True)
     adb("install", APK)
     launch("1.6.1")
     print("Fresh signed install and launch: PASS", flush=True)

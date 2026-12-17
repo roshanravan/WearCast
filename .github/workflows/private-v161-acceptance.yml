@@ -66,7 +66,7 @@ jobs:
       - name: Run the isolated emulator acceptance task
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
-          api-level: 35
+          api-level: 36
           arch: x86_64
           target: google_apis_ps16k
           profile: pixel_6
