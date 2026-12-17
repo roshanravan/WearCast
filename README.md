@@ -193,6 +193,8 @@ Creator of WearCast
 
 ## The Evolution of WearCast
 
+**In development for v1.6.1** · [Experience & Personalization](docs/RELEASE_NOTES_1.6.1.md) brings current clothing to the top of Home, configurable navigation and forecasts, guided setup and Notification Studio. The public release remains v1.6.0.
+
 The creator story records ideas as they were originally envisioned. The current release includes private household wardrobes, offline SmartScan, travel packing, comfort feedback and KWGT Studio. Broader optional AI, conversation, routes and cross-device work are tracked in the [master roadmap](ROADMAP.md) and [feature registry](docs/MASTER_FEATURE_REGISTRY.md).
 
 The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).

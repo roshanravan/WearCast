@@ -79,3 +79,7 @@ Two independent clean Git checkouts of `7409f2ee0f86e91b48eeac0b97fdc189cb64d1c0
 The signed stable APK installed and launched on Android 15 Pixel Tablet and Fold profiles. The Samsung debug APK freshly installed and launched on the Pixel Tablet. The debug-signed GitHub → Samsung → FOSS sequence used in-place installs without losing the installation timestamp. The system reported installer permission for the GitHub package only. This sequence exercised edition replacement under a shared debug certificate. Production-signed cross-channel upgrades, Samsung firmware and wardrobe data/migration behavior still require candidate acceptance.
 
 [F-Droid reproducibility](https://f-droid.org/docs/Reproducible_Builds/) · [Samsung binary registration](https://developer.samsung.com/galaxy-store/launch.html) · [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756)
+
+## v1.6.1 development
+
+GitHub and Obtainium remain the active channels. [Open gates](../development/experience-personalization/ACCEPTANCE.md) include signed upgrades, runtime and physical acceptance. Store submissions and production signing are outside this authorization. Public metadata remains on the released version.

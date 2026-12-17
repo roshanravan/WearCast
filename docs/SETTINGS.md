@@ -1,5 +1,13 @@
 # Settings reference
 
+## Development preview for v1.6.1
+
+The top-right gear opens Settings. Search for Personalization Center for navigation, dashboard, typography, wind units and setup. Search for Notification Studio under Notifications.
+
+[Development guide](RELEASE_NOTES_1.6.1.md)
+
+## Published versions
+
 Open **Settings** from the top navigation. Changes affect the app unless the row specifies a widget or daily notification. Widget settings are opened with the widget’s gear.
 
 | Control | Choices and behavior | Practical starting point |

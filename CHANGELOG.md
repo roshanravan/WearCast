@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.1 — Experience & Personalization (unreleased)
+
+- Combined current conditions and clothing on Home. Grouped later changes under Plan Your Day and moved future dates to Upcoming Forecast.
+- Added three navigation styles, customizable dashboard sections, a Personalization Center and resumable first setup.
+- Added Notification Studio, garment-first Live layouts and additional hysteresis for rain and UV alerts.
+
+[Development notes and usage](docs/RELEASE_NOTES_1.6.1.md)
+
 ## 1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence
 
 [Release notes](docs/RELEASE_NOTES_1.6.0.md)

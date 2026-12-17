@@ -1744,6 +1744,26 @@
         "AI_PROVIDER_MATRIX.md",
         "AI_ARCHITECTURE.md"
       ]
+    },
+    {
+      "id": "UX-161",
+      "category": "Experience",
+      "description": "Home, navigation, personalization, setup, Live and Studio",
+      "originalAuthorization": "Owner implementation authorization on codex/experience-personalization",
+      "targetRelease": "v1.6.1",
+      "priority": "High",
+      "dependencies": [],
+      "implementation": "In development",
+      "testing": "Testing",
+      "documentation": "In development",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "GitHub and Obtainium first. Other editions deferred.",
+      "acceptanceCriteria": "Complete CP00 through CP11 with separate runtime and owner gates.",
+      "remainingBlockers": "See milestone acceptance report.",
+      "evidence": [
+        "RELEASE_NOTES_1.6.1.md",
+        "development/experience-personalization/ACCEPTANCE.md"
+      ]
     }
   ]
 }

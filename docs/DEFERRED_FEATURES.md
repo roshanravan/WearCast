@@ -12,3 +12,7 @@ The [master registry](MASTER_FEATURE_REGISTRY.md) tracks the active target and s
 | Expansion | KLWP, KLCK, automation, watch, sync, iOS/iPadOS and desktop/web stay in the applicable roadmap phases. No platform port is authorized. |
 
 [Original specification](../AI_DEVELOPMENT_PLAN.md) · [Suggestions](../SUGGESTIONS.md) · [v1.5 master checklist](V1.5_MASTER_COMPLETION.md) · [Research archive](research/MULTI_SOURCE_WEATHER_AUDIT.md).
+
+## Interactive Visual Showcase & Documentation
+
+Deferred for separate authorization. Potential work includes organized device, theme and navigation galleries, a carousel, a dedicated GitHub Pages showcase, demonstrations, animated previews, videos and improved visual tutorials. Keep historical galleries intact.

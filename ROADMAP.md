@@ -23,5 +23,9 @@ WearCast’s core stays free, open source, ad-free, account-free and independent
 
 [Master feature registry](docs/MASTER_FEATURE_REGISTRY.md) · [Machine-readable registry](docs/MASTER_FEATURE_REGISTRY.json) · [Deferred work](docs/DEFERRED_FEATURES.md) · [Release strategy](docs/RELEASE_STRATEGY.md) · [Original development plan](AI_DEVELOPMENT_PLAN.md) · [Historical suggestions](SUGGESTIONS.md)
 
-## Approved Experience & Personalization milestone (next version TBD)
-[Development blueprint](docs/development/experience-personalization/MASTER_DEVELOPMENT_PLAN.md) · [Checkpoint tracker](docs/development/experience-personalization/CHECKPOINTS.md). Three navigation styles, clothing-first Home, dashboard personalization, onboarding, adaptive layouts and Notification Studio. Preserve existing v1.7+ roadmap; choose unused version at CP00. Planning only.
+## Approved Experience & Personalization milestone (v1.6.1 in development)
+[Development blueprint](docs/development/experience-personalization/MASTER_DEVELOPMENT_PLAN.md) · [Checkpoint tracker](docs/development/experience-personalization/CHECKPOINTS.md). Three navigation styles, clothing-first Home, dashboard personalization, onboarding, adaptive layouts and Notification Studio. The v1.7+ roadmap remains unchanged. See [verification and open gates](docs/development/experience-personalization/ACCEPTANCE.md).
+
+## Interactive Visual Showcase & Documentation
+
+Deferred for separate authorization. Potential work includes organized device, theme and navigation galleries, a carousel, a dedicated GitHub Pages showcase, demonstrations, animated previews, videos and improved visual tutorials. Keep historical galleries intact.

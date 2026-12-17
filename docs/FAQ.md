@@ -1,5 +1,15 @@
 # FAQ and troubleshooting
 
+## Development preview for v1.6.1
+
+**Why did Today disappear?** Home includes current advice and Plan Your Day. If planning sections are hidden, choose Balanced in Personalization Center.
+
+**Why does the notification look shorter than the example?** Android controls line limits. Enable Expanded advice, expand the notification and use Custom to remove optional fields. Check notification permission and quiet hours if nothing appears.
+
+[Development guide](RELEASE_NOTES_1.6.1.md)
+
+## Published versions
+
 **Is WearCast free?** Yes. It is Apache-2.0 licensed, ad-free, subscription-free, and its core features require no account.
 
 **Do I need a weather API key?** No. WearCast uses keyless Open-Meteo and eligible NOAA/NWS endpoints. See their service terms before reusing the app commercially. [Sources and attribution](WEATHER_INTELLIGENCE.md)

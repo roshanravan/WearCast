@@ -1,5 +1,13 @@
 # WearCast user guide
 
+## Development preview for v1.6.1
+
+Choose Home for current clothing. Open Full outfit for activity and wardrobe details. Use Plan Your Day for later changes and Upcoming Forecast for dates after today.
+
+[Development guide](RELEASE_NOTES_1.6.1.md)
+
+## Published versions
+
 ![From forecast to outfit](guide-workflow.svg)
 
 **Know the weather. Dress accordingly.** This guide describes the core WearCast interface. Illustrations are educational concepts, not screenshots.
