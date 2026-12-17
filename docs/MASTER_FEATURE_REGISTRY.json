@@ -1753,13 +1753,13 @@
       "targetRelease": "v1.6.1",
       "priority": "High",
       "dependencies": [],
-      "implementation": "In development",
+      "implementation": "Implemented",
       "testing": "Testing",
-      "documentation": "In development",
+      "documentation": "Documented",
       "physicalAcceptance": "Unverified",
       "distributionImplications": "GitHub and Obtainium first. Other editions deferred.",
       "acceptanceCriteria": "Complete CP00 through CP11 with separate runtime and owner gates.",
-      "remainingBlockers": "See milestone acceptance report.",
+      "remainingBlockers": "Physical acceptance and release verification remain open. See milestone acceptance report.",
       "evidence": [
         "RELEASE_NOTES_1.6.1.md",
         "development/experience-personalization/ACCEPTANCE.md"

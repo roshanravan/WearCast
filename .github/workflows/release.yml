@@ -17,6 +17,12 @@ jobs:
           ref: 8791e62a45be7b0c5f0d156fbdc31805eb11dae9
           path: frozen
           persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.ref_name == 'v1.6.1'
+        with:
+          ref: 799c7abd4f4a0c5d3e6310023abac8764c8103ff
+          path: frozen
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -35,8 +41,13 @@ jobs:
             git diff --exit-code 8791e62a45be7b0c5f0d156fbdc31805eb11dae9 HEAD -- app gradle gradle.properties build.gradle.kts settings.gradle.kts gradlew
             grep -Ex '[a-f0-9]{64}' docs/V1.6.0_ACCEPTED_APK_SHA256.txt
           fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.1 ]]; then
+            test "$(git -C frozen rev-parse HEAD)" = 799c7abd4f4a0c5d3e6310023abac8764c8103ff
+            git diff --exit-code 799c7abd4f4a0c5d3e6310023abac8764c8103ff HEAD -- app gradle gradle.properties build.gradle.kts settings.gradle.kts gradlew
+            grep -Ex '[a-f0-9]{64}' docs/V1.6.1_ACCEPTED_APK_SHA256.txt
+          fi
       - name: Build, lint and test
-        working-directory: ${{ github.ref_name == 'v1.6.0' && 'frozen' || '.' }}
+        working-directory: ${{ (github.ref_name == 'v1.6.0' || github.ref_name == 'v1.6.1') && 'frozen' || '.' }}
         run: bash ./gradlew :app:assembleGithubRelease :app:testGithubReleaseUnitTest :app:lintGithubRelease --stacktrace
       - name: Sign GitHub APK
         env:
@@ -50,7 +61,7 @@ jobs:
           mkdir dist
           tools="$ANDROID_HOME/build-tools/35.0.0"
           unsigned="app/build/outputs/apk/github/release/app-github-release-unsigned.apk"
-          if [[ "$GITHUB_REF_NAME" == v1.6.0 ]]; then unsigned="frozen/$unsigned"; fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.0 || "$GITHUB_REF_NAME" == v1.6.1 ]]; then unsigned="frozen/$unsigned"; fi
           "$tools/zipalign" -c -P 16 4 "$unsigned"
           "$tools/apksigner" sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true \
             --v3-signing-enabled false --v4-signing-enabled false --ks "$RUNNER_TEMP/wearcast.p12" \
@@ -72,6 +83,9 @@ jobs:
           grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$signature"
           if [[ "$GITHUB_REF_NAME" == v1.6.0 ]]; then
             test "$(sha256sum "$apk" | cut -d ' ' -f 1)" = "$(cat docs/V1.6.0_ACCEPTED_APK_SHA256.txt)"
+          fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.1 ]]; then
+            test "$(sha256sum "$apk" | cut -d ' ' -f 1)" = "$(cat docs/V1.6.1_ACCEPTED_APK_SHA256.txt)"
           fi
           cd dist
           sha256sum *.apk > SHA256SUMS.txt

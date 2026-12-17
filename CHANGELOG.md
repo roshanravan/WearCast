@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.1 — Experience & Personalization (unreleased)
+## 1.6.1 — Experience & Personalization (release candidate, code 13)
 
 - Combined current conditions and clothing on Home. Grouped later changes under Plan Your Day and moved future dates to Upcoming Forecast.
 - Added three navigation styles, customizable dashboard sections, a Personalization Center and resumable first setup.

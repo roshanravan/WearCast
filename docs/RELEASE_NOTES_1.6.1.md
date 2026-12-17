@@ -1,6 +1,6 @@
 # WearCast v1.6.1 • Experience & Personalization
 
-Development build 13. The stable download remains [v1.6.0](https://github.com/roshanravan/WearCast/releases/tag/v1.6.0). No publication is authorized.
+Version code 13 · Android 10 or later. Install over the existing official GitHub build to retain local data. If Android rejects the update, keep the installed app and check the signature and download source before retrying.
 
 ## Find your outfit
 
@@ -22,7 +22,7 @@ First setup saves each choice immediately. Back revisits a step, Skip keeps the 
 
 ## Notification Studio
 
-Open **Settings → Notifications**. Choose Minimal, Balanced, Detailed or Custom. The example uses sample weather. Custom lets you change the title, compactness, fields, order and inclusion of exact owned matches. Garments appear before metadata. Collapsed essentials and forecast status are protected. Live is private on the lock screen by default. Review Android lock-screen settings before including personal names.
+Open **Settings → Notifications**. Choose Minimal, Balanced, Detailed or Custom. The example uses sample weather. Custom lets you change the title, compactness, fields, order and inclusion of exact owned matches. Toggle **Garment icons** to add symbols to supported clothing labels. Garments appear before metadata. Collapsed essentials and forecast status are protected. Live is private on the lock screen by default. Review Android lock-screen settings before including personal names.
 
 Enable WearCast Live, select a location, units and activity, and use **Send test notification**. Expand it in Android to check the actual fit. Settings opens Studio. Refresh requests weather for the configured location through the shared repository. Scheduled updates re-evaluate cached weather at the selected interval and can be delayed. No continuous GPS is used. Disable Live in Studio or use Android notification controls. Morning advice, Smart Clothing Alerts and official weather alerts have independent settings. Smart alerts use changing conditions, cooldown and quiet hours. They do not replace emergency warnings.
 

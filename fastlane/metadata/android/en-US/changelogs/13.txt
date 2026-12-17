@@ -1,0 +1,1 @@
+Home now puts clothing advice beside current conditions. Choose a navigation style and dashboard mode, arrange sections in the Personalization Center, and customize WearCast Live in Notification Studio. New users can resume or skip guided setup.
