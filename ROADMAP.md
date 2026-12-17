@@ -1,11 +1,12 @@
 # WearCast master roadmap
 
-[WearCast v1.5.0](https://github.com/roshanravan/WearCast/releases/tag/v1.5.0) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
+[WearCast v1.6.0](https://github.com/roshanravan/WearCast/releases/tag/v1.6.0) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
 ## Released baseline
 
 - v1.3.0 established saved cities, independent forecast caches, outdoor planning and nine native widgets. v1.3.1 refreshed the visual system.
 - v1.4.0 introduced selectable Open-Meteo models, eligible NOAA/NWS forecasts and warnings, independent fallback, comparison and ensemble spread.
+- v1.6.0 adds current-time clothing, daily transitions, carry and safety guidance, WearCast Live, Smart Clothing Alerts and typography controls. [Release notes](docs/RELEASE_NOTES_1.6.0.md)
 - v1.5.0 added local wardrobe profiles and outfits, offline SmartScan, packing, comfort feedback, motorcycling, an opt-in Kustom bridge, support and GitHub update discovery. Its OpenRouter preview still uses the release's restricted routing. [Release history](docs/RELEASE_HISTORY.md) · [v1.5 evidence](docs/V1.5_RELEASE_READINESS.md)
 
 | Phase | Planning focus |

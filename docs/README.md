@@ -1,6 +1,6 @@
 # WearCast documentation
 
-Start with [installation and first setup](GETTING_STARTED.md), then use the [illustrated v1.5 guide](V1.5_QUICK_START.md). This index distinguishes the stable Android v1.5.0 release from future plans.
+Start with [installation and first setup](GETTING_STARTED.md), then use the [illustrated v1.6.0 guide](V1.6.0_USER_GUIDE.md) or browse the [production-signed gallery](screenshots/v1.6.0/signed-candidate/README.md). Earlier guides remain available for historical reference.
 
 ![Navigation illustration for Today, Activities and Settings](guide-navigation.svg)
 

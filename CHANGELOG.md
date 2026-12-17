@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.6.0 — In development
+## 1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence
+
+[Release notes](docs/RELEASE_NOTES_1.6.0.md)
 
 - Added current-time clothing recommendations with observation, modeled or hourly provenance and a stale-data label.
 - Separated full-day preparation, later rain and UV carry cues, and remaining-day clothing transitions.
@@ -15,7 +17,7 @@
 - Added Live quiet hours, feels-like temperature and expanded alerts for wind, freezing conditions and approaching rain.
 - Expanded KWGT formulas with clothing timelines, preparation cues, normalized weather icons and recommendation timestamps.
 
-The v1.5.1 development changes below are incorporated into the v1.6.0 development branch.
+The v1.5.1 development changes below are incorporated into v1.6.0.
 
 ## 1.5.1 — Development history
 

@@ -12,11 +12,11 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.5.0 — Personal Wardrobe and Motorcycling Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.5.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.5.0/WearCast-v1.5.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.5.0/SHA256SUMS.txt)
+> **WearCast v1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/WearCast-v1.6.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/SHA256SUMS.txt)
 
-[![WearCast v1.5 Today and local wardrobe on Android](docs/screenshots/v1.5/homepage-preview.webp)](docs/screenshots/v1.5/development/README.md)
+<p><a href="docs/screenshots/v1.6.0/signed-candidate/README.md"><img src="docs/screenshots/v1.6.0/signed-candidate/what-to-wear-now.png" width="235" alt="Current clothing recommendations in WearCast"></a> <a href="docs/screenshots/v1.6.0/signed-candidate/README.md"><img src="docs/screenshots/v1.6.0/signed-candidate/clothing-timeline.png" width="235" alt="Daily clothing timeline in WearCast"></a></p>
 
-*Genuine v1.5 app captures with example weather and synthetic wardrobe records. [Public APK gallery](docs/screenshots/v1.5/public-apk/README.md) · [Widget and campaign previews](docs/media/v1.5/README.md) · [Historical archive](docs/SCREENSHOT_ARCHIVE.md).*
+[11 screenshots from the production-signed APK](docs/screenshots/v1.6.0/signed-candidate/README.md) · [Historical screenshots and artwork](docs/SCREENSHOT_ARCHIVE.md)
 
 [**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
 
@@ -26,13 +26,14 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
-### Preview v1.6.0 development
+### What’s new in v1.6.0
 
-The development build adds **What to Wear Now** for the current weather and selected activity, a local-time clothing timeline, and separate carry and safety cues. **WearCast Live** and **Smart Clothing Alerts** share an optional quiet-hours schedule, and the **Typography** preview lets you adjust headings, body text and contrast. Native widget and KWGT modes distinguish current, full-day and activity advice. The signed stable download above is v1.5.0.
+- **Dress for now and prepare for later.** Use the timestamped current outfit and local-time clothing timeline to decide what to wear, layer, or carry. Current, full-day and activity-window advice remain available separately.
+- **Plan around conditions.** Compare selectable forecast sources and plan a hike, ride, or trip. Weather precautions and equipment guidance account for available forecast details and verified garment-label information.
+- **Use your own wardrobe.** Edit local garments and saved outfits, import editable SmartScan drafts, use comfort preferences, and build packing lists for multiple destinations. Optional AI requires your own configuration and consent.
+- **See advice where it helps.** Configure the nine native widget layouts or KWGT Studio. WearCast Live and Smart Clothing Alerts are optional and support quiet hours. Typography previews let you adjust headings, body text and contrast.
 
-[![What to Wear Now on the v1.6.0 Android development build](docs/screenshots/v1.6.0/development/raw-screenshots/current-clothing.png)](docs/V1.6.0_USER_GUIDE.md)
-
-[Signed candidate screenshots](docs/screenshots/v1.6.0/signed-candidate/README.md) · [Development guide](docs/V1.6.0_USER_GUIDE.md) · [Acceptance and test evidence](docs/V1.6.0_DEVELOPMENT.md) · [KWGT Studio and formulas](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Archived v1.5.1 walkthrough](docs/V1.5.1_USER_GUIDE.md)
+[Illustrated v1.6.0 guide](docs/V1.6.0_USER_GUIDE.md) · [Release notes](docs/RELEASE_NOTES_1.6.0.md) · [Verification](docs/V1.6.0_DEVELOPMENT.md) · [KWGT formulas](docs/KUSTOM_INTEGRATION_GUIDE.md)
 
 | | Guide | What you will learn |
 |---|---|---|
@@ -133,7 +134,7 @@ The creator story records ideas as they were originally envisioned. The released
 
 The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
 
-WearCast v1.6.0 development focuses on current-time clothing, what to carry and how to prepare for changing weather. The development matrix tracks what is implemented and what still needs acceptance. [WearCast v1.6.0 development](docs/V1.6.0_DEVELOPMENT.md)
+WearCast v1.6.0 focuses on current-time clothing, what to carry and how to prepare for changing weather. The release matrix records builds, test results and verification limits. [WearCast v1.6.0 development](docs/V1.6.0_DEVELOPMENT.md)
 
 ## What's new in v1.5.0
 
