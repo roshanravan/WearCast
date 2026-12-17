@@ -208,7 +208,7 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun WearCastLiveSettings(places: List<Place>) {
+internal fun WearCastLiveSettings(places: List<Place>, setup: Boolean = false) {
     val context = LocalContext.current
     val prefs = remember(context) { livePreferences(context) }
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
@@ -229,7 +229,7 @@ internal fun WearCastLiveSettings(places: List<Place>) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) WearCastLiveWorker.schedule(context)
     }
-    NotificationStudio(prefs) { WearCastLiveWorker.refresh(context) }
+    if (!setup) NotificationStudio(prefs) { WearCastLiveWorker.refresh(context) }
     Text("Uses cached advice. Refresh in the notification requests new weather. Android can delay updates or let you dismiss the notification.")
     FilterChip(enabled, {
         enabled = !enabled
@@ -244,6 +244,11 @@ internal fun WearCastLiveSettings(places: List<Place>) {
         if (alerts && !notificationAllowed(context)) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         else WearCastLiveWorker.schedule(context)
     }, { Text("Smart Clothing Alerts") })
+    if ((enabled || alerts) && !notificationAllowed(context)) {
+        Text("Notifications need permission. You can continue using WearCast without it.")
+        TextButton({ permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) { Text("Allow notifications") }
+    }
+    if (setup) return
     if (alerts) {
         Text("Clothing changes use cached conditions. Official weather warnings remain separate.")
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

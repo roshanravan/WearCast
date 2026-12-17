@@ -19,6 +19,21 @@ class PlaceMigrationTest {
         prefs.edit().clear().commit()
     }
 
+    @Test fun experienceSettingsRoundTripWithoutChangingLegacyData() {
+        prefs.edit().putBoolean("enabled", true).putString("theme","amoled")
+            .putInt("minutes",60).putString("defaultPlace","fixture").apply()
+        val home = Dashboard("Custom",sections.reversed(),setOf("Metrics"),setOf("Custom:Metrics"))
+        val live = Studio("Custom", false, liveFields.reversed(), setOf("Source"), "Advice")
+        home.save(prefs)
+        live.save(prefs)
+        assertEquals(home, Dashboard.read(prefs))
+        assertEquals(live, Studio.read(prefs))
+        assertTrue(prefs.getBoolean("enabled",false))
+        assertEquals(60,prefs.getInt("minutes",0))
+        assertEquals("amoled",prefs.getString("theme",null))
+        assertEquals("fixture",prefs.getString("defaultPlace",null))
+    }
+
     @Test fun savedPlannerDefaultsStayWithinTheSelectedWardrobeProfile() {
         val first = PlannerPreferences(context, "fixture-${java.util.UUID.randomUUID()}")
         val second = PlannerPreferences(context, "fixture-${java.util.UUID.randomUUID()}")

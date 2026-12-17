@@ -139,3 +139,8 @@ internal fun DashboardEditor(home: Dashboard, change: (Dashboard) -> Unit) {
 
 internal val LocalIllustrations = compositionLocalOf { true }
 internal val LocalMph = compositionLocalOf { false }
+
+internal fun needsSetup(installed: Long, updated: Long, hasCities: Boolean, keys: Set<String>) =
+    installed == updated && !hasCities && keys.none {
+        it in setOf("theme", "mode", "fahrenheit", "displayMode", "notify", "wardrobeProfile", "setup.step")
+    }

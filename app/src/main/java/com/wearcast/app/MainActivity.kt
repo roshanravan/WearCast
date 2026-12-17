@@ -279,9 +279,7 @@ class MainActivity : ComponentActivity() {
  super.onCreate(savedInstanceState)
  if (!prefs.contains("setup.step")) {
      val info = packageManager.getPackageInfo(packageName, 0)
-     val fresh = info.firstInstallTime == info.lastUpdateTime && store.places().isEmpty() && prefs.all.keys.none {
-         it in setOf("theme", "mode", "fahrenheit", "displayMode", "notify", "wardrobeProfile")
-     }
+     val fresh = needsSetup(info.firstInstallTime, info.lastUpdateTime, store.places().isNotEmpty(), prefs.all.keys)
      val edit = prefs.edit().putInt("setup.step", if (fresh) 0 else -1)
      if (fresh) {
          val region = Locale.getDefault().country
@@ -473,7 +471,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  val NotificationControls: @Composable () -> Unit = {
- WearCastLiveSettings(savedPlaces)
+ WearCastLiveSettings(savedPlaces, wizard)
  Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
  SettingsSwitch("Daily clothing advice", notify) {
      notify = it
@@ -575,7 +573,7 @@ class MainActivity : ComponentActivity() {
  color=if(error)MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurfaceVariant)
  }
  }
- if (savedPlaces.isEmpty() && !syncing) TextButton(onClick = { settingsArea=SettingsArea.LOCATIONS;page="Settings" }) { Text("Add a city") }
+ if (savedPlaces.isEmpty() && !syncing && mode!="live") TextButton(onClick = { settingsArea=SettingsArea.LOCATIONS;page="Settings" }) { Text("Add a city") }
  if (lastRefresh > 0) {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
  val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))

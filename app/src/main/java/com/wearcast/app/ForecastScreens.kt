@@ -121,7 +121,7 @@ private fun WeatherDetail(icon: Int, text: String) {
 @Composable
 private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, fahrenheit: Boolean) {
     val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
-    ForecastCard("Next 24 hours") {
+    ForecastCard("${hours.size} hourly intervals") {
         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(hours, key = { it.start.epochSecond }) { hour ->
                 val visual = weatherVisual(hour.code, hour.daylight)
@@ -200,14 +200,14 @@ internal fun TodayForecast(
                     nowOutfit.items.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (LocalIllustrations.current) WearIcon(item.icon(), size = 22, tint = foreground)
-                            Text(item.name, Modifier.padding(start = 6.dp))
+                            Text(if (item.role == EquipmentRole.ESSENTIAL) "${item.name} (essential)" else item.name, Modifier.padding(start = 6.dp))
                         }
                     }
                 }
             } else OutfitRows(nowOutfit, catalog, owned = owned)
             TextButton({ expanded = !expanded }) { Text(if (expanded) "Show summary" else "Full outfit · ${activity.label}") }
+            nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
             if (expanded) {
-                nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
                 if (detail != DisplayMode.SIMPLE) {
                     Text("Why this recommendation?", style = MaterialTheme.typography.labelLarge)
                     val thermal = nowWeather.hour.apparent ?: nowWeather.hour.temperature
@@ -296,18 +296,23 @@ internal fun TodayForecast(
             OutlinedButton(onClick = { showFullDay = !showFullDay }) {
                 Text(if (showFullDay) "Hide full-day outfit" else "Show full-day outfit")
             }
-            if (showFullDay) OutfitRows(dailyOutfit, catalog, owned = owned)
+            if (showFullDay) {
+                OutfitRows(dailyOutfit, catalog, owned = owned)
+                root.optJSONArray("nws_daily")?.objects()?.filter { it.optString("date") == today.toString() }
+                    ?.mapNotNull { it.optString("summary").takeIf(String::isNotBlank) }?.distinct()
+                    ?.forEach { Text(it) }
+            }
         }
     }
     }
     val hourly: @Composable () -> Unit = {
         val upcoming = remember(forecast, now.epochSecond / 3600) {
-            forecast.hours.asSequence().filter { it.start.plusSeconds(3600) > now }.take(24).toList()
+            forecast.hours.asSequence().filter { it.start.plusSeconds(3600) > now && it.start < now.plusSeconds(86400) }.take(24).toList()
         }
-        if (upcoming.isNotEmpty()) HourlyTimeline(upcoming, forecast, fahrenheit)
+        if (upcoming.isNotEmpty()) HourlyTimeline(upcoming, forecast, fahrenheit) else Text("No hourly coverage available.")
     }
     val future: @Composable () -> Unit = {
-    val available = days.entries.filter { it.key > today }.sortedBy { it.key }.take(7)
+    val available = futureDays(days,today)
     Text("Future days available · ${available.size}")
     available.forEach { (date, hours) ->
         key(date) {
@@ -490,7 +495,9 @@ internal fun ActivityForecast(
         else {
             Text("Estimated open-air airflow · ${wind(airflows.minOf { it.low }, LocalMph.current)}–${wind(airflows.maxOf { it.high }, LocalMph.current)}")
             airflows.mapNotNull { it.crosswind }.maxOrNull()?.let { Text("Highest estimated crosswind · ${wind(it, LocalMph.current)}") }
-            if (motorcycle.heading == null) Text("Range covers possible wind directions. Add a heading if known.")
+            if (motorcycle.heading == null) {
+                Text("Range covers possible wind directions. Add a heading if known.")
+            }
             Text("Setup · ${motorcycle.windshield.label} windshield · ${motorcycle.fairing.label} fairing")
             Text("The estimate describes open air. Local shielding depends on the motorcycle, equipment and riding position.")
         }

@@ -118,3 +118,6 @@ internal fun JSONObject.weatherForNow(forecast: HourlyForecast, now: Instant): C
     return hourly?.takeIf { it.temperature != null || it.apparent != null }
         ?.let { CurrentWeather(it.copy(rain = null), CurrentWeatherBasis.HOURLY, stale) }
 }
+
+internal fun futureDays(days: Map<LocalDate, List<ForecastHour>>, today: LocalDate) =
+    days.entries.filter { it.key > today && it.value.isNotEmpty() }.sortedBy { it.key }.take(7)
