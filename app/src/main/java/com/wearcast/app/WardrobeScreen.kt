@@ -605,7 +605,7 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                 mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
                     "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
                     "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
-                    "water" to "Water protection", "care" to "Care instructions", "barcode" to "Product identifier",
+                    "water" to "Water protection on label, such as Waterproof", "care" to "Care instructions", "barcode" to "Product identifier",
                     "certification" to "Certification shown on label", "uv_rating" to "UV rating on label, such as UV400")
                     .forEach { (key, label) ->
                         val value = attributes[key].orEmpty()

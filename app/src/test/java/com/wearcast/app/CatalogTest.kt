@@ -51,6 +51,19 @@ class CatalogTest {
         assertFalse(engine.recommend(ActivityRequest(), listOf(sunny.copy(daylight = false))).items.any { it.id == glasses.id })
     }
 
+    @Test fun waterproofRecommendationKeepsGenericItemUntilOwnedGarmentIsConfirmed() {
+        val shell = catalog.item("waterproof-shell")
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = shell.id,
+            name = "My shell", category = shell.category)
+        assertNull(wardrobeMatch(shell, listOf(garment), catalog))
+        assertNull(wardrobeMatch(shell, listOf(garment.copy(fields = mapOf(
+            "water" to "Water resistant", "water_source" to "user"))), catalog))
+        assertNull(wardrobeMatch(shell, listOf(garment.copy(fields = mapOf(
+            "water" to "Waterproof", "water_source" to "ai"))), catalog))
+        val confirmed = garment.copy(fields = mapOf("water" to "Waterproof", "water_source" to "user"))
+        assertEquals(OwnedWardrobeMatch(confirmed, true), wardrobeMatch(shell, listOf(confirmed), catalog))
+    }
+
     @Test fun motorcycleTripInputsAddRemindersWithoutReplacingProtectiveEquipment() {
         val baseline = ActivityRequest(ActivityProfile.MOTORCYCLING)
         val setup = suggestedMotorcycleSetup(baseline.variant).copy(restMinutes = 45, luggageLiters = 28, elevationGainMeters = 500)

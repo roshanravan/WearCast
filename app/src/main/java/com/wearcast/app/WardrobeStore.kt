@@ -424,9 +424,13 @@ internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, cata
     val ready = wardrobe.filter { it.category == item.category && it.availability == GarmentAvailability.READY }
         .sortedWith(compareByDescending<WardrobeItem> { it.favorite }.thenBy { it.name })
     ready.firstOrNull { garment ->
-        garment.catalogId == item.id && (item.properties["uv"] == null ||
+        val uvVerified = item.properties["uv"] == null ||
             (garment.fields["uv_rating_source"] == "user" &&
-                garment.fields["uv_rating"]?.trim()?.uppercase() in setOf("UV400", "100% UV", "99–100% UVA/UVB")))
+                garment.fields["uv_rating"]?.trim()?.uppercase() in setOf("UV400", "100% UV", "99–100% UVA/UVB"))
+        val waterVerified = item.properties["water"] !in setOf("waterproof", "waterproof category") ||
+            (garment.fields["water_source"] == "user" &&
+                garment.fields["water"]?.trim()?.equals("waterproof", ignoreCase = true) == true)
+        garment.catalogId == item.id && uvVerified && waterVerified
     }?.let { return OwnedWardrobeMatch(it, true) }
     if (item.category !in setOf(ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.SOCKS) ||
         item.role != EquipmentRole.COMFORT || item.id.startsWith("moto-") ||

@@ -27,12 +27,27 @@ run_suite() {
   if grep -E '^INSTRUMENTATION_(FAILED|RESULT: shortMsg=)' "$suite_log"; then exit 1; fi
 }
 
+run_clothing_alert_probe() {
+  phase="WearCast synthetic clothing-alert delivery"
+  if (( $1 >= 33 )); then
+    adb -s "$serial" shell pm grant com.wearcast.app android.permission.POST_NOTIFICATIONS
+  fi
+  local result="$RUNNER_TEMP/wearcast-clothing-alerts.log"
+  timeout 90 adb -s "$serial" shell am instrument -w -r \
+    -e class com.wearcast.app.ClothingAlertProbe -e clothingAlerts fixture \
+    com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$result"
+  grep -F 'OK (1 test)' "$result"
+  grep -Fx 'INSTRUMENTATION_CODE: -1' "$result"
+  if grep -E '^INSTRUMENTATION_(FAILED|RESULT: shortMsg=|STATUS_CODE: -4)' "$result"; then exit 1; fi
+}
+
 if [[ "${1:-}" == 29 ]]; then
   test "$(adb -s "$serial" shell getprop ro.build.version.sdk | tr -d '\r')" = 29
   phase="WearCast APK installation"
   adb -s "$serial" install app/build/outputs/apk/github/debug/app-github-debug.apk
   adb -s "$serial" install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
   run_suite
+  run_clothing_alert_probe 29
   phase="WearCast launch"
   timeout 45 adb -s "$serial" shell am start -W -n com.wearcast.app/.MainActivity | grep -F 'Status: ok'
   exit 0
@@ -90,4 +105,5 @@ if grep -F 'INSTRUMENTATION_STATUS_CODE: -4' "$fixture_log"; then exit 1; fi
 phase="WearCast cold launches and two-city packing"
 python3 tools/verify_emulator_stability.py --serial "$serial" --require-16k
 run_suite
+run_clothing_alert_probe "${1:?Android API level is required}"
 test "$(adb -s "$serial" shell pidof system_server)" = "$system_server"

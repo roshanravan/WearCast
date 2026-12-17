@@ -14,8 +14,6 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
       - uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-35 build-tools;35.0.0"
@@ -24,8 +22,8 @@ jobs:
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
           grep -F "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
           python3 tools/check_docs.py
-      - name: Build and lint
-        run: gradle :app:assembleGithubRelease :app:lintGithubRelease --stacktrace
+      - name: Build, lint and test
+        run: bash ./gradlew :app:assembleGithubRelease :app:lintGithubRelease :app:testGithubReleaseUnitTest --stacktrace
       - name: Sign GitHub APK
         env:
           KEYSTORE_BASE64: ${{ secrets.WEARCAST_KEYSTORE_BASE64 }}
