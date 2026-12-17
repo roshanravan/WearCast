@@ -47,25 +47,25 @@ internal fun clothingAlertState(hour: ForecastHour, previous: ClothingAlertState
         }
     }
     val wet = if (hour.code != null || hour.precipitationMm != null) hour.hasPrecipitation() else null
-    val uv = if (hour.daylight == false) false else hour.uv?.let { it >= 3.0 }
+    val uv = if (hour.daylight == false) false else hour.uv?.let { it >= if (previous?.uv == true) 2.5 else 3.0 }
     val wind = hour.peakWind()?.let { it >= if (previous?.strongWind == true) 45.0 else 50.0 }
     val freezing = listOfNotNull(hour.temperature, hour.apparent).minOrNull()?.let {
         it <= if (previous?.freezing == true) 1.0 else 0.0
     }
     val knownUpcoming = upcoming.filter { it.rain != null || it.code != null || it.precipitationMm != null }
-    val rainAhead = knownUpcoming.takeIf { it.isNotEmpty() }?.any { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40.0 }
+    val rainAhead = knownUpcoming.takeIf { it.isNotEmpty() }?.any { it.hasPrecipitation() || (it.rain ?: 0.0) >= if (previous?.rainAhead == true) 30.0 else 40.0 }
     return ClothingAlertState(band, wet, uv, wind, freezing, rainAhead)
 }
 
 internal fun clothingAlertMessages(previous: ClothingAlertState, current: ClothingAlertState): List<String> = buildList {
-    if (previous.wet == false && current.wet == true) add("Conditions are wetter. Reassess rain protection.")
+    if (previous.wet == false && current.wet == true) add("Conditions are wetter. Consider a rain shell and waterproof footwear.")
     if (previous.rainAhead == false && current.rainAhead == true && current.wet == false)
         add("Rain is possible soon. Pack rain protection before leaving.")
     if (previous.strongWind == false && current.strongWind == true)
         add("Strong winds are indicated. Secure loose layers and reassess exposed routes.")
     val freezingNow = previous.freezing == false && current.freezing == true
     if (freezingNow) add("Freezing conditions are indicated. Add warm layers and check for slippery surfaces.")
-    if (previous.uv == false && current.uv == true) add("Use sun protection if you will be outdoors.")
+    if (previous.uv == false && current.uv == true) add("Use sun protection outdoors, including a hat and sunglasses.")
     val before = previous.thermalBand
     val after = current.thermalBand
     if (!freezingNow && before != null && after != null && after < before) add("It feels cooler. Consider adding a layer.")

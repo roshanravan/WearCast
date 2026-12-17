@@ -57,6 +57,7 @@ class MainActivity : ComponentActivity() {
  private var alertReading by mutableStateOf(AlertReading(emptyList(), false))
  private var displayedPlace by mutableStateOf<Place?>(null)
  private var displayedLive by mutableStateOf(false)
+ private var liveRoute by mutableStateOf<String?>(null)
  private var page by mutableStateOf("Home")
  private var activity by mutableStateOf(ActivityProfile.EVERYDAY)
  private var appUpdates by mutableStateOf(false)
@@ -260,6 +261,8 @@ class MainActivity : ComponentActivity() {
  super.onSaveInstanceState(outState)
  }
  private fun openWidget(intent:Intent){
+ liveRoute=intent.getStringExtra("liveRoute")
+
  val id=intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
  if(id<0)return
  val config=WidgetConfig.read(prefs,id)
@@ -369,6 +372,25 @@ class MainActivity : ComponentActivity() {
      settingsArea=null
      page="Home"
  }
+ LaunchedEffect(liveRoute) {
+     val route=liveRoute ?: return@LaunchedEffect
+     if(route=="studio") {
+         page="Settings"
+         settingsArea=SettingsArea.NOTIFICATIONS
+         settingsScroll.scrollTo(0)
+     } else if(route=="outfit") {
+         val livePrefs=getSharedPreferences("wearcast_live",MODE_PRIVATE)
+         when(val target=livePrefs.getString("city",WidgetConfig.FOLLOW_APP)) {
+             WidgetConfig.DEFAULT -> store.default()?.let(::selectPlace)
+             WidgetConfig.FOLLOW_APP -> Unit
+             else -> savedPlaces.firstOrNull { it.id==target }?.let(::selectPlace)
+         }
+         todayActivity=ActivityProfile.entries.firstOrNull { it.name==livePrefs.getString("activity",null) } ?: ActivityProfile.EVERYDAY
+         page="Home"
+         todayScroll.scrollTo(0)
+     }
+     liveRoute=null
+ }
  val forecastPage = !wizard && ( page == "Home" || page == "Activities")
  BackHandler(enabled = page != "Home") {
      if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
@@ -427,6 +449,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  val NotificationControls: @Composable () -> Unit = {
+ WearCastLiveSettings(savedPlaces)
  Text("Receive daily clothing advice around your selected time. Delivery time is approximate.",style=MaterialTheme.typography.bodySmall)
  SettingsSwitch("Daily clothing advice", notify) {
      notify = it
@@ -435,7 +458,6 @@ class MainActivity : ComponentActivity() {
      DailyWorker.schedule(this@MainActivity)
  }
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
- WearCastLiveSettings(savedPlaces)
  }
  if (wizard) {
      Column(Modifier.weight(1f).verticalScroll(key(step) { rememberScrollState() }), verticalArrangement=sectionGap) {

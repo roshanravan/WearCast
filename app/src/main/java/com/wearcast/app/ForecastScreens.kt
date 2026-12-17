@@ -32,7 +32,7 @@ fun temperature(value: Double?, fahrenheit: Boolean): String = value?.let {
     if (fahrenheit) "${(it * 1.8 + 32).roundToInt()} °F" else "${it.roundToInt()} °C"
 } ?: "Unavailable"
 
-private fun wind(value: Double?, fahrenheit: Boolean): String = value?.let {
+internal fun wind(value: Double?, fahrenheit: Boolean): String = value?.let {
     if (fahrenheit) "${(it / 1.609344).roundToInt()} mph" else "${it.roundToInt()} km/h"
 } ?: "Unavailable"
 

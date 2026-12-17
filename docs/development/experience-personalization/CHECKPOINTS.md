@@ -10,7 +10,7 @@ Development underway. Find each commit with `git log --oneline --grep=^CP`. Sour
 | CP05 | Dashboard modes | Three modes, accessible reorder/hide/reset, persistence and mandatory warning/hero visibility | Source checked. Drag and restoration need runtime verification. |
 | CP06 | Personalization | Theme/font/size previews, independent settings, reset appearance without data loss | Source checked. Appearance reset excludes personal data. Device checks pending. |
 | CP07 | Onboarding | Fresh/skip/resume/deny/offline/rerun and existing-user migration tests | GitHub debug Kotlin compilation passed through CP07. Installation, interruption, denial and upgrade pending. |
-| CP08 | Live/Studio | Four modes, icon toggle, field order, preview/test, collapsed advice, actions, stale/permission/reboot/dedup/privacy tests | Not started |
+| CP08 | Live/Studio | Four modes, icon toggle, field order, preview/test, collapsed advice, actions, stale/permission/reboot/dedup/privacy tests | Kotlin compile passed before final test override. OEM fit, permissions, reboot, privacy and delivery pending. |
 | CP09 | Adaptive layout | Phone, landscape, fold/unfold, split-screen and tablet captures; keyboard/TalkBack and 200% text | Not started |
 | CP10 | Regression | Unit/lint/build/runtime, 4/16KiB, equivalent profiling, upgrade/data retention, physical acceptance and updater checks | Not started |
 | CP11 | Docs/release prep | Accurate guides, genuine screenshots, archives, registry/roadmap, hashes and separate channel readiness; owner authorization required | Not started |

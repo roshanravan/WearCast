@@ -53,7 +53,7 @@ private fun notificationAllowed(context: Context) =
 class WearCastLiveActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            REFRESH_LIVE -> WearCastLiveWorker.refresh(context)
+            REFRESH_LIVE -> WearCastLiveWorker.refresh(context, true)
             DISABLE_LIVE -> {
                 livePreferences(context).edit().putBoolean("enabled", false).apply()
                 WearCastLiveWorker.schedule(context)
@@ -77,7 +77,12 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             WidgetConfig.DEFAULT -> store.default()
             else -> store.places().firstOrNull { it.id == target }
         }
-        val weather = place?.let { WeatherRepository.get(context).cached(it, live) }
+        val weather = place?.let {
+            val repository = WeatherRepository.get(context)
+            if (inputData.getBoolean("manual",false)) {
+                runCatching { repository.update(it,live,true) }.getOrElse { repository.cached(place,live) }
+            } else repository.cached(it, live)
+        }
         val now = Instant.now()
         val cached = weather?.cached
         val root = runCatching { JSONObject(cached?.json.orEmpty()) }.getOrNull()
@@ -101,31 +106,51 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             ?: ActivityProfile.EVERYDAY
         val profile = store.prefs.getString("wardrobeProfile", WardrobeStore.DEFAULT_PROFILE) ?: WardrobeStore.DEFAULT_PROFILE
         val request = ActivityRequest(activity, sensitivity = store.prefs.getInt(temperatureSensitivityKey(profile), 0))
-        val headline = when {
-            place == null -> "Choose a WearCast location"
-            reading == null -> "${place.name} · Current conditions unavailable"
-            reading.stale -> "${place.name} · Stale cached weather"
-            else -> {
-                val value = temperature(reading.hour.temperature ?: reading.hour.apparent, useFahrenheit)
-                val apparent = reading.hour.apparent?.let { " · Feels ${temperature(it, useFahrenheit)}" }.orEmpty()
-                "${place.name} · $value$apparent"
-            }
-        }
-        val details = if (reading != null && !reading.stale && forecast != null) {
-            val hours = RecommendationMode.CURRENT_NOW.hours(forecast, reading, now, request)
-            val outfit = RecommendationEngine(MasterCatalog.get(context)).recommend(request, hours)
+        val studio = Studio.read(settings)
+        val city = place?.name?.substringBefore(",").orEmpty()
+        val text = if (reading != null && !reading.stale && forecast != null) {
+            val catalog = MasterCatalog.get(context)
+            val outfit = RecommendationEngine(catalog).recommend(request, listOf(reading.hour))
+            val owned = if (studio.mode == "Custom" && studio.owned) runCatching {
+                WardrobeStore(context).use { it.items(profile) }
+            }.getOrDefault(emptyList()) else emptyList()
             val aqi = freshUsAqi(cached?.aqi ?: -1, root?.optLong("wc_aqi_updated", 0) ?: 0, now)
-            val preparation = prepareForLater(forecast, reading.hour, now, request, aqi)
-            val timestamp = reading.hour.start.atZone(forecast.zone)
-                .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-            val rows = outfit.rows()
-            val equipment = rows.filter { it.first == ClothingCategory.EQUIPMENT }.map { it.second }
-            listOf("${reading.basis.label} · $timestamp · ${weather?.choice?.sourceLabel.orEmpty()}",
-                activity.label) + preparation.precautions + preparation.carry + equipment +
-                rows.filter { it.first != ClothingCategory.EQUIPMENT }.map { it.second }
-        } else listOf("Open WearCast and refresh its forecast.")
-        val open = PendingIntent.getActivity(context, LIVE_ID, Intent(context, MainActivity::class.java),
+            val h = reading.hour
+            val preparation = prepareForLater(forecast, h, now, request, aqi)
+            val fields = mutableMapOf<String,String>()
+            outfit.items.groupBy { it.category }.forEach { (category, items) ->
+                fields[garmentFields[category.ordinal]] = items.joinToString { item ->
+                    if (owned.isEmpty()) item.name else wardrobeMatch(item,owned,catalog)
+                        ?.takeIf { it.exact }?.garment?.name ?: item.name
+                }
+            }
+            fields["Location"] = city
+            fields["Weather"] = temperature(h.temperature ?: h.apparent, useFahrenheit) +
+                h.apparent?.let { " · Feels ${temperature(it,useFahrenheit)}" }.orEmpty()
+            val mph = store.prefs.getBoolean("wind.mph",useFahrenheit)
+            h.wind?.let { fields["Wind"] = "Wind ${wind(it,mph)}" }
+            h.gusts?.let { fields["Gusts"] = "Gusts ${wind(it,mph)}" }
+            h.rain?.let { fields["Rain"] = "Rain ${it.toInt()}%" }
+            h.humidity?.let { fields["Humidity"] = "Humidity ${it.toInt()}%" }
+            h.uv?.let { fields["UV"] = "UV $it" }
+            aqi?.let { fields["AQI"] = "AQI $it" }
+            if (activity != ActivityProfile.EVERYDAY) fields["Activity"] = activity.label
+            fields["Time"] = h.start.atZone(forecast.zone).format(DateTimeFormatter.ofPattern("HH:mm z"))
+            fields["Source"] = weather?.choice?.sourceLabel.orEmpty()
+            studio.format(fields, reading.basis.label, preparation.precautions + preparation.carry)
+        } else {
+            val reason = when {
+                place == null -> "Choose a WearCast location"
+                reading == null -> "$city · Current conditions unavailable"
+                else -> "$city · Stale cached weather"
+            }
+            LiveText("What to Wear Now",reason,"$reason · Open WearCast and refresh.")
+        }
+        fun route(id: Int, name: String) = PendingIntent.getActivity(context, id,
+            Intent(context, MainActivity::class.java).putExtra("liveRoute", name)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val open = route(LIVE_ID,"outfit")
         fun action(id: Int, action: String) = PendingIntent.getBroadcast(context, id,
             Intent(context, WearCastLiveActionReceiver::class.java).setAction(action), PendingIntent.FLAG_IMMUTABLE)
         manager.createNotificationChannel(NotificationChannel(LIVE_CHANNEL, "WearCast Live", NotificationManager.IMPORTANCE_LOW))
@@ -133,19 +158,26 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             .setSmallIcon(reading?.takeUnless { it.stale }?.let {
                 weatherVisual(it.hour.code, it.hour.daylight).icon
             } ?: R.drawable.wc_shirt)
-            .setContentTitle("WearCast Live — What to Wear Now")
-            .setContentText(headline)
+            .setContentTitle(text.title)
+            .setContentText(text.collapsed)
+            .setSubText(reading?.takeUnless { it.stale }?.basis?.label)
             .setContentIntent(open)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true)
             .setOngoing(settings.getBoolean("ongoing", true))
             .addAction(Notification.Action.Builder(null, "Refresh", action(1, REFRESH_LIVE)).build())
             .addAction(Notification.Action.Builder(null, "Open app", open).build())
-            .addAction(Notification.Action.Builder(null, "Turn off", action(2, DISABLE_LIVE)).build())
+            .addAction(Notification.Action.Builder(null, "Settings", route(62,"studio")).build())
         if (settings.getBoolean("expanded", true)) {
-            alert.setStyle(Notification.BigTextStyle().bigText((listOf(headline) + details).joinToString("\n")))
+            alert.setStyle(Notification.BigTextStyle().bigText(text.expanded))
         }
-        if (settings.getBoolean("enabled", false)) manager.notify(LIVE_ID, alert.build())
+        val fingerprint = listOf(text, settings.getBoolean("expanded", true), settings.getBoolean("ongoing", true)).hashCode()
+        val same = manager.activeNotifications.any { it.id == LIVE_ID &&
+            it.notification.extras.getInt("wearcast.payload") == fingerprint }
+        if ((!same || inputData.getBoolean("test",false)) && settings.getBoolean("enabled", false)) {
+            alert.addExtras(android.os.Bundle().apply { putInt("wearcast.payload",fingerprint) })
+            manager.notify(LIVE_ID, alert.build())
+        }
         return Result.success()
     }
 
@@ -166,10 +198,10 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             refresh(context)
         }
 
-        fun refresh(context: Context) {
+        fun refresh(context: Context, manual: Boolean = false, test: Boolean = false) {
             if (!livePreferences(context).wantsUpdates() || !notificationAllowed(context)) return
             WorkManager.getInstance(context).enqueueUniqueWork("$LIVE_CHANNEL-now", ExistingWorkPolicy.KEEP,
-                OneTimeWorkRequestBuilder<WearCastLiveWorker>().build())
+                OneTimeWorkRequestBuilder<WearCastLiveWorker>().setInputData(androidx.work.workDataOf("manual" to manual, "test" to test)).build())
         }
     }
 }
@@ -197,8 +229,8 @@ internal fun WearCastLiveSettings(places: List<Place>) {
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) WearCastLiveWorker.schedule(context)
     }
-    Text("WearCast Live", style = MaterialTheme.typography.titleMedium)
-    Text("Shows cached advice on a separate notification channel. Android can delay updates or let you dismiss the notification.")
+    NotificationStudio(prefs) { WearCastLiveWorker.refresh(context) }
+    Text("Uses cached advice. Refresh in the notification requests new weather. Android can delay updates or let you dismiss the notification.")
     FilterChip(enabled, {
         enabled = !enabled
         prefs.edit().putBoolean("enabled", enabled).apply()
@@ -306,7 +338,7 @@ internal fun WearCastLiveSettings(places: List<Place>) {
         }
         if (enabled) Button(onClick = {
             if (!notificationAllowed(context)) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
-            else WearCastLiveWorker.refresh(context)
+            else WearCastLiveWorker.refresh(context, test=true)
         }) { Text("Send test notification") }
     }
 }
