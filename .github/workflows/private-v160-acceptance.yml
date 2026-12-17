@@ -2,8 +2,14 @@ name: Verify private v1.6.0 candidate
 on:
   push:
     branches: [codex/wearcast-1.6.0]
-    paths: [.github/workflows/private-v160-acceptance.yml]
+    paths: [.github/workflows/private-v160-acceptance.yml, tools/v160_hosted_visuals.py]
   workflow_dispatch:
+    inputs:
+      stage:
+        description: Private acceptance task
+        type: choice
+        options: [upgrades, visuals]
+        default: upgrades
 
 permissions:
   contents: read
@@ -63,7 +69,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Exercise six retained-data upgrades on an isolated emulator
+      - name: Run the isolated emulator acceptance task
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: 35
@@ -72,9 +78,9 @@ jobs:
           profile: pixel_6
           ram-size: 4096M
           disable-linux-hw-accel: false
-          script: python3 tools/v160_hosted_upgrades.py test
+          script: ${{ inputs.stage == 'upgrades' && 'python3 tools/v160_hosted_upgrades.py test' || 'python3 tools/v160_hosted_visuals.py' }}
       - name: Seal candidate for private device acceptance
-        if: ${{ always() && !cancelled() }}
+        if: ${{ always() && !cancelled() && inputs.stage == 'upgrades' }}
         run: |
           if [[ ! -f "$RUNNER_TEMP/v160-verification.txt" ]]; then exit 0; fi
           umask 077
@@ -89,11 +95,18 @@ jobs:
             -in "$RUNNER_TEMP/WearCast-v1.6.0.apk" -out "$RUNNER_TEMP/v160-sealed/WearCast-v1.6.0.apk.sealed"
           cp "$RUNNER_TEMP/v160-verification.txt" "$RUNNER_TEMP/v160-sealed/SIGNING-VERIFICATION.txt"
       - uses: actions/upload-artifact@v4
-        if: ${{ always() && !cancelled() && hashFiles('tools/v160-candidate-transport.pub.pem') != '' }}
+        if: ${{ always() && !cancelled() && inputs.stage == 'upgrades' }}
         with:
           name: encrypted-v160-device-candidate
           path: ${{ runner.temp }}/v160-sealed/
           retention-days: 3
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: v160-signed-app-screenshots
+          path: ${{ runner.temp }}/v160-screens/
+          retention-days: 7
           if-no-files-found: ignore
       - name: Remove plaintext candidate
         if: always()

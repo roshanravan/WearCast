@@ -38,9 +38,22 @@ try {
     }
     $apk = Join-Path $staging 'WearCast-v1.6.0.apk'
     try {
-        [Text.Encoding]::ASCII.GetString($password).Trim() | & $openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -md sha256 -pass stdin `
-            -in (Join-Path $staging 'WearCast-v1.6.0.apk.sealed') -out $apk
-        if ($LASTEXITCODE) { throw 'Could not decrypt the candidate.' }
+        # Ubuntu 24.04 OpenSSL 3.0 writes an eight-byte salt. Pass the runner's
+        # newline bytes unchanged so Windows cannot append a carriage return.
+        $info = [Diagnostics.ProcessStartInfo]::new($openssl)
+        $info.UseShellExecute = $false
+        $info.RedirectStandardInput = $true
+        foreach ($argument in @('enc', '-d', '-aes-256-cbc', '-pbkdf2', '-iter', '200000', '-md', 'sha256',
+            '-saltlen', '8', '-pass', 'stdin', '-in', (Join-Path $staging 'WearCast-v1.6.0.apk.sealed'), '-out', $apk)) {
+            $info.ArgumentList.Add($argument)
+        }
+        $process = [Diagnostics.Process]::Start($info)
+        try {
+            $process.StandardInput.BaseStream.Write($password, 0, $password.Length)
+            $process.StandardInput.Close()
+            $process.WaitForExit()
+            if ($process.ExitCode) { throw 'Could not decrypt the candidate.' }
+        } finally { $process.Dispose() }
     } finally { [Array]::Clear($password, 0, $password.Length) }
     $report = Get-Content -LiteralPath (Join-Path $staging 'SIGNING-VERIFICATION.txt')
     $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $apk).Hash.ToLowerInvariant()
