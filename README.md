@@ -19,7 +19,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [What's new in v1.6.2](docs/RELEASE_NOTES_1.6.2.md) · [Settings export and redesigned Locations](docs/V1.6.2_SETTINGS.md)
 
-[**Official website and interactive gallery**](https://roshanravan.github.io/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.github.io/WearCast/#kwgt)
+[**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
 
 ## New in v1.6.2
 
@@ -30,7 +30,7 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 </tr>
 </table>
 
-[Full interactive gallery](https://roshanravan.github.io/WearCast/#gallery) · [v1.6.2 screenshot provenance](docs/screenshots/v1.6.2/public-apk/README.md)
+[Full interactive gallery](https://roshanravan.omg.lol/WearCast/#gallery) · [v1.6.2 screenshot provenance](docs/screenshots/v1.6.2/public-apk/README.md)
 
 <details>
 <summary>Earlier v1.6.0 feature screenshots</summary>

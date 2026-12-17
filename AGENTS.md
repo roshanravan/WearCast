@@ -33,4 +33,6 @@ For v1.6.0 only, the owner has authorized stable GitHub publication after the ma
 ## Experience & Personalization milestone
 Read [approved blueprint](docs/development/experience-personalization/MASTER_DEVELOPMENT_PLAN.md) and all linked specifications before implementation. Use the persistent checkpoint tracker. Planning approval alone is not implementation or publication authorization. Prior version-specific release authorization does not extend to this milestone. Preserve existing features, data and unresolved commitments.
 
-Maintain the official [WearCast showcase](https://roshanravan.github.io/WearCast/) alongside the README, changelog, feature registry and release information. Reuse valid captures and replace only screens affected by the release. Feed the site’s KWGT reference from the app’s broadcast registry and verify published links after deploying. See [documentation policy](docs/DOCUMENTATION_POLICY.md).
+Maintain the official [WearCast showcase](https://roshanravan.omg.lol/WearCast/) alongside the README, changelog, feature registry and release information. Reuse valid captures and replace only screens affected by the release. Feed the site’s KWGT reference from the app’s broadcast registry and verify published links after deploying. See [documentation policy](docs/DOCUMENTATION_POLICY.md).
+
+Keep the [website feature coverage matrix](docs/WEBSITE_FEATURE_COVERAGE.md) aligned with the latest stable tag. For releases, audit weather, AI and KWGT registries; update only affected website content and captures; retain historical provenance.

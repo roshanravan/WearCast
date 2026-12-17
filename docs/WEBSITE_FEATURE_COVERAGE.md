@@ -1,0 +1,20 @@
+# Website 2.0 feature coverage
+
+Public claims use the official **v1.6.2 GitHub build (14)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.2.md) for the stable patch, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
+
+| Website area | Stable scope and boundaries | Authoritative evidence |
+| --- | --- | --- |
+| Weather and locations | Ten weather choices, individual Open-Meteo models, direct eligible NWS, fallback, comparisons, cache freshness, local-time planning, UV, AQI and eligible warnings. Saved-city actions and export are v1.6.2. | [Weather Intelligence](WEATHER_INTELLIGENCE.md) · [Settings](V1.6.2_SETTINGS.md) |
+| Clothing and comfort | Current layers, transitions, carry cues, activity gear and profile sensitivity. Browser examples are simplified simulations. | [How it works](HOW_IT_WORKS.md) · [v1.6 guide](V1.6.0_USER_GUIDE.md) |
+| Wardrobe and recognition | Local profiles, photos, saved outfits, matching, SmartScan OCR and editable import drafts. Optional provider recognition is experimental and may require credentials or incur fees. | [Wardrobe](WARDROBE_USER_GUIDE.md) · [AI privacy](PRIVACY_AND_AI.md) |
+| Activities and travel | All 13 registered profiles and variants, activity windows, vehicle setup and multi-stop packing. Route weather is future scope. | [Activities](activities/README.md) · [Travel](SCENARIOS.md) |
+| Personalization and notifications | Home layout, three navigation styles, setup, appearance, typography, Live, Notification Studio, quiet hours and weather-change alerts. Delivery depends on Android. | [Experience release](RELEASE_NOTES_1.6.1.md) · [Settings](SETTINGS.md) |
+| Widgets and KWGT | Nine native layouts. Three KWGT city slots, cached opt-in sync and verified broadcast fields. KWGT is a separate receiver. Portfolio mockups are not launcher verification. | [Widget guide](WIDGET_GUIDE.md) · [KWGT guide](KUSTOM_INTEGRATION_GUIDE.md) |
+| Security and downloads | Account-free core, private credentials, voluntary support, official GitHub signature, verified updater, Obtainium and separate wardrobe backup. Settings JSON excludes keys and has no import in v1.6.2. | [Privacy](../PRIVACY.md) · [Release verification](V1.6.2_SETTINGS.md) |
+| Gallery and community | Versioned originals, fixture provenance, creator story and Sia attribution. Form-factor images retain their original evidence labels. | [Screenshot archive](SCREENSHOT_ARCHIVE.md) · [Creator story](../README.md#why-i-created-wearcast) |
+
+## Showcase build and review
+
+Run `python tools/build_showcase.py <output-directory>` and serve that directory over HTTP. The build reads the stable Android provider, activity, layout and KWGT registries, and checks that the versioned image sources exist. Site-only changes publish with the Pages workflow. The public canonical address is [roshanravan.omg.lol/WearCast](https://roshanravan.omg.lol/WearCast/).
+
+Website 2.0 reuses 34 previously captured screenshots. The Foldables and tablets group includes labeled v1.5.0 emulator archives. The archived weather comparison and rendered KWGT examples retain their original edition and build captions. No new application screenshots were needed for this redesign. The social sharing graphic is a derivative made from two genuine v1.6.2 captures.

@@ -2,6 +2,7 @@ name: Build WearCast APK
 on:
   push:
     branches: [main, codex/wearcast-1.5.1, codex/wearcast-1.6.0]
+    paths-ignore: ['site/**', 'docs/**', '*.md', 'tools/build_showcase.py']
   pull_request:
   workflow_dispatch:
 permissions:

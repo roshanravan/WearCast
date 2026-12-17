@@ -59,4 +59,4 @@ Actual WearCast v1.0.0 screenshots on Android.
 
 ## Version 1.6.2
 
-[Official APK captures](screenshots/v1.6.2/public-apk/README.md) show Locations, Settings export, the three navigation styles and Plan Your Day. [Interactive showcase](https://roshanravan.github.io/WearCast/#gallery).
+[Official APK captures](screenshots/v1.6.2/public-apk/README.md) show Locations, Settings export, the three navigation styles and Plan Your Day. [Interactive showcase](https://roshanravan.omg.lol/WearCast/#gallery).

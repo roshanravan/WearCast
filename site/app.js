@@ -21,6 +21,8 @@ slide.addEventListener("keydown", e => {
 function show(index) {
   selected = (index + visible.length) % visible.length;
   const shot = visible[selected];
+  get("full").classList.remove("zoomed");
+  get("zoom").setAttribute("aria-pressed", "false");
   get("full").src = shot.preview;
   get("full").alt = shot.title;
   get("original").href = repo + "/blob/main/" + shot.original;
@@ -28,19 +30,24 @@ function show(index) {
   if (!viewer.open) viewer.showModal();
 }
 get("close").onclick = () => viewer.close();
+get("zoom").onclick = () => {
+  const image = get("full");
+  const zoomed = image.classList.toggle("zoomed");
+  get("zoom").setAttribute("aria-pressed", String(zoomed));
+  image.src = zoomed ? "https://raw.githubusercontent.com/roshanravan/WearCast/main/" + visible[selected].original : visible[selected].preview;
+};
 get("view-prev").onclick = () => show(selected - 1);
 get("view-next").onclick = () => show(selected + 1);
 viewer.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft") show(selected - 1);
   if (e.key === "ArrowRight") show(selected + 1);
 });
-const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
-try { document.documentElement.dataset.theme = localStorage.getItem("wearcast-theme") || ""; } catch {}
-get("theme").onclick = () => {
-  const current = document.documentElement.dataset.theme || (dark() ? "dark" : "light");
-  const next = current === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("wearcast-theme", next); } catch {}
+const theme = get("theme");
+try { theme.value = localStorage.getItem("wearcast-theme") || ""; } catch {}
+document.documentElement.dataset.theme = theme.value;
+theme.onchange = () => {
+  document.documentElement.dataset.theme = theme.value;
+  try { localStorage.setItem("wearcast-theme", theme.value); } catch {}
 };
 function renderGallery(shots, category) {
   visible = shots.filter(shot => category === "All" || shot.category === category);
@@ -55,10 +62,15 @@ function renderGallery(shots, category) {
   }));
   slide.scrollLeft = 0;
 }
+function group(field) {
+  if (/^(base|middle|outer|lower|footwear|socks|accessories|weather_protection|outfit|equipment|rain_protection|uv_protection)$/.test(field)) return "Clothing";
+  if (/^(activity|duration_minutes|precautions|advice_mode|advice_epoch|carry|weather_precautions|clothing_timeline)$/.test(field)) return "Planning";
+  return "Weather";
+}
 function renderFormulas(data) {
   const term = get("search").value.trim().toLowerCase();
   const slot = get("slot").value;
-  get("formulas").replaceChildren(...data.filter(field => (field.name + " " + field.label).toLowerCase().includes(term)).map(field => {
+  get("formulas").replaceChildren(...data.filter(field => (field.name + " " + field.label).toLowerCase().includes(term) && (!get("formula-category").value || group(field.name) === get("formula-category").value)).map(field => {
     const li = document.createElement("li"), code = document.createElement("code"), copy = document.createElement("button");
     code.textContent = '$br(wearcast' + slot + ',' + field.name + ')$';
     copy.textContent = "Copy"; copy.setAttribute("aria-label", "Copy " + field.label);
@@ -72,7 +84,7 @@ function renderFormulas(data) {
   }));
 }
 const showcase = fetch("showcase.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-showcase.then(({shots, formulas}) => {
+showcase.then(({shots, formulas, weather, activities, ai, widgets, guides}) => {
   for (const category of ["All", ...new Set(shots.map(shot => shot.category))]) {
     const button = document.createElement("button"); button.textContent = category;
     button.setAttribute("aria-pressed", String(category === "All"));
@@ -83,7 +95,11 @@ showcase.then(({shots, formulas}) => {
     get("filters").append(button);
   }
   renderGallery(shots, "All");
-  get("search").oninput = () => renderFormulas(formulas); get("slot").onchange = () => renderFormulas(formulas);
+  get("search").oninput = () => renderFormulas(formulas);
+  get("formula-category").onchange = () => renderFormulas(formulas);
+  get("slot").onchange = () => { renderFormulas(formulas); updateBuilder(); };
+  renderFeatures(weather, activities, ai, widgets, guides);
+  setupBuilder(formulas); updateBuilder();
   renderFormulas(formulas);
 }).catch(() => { slide.textContent = "The gallery could not load. See the screenshot archive on GitHub."; });
 fetch("https://api.github.com/repos/roshanravan/WearCast/releases/latest").then(r => r.ok ? r.json() : null).then(release => {
@@ -105,3 +121,122 @@ fetch("https://api.github.com/repos/roshanravan/WearCast/releases/latest").then(
   }
   get("notes").href = repo + "/releases/tag/" + release.tag_name;
 }).catch(() => {});
+
+function addRows(id, rows) {
+  const list = document.createElement("ul");
+  list.className = "registry-list";
+  for (const [label, detail] of rows) {
+    const li = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = label;
+    li.append(strong);
+    if (detail) li.append(" · " + detail);
+    list.append(li);
+  }
+  get(id).append(list);
+}
+
+function renderFeatures(weather, activities, ai, widgets, guides) {
+  addRows("providers", weather);
+  addRows("activity-list", activities.map(([name, ...variants]) => [name, variants.join(", ")]));
+  addRows("widget-list", widgets);
+  const modes = {"OpenRouter":"Free-only eligible routes or paid allowed", "Local network HTTPS":"Local only"};
+  addRows("ai-providers", ai.map(name => [name, modes[name] || "Paid-allowed routing; provider fees and access vary"]));
+  const list = get("guide-list");
+  function render() {
+    const query = get("guide-search").value.toLowerCase().trim();
+    list.replaceChildren();
+    for (const [title, route] of guides) {
+      if (!(title + " " + route).toLowerCase().includes(query)) continue;
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.textContent = title;
+      link.href = repo + "/blob/main/docs/" + route;
+      item.append(link);
+      list.append(item);
+    }
+  }
+  get("guide-search").oninput = render;
+  render();
+}
+
+const builderPresets = {
+  weather:["city","temp_c","weather_condition"],
+  layers:["base","middle","outer","carry"]
+};
+
+function setupBuilder(formulas) {
+  for (const field of formulas) {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.value = field.name;
+    input.checked = builderPresets.weather.includes(field.name);
+    label.append(input, field.label);
+    get("builder-fields").append(label);
+  }
+  get("builder-fields").onchange = () => { get("formula-template").value = "custom"; updateBuilder(); };
+  get("formula-unit").onchange = updateBuilder;
+  get("formula-template").onchange = () => {
+    const preset = builderPresets[get("formula-template").value];
+    if (!preset) return;
+    for (const input of get("builder-fields").querySelectorAll("input")) input.checked = preset.includes(input.value);
+    updateBuilder();
+  };
+  get("builder-copy").onclick = () => copyText(get("builder-output").textContent, "copy-status");
+}
+
+function updateBuilder() {
+  const slot = get("slot").value;
+  const unit = get("formula-unit").value;
+  const keys = [...get("builder-fields").querySelectorAll("input:checked")].map(input => input.value);
+  const fields = [...new Set(keys.map(key => key.replace(/^(temp|feels|low|high)_[cf]$/, "$1_" + unit)))];
+  get("builder-output").textContent = fields.map(key => "$br(wearcast" + slot + "," + key + ")$").join("\n");
+  get("builder-copy").disabled = fields.length === 0;
+}
+
+async function copyText(text, status) {
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); get(status).textContent = "Copied."; }
+  catch { get(status).textContent = "Clipboard unavailable. Select and copy the text."; }
+}
+get("share").onclick = () => copyText("https://roshanravan.omg.lol/WearCast/", "share-status");
+
+function layers(temp, comfort) {
+  const adjusted = temp + (comfort === "Feel Cold" ? -4 : comfort === "Feel Warm" ? 4 : 0);
+  return adjusted <= 5 ? "Thermal top · fleece · insulated coat" :
+    adjusted <= 17 ? "Long-sleeve top · light midlayer" : "Breathable shirt · light trousers";
+}
+
+function renderDemo() {
+  const t = Number(get("demo-temp").value);
+  const comfort = get("demo-comfort").value, weather = get("demo-weather").value, activity = get("demo-activity").value;
+  const carry = {Rain:"Waterproof shell",Wind:"Wind-resistant layer",Snow:"Insulated waterproof footwear",Clear:"Water and sun protection"}[weather];
+  const gear = {Cycling:" · helmet and visibility gear",Hiking:" · trail footwear",Walking:" · walking shoes"}[activity] || "";
+  const outfit = layers(t, comfort);
+  const owned = get("demo-owned").checked;
+  get("demo-outfit").textContent = (owned ? "Sample wardrobe: " + outfit.replace("fleece","green fleece").replace("Breathable shirt","cotton tee").replace("Long-sleeve top","navy long sleeve") : outfit) + " · " + carry + gear;
+  get("demo-compare").replaceChildren(...["Feel Cold","Normal","Feel Warm"].map(level => {
+    const li = document.createElement("li"); li.textContent = level + " — " + layers(t, level); return li;
+  }));
+  const mode = get("demo-alert").value;
+  get("demo-custom").hidden = mode !== "Custom";
+  get("demo-notice").textContent = "WearCast Live · " + t + " °C · " + weather +
+    (mode === "Minimal" ? "" : "\n" + outfit) +
+    ((mode === "Detailed" || (mode === "Custom" && get("demo-carry").checked)) ? "\nCarry: " + carry + gear : "");
+  const phone = get("demo-phone"), dashboard = get("demo-dashboard").value;
+  phone.dataset.look = get("demo-look").value.toLowerCase();
+  const headline = document.createElement("strong");
+  headline.textContent = "Home · " + t + " °C · " + weather;
+  const body = document.createElement("p");
+  body.textContent = "What to Wear Now · " + outfit;
+  const nav = document.createElement("div");
+  nav.className = "demo-nav " + get("demo-nav").value.toLowerCase();
+  nav.textContent = get("demo-nav").value === "Three-dot" ? "⋮ Menu" : "Home · Activities · Wardrobe · Travel";
+  phone.replaceChildren(headline, body);
+  if (dashboard !== "Minimal") phone.append("Plan Your Day · carry " + carry.toLowerCase());
+  if (dashboard === "Comprehensive") phone.append(document.createElement("br"), "Upcoming Forecast · hourly outlook and metrics");
+  phone.append(nav);
+}
+get("playground").addEventListener("input", renderDemo);
+renderDemo();

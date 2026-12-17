@@ -48,6 +48,15 @@ def build(destination):
     for category, keys in CATEGORIES.items():
         for key in keys:
             add(*old[key], "v1.6.0 production-signed APK", category)
+    archival = [
+        ('docs/screenshots/v1.5/public-apk/raw-screenshots/public-today-foldable-inner.png', 'archive-foldable.webp', 'Foldable inner display', 'v1.5.0 public APK · emulator archive', 'Foldables and tablets'),
+        ('docs/screenshots/v1.5/public-apk/raw-screenshots/github-public-tablet-wardrobe.png', 'archive-tablet.webp', 'Tablet wardrobe', 'v1.5.0 public APK · emulator archive', 'Foldables and tablets'),
+        ('docs/screenshots/v1.5/development/raw-screenshots/weather-comparison.png', 'archive-forecast.webp', 'Forecast source comparison', 'v1.5.0 development archive', 'Weather'),
+        ('docs/screenshots/v1.5/development/raw-screenshots/kwgt-381-tablet-launcher.png', 'archive-kwgt.webp', 'KWGT 3.81 launcher rendering', 'v1.5 development · receiver archive', 'Widgets and notifications'),
+    ]
+    for original, name, title, version, category in archival:
+        assert (ROOT / original).is_file() and (assets / name).is_file()
+        shots.append(dict(original=original, preview=f'assets/{name}', title=title, version=version, category=category))
     release_evidence = "docs/development/experience-personalization/evidence"
     for file, label in (("home", "Home dashboard"), ("setup", "First-time setup"),
                         ("studio", "Notification Studio"), ("wide", "Wide-screen layout")):
@@ -68,7 +77,30 @@ def build(destination):
         digest = record.read_text(encoding="utf-8").strip()
         if version and re.fullmatch(r"[0-9a-f]{64}", digest):
             digests["v" + version[1]] = digest
-    content = dict(shots=shots, formulas=formulas, digests=digests)
+    weather_source = (base / "WeatherProviders.kt").read_text(encoding="utf-8")
+    models = re.findall(r'model\("[^"]+", "([^"]+)", "[^"]+"(?:, "([^"]+)")?\)', weather_source)
+    weather = [("Automatic · Best Match", "Global • Open-Meteo"),
+               ("NOAA/NWS", "Direct • eligible US and territory grids")]
+    weather.extend((name, scope or "Global • Open-Meteo") for name, scope in models)
+    app = (base / "ActivityPlanning.kt").read_text(encoding="utf-8").split("enum class Exertion")[0]
+    activities = [re.findall(r'"([^"]+)"', row) for row in re.findall(r'\b[A-Z_]+\(([^)]*)\)', app)]
+    activities = [row for row in activities if row]
+    ai_source = (ROOT / "app/src/cloud/java/com/wearcast/app/WardrobeAiProvider.kt").read_text(encoding="utf-8")
+    ai_block = ai_source.split("internal enum class WardrobeAiProvider", 1)[1].split("fun available", 1)[0]
+    providers = re.findall(r'^    [A-Z]+\("([^"]+)",', ai_block, re.M)
+    layout = (base / "WidgetConfiguration.kt").read_text(encoding="utf-8").split("enum class WidgetLayout",1)[1].split("data class",1)[0]
+    widgets = re.findall(r'\b[A-Z]+\("([^"]+)", "([^"]+)"\)', layout)
+    assert len(weather) == 10 and len(activities) == 13 and len(providers) == 10 and len(widgets) == 9
+    content = dict(shots=shots, formulas=formulas, digests=digests, weather=weather,
+                   activities=activities, ai=providers, widgets=widgets,
+                   guides=[
+                      ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
+                      ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
+                      ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),
+                      ("Travel and examples", "SCENARIOS.md"), ("Clothing and notifications", "V1.6.0_USER_GUIDE.md"),
+                      ("Native widgets", "WIDGET_GUIDE.md"), ("KWGT setup and formulas", "KUSTOM_INTEGRATION_GUIDE.md"),
+                      ("Settings export and Locations", "V1.6.2_SETTINGS.md"), ("FAQ and troubleshooting", "FAQ.md"),
+                      ("Feature coverage and evidence", "WEBSITE_FEATURE_COVERAGE.md")])
     (destination / "showcase.json").write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     print(f"Built {len(shots)} verified asset paths and {len(formulas)} registry-backed formulas")
 

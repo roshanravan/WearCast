@@ -25,7 +25,7 @@ WearCast’s core stays free, open source, ad-free, account-free and independent
 
 ## v1.6.2 settings and Locations
 
-The GitHub patch adds settings JSON export and redesigned saved-city controls. The [settings guide](docs/V1.6.2_SETTINGS.md) explains the exported fields and credential boundary. The [official showcase](https://roshanravan.github.io/WearCast/) hosts the screenshot gallery and current KWGT formula reference.
+The GitHub patch adds settings JSON export and redesigned saved-city controls. The [settings guide](docs/V1.6.2_SETTINGS.md) explains the exported fields and credential boundary. The [official showcase](https://roshanravan.omg.lol/WearCast/) hosts the screenshot gallery and current KWGT formula reference.
 
 ## Approved Experience & Personalization milestone (v1.6.1 stable, physical acceptance deferred)
 [Development blueprint](docs/development/experience-personalization/MASTER_DEVELOPMENT_PLAN.md) · [Checkpoint tracker](docs/development/experience-personalization/CHECKPOINTS.md). Three navigation styles, clothing-first Home, dashboard personalization, onboarding, adaptive layouts and Notification Studio. The v1.7+ roadmap remains unchanged. See [verification and open gates](docs/development/experience-personalization/ACCEPTANCE.md).
