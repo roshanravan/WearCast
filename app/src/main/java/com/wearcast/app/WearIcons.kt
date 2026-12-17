@@ -15,7 +15,25 @@ internal fun WearIcon(@DrawableRes resource: Int, description: String? = null, s
     Icon(painterResource(resource), description, Modifier.size(size.dp), tint)
 }
 
-internal data class WeatherVisual(val label: String, @DrawableRes val icon: Int)
+internal data class WeatherVisual(val label: String, @DrawableRes val icon: Int) {
+    val key: String
+        get() = when (icon) {
+            R.drawable.wc_sun -> "clear_day"
+            R.drawable.wc_moon -> "clear_night"
+            R.drawable.wc_partly -> "partly_cloudy_day"
+            R.drawable.wc_partly_night -> "partly_cloudy_night"
+            R.drawable.wc_overcast -> "overcast"
+            R.drawable.wc_fog -> "fog"
+            R.drawable.wc_drizzle -> "drizzle"
+            R.drawable.wc_freezing -> "freezing_precipitation"
+            R.drawable.wc_rain_light -> "rain_light"
+            R.drawable.wc_rain -> "rain_moderate"
+            R.drawable.wc_rain_heavy -> "rain_heavy"
+            R.drawable.wc_snow -> "snow"
+            R.drawable.wc_storm -> "thunderstorm"
+            else -> "unknown"
+        }
+}
 
 internal fun weatherVisual(code: Int?, daylight: Boolean? = null): WeatherVisual = when (code) {
     0 -> if (daylight == false) WeatherVisual("Clear night", R.drawable.wc_moon) else WeatherVisual("Clear", R.drawable.wc_sun)

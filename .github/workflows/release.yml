@@ -49,6 +49,7 @@ jobs:
           [[ "$expected_code" =~ ^[0-9]+$ ]]
           "$tools/aapt" dump badging "$apk" | grep -F "package: name='com.wearcast.app' versionCode='$expected_code' versionName='${GITHUB_REF_NAME#v}'"
           "$tools/zipalign" -c -P 16 4 "$apk"
+          python3 tools/verify_native_alignment.py "$apk"
           signature="$("$tools/apksigner" verify --verbose --print-certs "$apk")"
           printf '%s\n' "$signature"
           grep -Fx 'Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb' <<< "$signature"

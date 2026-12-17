@@ -65,6 +65,7 @@ adb -s "$serial" shell wm dismiss-keyguard
 adb -s "$serial" shell cmd statusbar collapse
 timeout 45 adb -s "$serial" shell am start -W -a android.settings.SETTINGS | grep -F 'Status: ok'
 consecutive=0
+launcher_recovered=false
 for attempt in 1 2 3 4 5 6; do
   adb -s "$serial" shell rm -f /sdcard/wearcast-preflight.xml
   test "$(adb -s "$serial" shell pidof system_server)" = "$system_server"
@@ -78,6 +79,12 @@ for attempt in 1 2 3 4 5 6; do
     echo "Settings did not provide a fresh hierarchy on probe $attempt"
     consecutive=0
     if (( attempt < 6 )); then
+      focus="$(timeout 15 adb -s "$serial" shell dumpsys window)"
+      if [[ "$launcher_recovered" == false ]] && grep -Eq 'mCurrentFocus=.*Application Not Responding: com\.google\.android\.apps\.nexuslauncher' <<< "$focus"; then
+        echo "::warning::Restarting the unresponsive emulator launcher once before retesting Settings"
+        adb -s "$serial" shell am force-stop com.google.android.apps.nexuslauncher
+        launcher_recovered=true
+      fi
       # The launcher or a system dialog can take focus during initial setup.
       # Restore the preflight activity before asking UiAutomation for a new tree.
       adb -s "$serial" shell wm dismiss-keyguard

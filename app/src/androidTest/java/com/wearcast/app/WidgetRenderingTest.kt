@@ -89,12 +89,20 @@ class WidgetRenderingTest {
             "hourly":{"time":["${Instant.ofEpochSecond(hour)}","${Instant.ofEpochSecond(hour + 3600)}"],
                 "epoch_time":[$hour,${hour + 3600}],"temperature_2m":[12,12],"wind_speed_10m":[25,25]}}""",
             -1, now.toEpochMilli())
-        val views = WearWidget.views(context, store, 20_101, config, Place("Fixture city", 40.7, -74.0), cache)
+        val place = Place("Fixture city", 40.7, -74.0)
+        val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
+        val bridge = kustomValues(place, cache, { MasterCatalog.get(context) }, request,
+            weather = true, clothing = true, now = now, adviceMode = config.adviceMode)
+        val views = WearWidget.views(context, store, 20_101, config, place, cache)
         instrumentation.runOnMainSync {
             val text = views.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text.toString()
             assertTrue(text, text.contains("12 °C"))
             assertTrue(text, text.contains("25 km/h"))
             assertTrue(text, text.contains("What to Wear Now"))
+            assertEquals("12.0", bridge["temp_c"])
+            assertEquals("25.0", bridge["wind_kmh"])
+            val base = checkNotNull(bridge["base"])
+            assertTrue(text, base.isNotBlank() && text.contains(base))
         }
     }
 

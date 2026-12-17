@@ -76,7 +76,9 @@ private val names = mapOf("temp" to "Current temperature", "feels" to "Feels-lik
     "low" to "Daily low", "wind" to "Wind speed", "gust" to "Wind gusts", "updated_epoch" to "Last update",
     "version" to "Contract version", "aqi" to "Air quality index", "uv" to "UV index", "provider" to "Forecast provider",
     "rain_chance" to "Rain probability", "lower" to "Lower-body clothing", "outfit" to "Complete outfit",
-    "activity" to "Selected activity", "equipment" to "Recommended equipment", "Wardrobe · favorites" to "Favorite garments")
+    "activity" to "Selected activity", "equipment" to "Recommended equipment", "Wardrobe · favorites" to "Favorite garments",
+    "advice_epoch" to "Recommendation timestamp", "carry" to "What to Carry", "clothing_timeline" to "Clothing timeline",
+    "weather_icon" to "Normalized weather icon")
 
 private fun fieldUnit(key: String) = when {
     key.endsWith("_c") -> "°C"
@@ -85,7 +87,7 @@ private fun fieldUnit(key: String) = when {
     key.endsWith("_mph") -> "mph"
     key in setOf("humidity", "rain_chance") -> "%"
     key == "duration_minutes" -> "min"
-    key == "updated_epoch" -> "Unix seconds"
+    key in setOf("updated_epoch", "advice_epoch") -> "Unix seconds"
     else -> ""
 }
 
@@ -98,6 +100,7 @@ private fun fieldCategory(key: String) = when (key) {
     "version", "updated_epoch", "freshness" -> "Bridge metadata"
     "base", "middle", "outer", "lower", "footwear", "socks", "accessories", "weather_protection", "outfit" -> "General clothing"
     "activity", "duration_minutes", "equipment", "precautions", "advice_mode" -> "Activity advice"
+    "advice_epoch", "carry", "weather_precautions", "clothing_timeline", "rain_protection", "uv_protection" -> "General clothing"
     "Wardrobe · version", "Wardrobe · favorites" -> "Private wardrobe"
     else -> "City weather"
 }

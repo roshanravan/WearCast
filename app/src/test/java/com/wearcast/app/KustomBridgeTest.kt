@@ -12,7 +12,8 @@ class KustomBridgeTest {
     @Test fun everySlotAndWardrobeFieldHasACopyableFormula() {
         val publicFields = ("version updated_epoch freshness city temp_c feels_c high_c low_c temp_f feels_f high_f low_f " +
             "weather_code wind_kmh gust_kmh wind_mph gust_mph rain_chance humidity uv aqi provider units " +
-            "base middle outer lower footwear socks accessories weather_protection outfit activity duration_minutes equipment precautions advice_mode")
+            "base middle outer lower footwear socks accessories weather_protection outfit activity duration_minutes equipment precautions advice_mode " +
+            "weather_condition weather_icon advice_epoch carry weather_precautions clothing_timeline rain_protection uv_protection")
             .split(' ')
         for (slot in 1..3) {
             val expected = publicFields.associateWith { "${'$'}br(wearcast$slot,$it)${'$'}" } +
@@ -58,7 +59,11 @@ class KustomBridgeTest {
         """.trimIndent(), 0, now.toEpochMilli())
         val values = kustomValues(Place("Fixture", 40.0, -70.0), cached, ::readCatalog,
             ActivityRequest(ActivityProfile.HIKING), weather = true, clothing = true, now = now)
-        assertEquals(kustomFormulas(1).keys.filterNot { it.startsWith("Wardrobe ·") }.toSet(), values.keys)
+        val dayPreparationFields = setOf("carry", "weather_precautions", "clothing_timeline")
+        assertEquals(kustomFormulas(1).keys.filterNot { it.startsWith("Wardrobe ·") || it in dayPreparationFields }.toSet(), values.keys)
+        assertEquals("Overcast", values["weather_condition"])
+        assertEquals("overcast", values["weather_icon"])
+        assertEquals(now.epochSecond.toString(), values["advice_epoch"])
         val expected = mapOf("temp_c" to 0.0, "temp_f" to 32.0, "feels_c" to -10.0, "feels_f" to 14.0,
             "high_c" to 10.0, "high_f" to 50.0, "low_c" to -18.0, "low_f" to -0.4,
             "wind_kmh" to 16.09344, "wind_mph" to 10.0, "gust_kmh" to 32.18688, "gust_mph" to 20.0,
@@ -98,6 +103,8 @@ class KustomBridgeTest {
         assertEquals(expected.lines().joinToString(" · "), payload["outfit"])
         val fullDay = kustomValues(city, cached, ::readCatalog, request, true, true, now, RecommendationMode.FULL_DAY)
         assertNotEquals(payload["outfit"], fullDay["outfit"])
+        assertTrue(fullDay.getValue("clothing_timeline").startsWith("18:00 Evening"))
+        assertFalse(payload.containsKey("clothing_timeline"))
     }
 
     @Test fun currentModeUsesOneWeatherSampleForTemperatureWindAndCondition() {

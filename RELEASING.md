@@ -17,6 +17,17 @@ A debug-signed installation may require uninstalling once before switching to th
 
 Apply the [v1.6.0 gates](docs/V1.6.0_DEVELOPMENT.md) to the exact candidate. Defer the store-specific checklist items for this version. The official tag workflow publishes when signing, checksum and package checks pass. Keep it idle while signed upgrades or physical acceptance are open. If a signed package is required for private acceptance before tagging, `tools/sign_release_candidate.ps1 -GitHubOnly` signs the GitHub artifact with the existing local key and verifies the same production certificate and APK alignment. Its output must stay private until acceptance. See the [v1.6.0 device checklist](docs/V1.6.0_USER_GUIDE.md#physical-acceptance-for-the-reviewed-github-candidate).
 
+On the owner's Windows checkout, use PowerShell 7 from the clean, frozen candidate revision, with JDK 17 and Android Build Tools 35.0.0 available. Run this only when a private candidate is needed for acceptance. Enter the existing password in the local signing prompt.
+
+```powershell
+$revision = (git rev-parse --short HEAD).Trim()
+$output = Join-Path "$env:USERPROFILE\WearCast-Signing" "v1.6.0-rc-$revision"
+pwsh -NoProfile -File ./tools/sign_release_candidate.ps1 -GitHubOnly `
+  -Keystore "$env:USERPROFILE\WearCast-Signing\wearcast.p12" -OutputDirectory $output
+```
+
+The private output includes the GitHub APK, its checksum and the verification report. For each official baseline, use `adb install -r <verified-candidate.apk>` on the chosen test device and record the observed version and retention checks. Ensure the latest stable release remains unchanged throughout private acceptance.
+
 ## Permanent release checklist
 
 - [ ] Confirm explicit publication authorization and the reviewed release commit. Keep development candidates on their branch.

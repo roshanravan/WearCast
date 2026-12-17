@@ -36,6 +36,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import java.security.MessageDigest
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 import android.util.Base64
 import org.json.JSONArray
 import org.json.JSONObject
@@ -50,7 +51,9 @@ private val kustomFields = listOf("version", "city", "temp_c", "feels_c", "high_
     "weather_code", "wind_kmh", "gust_kmh", "rain_chance", "humidity", "uv", "aqi", "provider",
     "updated_epoch", "freshness", "units", "base", "middle", "outer", "lower", "footwear", "socks",
     "accessories", "weather_protection", "outfit", "activity", "duration_minutes", "equipment", "precautions",
-    "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph", "advice_mode")
+    "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph", "advice_mode",
+    "weather_condition", "weather_icon", "advice_epoch", "carry", "weather_precautions", "clothing_timeline",
+    "rain_protection", "uv_protection")
 
 internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> ClothingCatalog, request: ActivityRequest,
     weather: Boolean, clothing: Boolean, now: Instant,
@@ -90,8 +93,9 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             putNumber("feels_f", apparentC?.let { it * 1.8 + 32 })
             putNumber("high_f", dailyValue("temperature_2m_max")?.let { it * 1.8 + 32 })
             putNumber("low_f", dailyValue("temperature_2m_min")?.let { it * 1.8 + 32 })
-            putNumber("weather_code", if (currentMode) nowWeather?.hour?.code
-                else current?.number("weather_code")?.toInt() ?: currentHour?.code)
+            val weatherCode = if (currentMode) nowWeather?.hour?.code
+                else current?.number("weather_code")?.toInt() ?: currentHour?.code
+            putNumber("weather_code", weatherCode)
             putNumber("wind_kmh", windKmh)
             putNumber("gust_kmh", gustKmh)
             putNumber("wind_mph", windKmh?.let { it / 1.609344 })
@@ -100,14 +104,21 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             putNumber("humidity", if (currentMode) nowWeather?.hour?.humidity
                 else current?.number("relative_humidity_2m") ?: currentHour?.humidity)
             putNumber("uv", currentHour?.uv)
-            if (cached.aqi >= 0 && now.toEpochMilli() - data.optLong("wc_aqi_updated", 0) < WeatherService.STALE_MILLIS) {
-                putNumber("aqi", cached.aqi)
+            putNumber("aqi", freshUsAqi(cached.aqi, data.optLong("wc_aqi_updated", 0), now))
+            if (weatherCode != null) {
+                val daylight = if (currentMode) nowWeather?.hour?.daylight
+                    else current?.number("is_day")?.let { it == 1.0 } ?: currentHour?.daylight
+                val appearance = weatherVisual(weatherCode, daylight)
+                put("weather_condition", appearance.label)
+                put("weather_icon", appearance.key)
             }
             put("provider", data.sourceName())
         }
         if (clothing && !forecast.isStale(now) && (hours.isNotEmpty() || adviceMode == RecommendationMode.ACTIVITY_WINDOW)) {
-            val outfit = RecommendationEngine(catalog()).recommend(request, hours)
+            val engine = RecommendationEngine(catalog())
+            val outfit = engine.recommend(request, hours)
             put("advice_mode", adviceMode.label)
+            putNumber("advice_epoch", hours.firstOrNull()?.start?.epochSecond)
             val groups = outfit.items.groupBy(CatalogItem::category)
             for ((category, key) in mapOf(ClothingCategory.BASE to "base", ClothingCategory.MIDDLE to "middle",
                 ClothingCategory.OUTER to "outer", ClothingCategory.LOWER to "lower", ClothingCategory.FOOTWEAR to "footwear",
@@ -117,8 +128,27 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             put("activity", request.profile.label)
             putNumber("duration_minutes", request.duration.toMinutes())
             put("weather_protection", groups[ClothingCategory.OUTER].orEmpty().joinToString { it.name })
+            put("rain_protection", outfit.items.filter { it.properties["water"] != null ||
+                it.subcategory == "rain-overlayer" }.joinToString { it.name })
+            put("uv_protection", outfit.items.filter { it.id in setOf("sun-hat", "sunglasses", "sunscreen", "sun-sleeves") }
+                .joinToString { it.name })
             put("outfit", outfit.lines().joinToString(" · "))
             put("precautions", outfit.advice.joinToString(" · "))
+            if (adviceMode != RecommendationMode.ACTIVITY_WINDOW) {
+                val reading = nowWeather ?: data.weatherForNow(forecast, now)
+                val preparation = prepareForLater(forecast, reading?.hour, now, request,
+                    freshUsAqi(cached.aqi, data.optLong("wc_aqi_updated", 0), now))
+                put("carry", preparation.carry.joinToString(" · "))
+                put("weather_precautions", preparation.precautions.joinToString(" · "))
+                if (adviceMode == RecommendationMode.FULL_DAY) {
+                    val timeline = clothingTimeline(hours, forecast, now, engine, request)
+                    val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+                    put("clothing_timeline", timeline.joinToString("\n") { period ->
+                        val time = period.start.atZone(forecast.zone).format(timeFormat)
+                        "$time ${period.period.label} · ${period.outfit.lines().joinToString(" · ")}"
+                    })
+                }
+            }
         }
     }
 }

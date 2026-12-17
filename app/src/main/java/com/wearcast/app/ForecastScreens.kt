@@ -163,9 +163,8 @@ internal fun TodayForecast(
     val engine = remember(catalog) { RecommendationEngine(catalog) }
     val request = remember(sensitivity) { ActivityRequest(sensitivity = sensitivity) }
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
-    val nowOutfit = remember(engine, request, nowWeather?.hour) {
-        RecommendationMode.CURRENT_NOW.hours(forecast, nowWeather, now, request)
-            .takeIf { it.isNotEmpty() }?.let { engine.recommend(request, it) }
+    val nowOutfit = remember(engine, request, nowWeather) {
+        nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }
     }
     val preparation = remember(forecast, nowWeather?.hour, now, root, aqi, request) {
         prepareForLater(forecast, nowWeather?.hour, now, request, freshUsAqi(aqi, root.optLong("wc_aqi_updated", 0), now))
@@ -191,13 +190,14 @@ internal fun TodayForecast(
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
     ForecastCard("What to Wear Now") {
-        if (nowWeather == null || nowOutfit == null) {
+        if (nowWeather?.stale == true) {
+            Text("Stale cached weather. Refresh for current clothing advice.")
+        } else if (nowWeather == null || nowOutfit == null) {
             Text("Current conditions unavailable. Refresh or check the daily forecast below.")
         } else {
             val timestamp = nowWeather.hour.start.atZone(forecast.zone)
                 .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
             Text("${nowWeather.basis.label} · $timestamp", style = MaterialTheme.typography.bodySmall)
-            if (nowWeather.stale) Text("Stale cached weather", style = MaterialTheme.typography.labelLarge)
             OutfitRows(nowOutfit, catalog, if (detail == DisplayMode.SIMPLE) 3 else Int.MAX_VALUE, owned)
             nowOutfit.advice.forEach { Text(it, style = MaterialTheme.typography.bodySmall) }
             if (detail != DisplayMode.SIMPLE) {

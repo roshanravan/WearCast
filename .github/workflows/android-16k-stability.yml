@@ -10,6 +10,7 @@ on:
       - 'gradle.properties'
       - 'tools/run_16k_stability.sh'
       - 'tools/verify_emulator_stability.py'
+      - 'tools/verify_native_alignment.py'
       - '.github/workflows/android-16k-stability.yml'
   pull_request:
     paths:
@@ -19,6 +20,7 @@ on:
       - 'gradle.properties'
       - 'tools/run_16k_stability.sh'
       - 'tools/verify_emulator_stability.py'
+      - 'tools/verify_native_alignment.py'
       - '.github/workflows/android-16k-stability.yml'
   workflow_dispatch:
 
@@ -66,6 +68,7 @@ jobs:
           mkdir -p "$artifact"
           cp app/build/outputs/apk/github/debug/app-github-debug.apk "$artifact/"
           cp app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk "$artifact/"
+          python3 tools/verify_native_alignment.py "$artifact/app-github-debug.apk"
           cd "$artifact"
           for apk in *.apk; do
             "$tools/zipalign" -c -P 16 4 "$apk"
