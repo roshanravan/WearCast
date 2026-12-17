@@ -13,7 +13,9 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/WearCast-v1.6.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/SHA256SUMS.txt)
+> **WearCast v1.6.1 — Experience & Personalization** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.1) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.1/WearCast-v1.6.1.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.1/SHA256SUMS.txt)
+
+[What’s new in v1.6.1](docs/RELEASE_NOTES_1.6.1.md) · Choose your navigation style, arrange Home in the Personalization Center and customize WearCast Live with Notification Studio.
 
 ## WearCast v1.6.0 in screenshots
 
@@ -89,7 +91,7 @@ Captured on Android from the production-signed v1.6.0 APK with example weather a
 
 [Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
-### What’s new in v1.6.0
+### Previously introduced in v1.6.0
 
 - **Dress for now and prepare for later.** Use the timestamped current outfit and local-time clothing timeline to decide what to wear, layer, or carry. Current, full-day and activity-window advice remain available separately.
 - **Plan around conditions.** Compare selectable forecast sources and plan a hike, ride, or trip. Weather precautions and equipment guidance account for available forecast details and verified garment-label information.
@@ -193,7 +195,7 @@ Creator of WearCast
 
 ## The Evolution of WearCast
 
-**Release candidate v1.6.1 (13)** · [Experience & Personalization](docs/RELEASE_NOTES_1.6.1.md) brings current clothing to the top of Home, configurable navigation and forecasts, guided setup and Notification Studio. The public release remains v1.6.0.
+**WearCast v1.6.1 (13)** · [Experience & Personalization](docs/RELEASE_NOTES_1.6.1.md) brings current clothing to the top of Home, configurable navigation and forecasts, guided setup and Notification Studio.
 
 The creator story records ideas as they were originally envisioned. The current release includes private household wardrobes, offline SmartScan, travel packing, comfort feedback and KWGT Studio. Broader optional AI, conversation, routes and cross-device work are tracked in the [master roadmap](ROADMAP.md) and [feature registry](docs/MASTER_FEATURE_REGISTRY.md).
 

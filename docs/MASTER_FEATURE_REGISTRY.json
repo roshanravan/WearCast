@@ -1756,10 +1756,10 @@
       "implementation": "Implemented",
       "testing": "Testing",
       "documentation": "Documented",
-      "physicalAcceptance": "Unverified",
+      "physicalAcceptance": "Deferred by owner until after v1.6.1 publication",
       "distributionImplications": "GitHub and Obtainium first. Other editions deferred.",
       "acceptanceCriteria": "Complete CP00 through CP11 with separate runtime and owner gates.",
-      "remainingBlockers": "Physical acceptance and release verification remain open. See milestone acceptance report.",
+      "remainingBlockers": "Physical follow-up remains open. See milestone acceptance report.",
       "evidence": [
         "RELEASE_NOTES_1.6.1.md",
         "development/experience-personalization/ACCEPTANCE.md"

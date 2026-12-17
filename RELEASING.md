@@ -46,3 +46,7 @@ The private output includes the GitHub APK, its checksum and the verification re
 - [ ] Verify the public release date and history row after publication. Record unresolved limitations alongside release evidence.
 
 See [documentation and archive policy](docs/DOCUMENTATION_POLICY.md).
+
+## v1.6.1 owner-approved exception
+
+For v1.6.1 only, the project owner explicitly accepted the remaining risk and deferred physical-device acceptance until after publication. Physical testing remains outstanding. All signing, security and automated upgrade requirements remain in force. The tag workflow must match the [accepted digest](docs/V1.6.1_ACCEPTED_APK_SHA256.txt).

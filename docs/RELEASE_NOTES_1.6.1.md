@@ -26,4 +26,10 @@ Open **Settings → Notifications**. Choose Minimal, Balanced, Detailed or Custo
 
 Enable WearCast Live, select a location, units and activity, and use **Send test notification**. Expand it in Android to check the actual fit. Settings opens Studio. Refresh requests weather for the configured location through the shared repository. Scheduled updates re-evaluate cached weather at the selected interval and can be delayed. No continuous GPS is used. Disable Live in Studio or use Android notification controls. Morning advice, Smart Clothing Alerts and official weather alerts have independent settings. Smart alerts use changing conditions, cooldown and quiet hours. They do not replace emergency warnings.
 
-See the [acceptance report](development/experience-personalization/ACCEPTANCE.md) for verification limits.
+## Verification
+
+The production-signed APK passed a fresh install and seven automated in-place upgrades through v1.6.0. For v1.6.1 only, the project owner explicitly accepted the remaining risk and deferred physical-device acceptance until after publication. Physical testing remains outstanding. All signing, security and automated upgrade requirements remain in force.
+
+APK SHA-256 `447cd60770cca3a1be5c80d49476c9ccaa0f04273f5a901bca08eff9fd3a9eb2`
+
+[Verification details](https://github.com/roshanravan/WearCast/blob/v1.6.1/docs/development/experience-personalization/ACCEPTANCE.md)

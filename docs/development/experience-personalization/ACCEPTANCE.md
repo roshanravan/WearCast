@@ -84,7 +84,7 @@ The remaining captures use the same isolated Android 10 emulator and untouched A
 
 ## Signed candidate 799c7ab
 
-The owner authorized stable publication subject to mandatory checks. Physical acceptance remains open. Follow the [device procedure](DEVICE.md) using the verified candidate.
+The owner authorized stable publication subject to mandatory checks. **Owner-approved exception.** For v1.6.1 only, the project owner explicitly accepted the remaining risk and deferred physical-device acceptance until after publication. Physical testing remains outstanding. All signing, security and automated upgrade requirements remain in force. Follow the [device procedure](DEVICE.md) using the verified candidate.
 
 - [Debug build, tests, lint and package checks](https://github.com/roshanravan/WearCast/actions/runs/50100884689) passed for com.wearcast.app 1.6.1 (13), minimum API 29, target 35. AndroidX Window 1.3.0 is the added direct dependency, covered by the AndroidX Apache 2.0 attribution. The manifest and updater sources are unchanged from v1.6.0.
 - [Runtime matrix](https://github.com/roshanravan/WearCast/actions/runs/50100935830) passed on API 29 and 16 KiB API 35 Google APIs, API 35 Play and API 36 Google APIs. These are x86-64 emulator results.
