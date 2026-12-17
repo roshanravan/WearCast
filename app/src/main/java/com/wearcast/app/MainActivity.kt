@@ -437,23 +437,43 @@ class MainActivity : ComponentActivity() {
  }
  val LocationControls: @Composable () -> Unit = {
  Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
- TextButton(onClick=::selectLive){Text("Use current location")}
+ var pendingRemoval by remember { mutableStateOf<Place?>(null) }
+ FilterChip(selected = mode == "live", onClick = ::selectLive,
+     label = { Text("Use current location") }, leadingIcon = { WearIcon(R.drawable.wc_pin) })
+ if (savedPlaces.isNotEmpty()) Text("Saved cities", style = MaterialTheme.typography.titleMedium)
  savedPlaces.forEachIndexed { index, place ->
- TextButton(onClick={selectPlace(place)}){Text(place.name)}
- FlowRow {
- TextButton(onClick={
- defaultCity=place.id
- prefs.edit().putString("defaultPlace",defaultCity).apply()
- WearWidget.updateAll(this@MainActivity)
- }){Text(if(defaultCity==place.id)"Default city" else "Set default")}
- if(index>0)TextButton(onClick={
- savedPlaces=savedPlaces.toMutableList().apply{add(index-1,removeAt(index))}
- store.savePlaces(savedPlaces)
- }){Text("Move up")}
- TextButton(onClick={remove(place)}){Text("Remove")}
+     OutlinedCard(Modifier.fillMaxWidth()) {
+         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+             FilterChip(selected = mode == "city" && activeCity == place.id,
+                 onClick = { selectPlace(place) }, label = { Text(place.name) },
+                 leadingIcon = { WearIcon(R.drawable.wc_pin) })
+             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                 FilterChip(selected = defaultCity == place.id, onClick = {
+                     defaultCity = place.id
+                     prefs.edit().putString("defaultPlace", defaultCity).apply()
+                     WearWidget.updateAll(this@MainActivity)
+                 }, label = { Text(if (defaultCity == place.id) "Default city" else "Set default") })
+                 if (index > 0) OutlinedButton(onClick = {
+                     savedPlaces = savedPlaces.toMutableList().apply { add(index - 1, removeAt(index)) }
+                     store.savePlaces(savedPlaces)
+                 }) { Text("Move up") }
+                 IconButton(onClick = { pendingRemoval = place }) {
+                     WearIcon(R.drawable.wc_delete, "Delete ${place.name}", tint = MaterialTheme.colorScheme.error)
+                 }
+             }
+         }
+     }
  }
+ pendingRemoval?.let { place ->
+     AlertDialog(onDismissRequest = { pendingRemoval = null },
+         title = { Text("Delete saved city?") },
+         text = { Text(place.name) },
+         confirmButton = {
+             TextButton(onClick = { remove(place); pendingRemoval = null }) { Text("Delete") }
+         },
+         dismissButton = { TextButton(onClick = { pendingRemoval = null }) { Text("Cancel") } })
  }
- OutlinedTextField(query,{query=it;search(it)},label={Text("City or neighborhood")},singleLine=true,leadingIcon={WearIcon(R.drawable.wc_search)})
+ OutlinedTextField(query,{query=it;search(it)},modifier=Modifier.fillMaxWidth(),label={Text("City or neighborhood")},singleLine=true,leadingIcon={WearIcon(R.drawable.wc_search)})
  Text(searchStatus,style=MaterialTheme.typography.bodySmall)
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
  Button(onClick={search(query)}){Text("Search")}
@@ -670,7 +690,12 @@ class MainActivity : ComponentActivity() {
  SettingsArea.WEATHER -> Button(onClick={weatherSettings=true}){Text("Choose forecast sources")}
  SettingsArea.AI -> AiIntelligenceSettings()
  SettingsArea.WARDROBE -> Button(onClick={wardrobeArea=WardrobeArea.PROFILES;page="Wardrobe"}){Text("Manage local profiles")}
- SettingsArea.BACKUP -> Button(onClick={wardrobeArea=WardrobeArea.BACKUP;page="Wardrobe"}){Text("Open inventory files")}
+ SettingsArea.BACKUP -> {
+     SettingsExport()
+     Button(onClick = { wardrobeArea = WardrobeArea.BACKUP; page = "Wardrobe" }) {
+         Text("Open inventory files")
+     }
+ }
  SettingsArea.TRAVEL -> Button(onClick={page="Travel"}){Text("Open travel planner")}
  SettingsArea.WIDGETS -> {
      Text("Add WearCast in the Android launcher. Open the gear on a widget to change its city, layout and colors.")
