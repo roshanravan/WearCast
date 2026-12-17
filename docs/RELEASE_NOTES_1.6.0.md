@@ -20,3 +20,7 @@ The GitHub edition retains the local wardrobe, profile-scoped comfort, saved out
 The GitHub APK uses package `com.wearcast.app`, version `1.6.0` (12), with Android 10 as the minimum. The official APK uses the permanent signing certificate and upgrades compatible WearCast installations in place. Optional provider fields depend on location and source. Live and alert timing depends on Android background scheduling. The owner verified the KWGT connection formula on the Galaxy. Portable KWGT preset export and import remain unverified. Clothing Alerts were tested with controlled conditions on emulators. Natural alert timing was not observed on the Galaxy. Samsung Galaxy Store, Google Play and F-Droid builds are deferred for this version.
 
 [User guide](V1.6.0_USER_GUIDE.md) · [KWGT setup and formulas](KUSTOM_INTEGRATION_GUIDE.md) · [Release acceptance record](V1.6.0_DEVELOPMENT.md)
+
+## Voluntary support
+
+WearCast is free, open-source and ad-free. In **Settings → About and updates → About WearCast**, **Support WearCast** offers a **Support on Ko-fi** button. Donations are entirely optional and unlock no features. [Support development on Ko-fi](https://ko-fi.com/roshanravan)

@@ -9,6 +9,7 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 [![Build](https://github.com/roshanravan/WearCast/actions/workflows/build.yml/badge.svg)](https://github.com/roshanravan/WearCast/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/roshanravan/WearCast)](https://github.com/roshanravan/WearCast/releases/latest)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Support development on Ko-fi](https://img.shields.io/badge/Support%20development-Ko--fi-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/roshanravan)
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
@@ -289,7 +290,7 @@ Farshid Roshanravan — [@roshanravan](https://github.com/roshanravan).
 
 Public support is available by [email](mailto:roshanravan@omg.lol) or through [GitHub Issues](https://github.com/roshanravan/WearCast/issues).
 
-WearCast is independently developed and free for everyone. You can optionally [support its development on Ko-fi](https://ko-fi.com/roshanravan).
+WearCast is independently developed, free, open-source and ad-free. [Support development on Ko-fi](https://ko-fi.com/roshanravan) if you would like to make a voluntary donation. Every feature remains available regardless of donations.
 
 For v1.5, see the [Help & Support guide](docs/V1.5_HELP_SUPPORT.md) for bug reports, feedback and optional diagnostics.
 
