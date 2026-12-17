@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [settings, notifications, widget]
+        scene: [planning]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
