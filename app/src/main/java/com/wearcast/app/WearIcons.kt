@@ -78,7 +78,7 @@ internal fun CatalogItem.icon(): Int = when (id) {
     "waterproof-overtrousers", "snow-trousers", "waders" -> R.drawable.wc_rain_trousers
     "shorts", "padded-bib-shorts", "running-shorts" -> R.drawable.wc_shorts
     "hiking-boots", "task-appropriate-work-boots" -> R.drawable.wc_boot
-    "wading-boots", "water-resistant-trail-footwear", "shoe-covers" -> R.drawable.wc_water_boot
+    "wading-boots", "water-resistant-trail-footwear", "shoe-covers", "waterproof-walking-shoes" -> R.drawable.wc_water_boot
     "insulated-winter-boots", "winter-sport-boots", "insulated-hiking-boots", "insulated-fishing-boots", "snowshoes-and-poles" -> R.drawable.wc_winter_boot
     "running-shoes", "trail-running-shoes" -> R.drawable.wc_running_shoe
     "warm-socks", "thermal-work-socks", "ski-socks" -> R.drawable.wc_warm_sock
@@ -103,8 +103,21 @@ internal fun CatalogItem.icon(): Int = when (id) {
         "gloves" -> R.drawable.wc_moto_glove
         "impact-protection", "protective-jacket", "protective-trousers", "riding-suit" -> R.drawable.wc_moto_armor
         "roadside", "luggage" -> R.drawable.wc_moto_luggage
+        "protective-footwear" -> R.drawable.wc_boot
+        "riding-socks" -> R.drawable.wc_sock
         else -> R.drawable.wc_moto_shield
-    } else category.icon()
+    } else when (subcategory) {
+        "boots" -> R.drawable.wc_boot
+        "eyewear", "eye-protection" -> R.drawable.wc_glasses
+        "gaiters" -> R.drawable.wc_scarf
+        "gloves" -> R.drawable.wc_glove
+        "headwear" -> R.drawable.wc_hat
+        "helmet" -> R.drawable.wc_helmet
+        "luggage" -> R.drawable.wc_pack
+        "trousers" -> R.drawable.wc_trousers
+        "vest" -> R.drawable.wc_vest
+        else -> category.icon()
+    }
 }
 
 @DrawableRes

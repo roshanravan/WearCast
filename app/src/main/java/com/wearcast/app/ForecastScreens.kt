@@ -40,7 +40,7 @@ private fun wind(value: Double?, fahrenheit: Boolean): String = value?.let {
 private fun ForecastCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, modifier = Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
             content()
         }
     }
@@ -187,29 +187,6 @@ internal fun TodayForecast(
             nowWeather?.let { Text(it.basis.label, color = foreground, style = MaterialTheme.typography.labelSmall) }
         }
     }
-    if (detail != DisplayMode.SIMPLE) {
-        val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
-        val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.wind, fahrenheit), Modifier.weight(1f))
-            WeatherMetric(R.drawable.wc_umbrella, "Rain today", rain?.roundToInt()?.let { "$it%" } ?: "Unavailable", Modifier.weight(1f))
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            WeatherMetric(R.drawable.wc_uv, "Peak UV", uv?.roundToInt()?.toString() ?: "Unavailable", Modifier.weight(1f))
-            WeatherMetric(R.drawable.wc_air, "US AQI", aqi.takeIf { it >= 0 }?.toString() ?: "Unavailable", Modifier.weight(1f))
-        }
-        if (current?.daylight != false && (current?.uv ?: 0.0) >= 3)
-            Text("Use sun protection outdoors now.", style = MaterialTheme.typography.bodySmall)
-        if (aqi >= 0) {
-            val stamp = root.optLong("wc_aqi_updated", 0)
-            val freshness = when {
-                stamp <= 0 -> "Age unknown"
-                System.currentTimeMillis() - stamp > WeatherService.STALE_MILLIS -> "Stale"
-                else -> Instant.ofEpochMilli(stamp).atZone(forecast.zone).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
-            }
-            Text("US AQI · Open-Meteo / CAMS · $freshness", style = MaterialTheme.typography.bodySmall)
-        }
-    }
     if (preparation.precautions.isNotEmpty()) {
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
@@ -234,6 +211,29 @@ internal fun TodayForecast(
     }
     if (preparation.carry.isNotEmpty()) {
         ForecastCard("What to Carry") { preparation.carry.forEach { Text(it) } }
+    }
+    if (detail != DisplayMode.SIMPLE) {
+        val rain = todayHours.mapNotNull { it.rain }.maxOrNull()
+        val uv = todayHours.mapNotNull { it.uv }.maxOrNull()
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WeatherMetric(R.drawable.wc_wind, "Wind", wind(current?.wind, fahrenheit), Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_umbrella, "Rain today", rain?.roundToInt()?.let { "$it%" } ?: "Unavailable", Modifier.weight(1f))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            WeatherMetric(R.drawable.wc_uv, "Peak UV", uv?.roundToInt()?.toString() ?: "Unavailable", Modifier.weight(1f))
+            WeatherMetric(R.drawable.wc_air, "US AQI", aqi.takeIf { it >= 0 }?.toString() ?: "Unavailable", Modifier.weight(1f))
+        }
+        if (current?.daylight != false && (current?.uv ?: 0.0) >= 3)
+            Text("Use sun protection outdoors now.", style = MaterialTheme.typography.bodySmall)
+        if (aqi >= 0) {
+            val stamp = root.optLong("wc_aqi_updated", 0)
+            val freshness = when {
+                stamp <= 0 -> "Age unknown"
+                System.currentTimeMillis() - stamp > WeatherService.STALE_MILLIS -> "Stale"
+                else -> Instant.ofEpochMilli(stamp).atZone(forecast.zone).format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+            }
+            Text("US AQI · Open-Meteo / CAMS · $freshness", style = MaterialTheme.typography.bodySmall)
+        }
     }
     if (todayHours.isNotEmpty() && detail != DisplayMode.SIMPLE) {
         val timeline = remember(forecast, now, engine, request, todayHours) {

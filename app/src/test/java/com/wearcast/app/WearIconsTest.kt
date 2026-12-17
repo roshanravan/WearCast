@@ -17,6 +17,8 @@ class WearIconsTest {
         assertEquals(R.drawable.wc_coat, catalog.item("insulated-coat").icon())
         assertEquals(R.drawable.wc_running_shoe, catalog.item("running-shoes").icon())
         assertEquals(R.drawable.wc_boot, catalog.item("hiking-boots").icon())
+        assertEquals(R.drawable.wc_water_boot, catalog.item("waterproof-walking-shoes").icon())
+        assertEquals(R.drawable.wc_boot, catalog.item("moto-protective-riding-boots").icon())
         assertEquals(R.drawable.wc_winter_boot, catalog.item("insulated-winter-boots").icon())
         assertNotEquals(catalog.item("sunglasses").icon(), catalog.item("cycling-helmet").icon())
         assertTrue(catalog.items.all { it.icon() != 0 })

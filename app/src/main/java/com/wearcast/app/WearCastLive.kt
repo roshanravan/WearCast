@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.TimePickerDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -30,6 +32,7 @@ import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.time.Instant
+import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.concurrent.TimeUnit
@@ -164,6 +167,9 @@ internal fun WearCastLiveSettings(places: List<Place>) {
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
     var alerts by remember { mutableStateOf(prefs.getBoolean("alerts", false)) }
     var cooldown by remember { mutableIntStateOf(prefs.getInt("alert.cooldown", 60)) }
+    var quiet by remember { mutableStateOf(prefs.getBoolean("alert.quiet", false)) }
+    var quietStart by remember { mutableIntStateOf(prefs.getInt("alert.quietStart", DEFAULT_QUIET_START)) }
+    var quietEnd by remember { mutableIntStateOf(prefs.getInt("alert.quietEnd", DEFAULT_QUIET_END)) }
     var expanded by remember { mutableStateOf(prefs.getBoolean("expanded", true)) }
     var ongoing by remember { mutableStateOf(prefs.getBoolean("ongoing", true)) }
     var minutes by remember { mutableIntStateOf(prefs.getInt("minutes", 30)) }
@@ -198,6 +204,29 @@ internal fun WearCastLiveSettings(places: List<Place>) {
                     cooldown = value
                     prefs.edit().putInt("alert.cooldown", value).apply()
                 }, { Text("$value min cooldown") })
+            }
+        }
+        FilterChip(quiet, {
+            quiet = !quiet
+            prefs.edit().putBoolean("alert.quiet", quiet).apply()
+        }, { Text("Quiet hours for clothing alerts") })
+        if (quiet) {
+            val format = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            fun label(minute: Int) = LocalTime.of(minute / 60, minute % 60).format(format)
+            fun pick(minute: Int, change: (Int) -> Unit) {
+                TimePickerDialog(context, { _, hour, part -> change(hour * 60 + part) },
+                    minute / 60, minute % 60, android.text.format.DateFormat.is24HourFormat(context)).show()
+            }
+            Text("Uses your device time. Matching start and end times leave clothing alerts active all day.")
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = { pick(quietStart) {
+                    quietStart = it
+                    prefs.edit().putInt("alert.quietStart", it).apply()
+                } }) { Text("Starts ${label(quietStart)}") }
+                TextButton(onClick = { pick(quietEnd) {
+                    quietEnd = it
+                    prefs.edit().putInt("alert.quietEnd", it).apply()
+                } }) { Text("Ends ${label(quietEnd)}") }
             }
         }
     }

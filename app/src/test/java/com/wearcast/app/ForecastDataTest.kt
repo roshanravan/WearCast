@@ -79,6 +79,14 @@ class ForecastDataTest {
         assertTrue(prepareForLater(forecast.copy(updated = null), current.hour, now).carry.isEmpty())
     }
 
+    @Test fun clothingAlertQuietHoursSupportMidnightAndExclusiveEnd() {
+        assertTrue(isQuietMinute(0, 22 * 60, 7 * 60))
+        assertTrue(isQuietMinute(22 * 60, 22 * 60, 7 * 60))
+        assertFalse(isQuietMinute(7 * 60, 22 * 60, 7 * 60))
+        assertTrue(isQuietMinute(13 * 60, 12 * 60, 14 * 60))
+        assertFalse(isQuietMinute(13 * 60, 13 * 60, 13 * 60))
+    }
+
     @Test fun clothingAlertsIgnoreBandJitterAndUnknownWeather() {
         val cold = ForecastHour(Instant.EPOCH, 7.0, null, null, null, uv = 1.0, code = 0)
         val previous = clothingAlertState(cold, null)

@@ -62,6 +62,13 @@ for attempt in 1 2 3 4 5 6; do
   else
     echo "Settings did not provide a fresh hierarchy on probe $attempt"
     consecutive=0
+    if (( attempt < 6 )); then
+      # The launcher or a system dialog can take focus during initial setup.
+      # Restore the preflight activity before asking UiAutomation for a new tree.
+      adb -s "$serial" shell wm dismiss-keyguard
+      adb -s "$serial" shell cmd statusbar collapse
+      timeout 30 adb -s "$serial" shell am start -W -a android.settings.SETTINGS
+    fi
   fi
   sleep 2
 done

@@ -26,15 +26,13 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [Complete documentation index](docs/README.md) · [Settings](docs/SETTINGS.md) · [Illustrated tutorials](docs/V1.5_QUICK_START.md) · [FAQ](docs/FAQ.md) · [Future roadmap](ROADMAP.md)
 
-### Preview v1.5.1 development
+### Preview v1.6.0 development
 
-Explore the five app destinations, local wardrobe and SmartScan, cached weather comparison, and the trip planner. The walkthrough uses genuine development captures and synthetic example data. The signed stable download remains v1.5.0.
+The development build adds **What to Wear Now**, later carry cues, the clothing timeline, and new protection guidance. Explore native widget and KWGT clothing modes, WearCast Live, Smart Clothing Alerts, and typography controls. The signed stable download above is v1.5.0.
 
-[Illustrated walkthrough](docs/V1.5.1_USER_GUIDE.md) · [App captures](docs/screenshots/v1.5.1/development/README.md) · [Release gate audit](docs/V1.5.1_GATE_AUDIT.md)
+[![What to Wear Now on the v1.6.0 Android development build](docs/screenshots/v1.6.0/development/raw-screenshots/current-clothing.png)](docs/V1.6.0_USER_GUIDE.md)
 
-**KWGT Studio** lets you copy weather, clothing and activity formulas, build a custom text layout, or start with one of 16 templates. Configure three saved-city slots and choose whether WearCast sends cached data automatically. [Studio setup and privacy guide](docs/KUSTOM_INTEGRATION_GUIDE.md)
-
-[![KWGT Studio with connection setup and formula builder](docs/media/v1.5.1/kwgt-studio.png)](docs/KUSTOM_INTEGRATION_GUIDE.md)
+[Development guide](docs/V1.6.0_USER_GUIDE.md) · [Acceptance and test evidence](docs/V1.6.0_DEVELOPMENT.md) · [KWGT Studio and formulas](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Archived v1.5.1 walkthrough](docs/V1.5.1_USER_GUIDE.md)
 
 | | Guide | What you will learn |
 |---|---|---|

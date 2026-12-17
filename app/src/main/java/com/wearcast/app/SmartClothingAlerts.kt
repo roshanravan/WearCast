@@ -8,9 +8,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import java.time.Instant
+import java.time.ZoneId
 
 private const val ALERT_CHANNEL = "wearcast_clothing_alerts"
 private const val ALERT_ID = 62
+internal const val DEFAULT_QUIET_START = 22 * 60
+internal const val DEFAULT_QUIET_END = 7 * 60
+
+internal fun isQuietMinute(minute: Int, start: Int, end: Int): Boolean = when {
+    start == end -> false
+    start < end -> minute in start until end
+    else -> minute >= start || minute < end
+}
 
 internal data class ClothingAlertState(val thermalBand: Int?, val wet: Boolean?, val uv: Boolean?)
 
@@ -56,11 +65,17 @@ internal fun updateClothingAlerts(context: Context, prefs: SharedPreferences, ma
     val messages = if (previous == null) emptyList() else clothingAlertMessages(previous, current)
     val last = prefs.getLong("alert.last", 0)
     val minutes = prefs.getInt("alert.cooldown", 60).coerceIn(30, 180)
-    if (messages.isNotEmpty() && now.toEpochMilli() - last < minutes * 60_000L) return
+    val deviceTime = now.atZone(ZoneId.systemDefault())
+    val quiet = prefs.getBoolean("alert.quiet", false) && isQuietMinute(
+        deviceTime.hour * 60 + deviceTime.minute,
+        prefs.getInt("alert.quietStart", DEFAULT_QUIET_START),
+        prefs.getInt("alert.quietEnd", DEFAULT_QUIET_END)
+    )
+    if (!quiet && messages.isNotEmpty() && now.toEpochMilli() - last < minutes * 60_000L) return
     fun encoded(value: Boolean?) = when (value) { true -> 1; false -> 0; null -> -1 }
     prefs.edit().putString("alert.city", place.id).putInt("alert.band", current.thermalBand ?: -1)
         .putInt("alert.wet", encoded(current.wet)).putInt("alert.uv", encoded(current.uv)).apply()
-    if (messages.isEmpty() || !prefs.getBoolean("alerts", false)) return
+    if (quiet || messages.isEmpty() || !prefs.getBoolean("alerts", false)) return
     manager.createNotificationChannel(NotificationChannel(ALERT_CHANNEL, "Smart Clothing Alerts", NotificationManager.IMPORTANCE_LOW))
     val open = PendingIntent.getActivity(context, ALERT_ID, Intent(context, MainActivity::class.java),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

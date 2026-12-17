@@ -43,3 +43,9 @@ The screenshots show the v1.3.1 visual design inherited by v1.4. The illustrated
 - **Refresh and troubleshooting.** Tap the refresh icon for a check and the gear to change that instance. If the selected city was removed, choose a valid saved city and load its forecast in the app. If content is clipped, try larger launcher bounds or smaller text. Refresh timing depends on Android and the launcher.
 
 [All settings](SETTINGS.md) · [FAQ](FAQ.md) · [Historical gallery](SCREENSHOT_ARCHIVE.md).
+
+## v1.6.0 development advice modes
+
+Outfit-capable native widget layouts can display current, full-day, or activity-window advice. Open the widget settings, choose the city and activity, and use the same inputs as Today when comparing recommendations. Fresh current conditions can use a covering hourly estimate. The existing activity-window setting remains the default. Compact weather-only layouts and Planner keep their established purpose.
+
+[Development walkthrough](V1.6.0_USER_GUIDE.md)

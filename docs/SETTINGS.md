@@ -22,3 +22,11 @@ Open **Settings** from the top navigation. Changes affect the app unless the row
 | Help & Support | Open tutorials, developer contact or a feedback draft. Review optional diagnostics before handing a draft to an external app. | Use private email when the issue includes personal information. [Support guide](V1.5_HELP_SUPPORT.md). |
 
 [Weather coverage and caching](WEATHER_INTELLIGENCE.md) · [Widget configuration](WIDGET_GUIDE.md) · [Troubleshooting](FAQ.md)
+
+## v1.6.0 development settings
+
+- **Appearance → Typography** previews font family, independent heading and body sizes, weight, and contrast before applying. Widget typography stays in widget settings.
+- **Notifications** configures WearCast Live and Smart Clothing Alerts. Clothing alerts support cooldown and quiet hours in device-local time.
+- **Widgets and KWGT** offers current, full-day, and activity-window clothing advice where supported. Existing configurations retain their saved behavior.
+
+[Development walkthrough](V1.6.0_USER_GUIDE.md)
