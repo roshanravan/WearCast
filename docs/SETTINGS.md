@@ -1,10 +1,10 @@
 # Settings reference
 
-## Development preview for v1.6.1
+## Home and personalization
 
 The top-right gear opens Settings. Search for Personalization Center for navigation, dashboard, typography, wind units and setup. Search for Notification Studio under Notifications.
 
-[Development guide](RELEASE_NOTES_1.6.1.md)
+[Experience and personalization guide](RELEASE_NOTES_1.6.1.md)
 
 ## Published versions
 
@@ -12,7 +12,7 @@ Open **Settings** from the top navigation. Changes affect the app unless the row
 
 | Control | Choices and behavior | Practical starting point |
 | --- | --- | --- |
-| Location | Search for a city or use approximate current location. Saved cities open from Today, can be moved up or removed and keep separate cached forecasts. | Save home and work to compare both before leaving. |
+| Location | Search for a city or use approximate current location. Saved cities have selection buttons, a default marker, a move-up action and a delete icon that asks for confirmation. Each city keeps a separate forecast cache. | Save home and work to compare both before leaving. |
 | Default city | Set one saved city as the default. Switching the visible city need not change it. Daily clothing advice uses the default city or last known live coordinates. | Set the location where you usually start the day. |
 | Temperature units | Fahrenheit or Celsius. The app also displays wind in mph or km/h with this setting. Widgets have independent units. | Match the local forecast service. |
 | Temperature sensitivity | Feel Cold suggests warmer layers. Normal is the baseline. Feel Warm suggests lighter layers. | Try Normal first, then change one step and compare the same forecast. |
@@ -39,3 +39,7 @@ Open **Settings** from the top navigation. Changes affect the app unless the row
 - **Widgets and KWGT** offers current, full-day, and activity-window clothing advice where supported. Existing configurations retain their saved behavior.
 
 [Development walkthrough](V1.6.0_USER_GUIDE.md)
+
+## Export settings
+
+In **Settings → Backup and restore → Export settings**, choose a destination for the JSON. WearCast includes saved cities, appearance, Home layout, navigation, weather, widgets, notification settings and AI provider configuration. Saved API keys stay in the device credential store. Use **Open inventory files** separately for wardrobe backups. [Detailed settings export guide](V1.6.2_SETTINGS.md)

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.2 — Settings Export and Saved Locations (code 14)
+
+- Export settings, saved cities, appearance, notification choices and AI provider configuration as JSON. Saved API keys remain in the device credential store.
+- Manage saved cities with clearer selection controls and a delete confirmation.
+
+[Release notes](docs/RELEASE_NOTES_1.6.2.md)
+
 ## 1.6.1 — Experience & Personalization (stable, code 13)
 
 - Combined current conditions and clothing on Home. Grouped later changes under Plan Your Day and moved future dates to Upcoming Forecast.

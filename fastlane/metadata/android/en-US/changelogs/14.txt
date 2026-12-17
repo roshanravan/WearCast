@@ -1,0 +1,3 @@
+Export saved settings, cities, and AI provider configuration as JSON. Saved API keys stay on the device.
+
+Manage saved cities with refreshed selection and default controls, and confirm removal using the new delete button.

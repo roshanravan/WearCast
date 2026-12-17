@@ -13,11 +13,13 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.1 — Experience & Personalization** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.1) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.1/WearCast-v1.6.1.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.1/SHA256SUMS.txt)
+> **WearCast v1.6.2 — Settings Export and Saved Locations** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.2) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.2/WearCast-v1.6.2.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.2/SHA256SUMS.txt)
 
 [What’s new in v1.6.1](docs/RELEASE_NOTES_1.6.1.md) · Choose your navigation style, arrange Home in the Personalization Center and customize WearCast Live with Notification Studio.
 
-[Settings export and Locations changes in development](docs/V1.6.2_SETTINGS.md)
+[What's new in v1.6.2](docs/RELEASE_NOTES_1.6.2.md) · [Settings export and redesigned Locations](docs/V1.6.2_SETTINGS.md)
+
+[**Official website and interactive gallery**](https://roshanravan.github.io/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.github.io/WearCast/#kwgt)
 
 ## WearCast v1.6.0 in screenshots
 
