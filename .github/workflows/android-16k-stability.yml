@@ -26,10 +26,68 @@ permissions:
   contents: read
 
 jobs:
+  build:
+    name: Build and verify runtime APKs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name != 'push' }}
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Build test APKs
+        shell: bash
+        run: |
+          build=(bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest)
+          log="$RUNNER_TEMP/wearcast-test-build.log"
+          for attempt in 1 2 3; do
+            if "${build[@]}" 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if (( attempt == 3 )) || ! grep -Fq 'Received status code 429' "$log"; then
+              exit 1
+            fi
+            delay=$((attempt * 30))
+            echo "::warning::Dependency repository returned HTTP 429. Retrying in $delay seconds."
+            sleep "$delay"
+          done
+      - name: Verify runtime APKs and record checksums
+        shell: bash
+        run: |
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          artifact="$RUNNER_TEMP/wearcast-runtime-apks"
+          mkdir -p "$artifact"
+          cp app/build/outputs/apk/github/debug/app-github-debug.apk "$artifact/"
+          cp app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk "$artifact/"
+          cd "$artifact"
+          for apk in *.apk; do
+            "$tools/zipalign" -c -P 16 4 "$apk"
+            "$tools/apksigner" verify "$apk"
+          done
+          "$tools/aapt" dump badging app-github-debug.apk > app-badging.txt
+          "$tools/aapt" dump badging app-github-debug-androidTest.apk > test-badging.txt
+          grep -F "package: name='com.wearcast.app' " app-badging.txt
+          grep -F "package: name='com.wearcast.app.test' " test-badging.txt
+          sha256sum *.apk > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wearcast-runtime-apks
+          path: ${{ runner.temp }}/wearcast-runtime-apks
+          retention-days: 3
+          if-no-files-found: error
+
   emulator:
     name: Android ${{ matrix.api }} (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    needs: build
     continue-on-error: ${{ matrix.api == 35 && matrix.target == 'google_apis_ps16k' }}
     strategy:
       fail-fast: false
@@ -49,28 +107,18 @@ jobs:
             profile: pixel_6
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/download-artifact@v4
         with:
-          distribution: temurin
-          java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
-      - name: Build test APKs
+          name: wearcast-runtime-apks
+          path: ${{ runner.temp }}/wearcast-runtime-apks
+      - name: Verify transferred runtime APKs
         shell: bash
         run: |
-          build=(bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest)
-          log="$RUNNER_TEMP/wearcast-test-build.log"
-          if "${build[@]}" 2>&1 | tee "$log"; then
-            exit 0
-          fi
-          if ! grep -Fq 'Received status code 429' "$log"; then
-            exit 1
-          fi
-          echo '::warning::The package repository rate-limited Gradle. Retrying the same build once.'
-          sleep 10
-          "${build[@]}"
+          cd "$RUNNER_TEMP/wearcast-runtime-apks"
+          sha256sum --check --strict SHA256SUMS
+          mkdir -p "$GITHUB_WORKSPACE/app/build/outputs/apk/"{github/debug,androidTest/github/debug}
+          cp app-github-debug.apk "$GITHUB_WORKSPACE/app/build/outputs/apk/github/debug/"
+          cp app-github-debug-androidTest.apk "$GITHUB_WORKSPACE/app/build/outputs/apk/androidTest/github/debug/"
       - name: Enable KVM
         run: |
           test -c /dev/kvm
