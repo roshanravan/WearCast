@@ -1,0 +1,100 @@
+name: Verify private v1.6.1 candidate
+on:
+  push:
+    branches: [codex/experience-personalization]
+    paths: [.github/workflows/private-v161-acceptance.yml, tools/v161_hosted_upgrades.py]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: github.repository == 'roshanravan/WearCast' && github.ref == 'refs/heads/codex/experience-personalization'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      FROZEN_REVISION: 799c7abd4f4a0c5d3e6310023abac8764c8103ff
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 799c7abd4f4a0c5d3e6310023abac8764c8103ff
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+      - name: Build only the frozen GitHub APK
+        working-directory: frozen
+        run: |
+          test "$(git rev-parse HEAD)" = "$FROZEN_REVISION"
+          bash ./gradlew :app:assembleGithubRelease :app:testGithubReleaseUnitTest :app:lintGithubRelease --stacktrace
+      - name: Sign and verify on the runner
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WEARCAST_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.WEARCAST_STORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64"
+          test -n "$STORE_PASSWORD"
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          unsigned=frozen/app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+          "$tools/zipalign" -c -P 16 4 "$unsigned"
+          "$tools/apksigner" sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true \
+            --v3-signing-enabled false --v4-signing-enabled false --ks "$key" \
+            --ks-key-alias wearcast --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD \
+            --out "$RUNNER_TEMP/WearCast-v1.6.1.apk" "$unsigned"
+      - name: Verify the candidate and seven official baselines
+        run: python3 tools/v161_hosted_upgrades.py prepare
+      - name: Enable KVM
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the isolated emulator acceptance task
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: python3 tools/v161_hosted_upgrades.py test
+      - name: Seal candidate for private device acceptance
+        if: ${{ always() && !cancelled() }}
+        run: |
+          if [[ ! -f "$RUNNER_TEMP/v161-verification.txt" ]]; then exit 0; fi
+          umask 077
+          password="$(mktemp)"
+          trap 'rm -f "$password"' EXIT
+          mkdir "$RUNNER_TEMP/v161-sealed"
+          openssl rand -hex 32 > "$password"
+          openssl pkeyutl -encrypt -pubin -inkey tools/v160-candidate-transport.pub.pem \
+            -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 \
+            -in "$password" -out "$RUNNER_TEMP/v161-sealed/password.sealed"
+          openssl enc -aes-256-cbc -salt -pbkdf2 -iter 200000 -md sha256 -pass "file:$password" \
+            -in "$RUNNER_TEMP/WearCast-v1.6.1.apk" -out "$RUNNER_TEMP/v161-sealed/WearCast-v1.6.1.apk.sealed"
+          cp "$RUNNER_TEMP/v161-verification.txt" "$RUNNER_TEMP/v161-sealed/SIGNING-VERIFICATION.txt"
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() && !cancelled() }}
+        with:
+          name: encrypted-v161-device-candidate
+          path: ${{ runner.temp }}/v161-sealed/
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Remove plaintext candidate
+        if: always()
+        run: rm -f "$RUNNER_TEMP/WearCast-v1.6.1.apk"
