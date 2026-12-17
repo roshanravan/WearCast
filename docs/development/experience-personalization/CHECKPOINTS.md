@@ -4,7 +4,7 @@ Development underway. Find each commit with `git log --oneline --grep=^CP`. Sour
 |---|---|---|---|
 | CP00 | Baseline audit | Verify latest release/tag/version, branch ancestry, existing features, unresolved registry/gates, clean checkout and baseline tests; select unused version | Clean 4d67ead includes main. GitHub latest and tag v1.6.0 code 12 match app. Selected 1.6.1 code 13. Existing registry gates retained. No installed device. Baseline Gradle download refused. |
 | CP01 | Design system | Editable visual references for phone/fold/tablet, themes, typography, icons and spacing; accessibility review | Source checked. Contrast and TalkBack pending. |
-| CP02 | Navigation | Three styles, settings gear, back/deep links, persistence, no overlap at 200% text | Not started |
+| CP02 | Navigation | Three styles, settings gear, back/deep links, persistence, no overlap at 200% text | Source checked. Device navigation and scaling pending. |
 | CP03 | Home hero | Current outfit visible first at ordinary phone scale; compact city/source/freshness, alerts and offline state verified | Not started |
 | CP04 | Daily/future planning | Changes and carry list without duplicate outfits; tomorrow-only forecast with honest coverage; DST and timezone tests | Not started |
 | CP05 | Dashboard modes | Three modes, accessible reorder/hide/reset, persistence and mandatory warning/hero visibility | Not started |

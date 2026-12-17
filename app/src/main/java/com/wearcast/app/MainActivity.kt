@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
  private var alertReading by mutableStateOf(AlertReading(emptyList(), false))
  private var displayedPlace by mutableStateOf<Place?>(null)
  private var displayedLive by mutableStateOf(false)
- private var page by mutableStateOf("Today")
+ private var page by mutableStateOf("Home")
  private var activity by mutableStateOf(ActivityProfile.EVERYDAY)
  private var appUpdates by mutableStateOf(false)
  private var mode by mutableStateOf("city")
@@ -264,7 +264,7 @@ class MainActivity : ComponentActivity() {
  if(id<0)return
  val config=WidgetConfig.read(prefs,id)
  activity=config.activity
- page=if(activity==ActivityProfile.EVERYDAY)"Today" else "Activities"
+ page=if(activity==ActivityProfile.EVERYDAY)"Home" else "Activities"
  if(WearWidget.isLive(store,config))selectLive()
  else WearWidget.place(store,config)?.let(::selectPlace)
  }
@@ -283,10 +283,14 @@ class MainActivity : ComponentActivity() {
  activeCity=initialCity?.id.orEmpty()
  if(mode=="live")showCache(store.live(),true) else showCache(initialCity)
  if (savedInstanceState == null) openWidget(intent) else {
- page = savedInstanceState.getString("page") ?: "Today"
+ page = savedInstanceState.getString("page") ?: "Home"
  activity = ActivityProfile.entries.firstOrNull { it.name == savedInstanceState.getString("activity") } ?: ActivityProfile.EVERYDAY
  }
  setContent {
+ var nav by remember { mutableStateOf(prefs.getString("navigation",null) ?: "Floating") }
+ val navigate: (String) -> Unit = { target ->
+     page = target
+ }
  var query by remember { mutableStateOf("") }
  val root=remember(data){runCatching{JSONObject(data)}.getOrNull()}
  val forecast=remember(root,lastRefresh){root?.hourlyForecast(lastRefresh)}
@@ -339,9 +343,9 @@ class MainActivity : ComponentActivity() {
  val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
  val settingsScroll = key(settingsArea) { rememberScrollState() }
  val destinationState = rememberSaveableStateHolder()
- val forecastPage = page == "Today" || page == "Activities"
- BackHandler(enabled = page != "Today") {
-     if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Today"
+ val forecastPage = page == "Home" || page == "Activities"
+ BackHandler(enabled = page != "Home") {
+     if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
  }
  Surface(Modifier.fillMaxSize()){
  PullToRefreshBox(isRefreshing=forecastPage && (status.startsWith("Refreshing") || status.startsWith("Finding")),
@@ -354,24 +358,8 @@ class MainActivity : ComponentActivity() {
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
- }
- BoxWithConstraints(Modifier.fillMaxWidth()) {
-     val fontScale = LocalDensity.current.fontScale
-     val columns = when {
-         maxWidth >= 635.dp * fontScale -> 5
-         maxWidth >= 340.dp && fontScale <= 1.25f -> 3
-         else -> 2
-     }
-     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = columns) {
-         WearNavigationAction("Today", R.drawable.wc_home, Modifier.weight(1f), page == "Today") { page = "Today" }
-         WearNavigationAction("Activities", R.drawable.wc_hike, Modifier.weight(1f), page == "Activities") {
-             activity = ActivityProfile.EVERYDAY
-             page = "Activities"
-         }
-         WearNavigationAction("Wardrobe", R.drawable.wc_shirt, Modifier.weight(1f), page == "Wardrobe") { page = "Wardrobe" }
-         WearNavigationAction("Travel", R.drawable.wc_pack, Modifier.weight(1f), page == "Travel") { page = "Travel" }
-         WearNavigationAction("Settings", R.drawable.wc_settings, Modifier.weight(1f), page == "Settings") { page = "Settings" }
-     }
+  IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_settings,"Settings")}
+ if(nav=="Three-dot menu") DestinationMenu(navigate)
  }
  if (page == "Travel") {
      destinationState.SaveableStateProvider("Travel") {
@@ -466,6 +454,7 @@ class MainActivity : ComponentActivity() {
  Button(onClick={search(query)}){Text("Search")}
  }
  SettingsArea.APPEARANCE -> {
+ NavigationChoices(nav) { nav=it; prefs.edit().putString("navigation",it).apply() }
  SettingsHeading("Temperature units", R.drawable.wc_heat)
  Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
  FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)){listOf(true,false).forEach{f->FilterChip(fahrenheit==f,{fahrenheit=f;prefs.edit().putBoolean("fahrenheit",f).apply();WearWidget.updateAll(this@MainActivity)},{Text(if(f)"Fahrenheit" else "Celsius")})}}
@@ -501,7 +490,7 @@ class MainActivity : ComponentActivity() {
  }
  SettingsArea.COMFORT -> {
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
- Text("Applies to the selected wardrobe profile in Today and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
+ Text("Applies to the selected wardrobe profile in Home and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
  listOf(-1, 0, 1).forEach { value ->
      FilterChip(selected = sensitivity == value, onClick = {
          sensitivity = value
@@ -659,6 +648,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
+ if(nav!="Three-dot menu") Destinations(nav,page,navigate)
  }
  }
  }
@@ -687,32 +677,6 @@ private fun SettingsHeading(label: String, icon: Int) {
     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         WearIcon(icon)
         Text(label, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-    }
-}
-
-@Composable
-private fun WearNavigationAction(
-    label: String,
-    icon: Int,
-    modifier: Modifier,
-    active: Boolean? = null,
-    onClick: () -> Unit
-) {
-    val selectedModifier = if (active == null) modifier else modifier.semantics { selected = active }
-    FilledTonalButton(
-        onClick,
-        modifier = selectedModifier.heightIn(min = 48.dp),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = if (active == true) MaterialTheme.colorScheme.primaryContainer
-                else MaterialTheme.colorScheme.surfaceVariant,
-            contentColor = if (active == true) MaterialTheme.colorScheme.onPrimaryContainer
-                else MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    ) {
-        WearIcon(icon, size = 18, tint = LocalContentColor.current)
-        Spacer(Modifier.width(6.dp))
-        Text(label)
     }
 }
 
