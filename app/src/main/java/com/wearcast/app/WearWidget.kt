@@ -101,7 +101,13 @@ class WearWidget : AppWidgetProvider() {
             views.setTextColor(R.id.widget_text, config.fg)
             listOf(R.id.widget_refresh, R.id.widget_settings).forEach { views.setInt(it, "setColorFilter", config.fg) }
             views.setTextViewTextSize(R.id.widget_text, TypedValue.COMPLEX_UNIT_SP, config.font)
-            views.setTextViewText(R.id.widget_text, render(context, store, config, place, cache))
+            if (config.layout == WidgetLayout.DASHBOARD) views.setViewVisibility(R.id.widget_condition, android.view.View.GONE)
+            views.setTextViewText(R.id.widget_text, render(context, store, config, place, cache) { visual ->
+                views.setImageViewResource(R.id.widget_condition, visual.icon)
+                views.setInt(R.id.widget_condition, "setColorFilter", config.fg)
+                views.setContentDescription(R.id.widget_condition, visual.label)
+                views.setViewVisibility(R.id.widget_condition, android.view.View.VISIBLE)
+            })
             fun Intent.forWidget() = putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
             views.setOnClickPendingIntent(R.id.widget_text, PendingIntent.getActivity(context, id, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP).forWidget(), FLAGS))
             views.setOnClickPendingIntent(R.id.widget_settings, PendingIntent.getActivity(context, id, Intent(context, WidgetConfiguration::class.java).forWidget(), FLAGS))
@@ -115,7 +121,8 @@ class WearWidget : AppWidgetProvider() {
             return render(context, store, config, selected, cache)
         }
 
-        private fun render(context: Context, store: PlaceStore, config: WidgetConfig, place: Place?, cache: CachedWeather?): String {
+        private fun render(context: Context, store: PlaceStore, config: WidgetConfig, place: Place?, cache: CachedWeather?,
+                           onVisual: (WeatherVisual) -> Unit = {}): String {
             if (place == null) return "WearCast · Choose a location"
             val root = runCatching { JSONObject(cache?.json.orEmpty()) }.getOrNull()
                 ?: return "${place.name}\nForecast unavailable"
@@ -133,6 +140,14 @@ class WearWidget : AppWidgetProvider() {
                 else current?.number("wind_speed_10m")
             val time = forecast.updated?.atZone(forecast.zone)?.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
             val stale = forecast.isStale(now)
+            if (config.layout == WidgetLayout.DASHBOARD && !stale) {
+                val visual = if (adviceMode == RecommendationMode.CURRENT_NOW) {
+                    nowWeather?.hour?.code?.let { weatherVisual(it, nowWeather.hour.daylight) }
+                } else current?.number("weather_code")?.let { code ->
+                    weatherVisual(code.toInt(), current.number("is_day")?.let { it == 1.0 })
+                }
+                if (visual != null) onVisual(visual)
+            }
             val freshness = if (stale) "Stale" else "Updated"
             val source = WeatherRegistry.choice(root.optString("wc_source"))?.vendor?.label ?: WeatherVendor.OPEN_METEO.label
             val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source +

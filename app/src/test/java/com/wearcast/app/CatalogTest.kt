@@ -45,6 +45,19 @@ class CatalogTest {
         assertNull(catalog.item("sun-sleeves").properties["upf"])
     }
 
+    @Test fun walkingRainAndHikingIceUseDifferentProtection() {
+        val calmRain = hour(12.0).copy(code = 61)
+        val walking = ActivityRequest(ActivityProfile.WALKING)
+        assertTrue(engine.recommend(walking, listOf(calmRain)).advice.any { it.contains("umbrella is an option") })
+        val exposed = engine.recommend(walking, listOf(calmRain.copy(gusts = 60.0, visibility = 500.0)))
+        assertTrue(exposed.advice.any { it.contains("rain shell in gusts") })
+        assertTrue(exposed.items.any { it.id == "reflective-vest" })
+        val ice = calmRain.copy(code = 66, temperature = -1.0)
+        assertTrue(engine.recommend(walking, listOf(ice)).items.any { it.id == "insulated-winter-boots" })
+        assertTrue(engine.recommend(ActivityRequest(ActivityProfile.HIKING), listOf(ice))
+            .items.any { it.id == "traction-suited-to-terrain" })
+    }
+
     @Test fun uvProtectionRequiresAnExplicitOwnedLabelAndAppliesWhenCold() {
         val sunny = hour(1.0, uv = 3.0).copy(daylight = true)
         val outfit = engine.recommend(ActivityRequest(), listOf(sunny))

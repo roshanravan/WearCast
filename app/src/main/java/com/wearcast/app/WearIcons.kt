@@ -24,6 +24,7 @@ internal data class WeatherVisual(val label: String, @DrawableRes val icon: Int)
             R.drawable.wc_partly_night -> "partly_cloudy_night"
             R.drawable.wc_overcast -> "overcast"
             R.drawable.wc_fog -> "fog"
+            R.drawable.wc_freezing_fog -> "freezing_fog"
             R.drawable.wc_drizzle -> "drizzle"
             R.drawable.wc_freezing -> "freezing_precipitation"
             R.drawable.wc_rain_light -> "rain_light"
@@ -41,7 +42,7 @@ internal fun weatherVisual(code: Int?, daylight: Boolean? = null): WeatherVisual
     2 -> WeatherVisual("Partly cloudy", if (daylight == false) R.drawable.wc_partly_night else R.drawable.wc_partly)
     3 -> WeatherVisual("Overcast", R.drawable.wc_overcast)
     45 -> WeatherVisual("Fog", R.drawable.wc_fog)
-    48 -> WeatherVisual("Freezing fog", R.drawable.wc_fog)
+    48 -> WeatherVisual("Freezing fog", R.drawable.wc_freezing_fog)
     51 -> WeatherVisual("Light drizzle", R.drawable.wc_drizzle)
     53 -> WeatherVisual("Moderate drizzle", R.drawable.wc_drizzle)
     55 -> WeatherVisual("Dense drizzle", R.drawable.wc_drizzle)

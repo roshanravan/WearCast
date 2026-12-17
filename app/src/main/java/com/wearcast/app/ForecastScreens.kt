@@ -239,25 +239,38 @@ internal fun TodayForecast(
         }
     }
     if (todayHours.isNotEmpty() && detail != DisplayMode.SIMPLE) {
-        val timeline = remember(forecast, now, engine, request, todayHours) {
-            clothingTimeline(todayHours, forecast, now, engine, request)
+        var showEarlier by rememberSaveable { mutableStateOf(false) }
+        val start = if (showEarlier) today.atStartOfDay(forecast.zone).toInstant() else now
+        val timeline = remember(forecast, start, engine, request, todayHours) {
+            clothingTimeline(todayHours, forecast, start, engine, request)
         }
-        if (timeline.isNotEmpty()) ForecastCard("Today's Clothing Timeline") {
+        val hasEarlier = todayHours.any { it.start.plusSeconds(3600) <= now }
+        if (timeline.isNotEmpty() || hasEarlier) ForecastCard("Today's Clothing Timeline") {
             val timeFormat = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
+            if (hasEarlier) OutlinedButton(onClick = { showEarlier = !showEarlier }) {
+                Text(if (showEarlier) "Hide earlier periods" else "Show earlier periods")
+            }
+            if (timeline.isEmpty()) Text("No remaining forecast periods today.")
             timeline.forEachIndexed { index, entry ->
-                val start = entry.start.atZone(forecast.zone).format(timeFormat)
-                val current = if (now >= entry.start && now < entry.end) " · Current period" else ""
-                Text("${entry.period.label} · $start$current", style = MaterialTheme.typography.labelLarge)
+                val time = entry.start.atZone(forecast.zone).format(timeFormat)
+                val relevance = when {
+                    now >= entry.end -> " · Earlier"
+                    now >= entry.start -> " · Current period"
+                    else -> ""
+                }
+                Text("${entry.period.label} · $time$relevance", style = MaterialTheme.typography.labelLarge)
                 Text(entry.outfit.lines().take(3).joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
                 val previous = timeline.getOrNull(index - 1)?.outfit
                 if (previous != null) {
                     val priorLayers = previous.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
                     val nextLayers = entry.outfit.items.filter { it.category in setOf(ClothingCategory.MIDDLE, ClothingCategory.OUTER) }.toSet()
-                    (nextLayers - priorLayers).takeIf { it.isNotEmpty() }?.let { additions ->
-                        Text("Consider adding ${additions.joinToString { it.name }}.")
-                    }
-                    (priorLayers - nextLayers).takeIf { it.isNotEmpty() }?.let { removals ->
-                        Text("Reassess whether you still need ${removals.joinToString { it.name }}.")
+                    val additions = (nextLayers - priorLayers).joinToString { it.name }
+                    val removals = (priorLayers - nextLayers).joinToString { it.name }
+                    when {
+                        additions.isNotEmpty() && removals.isNotEmpty() -> Text("Consider replacing $removals with $additions.")
+                        additions.isNotEmpty() -> Text("Consider adding $additions.")
+                        removals.isNotEmpty() -> Text("Reassess whether you still need $removals.")
+                        else -> Unit
                     }
                 }
             }

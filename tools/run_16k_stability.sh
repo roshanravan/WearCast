@@ -29,14 +29,20 @@ run_suite() {
 
 run_clothing_alert_probe() {
   phase="WearCast synthetic clothing-alert delivery"
+  local probe='com.wearcast.app.ClothingAlertProbe#quietHoursSuppressDeliveryAndAdvanceTheBaseline'
+  local expected='OK (1 test)'
+  local args=(-e clothingAlerts fixture)
   if (( $1 >= 33 )); then
     adb -s "$serial" shell pm grant com.wearcast.app android.permission.POST_NOTIFICATIONS
+    probe='com.wearcast.app.ClothingAlertProbe'
+    expected='OK (2 tests)'
+    args+=(-e liveAdvice fixture)
   fi
   local result="$RUNNER_TEMP/wearcast-clothing-alerts.log"
   timeout 90 adb -s "$serial" shell am instrument -w -r \
-    -e class com.wearcast.app.ClothingAlertProbe -e clothingAlerts fixture \
+    -e class "$probe" "${args[@]}" \
     com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$result"
-  grep -F 'OK (1 test)' "$result"
+  grep -F "$expected" "$result"
   grep -Fx 'INSTRUMENTATION_CODE: -1' "$result"
   if grep -E '^INSTRUMENTATION_(FAILED|RESULT: shortMsg=|STATUS_CODE: -4)' "$result"; then exit 1; fi
 }

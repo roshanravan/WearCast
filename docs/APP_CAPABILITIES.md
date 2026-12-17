@@ -2,6 +2,12 @@
 
 The sections below preserve the v1.4.0 baseline. WearCast v1.5.0 retains those capabilities and adds the features in the next section. The [signed v1.5 verification report](V1.5_RELEASE_READINESS.md) lists the current activity variants and catalog totals. See the [screenshot index](SCREENSHOT_ARCHIVE.md) for version-specific evidence.
 
+## v1.6.0 development inventory
+
+The development catalog contains 314 records. The app loads 24 base layers, 14 middle layers, 34 outer layers, 31 lower-body garments, 35 footwear types, 16 sock types, 60 accessories and 100 equipment records. These counts come from the shipped JSON categories. The existing 13 activity profiles and nine native layouts remain in the GitHub edition.
+
+The [development walkthrough](V1.6.0_USER_GUIDE.md) documents the current-time outfit, daily timeline, precautions, typography, Live and Smart Clothing Alerts. The [acceptance record](V1.6.0_DEVELOPMENT.md) distinguishes tests and genuine development captures from final signed-device acceptance. The [KWGT registry](KUSTOM_VARIABLE_REFERENCE.md) lists the added fields and their conditions.
+
 ## Additions in v1.5.0
 
 | Capability | Released behavior and boundaries |

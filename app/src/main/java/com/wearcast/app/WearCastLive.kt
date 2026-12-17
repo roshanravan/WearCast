@@ -118,8 +118,11 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             val preparation = prepareForLater(forecast, reading.hour, now, request, aqi)
             val timestamp = reading.hour.start.atZone(forecast.zone)
                 .format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+            val rows = outfit.rows()
+            val equipment = rows.filter { it.first == ClothingCategory.EQUIPMENT }.map { it.second }
             listOf("${reading.basis.label} · $timestamp · ${weather?.choice?.sourceLabel.orEmpty()}",
-                activity.label) + preparation.precautions + outfit.lines() + preparation.carry
+                activity.label) + preparation.precautions + preparation.carry + equipment +
+                rows.filter { it.first != ClothingCategory.EQUIPMENT }.map { it.second }
         } else listOf("Open WearCast and refresh its forecast.")
         val open = PendingIntent.getActivity(context, LIVE_ID, Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -136,8 +139,8 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setOnlyAlertOnce(true)
             .setOngoing(settings.getBoolean("ongoing", true))
-            .addAction(Notification.Action.Builder(null, "Refresh cached advice", action(1, REFRESH_LIVE)).build())
-            .addAction(Notification.Action.Builder(null, "Open WearCast", open).build())
+            .addAction(Notification.Action.Builder(null, "Refresh", action(1, REFRESH_LIVE)).build())
+            .addAction(Notification.Action.Builder(null, "Open app", open).build())
             .addAction(Notification.Action.Builder(null, "Turn off", action(2, DISABLE_LIVE)).build())
         if (settings.getBoolean("expanded", true)) {
             alert.setStyle(Notification.BigTextStyle().bigText((listOf(headline) + details).joinToString("\n")))

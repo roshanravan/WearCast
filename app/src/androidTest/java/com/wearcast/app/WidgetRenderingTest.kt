@@ -87,7 +87,8 @@ class WidgetRenderingTest {
         val cache = CachedWeather("""{"timezone":"UTC",
             "current":{"epoch_time":${hour - 14400},"temperature_2m":-19,"wind_speed_10m":99},
             "hourly":{"time":["${Instant.ofEpochSecond(hour)}","${Instant.ofEpochSecond(hour + 3600)}"],
-                "epoch_time":[$hour,${hour + 3600}],"temperature_2m":[12,12],"wind_speed_10m":[25,25]}}""",
+                "epoch_time":[$hour,${hour + 3600}],"temperature_2m":[12,12],"wind_speed_10m":[25,25],
+                "weather_code":[48,48]}}""",
             -1, now.toEpochMilli())
         val place = Place("Fixture city", 40.7, -74.0)
         val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
@@ -95,12 +96,15 @@ class WidgetRenderingTest {
             weather = true, clothing = true, now = now, adviceMode = config.adviceMode)
         val views = WearWidget.views(context, store, 20_101, config, place, cache)
         instrumentation.runOnMainSync {
-            val text = views.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text.toString()
+            val rendered = views.apply(context, FrameLayout(context))
+            val text = rendered.findViewById<TextView>(R.id.widget_text).text.toString()
             assertTrue(text, text.contains("12 °C"))
             assertTrue(text, text.contains("25 km/h"))
             assertTrue(text, text.contains("What to Wear Now"))
             assertEquals("12.0", bridge["temp_c"])
             assertEquals("25.0", bridge["wind_kmh"])
+            assertEquals("freezing_fog", bridge["weather_icon"])
+            assertEquals("Freezing fog", rendered.findViewById<View>(R.id.widget_condition).contentDescription)
             val base = checkNotNull(bridge["base"])
             assertTrue(text, base.isNotBlank() && text.contains(base))
         }

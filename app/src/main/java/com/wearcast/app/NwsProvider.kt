@@ -55,6 +55,7 @@ private fun nwsCondition(text: String): Int? {
         "heavy snow" in value -> 75
         "light snow" in value -> 71
         "snow" in value || "sleet" in value || "ice pellets" in value -> 73
+        "freezing fog" in value -> 48
         "fog" in value || "mist" in value -> 45
         "drizzle" in value -> 51
         "heavy rain" in value || "heavy showers" in value -> 65

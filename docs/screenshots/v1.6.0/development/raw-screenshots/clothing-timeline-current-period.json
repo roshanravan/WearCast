@@ -1,0 +1,26 @@
+{
+  "filename": "clothing-timeline-current-period.png",
+  "package": "com.wearcast.app",
+  "version": "1.6.0",
+  "version_code": 12,
+  "installed_apks": {
+    "base.apk": "42693608d16402a5b7495f61b4162a80d104fd0e7a21d6bef96497bcdcc3887f"
+  },
+  "apk_sha256": "42693608d16402a5b7495f61b4162a80d104fd0e7a21d6bef96497bcdcc3887f",
+  "edition": "github",
+  "source_commit": "a1f5b10783cc4a2b8c961703d697c3a33e0e64a9",
+  "feature": "Clothing timeline with the current local period marked",
+  "device_profile": "Android 15 emulator phone",
+  "display_id": "4619827259835644672",
+  "emulator": true,
+  "android_release": "15",
+  "theme": "Light",
+  "width": 1080,
+  "height": 2400,
+  "aspect_ratio": "9:20",
+  "capture_at": "2026-12-17T04:04:12+00:00",
+  "data": "Synthetic New York weather",
+  "platform": "documentation",
+  "verification": "visually-verified",
+  "png_sha256": "eebd704cd1e8e648819b74559149673c0477250e77527b8b99082876778bef6b"
+}

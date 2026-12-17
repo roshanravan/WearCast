@@ -29,6 +29,7 @@ class WearIconsTest {
         assertNotEquals(weatherVisual(2, true).icon, weatherVisual(2, false).icon)
         assertEquals(3, listOf(61, 63, 65).map { weatherVisual(it).icon }.distinct().size)
         assertEquals(R.drawable.wc_freezing, weatherVisual(66).icon)
+        assertNotEquals(weatherVisual(45).icon, weatherVisual(48).icon)
         assertEquals(R.drawable.wc_info, weatherVisual(null).icon)
     }
 

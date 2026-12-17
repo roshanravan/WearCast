@@ -100,12 +100,16 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val coldWeather = comfort != null && comfort < 5
         val freezing = (comfort ?: 0.0) < 0 || (cold ?: 0.0) < 0 || hours.any { (it.temperature ?: 0.0) < 0 }
         val rain = hours.any { (it.rain ?: 0.0) >= 40 || it.hasPrecipitation() }
+        val freezingRain = hours.any(ForecastHour::hasFreezingRain)
+        val thunderstorm = hours.any(ForecastHour::hasThunderstorm)
         val sustainedRain = hours.zipWithNext().any { (first, next) ->
             first.start.plusSeconds(3600) == next.start && first.hasPrecipitation() && next.hasPrecipitation()
         }
         val heavyRain = hours.any(ForecastHour::hasHeavyRain)
         val wind = hours.any { (it.peakWind() ?: 0.0) >= 25 }
         val snow = hours.any(ForecastHour::hasSnow)
+        val poorVisibility = hours.any { it.code in setOf(45, 48) || it.visibility?.let { metres -> metres in 0.0..1000.0 } == true }
+        val pedestrian = request.profile in setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING)
         val sun = hours.any { it.daylight != false && (it.uv ?: 0.0) >= 3 }
         val cycling = request.profile == ActivityProfile.CYCLING
         val running = request.profile == ActivityProfile.RUNNING
@@ -156,14 +160,16 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             } else if (comfort != null && comfort in 0.0..<16.0 && (!moving || exposed)) {
                 addItem("light-everyday-jacket")
             }
-            if (!snow && (heavyRain || sustainedRain) && request.profile in
-                setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING)) {
+            if (!snow && !freezingRain && (heavyRain || sustainedRain) && pedestrian) {
                 replace(ClothingCategory.FOOTWEAR, "waterproof-walking-shoes")
             } else if (rain && !snow && request.profile == ActivityProfile.HIKING &&
                 none { it.category == ClothingCategory.FOOTWEAR && variantUse in it.uses }) replace(ClothingCategory.FOOTWEAR, "water-resistant-trail-footwear")
             if (request.profile == ActivityProfile.CAMPING && comfort != null && comfort >= 22 && !rain) addItem("camp-sandals")
-            if (snow && !cycling && !running && request.profile !in setOf(ActivityProfile.WINTER_SPORTS, ActivityProfile.OUTDOOR_WORK) &&
+            if ((snow || freezingRain && pedestrian) && !cycling && !running &&
+                request.profile !in setOf(ActivityProfile.WINTER_SPORTS, ActivityProfile.OUTDOOR_WORK) &&
                 none { it.category == ClothingCategory.FOOTWEAR && variantUse in it.uses }) replace(ClothingCategory.FOOTWEAR, "insulated-winter-boots")
+            if (freezingRain && request.profile == ActivityProfile.HIKING) addItem("traction-suited-to-terrain")
+            if (poorVisibility && (pedestrian || cycling || running)) addItem("reflective-vest")
             if (none { it.category == ClothingCategory.SOCKS }) addItem(if (coldWeather) "warm-socks" else "lightweight-socks")
             if (coldWeather) {
                 addItem("warm-hat")
@@ -193,8 +199,15 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             })
         }.distinctBy { it.id }
         val advice = buildList {
-            if (hours.any(ForecastHour::hasThunderstorm)) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
-            if (hours.any(ForecastHour::hasFreezingRain)) add("Freezing rain is indicated. Check ice and route advisories before going out.")
+            if (thunderstorm) add("Thunderstorms are indicated. Check official alerts and plan indoor shelter.")
+            if (freezingRain) add("Freezing rain is indicated. Check ice and route advisories before going out.")
+            if (poorVisibility) add("Visibility may be reduced. Reassess your route and use suitable visibility equipment.")
+            if (rain && pedestrian && !thunderstorm && !freezingRain) {
+                if (wind) add("Use the rain shell in gusts instead of relying on an umbrella.")
+                else if (!heavyRain && hours.filter(ForecastHour::hasPrecipitation).takeIf { it.isNotEmpty() }
+                        ?.all { it.peakWind()?.let { speed -> speed < 25.0 } == true } == true)
+                    add("A compact umbrella is an option for calm, lighter rain.")
+            }
             if (cold == null) add("Forecast temperature unavailable. Check conditions before choosing layers.")
             if (cold != null && warm != null && warm - cold >= 8) add("Use removable layers for the temperature swing.")
             if (moving) add("Start in breathable layers and keep a dry layer for breaks.")
