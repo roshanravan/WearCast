@@ -17,6 +17,8 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [What’s new in v1.6.1](docs/RELEASE_NOTES_1.6.1.md) · Choose your navigation style, arrange Home in the Personalization Center and customize WearCast Live with Notification Studio.
 
+[Settings export and Locations changes in development](docs/V1.6.2_SETTINGS.md)
+
 ## WearCast v1.6.0 in screenshots
 
 Captured on Android from the production-signed v1.6.0 APK with example weather and wardrobe data. Select any screenshot to see the original at full resolution.

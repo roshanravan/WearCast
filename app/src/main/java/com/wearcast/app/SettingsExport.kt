@@ -17,6 +17,7 @@ import org.json.JSONObject
 private val mainSettings = setOf(
     "mode", "activePlace", "defaultPlace", "theme", "dynamic", "fahrenheit", "displayMode",
     "notify", "notifyMinute", "weatherPreference", "weatherFallback", "weatherAlerts", "sensitivity", "todayActivity", "wardrobeProfile", "widgetBg", "widgetFg", "widgetSize",
+    "navigation", "adaptive", "wind.mph", "home.mode", "home.order", "home.hidden", "home.folded", "home.icons",
     "type.family", "type.body", "type.heading", "type.bold", "type.hex", "type.contrast"
 )
 
@@ -45,7 +46,8 @@ private fun settingsExport(context: Context): JSONObject {
         .put("ai", section("wardrobeAi", ::isExportableAiSetting))
         .put("notifications", section("wearcast_live") { key ->
             key in setOf("enabled", "alerts", "alert.cooldown", "alert.quiet", "live.quiet", "alert.quietStart",
-                "alert.quietEnd", "expanded", "ongoing", "city", "units", "activity", "minutes")
+                "alert.quietEnd", "expanded", "ongoing", "city", "units", "activity", "minutes",
+                "studio.mode", "studio.icons", "studio.order", "studio.hidden", "studio.title", "studio.compact", "studio.owned")
         })
         .put("kwgt", section("kustomBridge") { key ->
             key in setOf("enabled", "auto", "weather", "clothing", "adviceMode", "activity", "city.1", "city.2")
