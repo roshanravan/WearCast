@@ -82,7 +82,7 @@ def prepare():
         f"Frozen application revision {os.environ['FROZEN_REVISION']}\n"
         f"Signed APK SHA-256 {digest(APK)}\n"
         "com.wearcast.app 1.6.2 (14)\n"
-        "16 KiB ZIP alignment and seven public baseline identities verified.\n"
+        "16 KiB ZIP alignment and eight public baseline identities verified.\n"
         f"{signature}\n{native}"
     )
     print(report, flush=True)
