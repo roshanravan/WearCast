@@ -287,6 +287,7 @@ class MainActivity : ComponentActivity() {
  activity = ActivityProfile.entries.firstOrNull { it.name == savedInstanceState.getString("activity") } ?: ActivityProfile.EVERYDAY
  }
  setContent {
+ var dashboard by remember { mutableStateOf(Dashboard.read(prefs)) }
  var nav by remember { mutableStateOf(prefs.getString("navigation",null) ?: "Floating") }
  val navigate: (String) -> Unit = { target ->
      page = target
@@ -454,6 +455,7 @@ class MainActivity : ComponentActivity() {
  Button(onClick={search(query)}){Text("Search")}
  }
  SettingsArea.APPEARANCE -> {
+ DashboardEditor(dashboard) { dashboard=it; it.save(prefs) }
  NavigationChoices(nav) { nav=it; prefs.edit().putString("navigation",it).apply() }
  SettingsHeading("Temperature units", R.drawable.wc_heat)
  Text("Choose Fahrenheit or Celsius for displayed temperatures.",style=MaterialTheme.typography.bodySmall)
@@ -635,7 +637,7 @@ class MainActivity : ComponentActivity() {
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(root!=null && forecast!=null){
- TodayForecast(root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
+ TodayForecast(dashboard, { dashboard=it; it.save(prefs) }, root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()

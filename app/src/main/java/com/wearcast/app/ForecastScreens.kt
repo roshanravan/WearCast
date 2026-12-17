@@ -142,6 +142,7 @@ private fun HourlyTimeline(hours: List<ForecastHour>, forecast: HourlyForecast, 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TodayForecast(
+    dashboard: Dashboard, update: (Dashboard) -> Unit,
     root: JSONObject,
     forecast: HourlyForecast,
     catalog: ClothingCatalog,
@@ -353,16 +354,23 @@ internal fun TodayForecast(
         }
     }
     }
-    metrics()
-    Disclosure("Plan Your Day", plan)
-    Disclosure("Next 24 hours", hourly)
-    Disclosure("Upcoming Forecast", future)
+    val panels = sections.zip(listOf(metrics, plan, hourly, future)).toMap()
+    dashboard.visible.forEach { name ->
+        key(name) {
+            val token = "${dashboard.mode}:$name"
+            val defaultOpen = dashboard.mode == "Comprehensive" || name == "Metrics"
+            val open = defaultOpen != (token in dashboard.folded)
+            Disclosure(name, open, {
+                val toggled = if (token in dashboard.folded) dashboard.folded - token else dashboard.folded + token
+                update(dashboard.copy(folded = toggled))
+            }, panels.getValue(name))
+        }
+    }
 }
 
 @Composable
-private fun Disclosure(title: String, content: @Composable () -> Unit) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton({ open = !open }, Modifier.fillMaxWidth()) {
+private fun Disclosure(title: String, open: Boolean, toggle: () -> Unit, content: @Composable () -> Unit) {
+    OutlinedButton(toggle, Modifier.fillMaxWidth()) {
         Text(title, Modifier.weight(1f))
         WearIcon(if (open) R.drawable.wc_up else R.drawable.wc_chevron, if (open) "Collapse" else "Expand")
     }
