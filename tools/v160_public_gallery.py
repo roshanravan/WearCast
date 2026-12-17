@@ -114,6 +114,30 @@ def widget():
             print("Captured a rendered native launcher widget", flush=True)
 
 
+def planning():
+    if click("Today") and locate("Today's Clothing Timeline", move=True):
+        if not locate("Show earlier periods"):
+            swipe()
+        click("Show earlier periods")
+        save("clothing-timeline-detail", "Today's Clothing Timeline")
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch("1.6.0")
+    if click("Activities"):
+        click("Activity · Walking")
+        click("Cycling") or click("Hiking")
+        if locate("Outfit and equipment", move=True):
+            save("activity-equipment", "Outfit and equipment")
+    adb("shell", "am", "force-stop", PACKAGE)
+    launch("1.6.0")
+    if click("Travel") and click("Generate checklist", move=True):
+        time.sleep(2)
+        if locate("Back to trip setup"):
+            for _ in range(4):
+                swipe(False)
+        recapture("packing-checklist", "Unpacked only")
+
+
+
 if __name__ == "__main__":
     scene = sys.argv[1]
     if digest(APK) != EXPECTED or adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
@@ -136,7 +160,7 @@ if __name__ == "__main__":
     if scene == "notifications":
         plant("shared_prefs/wearcast_live.xml", b'<map><boolean name="enabled" value="true"/><boolean name="expanded" value="true"/><boolean name="alerts" value="true"/><boolean name="alert.quiet" value="true"/></map>')
     launch("1.6.0")
-    {"settings": settings, "notifications": notifications, "widget": widget}[scene]()
+    {"settings": settings, "notifications": notifications, "widget": widget, "planning": planning}[scene]()
     if not list(DEST.glob("*.png")):
         print([(n.get("text"), n.get("content-desc")) for n in tree() if n.get("text") or n.get("content-desc")], flush=True)
         raise RuntimeError(f"No {scene} screenshots met the UI verification")
