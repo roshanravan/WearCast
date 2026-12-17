@@ -96,12 +96,23 @@ def widget():
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
     if not click("WearCast", move=True):
         return
-    if not click("Add"):
-        for node in tree():
-            if node.get("text", "").startswith("WearCast") and node.get("clickable") == "true":
-                x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.get("bounds")))
-                adb("shell", "input", "swipe", (x1 + x2) // 2, (y1 + y2) // 2, width // 2, height // 3, 1500)
-                break
+    cells = [n for n in tree() if n.get("resource-id", "").endswith(("/widget_cell", "/widget_preview", "/widget_preview_container"))]
+    if not cells:
+        cells = [n for n in tree() if "WearCast" in (n.get("text", "") + n.get("content-desc", "")) and n.get("long-clickable") == "true"]
+    if cells:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", cells[0].get("bounds")))
+        x, y = (x1 + x2) // 2, (y1 + y2) // 2
+        adb("shell", "input", "tap", x, y)
+        time.sleep(.8)
+        if not click("Add") and not click("Add to home screen"):
+            adb("shell", "input", "motionevent", "DOWN", x, y)
+            time.sleep(1)
+            adb("shell", "input", "motionevent", "MOVE", width // 2, height // 3)
+            adb("shell", "input", "motionevent", "UP", width // 2, height // 3)
+            time.sleep(1)
+    else:
+        click("Add") or click("Add to home screen")
+        print("Widget picker diagnostics", [(n.get("resource-id"), n.get("text"), n.get("long-clickable")) for n in tree() if n.get("text") or n.get("long-clickable") == "true"], flush=True)
     if locate("Dashboard", move=True) is not None:
         click("Dashboard")
         click("Save widget", move=True) or click("Save", move=True) or click("Add widget", move=True)
