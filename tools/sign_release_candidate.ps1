@@ -3,7 +3,8 @@ param(
     [Parameter(Mandatory)][string] $Keystore,
     [Parameter(Mandatory)][string] $OutputDirectory,
     [string] $FossReplayInput,
-    [string] $FossReplaySha256
+    [string] $FossReplaySha256,
+    [switch] $GitHubOnly
 )
 
 $ErrorActionPreference = 'Stop'
@@ -24,6 +25,7 @@ if ([IO.Path]::GetExtension($keystorePath) -eq '.apk') { throw 'Provide the perm
 
 $fossInputPath = $null
 if ($FossReplayInput -or $FossReplaySha256) {
+    if ($GitHubOnly) { throw 'FOSS replay is unavailable for a GitHub-only candidate.' }
     if (-not $FossReplayInput -or $FossReplaySha256 -notmatch '^[a-fA-F0-9]{64}$') {
         throw 'Provide the exact Linux FOSS APK and its independently reproduced SHA-256 together.'
     }
@@ -47,15 +49,22 @@ try {
     if (-not $versionMatch.Success -or -not $codeMatch.Success) { throw 'Could not determine candidate version.' }
     $version = $versionMatch.Groups[1].Value
     $versionCode = $codeMatch.Groups[1].Value
+    $singleEdition = $GitHubOnly -or $version -eq '1.6.0'
+    if ($singleEdition -and $fossInputPath) { throw 'FOSS replay is unavailable for a GitHub-only candidate.' }
     $identityPattern = "^package: name='com\.wearcast\.app' versionCode='$versionCode' versionName='$([regex]::Escape($version))'"
-    $targets = @(':app:assembleGithubRelease', ':app:assembleSamsungRelease', ':app:assembleFossRelease', ':app:bundlePlayRelease')
+    $editions = @('github')
+    $targets = @(':app:assembleGithubRelease')
+    if (-not $singleEdition) {
+        $editions += @('samsung', 'foss')
+        $targets += @(':app:assembleSamsungRelease', ':app:assembleFossRelease', ':app:bundlePlayRelease')
+    }
     if ($IsWindows) { & .\gradlew.bat @targets } else { & bash ./gradlew @targets }
     if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed.' }
 
     $staging = "$destination.pending-$([guid]::NewGuid().ToString('N'))"
     New-Item -ItemType Directory -Path $staging | Out-Null
     $report = @("WearCast $version ($versionCode)", "Source revision $revision", "Production signer SHA-256 $fingerprint")
-    foreach ($edition in @('github', 'samsung', 'foss')) {
+    foreach ($edition in $editions) {
         $unsigned = "app/build/outputs/apk/$edition/release/app-$edition-release-unsigned.apk"
         if ($edition -eq 'foss' -and $fossInputPath) {
             $unsigned = $fossInputPath
@@ -101,7 +110,9 @@ try {
         if ($hasInstaller -ne ($edition -eq 'github')) { throw "$edition installer permission verification failed." }
         $report += @('', $edition) + $signature
     }
-    Copy-Item -LiteralPath 'app/build/outputs/bundle/playRelease/app-play-release.aab' -Destination (Join-Path $staging "WearCast-play-v$version-unsigned.aab")
+    if (-not $singleEdition) {
+        Copy-Item -LiteralPath 'app/build/outputs/bundle/playRelease/app-play-release.aab' -Destination (Join-Path $staging "WearCast-play-v$version-unsigned.aab")
+    }
     Get-ChildItem -LiteralPath $staging -File | Where-Object Extension -In '.apk', '.aab' | Sort-Object Name |
         ForEach-Object {
             $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

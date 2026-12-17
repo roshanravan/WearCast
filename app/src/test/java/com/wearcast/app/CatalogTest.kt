@@ -3,6 +3,7 @@ package com.wearcast.app
 import java.io.File
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -15,6 +16,17 @@ class CatalogTest {
 
     private fun hour(temp: Double, rain: Double? = 0.0, uv: Double? = 0.0) =
         ForecastHour(Instant.EPOCH, temp, temp, rain, 10.0, uv = uv)
+
+    @Test fun clothingTimelineKeepsRepeatedHoursTogetherAndBreaksOnGaps() {
+        val start = Instant.parse("2026-11-01T04:00:00Z")
+        val hours = listOf(0L, 1L, 2L, 4L, 7L).map { offset ->
+            hour(12.0).copy(start = start.plusSeconds(offset * 3600))
+        }
+        val forecast = HourlyForecast(ZoneId.of("America/New_York"), hours, start, null)
+        val timeline = clothingTimeline(hours, forecast, start.plusSeconds(3600), engine, ActivityRequest())
+        assertEquals(listOf(hours[1].start, hours[3].start, hours[4].start), timeline.map { it.start })
+        assertEquals(listOf(ClothingPeriod.NIGHT, ClothingPeriod.NIGHT, ClothingPeriod.MORNING), timeline.map { it.period })
+    }
 
     @Test fun sustainedRainChangesFootwearAndColdChoosesOneBaseLayer() {
         val wet = hour(4.0).copy(code = 61)

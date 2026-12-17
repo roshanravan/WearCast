@@ -98,6 +98,15 @@ internal fun CatalogItem.icon(): Int = when (id) {
     "snowboard" -> R.drawable.wc_board
     "skis-and-poles" -> R.drawable.wc_ski
     "navigation" -> R.drawable.wc_pin
+    "front-and-rear-lights", "headlamp" -> R.drawable.wc_headlamp
+    "trekking-poles" -> R.drawable.wc_hike
+    "traction-suited-to-terrain" -> R.drawable.wc_boot_traction
+    "visibility-gear", "moto-high-visibility-riding-gear", "moto-reflective-vest" -> R.drawable.wc_vest
+    "hydration-belt", "moto-hydration-pack", "moto-drinking-water", "moto-electrolyte-supplies" -> R.drawable.wc_bottle
+    "appropriate-personal-flotation-device" -> R.drawable.wc_flotation_vest
+    "moto-waterproof-boot-covers" -> R.drawable.wc_water_boot
+    "moto-thermal-glove-liner", "moto-waterproof-overgloves", "moto-spare-riding-gloves" -> R.drawable.wc_moto_glove
+    "moto-navigation-device", "moto-motorcycle-phone-mount" -> R.drawable.wc_pin
     else -> if (id.startsWith("moto-")) when (subcategory) {
         "helmet", "eye-protection" -> R.drawable.wc_moto_helmet
         "gloves" -> R.drawable.wc_moto_glove
@@ -105,6 +114,7 @@ internal fun CatalogItem.icon(): Int = when (id) {
         "roadside", "luggage" -> R.drawable.wc_moto_luggage
         "protective-footwear" -> R.drawable.wc_boot
         "riding-socks" -> R.drawable.wc_sock
+        "rain-overlayer" -> R.drawable.wc_rain_jacket
         else -> R.drawable.wc_moto_shield
     } else when (subcategory) {
         "boots" -> R.drawable.wc_boot

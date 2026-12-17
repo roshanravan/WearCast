@@ -2,6 +2,7 @@ package com.wearcast.app
 
 import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
+import java.time.Instant
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -22,7 +23,11 @@ class KustomReceptionProbe {
         check(cities.map(Place::name).toSet() == setOf("New York", "Oslo")) { "Use the isolated synthetic fixture." }
         val place = cities.first { it.name == "New York" }
         val cache = store.cache(place.id)
-        check(cache.updated > 0)
+        val now = Instant.now()
+        val forecast = JSONObject(cache.json).hourlyForecast(cache.updated)
+        check(!forecast.isStale(now) && forecast.hours.any { !it.start.isBefore(now) }) {
+            "Seed the isolated fixture with the current UTC timestamp before running this probe."
+        }
         val repository = WeatherRepository.get(context)
         val requestCounts = WeatherVendor.entries.map(repository::requestCount)
         val prefs = context.getSharedPreferences("kustomBridge", 0)
@@ -42,6 +47,10 @@ class KustomReceptionProbe {
             prefs.edit().putBoolean("clothing", true).commit()
             updateKustomFromCache(context, place, cache)
             revisions.forEach { (slot, revision) -> assertNotEquals(revision, prefs.getString("revision.$slot", null)) }
+            val planRevision = prefs.getString("revision.1", null)
+            prefs.edit().putString("adviceMode", RecommendationMode.CURRENT_NOW.name).commit()
+            syncKustomFromSavedCities(context)
+            assertNotEquals(planRevision, prefs.getString("revision.1", null))
             prefs.edit().putLong("dispatch.time", -1).commit()
             syncKustomFromSavedCities(context, afterBoot = true)
             if (android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.BOOT_COUNT, -1) >= 0) {

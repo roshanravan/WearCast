@@ -79,6 +79,18 @@ class ForecastDataTest {
         assertTrue(prepareForLater(forecast.copy(updated = null), current.hour, now).carry.isEmpty())
     }
 
+    @Test fun uvPrecautionsDistinguishCurrentDaylightFromLaterExposure() {
+        val now = Instant.parse("2026-06-01T14:30:00Z")
+        val current = ForecastHour(now, 20.0, 20.0, null, null, uv = 8.0, daylight = true)
+        val later = current.copy(start = now.plusSeconds(1800))
+        val forecast = HourlyForecast(java.time.ZoneOffset.UTC, emptyList(), now, null)
+        assertTrue(prepareForLater(forecast, current, now).precautions.single().contains("indicated now"))
+        assertTrue(prepareForLater(forecast, current.copy(daylight = false), now).precautions.isEmpty())
+        val planned = prepareForLater(forecast.copy(hours = listOf(later)), current.copy(uv = 1.0), now)
+        assertTrue(planned.precautions.single().contains("is forecast"))
+        assertTrue(planned.carry.single().contains("sunscreen"))
+    }
+
     @Test fun clothingAlertQuietHoursSupportMidnightAndExclusiveEnd() {
         assertTrue(isQuietMinute(0, 22 * 60, 7 * 60))
         assertTrue(isQuietMinute(22 * 60, 22 * 60, 7 * 60))

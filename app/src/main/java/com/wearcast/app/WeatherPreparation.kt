@@ -87,7 +87,8 @@ internal fun prepareForLater(
             hour.peakWind()?.let { it < 25 } == true &&
                 !hour.hasHeavyRain() && !hour.hasFreezingRain()
         }
-    val uv = later.filter { it.daylight != false }.mapNotNull(ForecastHour::uv).maxOrNull()
+    val currentUv = current?.takeIf { it.daylight != false }?.uv
+    val laterUv = later.filter { it.daylight != false }.mapNotNull(ForecastHour::uv).maxOrNull()
     val heat = conditions.any { (it.apparent ?: it.temperature ?: 0.0) >= 35 }
     val strongWind = conditions.any { (it.peakWind() ?: 0.0) >= 50 }
     val reducedVisibility = conditions.any { it.visibility?.let { metres -> metres in 0.0..1000.0 } == true }
@@ -97,7 +98,7 @@ internal fun prepareForLater(
             add(if (umbrella) "Pack a compact umbrella or waterproof shell for possible rain later today."
                 else "Pack a waterproof shell for possible rain later today.")
         }
-        if (uv != null && uv >= 3 && (current?.uv ?: 0.0) < 3)
+        if (laterUv != null && laterUv >= 3 && (currentUv ?: 0.0) < 3)
             add("Pack a hat, UV-protective sunglasses and broad-spectrum sunscreen for later today.")
         if (heat) add("Carry drinking water if you will be outdoors.")
     }
@@ -109,7 +110,11 @@ internal fun prepareForLater(
         if (reducedVisibility) add("Visibility may be reduced. Use visible layers or lighting if you must go out and reassess your route.")
         if (current?.hasHeavyRain() == true) add("Heavy rain is indicated. Consider waterproof footwear and avoid flooded routes.")
         if (heat) add("High heat is indicated. Plan shade, water and breaks, and reduce strenuous outdoor activity.")
-        if (uv != null && uv >= 8) add("Very high or extreme UV is forecast. Plan shade and reduce midday exposure.")
+        if ((currentUv ?: 0.0) >= 8) {
+            add("Very high or extreme UV is indicated now. Seek shade and reduce midday exposure.")
+        } else if ((laterUv ?: 0.0) >= 8) {
+            add("Very high or extreme UV is forecast. Plan shade and reduce midday exposure.")
+        }
         if (aqi != null && aqi >= 101) add(if (aqi <= 150) {
             "Air quality may affect sensitive groups. Check local guidance and reduce prolonged or heavy outdoor exertion if affected."
         } else "Unhealthy air quality is indicated. Check local guidance and reduce prolonged or heavy outdoor exertion.")

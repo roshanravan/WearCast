@@ -13,6 +13,10 @@ For WearCast updates, use the existing persistent release key and follow the [ac
 
 A debug-signed installation may require uninstalling once before switching to the official key. Do not distribute debug artifacts as official releases.
 
+## WearCast v1.6.0 GitHub-only acceptance
+
+Apply the [v1.6.0 gates](docs/V1.6.0_DEVELOPMENT.md) to the exact candidate. Defer the store-specific checklist items for this version. The official tag workflow publishes when signing, checksum and package checks pass. Keep it idle while signed upgrades or physical acceptance are open. If a signed package is required for private acceptance before tagging, `tools/sign_release_candidate.ps1 -GitHubOnly` signs the GitHub artifact with the existing local key and verifies the same production certificate and APK alignment. Its output must stay private until acceptance. See the [v1.6.0 device checklist](docs/V1.6.0_USER_GUIDE.md#physical-acceptance-for-the-reviewed-github-candidate).
+
 ## Permanent release checklist
 
 - [ ] Confirm explicit publication authorization and the reviewed release commit. Keep development candidates on their branch.
