@@ -77,7 +77,7 @@ def prepare():
         output("curl", "--fail", "--silent", "--show-error", "--location", "--retry", "2", "--output", path, url)
         if digest(path) != expected:
             raise RuntimeError(f"Published baseline digest changed: {version}")
-        verify(path, version, 12 if version == "1.6.0" else code)
+        verify(path, version, code if code <= 10 else code + 1)
     report = (
         f"Frozen application revision {os.environ['FROZEN_REVISION']}\n"
         f"Signed APK SHA-256 {digest(APK)}\n"
