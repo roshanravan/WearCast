@@ -4,6 +4,10 @@
 
 The [v1.5.0 public APK gallery](screenshots/v1.5/public-apk/README.md) separates current release images from the earlier development and signed-candidate captures. [Coverage matrix](V1.5_VISUAL_COVERAGE.md) · [Visual production](V1.5_VISUAL_PRODUCTION.md).
 
+## Version 1.6.0 official APK
+
+[Official APK visual gallery and capture provenance](screenshots/v1.6.0/public-apk/README.md) includes the additional captures featured in the repository README.
+
 ## Version 1.6.0 signed candidate
 
 [Production-signed candidate captures](screenshots/v1.6.0/signed-candidate/README.md) document the verified GitHub APK with synthetic data. Development captures remain in the [illustrated v1.6.0 guide](V1.6.0_USER_GUIDE.md).

@@ -15,9 +15,70 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 > **WearCast v1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.0) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/WearCast-v1.6.0.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.0/SHA256SUMS.txt)
 
-<p><a href="docs/screenshots/v1.6.0/signed-candidate/README.md"><img src="docs/screenshots/v1.6.0/signed-candidate/what-to-wear-now.png" width="235" alt="Current clothing recommendations in WearCast"></a> <a href="docs/screenshots/v1.6.0/signed-candidate/README.md"><img src="docs/screenshots/v1.6.0/signed-candidate/clothing-timeline.png" width="235" alt="Daily clothing timeline in WearCast"></a></p>
+## WearCast v1.6.0 in screenshots
 
-[11 screenshots from the production-signed APK](docs/screenshots/v1.6.0/signed-candidate/README.md) · [Historical screenshots and artwork](docs/SCREENSHOT_ARCHIVE.md)
+Captured on Android from the production-signed v1.6.0 APK with example weather and wardrobe data. Select any screenshot to see the original at full resolution.
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/what-to-wear-now.png"><img src="docs/screenshots/v1.6.0/readme-previews/what-to-wear-now.webp" width="154" alt="What to Wear Now"></a><br><strong>What to Wear Now</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/clothing-timeline-detail.png"><img src="docs/screenshots/v1.6.0/readme-previews/clothing-timeline-detail.webp" width="154" alt="Today’s Clothing Timeline"></a><br><strong>Today’s Clothing Timeline</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/wearcast-live.png"><img src="docs/screenshots/v1.6.0/readme-previews/wearcast-live.webp" width="154" alt="WearCast Live notification"></a><br><strong>WearCast Live notification</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/smart-clothing-alerts.png"><img src="docs/screenshots/v1.6.0/readme-previews/smart-clothing-alerts.webp" width="154" alt="Smart Clothing Alerts and quiet hours"></a><br><strong>Smart Clothing Alerts and quiet hours</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/activity-equipment.png"><img src="docs/screenshots/v1.6.0/readme-previews/activity-equipment.webp" width="100" alt="Activities and recommended gear"></a><br><strong>Activities and recommended gear</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/travel.png"><img src="docs/screenshots/v1.6.0/readme-previews/travel.webp" width="100" alt="Travel planning"></a><br><strong>Travel planning</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/packing-checklist.png"><img src="docs/screenshots/v1.6.0/readme-previews/packing-checklist.webp" width="100" alt="Packing checklist"></a><br><strong>Packing checklist</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/wardrobe.png"><img src="docs/screenshots/v1.6.0/readme-previews/wardrobe.webp" width="100" alt="My Wardrobe"></a><br><strong>My Wardrobe</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/smartscan.png"><img src="docs/screenshots/v1.6.0/readme-previews/smartscan.webp" width="100" alt="SmartScan"></a><br><strong>SmartScan</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/ai-intelligence.png"><img src="docs/screenshots/v1.6.0/readme-previews/ai-intelligence.webp" width="100" alt="AI Intelligence Center"></a><br><strong>AI Intelligence Center</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-studio.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-studio.webp" width="154" alt="KWGT Studio"></a><br><strong>KWGT Studio</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/kwgt-builder.png"><img src="docs/screenshots/v1.6.0/readme-previews/kwgt-builder.webp" width="154" alt="KWGT formula builder"></a><br><strong>KWGT formula builder</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/today.png"><img src="docs/screenshots/v1.6.0/readme-previews/today.webp" width="100" alt="Light"></a><br><strong>Light</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/today-dark.png"><img src="docs/screenshots/v1.6.0/readme-previews/today-dark.webp" width="100" alt="Dark"></a><br><strong>Dark</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/today-amoled.png"><img src="docs/screenshots/v1.6.0/readme-previews/today-amoled.webp" width="100" alt="AMOLED"></a><br><strong>AMOLED</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/today-dynamic.png"><img src="docs/screenshots/v1.6.0/readme-previews/today-dynamic.webp" width="154" alt="Material You wallpaper colors"></a><br><strong>Material You wallpaper colors</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/typography.png"><img src="docs/screenshots/v1.6.0/readme-previews/typography.webp" width="154" alt="Typography preview"></a><br><strong>Typography preview</strong></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.0/signed-candidate/settings.png"><img src="docs/screenshots/v1.6.0/readme-previews/settings.webp" width="154" alt="Searchable settings"></a><br><strong>Searchable settings</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.0/public-apk/support-wearcast.png"><img src="docs/screenshots/v1.6.0/readme-previews/support-wearcast.webp" width="154" alt="Support WearCast and Ko-fi"></a><br><strong>Support WearCast and Ko-fi</strong></td>
+</tr>
+</table>
+
+[Capture provenance and full gallery](docs/screenshots/v1.6.0/public-apk/README.md) · [Historical screenshots and artwork](docs/SCREENSHOT_ARCHIVE.md)
 
 [**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
 
@@ -131,16 +192,16 @@ Creator of WearCast
 
 ## The Evolution of WearCast
 
-The creator story records ideas as they were originally envisioned. The released v1.5.0 app now includes private household wardrobes, offline SmartScan, travel packing, comfort feedback and a Kustom bridge. Broader optional AI, conversation, routes and cross-device work are tracked in the [master roadmap](ROADMAP.md) and [feature registry](docs/MASTER_FEATURE_REGISTRY.md).
+The creator story records ideas as they were originally envisioned. The current release includes private household wardrobes, offline SmartScan, travel packing, comfort feedback and KWGT Studio. Broader optional AI, conversation, routes and cross-device work are tracked in the [master roadmap](ROADMAP.md) and [feature registry](docs/MASTER_FEATURE_REGISTRY.md).
 
 The original clothing advisor grew into an activity planner, then gained multiple weather sources. The stable release still centers on the same question: what should I wear today? Version 1.5 adds private wardrobes, offline recognition, multi-stop packing and riding-specific advice. [Roadmap](ROADMAP.md) · [Release history](docs/RELEASE_HISTORY.md).
 
 WearCast v1.6.0 focuses on current-time clothing, what to carry and how to prepare for changing weather. The release matrix records builds, test results and verification limits. [WearCast v1.6.0 development](docs/V1.6.0_DEVELOPMENT.md)
 
-## What's new in v1.5.0
+## Wardrobe, travel, widgets and updates
 
 - **My Wardrobe** · Keep local household profiles, garment photos, quantities, availability and outfits. Turn on owned-item matching for Today and Activities. Export or restore JSON backups. [Wardrobe guide](docs/WARDROBE_USER_GUIDE.md)
-- **SmartScan** · Scan English clothing labels or receipt lines offline. Review batch proposals before saving. Use supported on-device voice, barcode recognition or structured product-page import. Optional OpenRouter recognition is experimental and off by default. [SmartScan walkthrough](docs/V1.5_QUICK_START.md)
+- **SmartScan** · Scan clothing labels or receipt lines offline in English, French or Spanish. Review batch proposals before saving. Use supported on-device voice, barcode recognition or structured product-page import. Optional AI recognition is off by default. The AI Intelligence Center lets you choose a supported provider and review its privacy and billing conditions before use. [SmartScan walkthrough](docs/V1.5_QUICK_START.md)
 - **Travel and comfort** · Pack across saved cities and profiles, include planned activities and laundry, edit and export checklists, and use local comfort feedback to tune layer suggestions. [Travel and comfort](docs/WARDROBE_USER_GUIDE.md#travel-packing-and-comfort)
 - **Motorcycling** · Select a riding variant and named motorcycle, then review preparation, clothing, protective gear, luggage and wind or precipitation concerns. [Motorcycling guide](docs/MOTORCYCLING_GUIDE.md)
 - **Launcher and updates** · Configure nine native layouts or share selected advice with KWGT. The GitHub edition can check and verify official updates. [Widgets](docs/WIDGET_GUIDE.md) · [KWGT](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Updates](docs/APP_UPDATE_MANAGER.md)
@@ -292,6 +353,6 @@ Public support is available by [email](mailto:roshanravan@omg.lol) or through [G
 
 WearCast is independently developed, free, open-source and ad-free. [Support development on Ko-fi](https://ko-fi.com/roshanravan) if you would like to make a voluntary donation. Every feature remains available regardless of donations.
 
-For v1.5, see the [Help & Support guide](docs/V1.5_HELP_SUPPORT.md) for bug reports, feedback and optional diagnostics.
+See the [Help & Support guide](docs/V1.5_HELP_SUPPORT.md) for bug reports, feedback and optional diagnostics.
 
 Apache License 2.0. See [LICENSE](LICENSE).
