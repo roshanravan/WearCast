@@ -1,6 +1,6 @@
 # WearCast v1.6.0 — Weather-Adaptive Clothing and Equipment Intelligence
 
-Development draft. Verify the final package, supported-device results, and screenshots before publication.
+Release candidate notes. The production-signed GitHub APK passed all six official upgrade baselines on the hosted 16 KiB emulator and upgraded WearCast in place on a Galaxy S25 Ultra. Publication remains pending physical feature acceptance.
 
 - **What to Wear Now** uses timestamped local conditions and a saved activity choice. WearCast distinguishes observations, modeled conditions, and the hourly estimate covering your current time.
 - **What to Carry** and **Today's Clothing Timeline** help plan for later rain, changing layers, and UV exposure. Full-day preparation remains available separately.
