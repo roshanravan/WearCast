@@ -130,6 +130,7 @@ def verify_preferences():
 
 def seed_wardrobe():
     path = TEMP / "v161-fixture-wardrobe.db"
+    path.unlink(missing_ok=True)
     with sqlite3.connect(path) as db:
         db.executescript("""
             PRAGMA user_version=3;
