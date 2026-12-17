@@ -37,6 +37,24 @@ class ForecastDataTest {
         assertNull(payload.weatherForNow(forecast, Instant.parse("2026-12-14T20:00:00Z")))
     }
 
+    @Test fun currentObservationUsesHourlyContextWithoutReplacingObservedPrecipitation() {
+        val now = Instant.parse("2026-12-14T18:20:00Z")
+        val payload = JSONObject("""{
+            "timezone":"UTC","current_kind":"Observation",
+            "current":{"time":"2026-12-14T18:00:00","temperature_2m":0,"weather_code":3},
+            "hourly":{"time":["2026-12-14T18:00"],"precipitation":[4],
+                      "wind_speed_10m":[55],"wind_gusts_10m":[50],"visibility":[800],"snow_depth":[0.1]}
+        }""")
+        val forecast = payload.hourlyForecast(now.toEpochMilli())
+        val current = requireNotNull(payload.weatherForNow(forecast, now)).hour
+        assertEquals(55.0, current.peakWind()!!, 0.0)
+        assertFalse(current.hasPrecipitation())
+        val rules = prepareForLater(forecast, current, now)
+        assertTrue(rules.precautions.any { it.contains("traction") })
+        assertTrue(rules.precautions.any { it.contains("Strong wind") })
+        assertTrue(rules.precautions.any { it.contains("Visibility") })
+    }
+
     @Test fun laterRainIsACarryCueAndThunderstormsPrioritizeShelter() {
         val now = Instant.parse("2026-12-14T18:20:00Z")
         val payload = JSONObject("""{

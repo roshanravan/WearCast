@@ -103,8 +103,8 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             first.start.plusSeconds(3600) == next.start && first.hasPrecipitation() && next.hasPrecipitation()
         }
         val heavyRain = hours.any(ForecastHour::hasHeavyRain)
-        val wind = hours.any { (it.gusts ?: it.wind ?: 0.0) >= 25 }
-        val snow = hours.any { (it.snowDepth ?: 0.0) > 0.02 || it.code in setOf(71, 73, 75, 77, 85, 86) }
+        val wind = hours.any { (it.peakWind() ?: 0.0) >= 25 }
+        val snow = hours.any(ForecastHour::hasSnow)
         val sun = hours.any { it.daylight != false && (it.uv ?: 0.0) >= 3 }
         val cycling = request.profile == ActivityProfile.CYCLING
         val running = request.profile == ActivityProfile.RUNNING

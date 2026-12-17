@@ -104,8 +104,11 @@ internal fun JSONObject.weatherForNow(forecast: HourlyForecast, now: Instant): C
             now < stamp.plusSeconds(if (kind == "Observation") 7200 else 3600)) {
             return CurrentWeather(ForecastHour(
                 start = stamp, apparent = apparent, temperature = temperature, rain = null,
-                wind = current.number("wind_speed_10m"), gusts = current.number("wind_gusts_10m"),
-                uv = hourly?.uv, humidity = current.number("relative_humidity_2m"),
+                wind = current.number("wind_speed_10m")?.takeIf { it >= 0 } ?: hourly?.wind,
+                gusts = current.number("wind_gusts_10m")?.takeIf { it >= 0 } ?: hourly?.gusts,
+                visibility = hourly?.visibility,
+                uv = hourly?.uv, humidity = current.number("relative_humidity_2m") ?: hourly?.humidity,
+                snowDepth = hourly?.snowDepth,
                 daylight = current.number("is_day")?.let { it == 1.0 } ?: hourly?.daylight,
                 code = current.number("weather_code")?.toInt(),
                 precipitationMm = current.number("precipitation")?.takeIf { it >= 0 }

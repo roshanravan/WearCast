@@ -21,6 +21,7 @@ private val rainyCodes = setOf(51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 8
 private val thunderstormCodes = setOf(95, 96, 99)
 private val freezingRainCodes = setOf(56, 57, 66, 67)
 private val heavyRainCodes = setOf(55, 65, 82)
+private val snowCodes = setOf(71, 73, 75, 77, 85, 86)
 
 internal fun ForecastHour.hasPrecipitation(): Boolean =
     code in rainyCodes || (precipitationMm ?: 0.0) > 0
@@ -28,6 +29,8 @@ internal fun ForecastHour.hasPrecipitation(): Boolean =
 internal fun ForecastHour.hasThunderstorm(): Boolean = code in thunderstormCodes
 internal fun ForecastHour.hasFreezingRain(): Boolean = code in freezingRainCodes
 internal fun ForecastHour.hasHeavyRain(): Boolean = code in heavyRainCodes
+internal fun ForecastHour.hasSnow(): Boolean = code in snowCodes || (snowDepth ?: 0.0) > 0.02
+internal fun ForecastHour.peakWind(): Double? = listOfNotNull(wind, gusts).maxOrNull()
 
 internal data class WeatherPreparation(val carry: List<String>, val precautions: List<String>)
 
@@ -75,16 +78,20 @@ internal fun prepareForLater(
     if (forecast.isStale(now)) return WeatherPreparation(emptyList(), emptyList())
     val localDate = now.atZone(forecast.zone).toLocalDate()
     val later = forecast.hours.filter { it.start > now && it.start.atZone(forecast.zone).toLocalDate() == localDate }
+    val conditions = listOfNotNull(current) + later
     val storm = current?.hasThunderstorm() == true || later.any(ForecastHour::hasThunderstorm)
     val wetHours = later.filter { it.hasPrecipitation() || (it.rain ?: 0.0) >= 40 }
     val freezing = current?.hasFreezingRain() == true || later.any(ForecastHour::hasFreezingRain)
     val umbrella = request.profile in setOf(ActivityProfile.EVERYDAY, ActivityProfile.WALKING) &&
         wetHours.isNotEmpty() && wetHours.all { hour ->
-            (hour.gusts ?: hour.wind)?.let { it < 25 } == true &&
+            hour.peakWind()?.let { it < 25 } == true &&
                 !hour.hasHeavyRain() && !hour.hasFreezingRain()
         }
     val uv = later.filter { it.daylight != false }.mapNotNull(ForecastHour::uv).maxOrNull()
-    val heat = (listOfNotNull(current) + later).any { (it.apparent ?: it.temperature ?: 0.0) >= 35 }
+    val heat = conditions.any { (it.apparent ?: it.temperature ?: 0.0) >= 35 }
+    val strongWind = conditions.any { (it.peakWind() ?: 0.0) >= 50 }
+    val reducedVisibility = conditions.any { it.visibility?.let { metres -> metres in 0.0..1000.0 } == true }
+    val snowy = conditions.any(ForecastHour::hasSnow)
     val carry = buildList {
         if (wetHours.isNotEmpty() && current?.hasPrecipitation() != true && !storm && !freezing) {
             add(if (umbrella) "Pack a compact umbrella or waterproof shell for possible rain later today."
@@ -97,6 +104,9 @@ internal fun prepareForLater(
     val precautions = buildList {
         if (storm) add("Thunderstorms are indicated. Check official local alerts and move indoors if you hear thunder.")
         if (freezing) add("Freezing rain is indicated. Check local ice advisories and postpone travel if routes are unsafe.")
+        if (snowy && !freezing) add("Snow or snow cover is indicated. Choose footwear with suitable traction and check route conditions.")
+        if (strongWind) add("Strong wind is indicated. Use a secured wind-resistant layer and reassess exposed routes.")
+        if (reducedVisibility) add("Visibility may be reduced. Use visible layers or lighting if you must go out and reassess your route.")
         if (current?.hasHeavyRain() == true) add("Heavy rain is indicated. Consider waterproof footwear and avoid flooded routes.")
         if (heat) add("High heat is indicated. Plan shade, water and breaks, and reduce strenuous outdoor activity.")
         if (uv != null && uv >= 8) add("Very high or extreme UV is forecast. Plan shade and reduce midday exposure.")
