@@ -102,3 +102,5 @@ The [GitHub release assessment](V1.5.1_GITHUB_RELEASE_READINESS.md) classifies r
 | `V160-SURFACES` | Current and daily advice across dashboard, native widgets, KWGT and Live | v1.6.0 | Development build | Native widget and KWGT agreed on a matched Android 15 fixture. Live and physical acceptance open | Development guide | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |
 | `V160-LIVE` | Opt-in WearCast Live and Smart Clothing Alerts | v1.6.0 | Development build | Private notification and quiet-hours tests. Physical and reboot acceptance open | Development guide | [Acceptance matrix](V1.6.0_DEVELOPMENT.md) |
 | `UX-161` | Home, setup, navigation, personalization and Notification Studio | v1.6.1 | Released | Automated checks passed, physical acceptance deferred | Release guide | [Acceptance](development/experience-personalization/ACCEPTANCE.md) |
+
+See [v1.6.2 settings and Locations evidence](V1.6.2_SETTINGS.md) for the saved-city redesign and settings export, including the AI credential boundary.
