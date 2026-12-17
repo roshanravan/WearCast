@@ -234,6 +234,58 @@
     "png_sha256": "29140dd61fc3b6f0a4b009c4cad85f4c21211a1102f71829701d05337d2b6f30"
   },
   {
+    "filename": "kwgt-normalized-weather-formula.png",
+    "package": "com.wearcast.app",
+    "version": "1.6.0",
+    "version_code": 12,
+    "installed_apks": {
+      "base.apk": "2dff62a10e3f28ee33df8bb1d5616579ec05cfdea8acd5c0fc14d201aeb134f6"
+    },
+    "apk_sha256": "2dff62a10e3f28ee33df8bb1d5616579ec05cfdea8acd5c0fc14d201aeb134f6",
+    "edition": "github",
+    "source_commit": "73418e34e304d2f5b164e31d6e3d81d8bdd7ab74",
+    "feature": "Searchable normalized weather icon formula with real cached preview",
+    "device_profile": "Android 15 emulator phone",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-17T04:20:27+00:00",
+    "data": "Synthetic New York cached weather",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "8d6aacee0cc0e422d69e70c21974c672e3415eafe9d5664a13c06611e1ce9d34"
+  },
+  {
+    "filename": "native-dashboard-current.png",
+    "package": "com.wearcast.app",
+    "version": "1.6.0",
+    "version_code": 12,
+    "installed_apks": {
+      "base.apk": "2dff62a10e3f28ee33df8bb1d5616579ec05cfdea8acd5c0fc14d201aeb134f6"
+    },
+    "apk_sha256": "2dff62a10e3f28ee33df8bb1d5616579ec05cfdea8acd5c0fc14d201aeb134f6",
+    "edition": "github",
+    "source_commit": "73418e34e304d2f5b164e31d6e3d81d8bdd7ab74",
+    "feature": "Actual launcher Dashboard native widget with current-time clothing advice and Overcast icon",
+    "device_profile": "Android 15 emulator phone",
+    "display_id": "4619827259835644672",
+    "emulator": true,
+    "android_release": "15",
+    "theme": "Light",
+    "width": 1080,
+    "height": 2400,
+    "aspect_ratio": "9:20",
+    "capture_at": "2026-12-17T04:15:25+00:00",
+    "data": "Synthetic New York cached weather and native launcher",
+    "platform": "documentation",
+    "verification": "visually-verified",
+    "png_sha256": "831d84b2de21e45f3dfb9e7d4be0827dd2cc1e995fb79275a76f9ffcba355564"
+  },
+  {
     "filename": "nws-no-active-alerts.png",
     "package": "com.wearcast.app",
     "version": "1.6.0",

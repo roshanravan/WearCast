@@ -114,6 +114,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val cycling = request.profile == ActivityProfile.CYCLING
         val running = request.profile == ActivityProfile.RUNNING
         val matched = catalog.items.filter { it.matches(request) && (it.uses.isNotEmpty()) }
+        val needsHelmet = matched.any { it.subcategory == "helmet" && it.role == EquipmentRole.ESSENTIAL }
         val variantUse = "${request.profile.name}/${request.variant}"
         val items = buildList {
             for (category in listOf(ClothingCategory.BASE, ClothingCategory.LOWER, ClothingCategory.FOOTWEAR, ClothingCategory.SOCKS)) {
@@ -172,11 +173,11 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (poorVisibility && (pedestrian || cycling || running)) addItem("reflective-vest")
             if (none { it.category == ClothingCategory.SOCKS }) addItem(if (coldWeather) "warm-socks" else "lightweight-socks")
             if (coldWeather) {
-                addItem("warm-hat")
+                if (!needsHelmet) addItem("warm-hat")
                 addItem(if (request.profile == ActivityProfile.OUTDOOR_WORK) "insulated-work-gloves" else "insulated-gloves")
             }
             if (sun) {
-                addItem("sun-hat")
+                if (!coldWeather && !needsHelmet) addItem("sun-hat")
                 addItem("sunglasses")
                 addItem("sunscreen")
             }
@@ -220,6 +221,8 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (cycling && (wind || coldWeather)) add("Pack a wind layer for exposed riding and descents.")
             if (hours.any { it.daylight == false } && request.profile != ActivityProfile.EVERYDAY) add("Carry lighting and make yourself visible in low light.")
             if (sun) add("Check sunglasses for a UV400 or 99–100% UVA/UVB label. Tint and polarization alone do not establish UV protection.")
+            if (needsHelmet && coldWeather) add("Use head coverage only if it is compatible with your helmet and preserves its fit.")
+            if (sun && (coldWeather || needsHelmet)) add("Plan shade and cover exposed skin while using the recommended headwear.")
             if (cold != null && cold <= -20) add("Very cold conditions. Limit exposure and cover exposed skin.")
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
             if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")

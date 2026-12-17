@@ -62,6 +62,10 @@ class CatalogTest {
         val sunny = hour(1.0, uv = 3.0).copy(daylight = true)
         val outfit = engine.recommend(ActivityRequest(), listOf(sunny))
         val glasses = outfit.items.single { it.id == "sunglasses" }
+        assertEquals(listOf("warm-hat"), outfit.items.filter { it.subcategory == "headwear" }.map { it.id })
+        val cycling = engine.recommend(ActivityRequest(ActivityProfile.CYCLING), listOf(sunny))
+        assertTrue(cycling.items.any { it.id == "cycling-helmet" })
+        assertTrue(cycling.items.none { it.id in setOf("sun-hat", "warm-hat") })
         assertTrue(outfit.advice.any { "UV400" in it })
         val owned = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = glasses.id,
             name = "Favorite glasses", category = glasses.category)
@@ -96,6 +100,20 @@ class CatalogTest {
         assertTrue(configured.advice.any { "45 min" in it })
         assertTrue(configured.advice.any { "28 L" in it })
         assertTrue(configured.advice.any { "500 m" in it })
+    }
+
+    @Test fun protectiveEquipmentNeedsOwnerCheckedMetadataRatherThanANameMatch() {
+        val helmet = catalog.item("cycling-helmet")
+        val gear = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, catalogId = helmet.id,
+            name = "Helmet I own", category = helmet.category)
+        assertNull(wardrobeMatch(helmet, listOf(gear), catalog))
+        val imported = gear.copy(fields = mapOf("certification" to "Label text", "certification_source" to "ai"))
+        assertNull(wardrobeMatch(helmet, listOf(imported), catalog))
+        val checked = imported.copy(fields = imported.fields + ("certification_source" to "user"))
+        assertEquals(checked, wardrobeMatch(helmet, listOf(checked), catalog)?.garment)
+        val trail = catalog.item("water-resistant-trail-footwear")
+        val shoe = gear.copy(catalogId = trail.id, category = trail.category)
+        assertNull(wardrobeMatch(trail, listOf(shoe), catalog))
     }
 
     @Test fun wetTouringKeepsProtectionAndAddsLuggageAndHazardAdvice() {

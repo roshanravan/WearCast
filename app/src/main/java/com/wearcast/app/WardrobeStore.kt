@@ -424,19 +424,33 @@ internal data class OwnedWardrobeMatch(val garment: WardrobeItem, val exact: Boo
 internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, catalog: ClothingCatalog): OwnedWardrobeMatch? {
     val ready = wardrobe.filter { it.category == item.category && it.availability == GarmentAvailability.READY }
         .sortedWith(compareByDescending<WardrobeItem> { it.favorite }.thenBy { it.name })
+    val needsProtectiveLabel = item.subcategory == "helmet" || item.id == "appropriate-personal-flotation-device" ||
+        item.id.startsWith("moto-") && item.subcategory in setOf("protective-jacket", "protective-trousers",
+            "protective-footwear", "riding-suit", "impact-protection", "gloves")
     ready.firstOrNull { garment ->
+        fun label(key: String) = garment.fields[key]?.trim()?.takeIf {
+            it.isNotEmpty() && garment.fields["${key}_source"] == "user"
+        }
         val uvVerified = item.properties["uv"] == null ||
-            (garment.fields["uv_rating_source"] == "user" &&
-                garment.fields["uv_rating"]?.trim()?.uppercase() in setOf("UV400", "100% UV", "99–100% UVA/UVB"))
-        val waterVerified = item.properties["water"] !in setOf("waterproof", "waterproof category") ||
-            (garment.fields["water_source"] == "user" &&
-                garment.fields["water"]?.trim()?.equals("waterproof", ignoreCase = true) == true)
-        garment.catalogId == item.id && uvVerified && waterVerified
+            label("uv_rating")?.uppercase() in setOf("UV400", "100% UV", "99–100% UVA/UVB")
+        val water = label("water")?.lowercase()?.replace('-', ' ')
+        val waterVerified = when (item.properties["water"]) {
+            "waterproof", "waterproof category" -> water == "waterproof"
+            "water resistant" -> water in setOf("water resistant", "waterproof")
+            else -> true
+        }
+        val windVerified = item.properties["wind"] == null ||
+            label("wind")?.lowercase()?.replace('-', ' ') in setOf("wind resistant", "windproof")
+        val visibilityVerified = item.properties["reflectivity"] == null ||
+            label("reflectivity")?.lowercase() in setOf("reflective trim", "reflective")
+        val tractionRecorded = item.properties["traction"] == null || label("traction") != null
+        garment.catalogId == item.id && uvVerified && waterVerified && windVerified && visibilityVerified &&
+            tractionRecorded && (!needsProtectiveLabel || label("certification") != null)
     }?.let { return OwnedWardrobeMatch(it, true) }
     if (item.category !in setOf(ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.SOCKS) ||
         item.role != EquipmentRole.COMFORT || item.id.startsWith("moto-") ||
         item.properties["weather"] != null || item.properties["water"] != null || item.properties["wind"] != null ||
-        item.properties["uv"] != null ||
+        item.properties["uv"] != null || item.properties["reflectivity"] != null || item.properties["traction"] != null ||
         item.properties["insulation"] == null && item.properties["moisture"] == null) return null
     ready.firstOrNull { garment ->
         val linked = garment.catalogId?.let { id -> runCatching { catalog.item(id) }.getOrNull() }
