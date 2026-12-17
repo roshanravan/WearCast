@@ -56,3 +56,7 @@ Actual WearCast v1.0.0 screenshots on Android.
 ## Artwork and versioned source
 
 [Activity illustrations](v13-activity-gallery.svg) · [Gear illustrations](v13-gear-gallery.svg) · [Widget design concepts](v13-widget-concepts.svg) · [Find other tagged material](RELEASE_HISTORY.md).
+
+## Version 1.6.2
+
+[Official APK captures](screenshots/v1.6.2/public-apk/README.md) show Locations, Settings export, the three navigation styles and Plan Your Day. [Interactive showcase](https://roshanravan.github.io/WearCast/#gallery).

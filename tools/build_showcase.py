@@ -32,11 +32,19 @@ def build(destination):
         shots.append(dict(original=original, preview=f"assets/{filename}", title=title,
                           version=version, category=category))
 
-    for name, title in (("locations", "Redesigned saved cities"), ("settings-export", "Settings export")):
+    current = (
+        ("locations", "Redesigned saved cities", "Settings"),
+        ("settings-export", "Settings export", "Settings"),
+        ("plan-your-day", "Plan Your Day and layer changes", "Today"),
+        ("floating", "Floating navigation", "Navigation"),
+        ("classic", "Classic navigation", "Navigation"),
+        ("three-dot", "Three-dot navigation", "Navigation"),
+    )
+    for name, title, category in current:
         original = f"docs/screenshots/v1.6.2/public-apk/{name}.png"
         preview = f"docs/screenshots/v1.6.2/readme-previews/{name}.webp"
         if (ROOT / preview).is_file():
-            add(original, preview, title, "v1.6.2 production-signed APK", "Settings")
+            add(original, preview, title, "v1.6.2 production-signed APK", category)
     for category, keys in CATEGORIES.items():
         for key in keys:
             add(*old[key], "v1.6.0 production-signed APK", category)

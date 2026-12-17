@@ -1764,6 +1764,28 @@
         "RELEASE_NOTES_1.6.1.md",
         "development/experience-personalization/ACCEPTANCE.md"
       ]
+    },
+    {
+      "id": "SET-EXPORT",
+      "category": "Settings",
+      "description": "Settings JSON export including AI provider configuration and saved cities",
+      "originalAuthorization": "Owner approved v1.6.2 settings and Locations release",
+      "targetRelease": "v1.6.2",
+      "priority": "Normal",
+      "dependencies": [
+        "WX-LOC"
+      ],
+      "implementation": "Released",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "No physical-device check for this patch",
+      "distributionImplications": "Official GitHub APK; Obtainium discovery verified",
+      "acceptanceCriteria": "Export stored preferences through Android Files and exclude saved API credentials",
+      "remainingBlockers": "Import is outside the shipped scope",
+      "evidence": [
+        "V1.6.2_SETTINGS.md",
+        "RELEASE_NOTES_1.6.2.md"
+      ]
     }
   ]
 }

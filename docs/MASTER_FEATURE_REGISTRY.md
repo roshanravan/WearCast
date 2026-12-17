@@ -6,6 +6,7 @@ Released means published in the stated scope. Verification applies to the refere
 
 | ID | Feature | Target or follow-up | Implementation | Testing | Docs | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
+| `SET-EXPORT` | Settings JSON export with saved cities and AI provider configuration | v1.6.2 | Released | Verified | Verified | [Acceptance evidence](V1.6.2_SETTINGS.md) |
 | `WX-LOC` | Saved cities, live approximate location, default, reorder and separate caches | v1.3.0 | Released | Verified | Verified | [Record source](GETTING_STARTED.md) |
 | `WX-NOW` | Today, apparent temperature, hourly, seven days, periods, AQI and UV | v1.3.0 | Released | Verified | Verified | [Record source](USER_GUIDE.md) |
 | `WX-SOURCE` | Ten choices, per-city overrides, independent fallback and labels | v1.4.0 | Released | Verified | Verified | [Record source](WEATHER_INTELLIGENCE.md) |
