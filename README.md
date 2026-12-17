@@ -32,7 +32,7 @@ The development build adds **What to Wear Now** for the current weather and sele
 
 [![What to Wear Now on the v1.6.0 Android development build](docs/screenshots/v1.6.0/development/raw-screenshots/current-clothing.png)](docs/V1.6.0_USER_GUIDE.md)
 
-[Development guide](docs/V1.6.0_USER_GUIDE.md) · [Acceptance and test evidence](docs/V1.6.0_DEVELOPMENT.md) · [KWGT Studio and formulas](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Archived v1.5.1 walkthrough](docs/V1.5.1_USER_GUIDE.md)
+[Signed candidate screenshots](docs/screenshots/v1.6.0/signed-candidate/README.md) · [Development guide](docs/V1.6.0_USER_GUIDE.md) · [Acceptance and test evidence](docs/V1.6.0_DEVELOPMENT.md) · [KWGT Studio and formulas](docs/KUSTOM_INTEGRATION_GUIDE.md) · [Archived v1.5.1 walkthrough](docs/V1.5.1_USER_GUIDE.md)
 
 | | Guide | What you will learn |
 |---|---|---|

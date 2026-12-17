@@ -28,9 +28,10 @@ if ($Serial -match '^emulator-' -or (Invoke-Device shell getprop ro.kernel.qemu)
 $app = 'com.wearcast.app'
 $before = Invoke-Device shell dumpsys package $app
 $originalVersion = ($before | Select-String '^\s*versionName=(.*)' | Select-Object -First 1).Matches.Groups[1].Value
+$originalCode = ($before | Select-String '^\s*versionCode=(\d+)\s' | Select-Object -First 1).Matches.Groups[1].Value
 $firstInstall = ($before | Select-String 'firstInstallTime=' | Select-Object -First 1).Line
-if (-not $originalVersion -or -not $firstInstall) {
-    throw 'An existing WearCast installation is needed for the physical in-place upgrade check.'
+if (-not $originalVersion -or -not $originalCode -or [int]$originalCode -ge 12 -or -not $firstInstall) {
+    throw 'Keep a WearCast installation older than 1.6.0 (12) for the physical in-place upgrade check.'
 }
 $device = Invoke-Device shell getprop ro.product.model
 $android = Invoke-Device shell getprop ro.build.version.release

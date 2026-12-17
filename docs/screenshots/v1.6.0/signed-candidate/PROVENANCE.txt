@@ -1,0 +1,3 @@
+Frozen revision 8791e62a45be7b0c5f0d156fbdc31805eb11dae9
+Signed APK SHA-256 03f2690218847e9758621efccd7816bc422481087a54a3701712307c9dcd579e
+Android emulator, synthetic Oslo and New York locations and wardrobe.

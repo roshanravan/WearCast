@@ -74,6 +74,15 @@ def tap(label):
     return False
 
 
+def find_by_scrolling(marker):
+    width, height = map(int, re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    for _ in range(6):
+        if any(marker in node.get("text", "") for node in tree()):
+            return True
+        adb("shell", "input", "swipe", width // 2, height * 4 // 5, width // 2, height * 2 // 5, 460)
+    return False
+
+
 if __name__ == "__main__":
     if digest(APK) != EXPECTED:
         raise RuntimeError("The screenshot APK differs from the signed upgrade-tested candidate")
@@ -95,9 +104,13 @@ if __name__ == "__main__":
     seed_wardrobe()
     launch("1.6.0")
     save("today", "Oslo")
+    if find_by_scrolling("Activity · Everyday"):
+        save("what-to-wear-now", "Activity · Everyday")
+    if find_by_scrolling("Today's Clothing Timeline"):
+        save("clothing-timeline", "Today's Clothing Timeline")
     for name, label, marker in (
         ("activities", "Activities", "Activity ·"), ("wardrobe", "Wardrobe", "SmartScan"),
-        ("travel", "Travel", "Packing"), ("settings", "Settings", "Search settings"),
+        ("travel", "Travel", "Trip name"), ("settings", "Settings", "Search settings"),
     ):
         if tap(label):
             save(name, marker)
@@ -106,5 +119,16 @@ if __name__ == "__main__":
         fixture(theme, dynamic)
         launch("1.6.0")
         save("today-dynamic" if dynamic else f"today-{theme}", "Oslo")
+    adb("shell", "am", "force-stop", PACKAGE)
+    fixture()
+    plant("shared_prefs/wearcast_live.xml", b'<map><boolean name="enabled" value="true"/><boolean name="expanded" value="true"/></map>')
+    adb("shell", "pm", "grant", PACKAGE, "android.permission.POST_NOTIFICATIONS")
+    launch("1.6.0")
+    for _ in range(12):
+        if b"wearcast_live" in adb("shell", "dumpsys", "notification"):
+            break
+        time.sleep(1)
+    adb("shell", "cmd", "statusbar", "expand-notifications")
+    save("wearcast-live", "WearCast Live")
     if not list(DEST.glob("*.png")):
         raise RuntimeError("No verified screen captures were produced")
