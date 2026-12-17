@@ -262,6 +262,7 @@ class MainActivity : ComponentActivity() {
  }
  private fun openWidget(intent:Intent){
  liveRoute=intent.getStringExtra("liveRoute")
+ if (liveRoute=="studio") page="Settings"
 
  val id=intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID,-1)
  if(id<0)return
@@ -316,7 +317,7 @@ class MainActivity : ComponentActivity() {
  var theme by remember { mutableStateOf(prefs.getString("theme","system") ?: "system") }
  var typography by remember { mutableStateOf(WearTypeSettings.read(prefs)) }
  var typographyOpen by rememberSaveable { mutableStateOf(false) }
- var settingsArea by rememberSaveable { mutableStateOf<SettingsArea?>(null) }
+ var settingsArea by rememberSaveable { mutableStateOf(if(liveRoute=="studio") SettingsArea.NOTIFICATIONS else null) }
  var settingsSearch by rememberSaveable { mutableStateOf("") }
  var wardrobeArea by rememberSaveable { mutableStateOf(WardrobeArea.GARMENTS) }
  var weatherSettings by rememberSaveable { mutableStateOf(false) }
@@ -389,9 +390,11 @@ class MainActivity : ComponentActivity() {
      }
      liveRoute=null
  }
- val forecastPage = !wizard && ( page == "Home" || page == "Activities")
- BackHandler(enabled = page != "Home") {
-     if (page == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
+ // A subcomposition can otherwise observe the next route alongside the previous header.
+ val destination = page
+ val forecastPage = !wizard && (destination == "Home" || destination == "Activities")
+ BackHandler(enabled = destination != "Home") {
+     if (destination == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
  }
  BackHandler(wizard) { setup(step-1) }
  Surface(Modifier.fillMaxSize()){
@@ -419,7 +422,7 @@ class MainActivity : ComponentActivity() {
  Row(Modifier.widthIn(max=if(wide)1280.dp else 720.dp).fillMaxSize()) {
  if(rail) NavigationRail {
      destinations.forEach { (name, icon) ->
-         NavigationRailItem(page==name,{ navigate(name) },{ WearIcon(icon) },label={ Text(name) })
+         NavigationRailItem(destination==name,{ navigate(name) },{ WearIcon(icon) },label={ Text(name) })
      }
  }
  Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal=16.dp),
@@ -429,7 +432,7 @@ class MainActivity : ComponentActivity() {
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
  if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
-  if (!wizard) IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_settings,"Settings")}
+  if (!wizard) IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_preferences,"Settings")}
  if(!wizard && nav=="Three-dot menu") DestinationMenu(navigate)
  }
  val LocationControls: @Composable () -> Unit = {
@@ -535,7 +538,7 @@ class MainActivity : ComponentActivity() {
          if(step<7) TextButton({ setup(-1) }) { Text("Skip") }
          Button({ setup(if(step==7)-1 else step+1) }) { Text(if(step==7)"Finish" else "Continue") }
      }
- } else if (page == "Travel") {
+ } else if (destination == "Travel") {
      destinationState.SaveableStateProvider("Travel") {
          TravelPackingScreen(store, wardrobeStore, wardrobeProfile, Modifier.weight(1f)) {
              settingsArea = SettingsArea.LOCATIONS
@@ -543,7 +546,7 @@ class MainActivity : ComponentActivity() {
          }
      }
  } else {
- Column(Modifier.weight(1f).verticalScroll(when(page) {
+ Column(Modifier.weight(1f).verticalScroll(when(destination) {
      "Activities" -> activityScroll
      "Wardrobe" -> wardrobeScroll
      "Settings" -> settingsScroll
@@ -553,7 +556,7 @@ class MainActivity : ComponentActivity() {
  Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
  Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp)){
  FilterChip(mode=="live",::selectLive,{Text("Current location")},leadingIcon={WearIcon(R.drawable.wc_pin,size=18)})
- savedPlaces.forEach { p ->
+ savedPlaces.sortedByDescending { it.id == activeCity && mode=="city" }.forEach { p ->
  FilterChip(mode=="city" && activeCity==p.id,{selectPlace(p)},{Text(if(savedPlaces.count { it.name.substringBefore(",")==p.name.substringBefore(",") }>1) p.name else p.name.substringBefore(","))},
  leadingIcon=if(defaultCity==p.id){{WearIcon(R.drawable.wc_star,"Default city",18)}}else null)
  }
@@ -562,7 +565,7 @@ class MainActivity : ComponentActivity() {
  }
  val syncing=status.startsWith("Refreshing") || status.startsWith("Finding")
  val error=status.startsWith("Refresh failed") || status.startsWith("Location unavailable")
- if(status!="Forecast updated" || lastRefresh==0L) Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+ if(status !in setOf("Forecast updated", "Cached forecast") || lastRefresh==0L) Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
  color=if(error)MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant){
  Row(Modifier.padding(horizontal=12.dp,vertical=8.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),
  verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
@@ -576,12 +579,17 @@ class MainActivity : ComponentActivity() {
  if (savedPlaces.isEmpty() && !syncing && mode!="live") TextButton(onClick = { settingsArea=SettingsArea.LOCATIONS;page="Settings" }) { Text("Add a city") }
  if (lastRefresh > 0) {
  val localUpdate = Instant.ofEpochMilli(lastRefresh).atZone(forecast?.zone ?: ZoneId.systemDefault())
- val formatted = localUpdate.format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT))
- val label = if (System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS) "Stale forecast" else "Updated"
+ val formatted = localUpdate.format(if (localUpdate.toLocalDate() == java.time.LocalDate.now(localUpdate.zone))
+     DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT) else DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+ val label = when {
+     System.currentTimeMillis() - lastRefresh > WeatherService.STALE_MILLIS -> "Stale forecast"
+     status=="Cached forecast" -> "Cached"
+     else -> "Updated"
+ }
  Text("$label · $formatted · ${root?.sourceName().orEmpty()}", style=MaterialTheme.typography.bodySmall)
  }
  }
- if(page=="Settings"){
+ if(destination=="Settings"){
  val area = settingsArea
  if (area == SettingsArea.WIDGETS && kustomOpen) {
      KustomStudio(store, activity, wardrobeStore, wardrobeProfile) { kustomOpen = false }
@@ -602,7 +610,7 @@ class MainActivity : ComponentActivity() {
      }) { settingsArea = it }
  } else {
  TextButton(onClick = { settingsArea = null }) { Text("All settings") }
- Text(area.label, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+ if(area!=SettingsArea.NOTIFICATIONS) Text(area.label, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
  when (area) {
  SettingsArea.LOCATIONS -> {
  LocationControls()
@@ -723,7 +731,7 @@ class MainActivity : ComponentActivity() {
      }
  )
  val catalog by remember { lazy { MasterCatalog.get(this@MainActivity) } }
- if (page == "Wardrobe") {
+ if (destination == "Wardrobe") {
              Text("My Wardrobe", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
              SettingsSwitch("Use owned clothing in forecasts", personalize) {
                  personalize = it
@@ -765,7 +773,7 @@ class MainActivity : ComponentActivity() {
 
  if (forecastPage) {
  if(prefs.getBoolean("weatherAlerts",false) && displayedPlace!=null) OfficialAlertPanel(this@MainActivity,alertReading,forecast?.zone ?: ZoneId.systemDefault())
- if(page=="Activities"){
+ if(destination=="Activities"){
  key(wardrobeProfile) {
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
  alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences
@@ -780,7 +788,7 @@ class MainActivity : ComponentActivity() {
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
- if(page=="Home") if(displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
+ if(destination=="Home" && displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
  if(root!=null){
  val source=WeatherRegistry.choice(root.optString("wc_source")) ?: WeatherRegistry.best
@@ -794,7 +802,7 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
- if(!wizard && !rail && nav!="Three-dot menu") Destinations(nav,page,navigate)
+ if(!wizard && !rail && nav!="Three-dot menu") Destinations(nav,destination,navigate)
  }
  }
  }
