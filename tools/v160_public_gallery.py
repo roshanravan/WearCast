@@ -120,8 +120,8 @@ def widget():
     else:
         click("Add") or click("Add to home screen")
         print("Widget picker diagnostics", [(n.get("resource-id"), n.get("text"), n.get("long-clickable")) for n in tree() if n.get("text") or n.get("long-clickable") == "true"], flush=True)
-    if locate("Detailed Dashboard 4×4", move=True) is not None:
-        click("Detailed Dashboard 4×4")
+    if locate("Detailed Dashboard 4Ã—4", move=True) is not None:
+        click("Detailed Dashboard 4Ã—4")
         click("Save widget", move=True) or click("Save", move=True) or click("Add widget", move=True)
     adb("shell", "input", "keyevent", "KEYCODE_HOME")
     time.sleep(2)
