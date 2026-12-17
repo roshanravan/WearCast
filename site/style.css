@@ -19,3 +19,5 @@ html{scroll-padding-top:2rem}.hero{padding:clamp(2rem,7vw,5rem) clamp(1rem,4vw,3
 #full.zoomed{max-height:none;width:min(80vw,700px);height:auto}
 
 .buttons label,input,select{max-width:100%}img{max-width:100%}.feature-grid article::after{content:"";display:block;clear:both}
+
+.formula-example{display:block;margin-top:.15rem}.comparisons article{min-width:0}

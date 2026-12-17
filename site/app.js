@@ -79,7 +79,14 @@ function renderFormulas(data) {
       catch { get("copy-status").textContent = "Clipboard unavailable. Select and copy the formula."; }
     };
     const caption = document.createElement("span");
+    const example = formulaExamples[field.name];
     caption.append(field.label, document.createElement("br"), code);
+    if (example) {
+      const sample = document.createElement("small");
+      sample.className = "formula-example";
+      sample.textContent = "Example output: " + example;
+      caption.append(sample);
+    }
     li.append(caption, copy); return li;
   }));
 }
@@ -136,9 +143,30 @@ function addRows(id, rows) {
   get(id).append(list);
 }
 
+const activityNotes = {
+  Everyday:"Check upcoming changes and carry a removable layer.",
+  Walking:"Review breathable layers and footwear for rain or cold.",
+  Cycling:"Review wind exposure, helmet, visibility and gloves.",
+  Hiking:"Plan for wind exposure, changing layers and terrain-appropriate footwear.",
+  Running:"Account for exertion and check winds, moisture and visibility.",
+  Camping:"Compare daytime activity with lower movement and overnight conditions.",
+  Fishing:"Review shore or boat exposure, wind and wet-weather preparation.",
+  "Winter sports":"Compare insulation, snow protection and activity gear.",
+  Golf:"Check wind and rain across a full round and between walking and cart use.",
+  "Outdoor work":"Match layering to exertion and review rain, wind and visibility.",
+  Photography:"Plan additional comfort layers for stationary or night work.",
+  "Outdoor leisure":"Check lower-movement warmth for picnics or spectating.",
+  Motorcycling:"Review riding exposure, protective gear, layers and luggage."
+};
+const formulaExamples = {
+  temp_c:"12 (°C)", temp_f:"54 (°F)", feels_c:"9 (°C)", wind_kmh:"14 (km/h)",
+  wind_mph:"9 (mph)", rain_chance:"80 (%)", city:"Oslo", base:"Long-sleeve shirt",
+  equipment:"Cycling helmet", duration_minutes:"60 (minutes)", activity:"Cycling"
+};
+
 function renderFeatures(weather, activities, ai, widgets, guides) {
   addRows("providers", weather);
-  addRows("activity-list", activities.map(([name, ...variants]) => [name, variants.join(", ")]));
+  addRows("activity-list", activities.map(([name, ...variants]) => [name, variants.join(", ") + ". " + (activityNotes[name] || "")]));
   addRows("widget-list", widgets);
   const modes = {"OpenRouter":"Free-only eligible routes or paid allowed", "Local network HTTPS":"Local only"};
   addRows("ai-providers", ai.map(name => [name, modes[name] || "Paid-allowed routing; provider fees and access vary"]));
