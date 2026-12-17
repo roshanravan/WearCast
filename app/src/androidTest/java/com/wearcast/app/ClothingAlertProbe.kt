@@ -38,7 +38,13 @@ class ClothingAlertProbe {
             updateClothingAlerts(context, prefs, manager, place, reading(27.0), morning)
             assertTrue(notifications().isEmpty())
             updateClothingAlerts(context, prefs, manager, place, reading(5.0), morning.plusSeconds(60))
-            val posted = notifications().single().notification
+            val posted = checkNotNull((1..40).firstNotNullOfOrNull {
+                notifications().singleOrNull()?.notification ?: run {
+                    // The notification service posts asynchronously on older Android versions.
+                    Thread.sleep(50)
+                    null
+                }
+            }) { "The clothing alert was not delivered within two seconds." }
             assertEquals(Notification.VISIBILITY_PRIVATE, posted.visibility)
             assertTrue(posted.extras.getCharSequence(Notification.EXTRA_TEXT).toString().contains("cooler"))
             updateClothingAlerts(context, prefs, manager, place, reading(27.0), morning.plusSeconds(120))
