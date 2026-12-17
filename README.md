@@ -21,6 +21,20 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [**Official website and interactive gallery**](https://roshanravan.github.io/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.github.io/WearCast/#kwgt)
 
+## New in v1.6.2
+
+<table>
+<tr>
+<td align="center"><a href="docs/screenshots/v1.6.2/public-apk/locations.png"><img src="docs/screenshots/v1.6.2/readme-previews/locations.webp" width="154" alt="Saved cities with selected buttons and delete icons"></a><br><strong>Redesigned Locations</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.2/public-apk/settings-export.png"><img src="docs/screenshots/v1.6.2/readme-previews/settings-export.webp" width="154" alt="Settings export and separate wardrobe backup controls"></a><br><strong>Settings export</strong></td>
+</tr>
+</table>
+
+[Full interactive gallery](https://roshanravan.github.io/WearCast/#gallery) · [v1.6.2 screenshot provenance](docs/screenshots/v1.6.2/public-apk/README.md)
+
+<details>
+<summary>Earlier v1.6.0 feature screenshots</summary>
+
 ## WearCast v1.6.0 in screenshots
 
 Captured on Android from the production-signed v1.6.0 APK with example weather and wardrobe data. Select any screenshot to see the original at full resolution.
@@ -86,6 +100,8 @@ Captured on Android from the production-signed v1.6.0 APK with example weather a
 </table>
 
 [Capture provenance and full gallery](docs/screenshots/v1.6.0/public-apk/README.md) · [Historical screenshots and artwork](docs/SCREENSHOT_ARCHIVE.md)
+
+</details>
 
 [**Install and update with Obtainium (optional Shizuku mode)**](docs/OBTAINIUM_SHIZUKU_GUIDE.md) · [Standard APK install](docs/GETTING_STARTED.md)
 

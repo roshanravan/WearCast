@@ -54,7 +54,14 @@ def build(destination):
     studio = (base / "KustomFormulaStudio.kt").read_text(encoding="utf-8")
     field_labels = dict(re.findall(r'"([a-z_]+)" to "([^"]+)"', studio))
     formulas = [dict(name=name, label=field_labels.get(name, name.replace("_", " ").capitalize())) for name in names]
-    (destination / "showcase.json").write_text(json.dumps(dict(shots=shots, formulas=formulas), ensure_ascii=False), encoding="utf-8")
+    digests = {}
+    for record in (ROOT / "docs").glob("V*_ACCEPTED_APK_SHA256.txt"):
+        version = re.fullmatch(r"V(\d+\.\d+\.\d+)_ACCEPTED_APK_SHA256.txt", record.name)
+        digest = record.read_text(encoding="utf-8").strip()
+        if version and re.fullmatch(r"[0-9a-f]{64}", digest):
+            digests["v" + version[1]] = digest
+    content = dict(shots=shots, formulas=formulas, digests=digests)
+    (destination / "showcase.json").write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     print(f"Built {len(shots)} verified asset paths and {len(formulas)} registry-backed formulas")
 
 

@@ -71,7 +71,8 @@ function renderFormulas(data) {
     li.append(caption, copy); return li;
   }));
 }
-fetch("showcase.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(({shots, formulas}) => {
+const showcase = fetch("showcase.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+showcase.then(({shots, formulas}) => {
   for (const category of ["All", ...new Set(shots.map(shot => shot.category))]) {
     const button = document.createElement("button"); button.textContent = category;
     button.setAttribute("aria-pressed", String(category === "All"));
@@ -92,6 +93,15 @@ fetch("https://api.github.com/repos/roshanravan/WearCast/releases/latest").then(
   const sum = release.assets.find(a => a.browser_download_url === base + "SHA256SUMS.txt");
   get("version").textContent = release.tag_name + " · " + new Date(release.published_at).toLocaleDateString();
   if (apk) get("apk").href = apk.browser_download_url;
-  if (sum) get("checksum").href = sum.browser_download_url;
+  if (sum) {
+    get("checksum").href = sum.browser_download_url;
+    showcase.then(({digests}) => {
+      const digest = digests[release.tag_name];
+      if (!digest) return;
+      const target = get("release-digest");
+      target.querySelector("code").textContent = digest;
+      target.hidden = false;
+    }).catch(() => {});
+  }
   get("notes").href = repo + "/releases/tag/" + release.tag_name;
 }).catch(() => {});

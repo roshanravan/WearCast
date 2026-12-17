@@ -1,0 +1,2 @@
+Verified signed APK SHA-256 8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23
+Android 16 emulator; synthetic Oslo and New York cities.
