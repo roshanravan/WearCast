@@ -85,15 +85,29 @@ def run(args):
     print(f"{args.serial}: {adb('shell', 'getprop', 'ro.build.fingerprint')}, page bytes={pages}", flush=True)
     if args.require_16k and pages != "16384":
         raise RuntimeError("Expected a 16 KiB emulator")
+    system_server = adb("shell", "pidof", "system_server")
+    if not system_server:
+        raise RuntimeError("Android system_server is unavailable")
     existing = crash_records()
     for attempt in range(1, args.launches + 1):
         adb("shell", "am", "force-stop", PACKAGE)
+        # Wait for the previous process and its resumed window to leave before starting a new cold launch.
+        for _ in range(10):
+            if not adb("shell", f"pidof {PACKAGE} || true") and not resumed():
+                break
+            time.sleep(0.25)
+        else:
+            raise RuntimeError(f"WearCast did not stop before cold launch {attempt}")
+        if adb("shell", "pidof", "system_server") != system_server:
+            raise RuntimeError(f"Android system_server restarted before cold launch {attempt}")
         adb("shell", "am", "start", "-W", "-n", ACTIVITY)
         if not resumed():
             raise RuntimeError(f"Launch {attempt} did not resume WearCast")
         if attempt <= args.packing:
             pack()
         time.sleep(1)
+        if adb("shell", "pidof", "system_server") != system_server:
+            raise RuntimeError(f"Android system_server restarted during cold launch {attempt}")
         if not resumed() or crash_records() - existing:
             raise RuntimeError(f"Process or foreground failure during launch {attempt}")
         print(f"Launch {attempt} passed" + (" with two-city packing" if attempt <= args.packing else ""), flush=True)
