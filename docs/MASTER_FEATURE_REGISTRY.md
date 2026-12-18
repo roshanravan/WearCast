@@ -12,6 +12,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `WX-SOURCE` | Ten choices, per-city overrides, independent fallback and labels | v1.4.0 | Released | Verified | Verified | [Record source](WEATHER_INTELLIGENCE.md) |
 | `WX-COMPARE` | Paired forecast comparison, ECMWF spread and optional official NWS alerts | v1.4.0 | Released | Verified | Verified | [Record source](WEATHER_INTELLIGENCE.md) |
 | `WX-RESEARCH` | Additional regional providers and measured accuracy | Beyond v2.0.0 | Deferred | Researching | Implemented | [Record source](research/MULTI_SOURCE_WEATHER_AUDIT.md) |
+| `REC-STYLE` | Profile styles, coverage, occasions and 797 catalog types | v1.6.5 | Released | Automated | Verified | [Evidence](V1.6.5_DEVELOPMENT.md) |
 | `REC-ENGINE` | Deterministic clothing and gear rules, catalog variants and safety | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |
 | `REC-ACTIVITY` | 13 activities, subtype, time, exertion, duration and window planner | v1.5.0 | Released | Verified | Verified | [Record source](V1.5_RELEASE_READINESS.md) |
 | `MOTO-CORE` | 15 motorcycle variants, named setups, protective gear and preparation | v1.5.0 | Released | Verified | Verified | [Record source](MOTORCYCLING_GUIDE.md) |

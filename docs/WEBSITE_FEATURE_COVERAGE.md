@@ -1,6 +1,6 @@
 # Website 2.0 feature coverage
 
-Public claims use the official **v1.6.4 GitHub build (16)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.4.md) for the stable secure backup release, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
+Public claims use the official **v1.6.5 GitHub build (17)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.5.md) for Personal Style & Comfort, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
 
 The v1.6.3 SmartScan 2.0 release adds a substantially enhanced editor, research routing and text/multiple-photo recognition. The [SmartScan guide](SMARTSCAN_2_USER_GUIDE.md) and [release notes](RELEASE_NOTES_1.6.3.md) document these changes. Existing gallery ordering and assets remain intact. The website discovers the official APK and release notes from GitHub's latest stable release and uses the [accepted APK checksum](V1.6.3_ACCEPTED_APK_SHA256.txt).
 
@@ -12,6 +12,7 @@ The v1.6.3 SmartScan 2.0 release adds a substantially enhanced editor, research 
 | Activities and travel | All 13 registered profiles and variants, activity windows, vehicle setup and multi-stop packing. Route weather is future scope. | [Activities](activities/README.md) · [Travel](SCENARIOS.md) |
 | Personalization and notifications | Home layout, three navigation styles, setup, appearance, typography, Live, Notification Studio, quiet hours and weather-change alerts. Delivery depends on Android. | [Experience release](RELEASE_NOTES_1.6.1.md) · [Settings](SETTINGS.md) |
 | Widgets and KWGT | Nine native layouts. Three KWGT city slots, cached opt-in sync and verified broadcast fields. KWGT is a separate receiver. Portfolio mockups are not launcher verification. | [Widget guide](WIDGET_GUIDE.md) · [KWGT guide](KUSTOM_INTEGRATION_GUIDE.md) |
+| Personal comfort | Profile preferences, advanced coverage, practical examples and settings captures | [Tutorial](PERSONAL_STYLE.md) |
 | Security and downloads | Account-free core, private credentials, voluntary support, official GitHub signature, verified updater, Obtainium and separate wardrobe backup. Standard settings JSON excludes keys. v1.6.4 adds authenticated encrypted export including API credentials and selective restore. [Secure backup guide](SECURE_SETTINGS_BACKUP.md). | [Privacy](../PRIVACY.md) · [Release verification](V1.6.2_SETTINGS.md) |
 | Gallery and community | Versioned originals, fixture provenance, creator story and Sia attribution. Form-factor images retain their original evidence labels. | [Screenshot archive](SCREENSHOT_ARCHIVE.md) · [Creator story](../README.md#why-i-created-wearcast) |
 

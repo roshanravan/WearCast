@@ -63,6 +63,10 @@ def build(destination):
         original = f"{release_evidence}/{file}.png"
         add(original, original, label, "v1.6.1 development evidence", "Personalization")
 
+    for key, title in [("comfort", "Personal comfort and clothing choices"), ("regions", "Advanced body-area coverage")]:
+        original = f"docs/screenshots/v1.6.5/{key}.png"
+        add(original, original, title, "v1.6.5 · API 36 emulator · GitHub debug", "Settings")
+
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
@@ -94,7 +98,7 @@ def build(destination):
     content = dict(shots=shots, formulas=formulas, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
-                      ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
+                      ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
                       ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
                       ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),
                       ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),

@@ -1,5 +1,7 @@
 # WearCast user guide
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 ## Development preview for v1.6.1
 
 Choose Home for current clothing. Open Full outfit for activity and wardrobe details. Use Plan Your Day for later changes and Upcoming Forecast for dates after today.

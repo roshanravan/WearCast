@@ -1,6 +1,6 @@
 # WearCast master roadmap
 
-[WearCast v1.6.4](https://github.com/roshanravan/WearCast/releases/tag/v1.6.4) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
+[WearCast v1.6.5](https://github.com/roshanravan/WearCast/releases/tag/v1.6.5) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
 ## Released baseline
 
@@ -42,8 +42,8 @@ Deferred for separate authorization. Potential work includes organized device, t
 
 Owner-authorized incremental GitHub release. [Secure backup guide](docs/SECURE_SETTINGS_BACKUP.md) · [Acceptance tracker](docs/V1.6.4_DEVELOPMENT.md). Standard exports remain available and complete encrypted backups enable selective migration of configuration and credentials. No new gallery screenshots are needed.
 
-## Next release — Personal Style & Comfort (proposed v1.6.5)
+## Personal Style & Comfort (v1.6.5)
 
-**Owner-approved implementation and full stable GitHub release.** Optional profile-specific clothing preferences (unisex, men's, women's, all, custom), multi-style selection, five coverage presets and advanced region coverage, fit/fabric preferences, and a much broader all-season local garment catalog; deterministic selection, preservation of safety and existing data, integration into wardrobe, travel, timeline, widgets/notifications and KWGT. Codex may expand and refine the seed catalog as needed. No personal device connection or owner-side test is necessary; automated and emulator release acceptance applies with honest disclosure of unverified physical/store scope. Existing v1.7+ roadmap is not displaced; choose actual next available release tag at execution.
+Profile preferences, occasion selection, coverage and catalog expansion. [User guide](docs/PERSONAL_STYLE.md) · [Approved plan](docs/development/personal-style-comfort/DEVELOPMENT_PLAN.md) · [Catalog mapping](docs/STYLE_MAPPING.csv) · [Release evidence](docs/V1.6.5_DEVELOPMENT.md)
 
-[Owner-approved implementation plan](docs/development/personal-style-comfort/DEVELOPMENT_PLAN.md) · [Catalog seed and merge guide](docs/development/personal-style-comfort/CATALOG_SEED_GUIDE.md). Seed: 505 candidates including 25 legacy-ID enrichments (not yet integrated). Update only screenshots affected by the new Personal comfort settings, preserve unrelated imagery, update changelog, guides, release notes, GitHub and website at publication.
+Travel and Outdoor Intelligence remains scheduled for v1.7.0. Later milestones retain their existing scope.

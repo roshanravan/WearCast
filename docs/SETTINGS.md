@@ -1,5 +1,7 @@
 # Settings reference
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 ## Home and personalization
 
 The top-right gear opens Settings. Search for Personalization Center for navigation, dashboard, typography, wind units and setup. Search for Notification Studio under Notifications.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "reviewed": "2026-12-10",
+  "reviewed": "2026-12-18",
   "baseline": "v1.5.0",
   "features": [
     {
@@ -1861,6 +1861,30 @@
       "evidence": [
         "development/personal-style-comfort/DEVELOPMENT_PLAN.md",
         "development/personal-style-comfort/CATALOG_SEED_GUIDE.md"
+      ]
+    },
+    {
+      "id": "REC-STYLE",
+      "category": "Clothing",
+      "description": "Personal Style & Comfort",
+      "originalAuthorization": "development/personal-style-comfort/DEVELOPMENT_PLAN.md",
+      "targetRelease": "v1.6.5",
+      "priority": "Normal",
+      "dependencies": [
+        "REC-ENGINE",
+        "WD-ITEMS"
+      ],
+      "implementation": "Released",
+      "testing": "Automated",
+      "documentation": "Verified",
+      "physicalAcceptance": "Unverified",
+      "distributionImplications": "GitHub and Obtainium",
+      "acceptanceCriteria": "Preserve legacy IDs, defaults and protective equipment. Test coverage and profile transfers.",
+      "remainingBlockers": "External store and physical checks deferred",
+      "evidence": [
+        "PERSONAL_STYLE.md",
+        "V1.6.5_DEVELOPMENT.md",
+        "CATALOG.md"
       ]
     }
   ]

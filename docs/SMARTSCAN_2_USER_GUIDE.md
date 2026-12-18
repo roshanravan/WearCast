@@ -1,5 +1,7 @@
 # SmartScan 2.0 (v1.6.3)
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 ## Identify a garment
 
 1. Open **Wardrobe → Manual entry** to create an editable draft, or use the existing offline **SmartScan** label, receipt or photo workflow.

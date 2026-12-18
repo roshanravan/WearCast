@@ -1,5 +1,9 @@
 # FAQ and troubleshooting
 
+## Can I keep my usual outfit advice?
+
+Yes. Leave the optional choices unchanged or reset personal style under Settings → Personal comfort. This preserves sensitivity, saved outfits and inventory. [Coverage and occasion examples](PERSONAL_STYLE.md).
+
 ## Development preview for v1.6.1
 
 **Why did Today disappear?** Home includes current advice and Plan Your Day. If planning sections are hidden, choose Balanced in Personalization Center.

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.5 — Personal Style & Comfort (code 17)
+
+- Add optional profile preferences, 16 styles, temporary occasions, five coverage presets and individual region controls.
+- Rank suitable garments offline using fit, fabrics, footwear, coverage and ready wardrobe options. Keep specialized equipment and hazardous weather guidance.
+- Add 483 catalog IDs and enrich 25. Expand offline recognition and support one-piece looks.
+- Include preferences in settings transfers and optional profile backups.
+
+[Release notes](docs/RELEASE_NOTES_1.6.5.md) · [Tutorial](docs/PERSONAL_STYLE.md)
+
 ## 1.6.4 — Secure Backup & Restore (code 16)
 
 - Preserve the standard JSON settings export and add portable password-encrypted export including AI credentials, provider models and product research settings.

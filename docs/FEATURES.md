@@ -1,5 +1,7 @@
 # Feature encyclopedia
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 This guide describes the stable WearCast v1.5.0 release. See [the verified inventory](APP_CAPABILITIES.md) and [current release evidence](V1.5_RELEASE_READINESS.md) for activity and widget mappings.
 
 | Feature | Where and how to use it | Interpretation and limits |

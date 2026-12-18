@@ -13,7 +13,9 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.4 — Secure Backup & Restore** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.4) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.4/WearCast-v1.6.4.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.4/SHA256SUMS.txt)
+> **WearCast v1.6.5 — Personal Style & Comfort** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.5) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.5/WearCast-v1.6.5.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.5/SHA256SUMS.txt)
+
+**New in v1.6.5** · Choose styles for each profile, set coverage by body area and try an occasion without changing your defaults. Browse 797 offline clothing and equipment types. [Personal comfort tutorial](docs/PERSONAL_STYLE.md) · [Release notes](docs/RELEASE_NOTES_1.6.5.md) · [Test evidence](docs/V1.6.5_DEVELOPMENT.md)
 
 [What’s new in v1.6.1](docs/RELEASE_NOTES_1.6.1.md) · Choose your navigation style, arrange Home in the Personalization Center and customize WearCast Live with Notification Studio.
 

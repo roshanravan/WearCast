@@ -1,5 +1,7 @@
 # Home screen widgets
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 ![Widget layout concepts](v13-widget-concepts.svg)
 
 Long-press an empty area of your Android home screen, open the launcher widget picker, and add WearCast. Launcher instructions vary.

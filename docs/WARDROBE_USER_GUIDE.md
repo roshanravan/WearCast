@@ -1,5 +1,7 @@
 # My Wardrobe development preview
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 Open **Wardrobe** in the navigation row. Select a local profile before adding items. To create another inventory, choose **Add local profile** and enter a nickname.
 
 - Choose **Quick Add** to search the bundled catalog, or **Manual entry** for a custom item. Name and category are enough to start. Open **Edit garment properties** for materials, size, care and other details.

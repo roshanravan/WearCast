@@ -1,5 +1,7 @@
 # Distribution audit
 
+v1.6.5 (17) targets GitHub and Obtainium. Store publication, physical acceptance and store-specific compatibility are unverified. [Build evidence](../V1.6.5_DEVELOPMENT.md).
+
 See the [account status and submission packages](../../DISTRIBUTION_READINESS.md). Policies reviewed December 10, 2026. Verify dashboard-only terms and regional availability at submission.
 
 Active preparation is Samsung Galaxy Store followed by F-Droid, with continued GitHub and Obtainium support. Google Play and IzzyOnDroid are deferred. The older build figures below are comparative baseline evidence. Use the [current development checkpoint](../../DEVELOPMENT_CHECKPOINT.md#v15-distribution-checkpoint--december-10-2026) with the [signed acceptance checklist](ACCEPTANCE.md).

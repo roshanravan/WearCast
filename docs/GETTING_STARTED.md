@@ -1,5 +1,7 @@
 # Getting started
 
+**v1.6.5** · [Choose personal styles, coverage and occasions](PERSONAL_STYLE.md). Each profile can have its own preferences. The default profile supplies launcher widget clothing advice.
+
 ![WearCast dashboard concept](v13-dashboard-concept.svg)
 
 1. Download the signed APK from the [official release](https://github.com/roshanravan/WearCast/releases/latest). Android 10 or newer is required. Verify the published checksum.

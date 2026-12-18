@@ -1,5 +1,7 @@
 # Kustom Option A development test
 
+With v1.6.5 the opt-in clothing fields use the default profile. A one-piece outfit can leave the lower value empty. Use the existing outfit formula from KWGT Studio for the complete set. No style or profile preference keys were added. [Details](PERSONAL_STYLE.md).
+
 On December 10, 2026, KWGT 3.82b619510aosp on an Android 15 emulator displayed a cached WearCast temperature in its live formula preview. The manually gated Android instrumentation test reads the active location from WearCast's local forecast cache and sends just the temperature to `org.kustom.widget`. The cache used a recorded Open-Meteo response for New York. The probe made no weather request and sent no wardrobe or credential data.
 
 1. Install the official KWGT test edition and add an empty KWGT widget on the test launcher.
