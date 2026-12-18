@@ -1791,6 +1791,77 @@
         "V1.6.4_DEVELOPMENT.md",
         "SECURE_SETTINGS_BACKUP.md"
       ]
+    },
+    {
+      "id": "REC-PERSONAL-STYLE",
+      "category": "Recommendations",
+      "description": "Deterministic preference-aware outfit selection, coverage, styles, occasion, fit, and fabric; retain safety and legacy defaults",
+      "originalAuthorization": "Owner approval 2026-12-17: Personal Style & Comfort, full stable release via Codex, automated/emulator acceptance without physical device",
+      "targetRelease": "v1.6.5 (proposed next available)",
+      "priority": "High",
+      "dependencies": [
+        "REC-ENGINE",
+        "WD-PROFILE"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not required for this owner-authorized GitHub release; physical and store evidence remains separate",
+      "distributionImplications": "Full stable GitHub release after automated gates; preserve channel and signing strategy; other store acceptance not claimed",
+      "acceptanceCriteria": "Personal comfort controls, offline deterministic selection, weather and PPE safety, same results across Home/Travel/widgets/notifications/KWGT and profile isolation.",
+      "remainingBlockers": "Implementation, catalog normalization, automated validation, signed build and website verification pending",
+      "evidence": [
+        "development/personal-style-comfort/DEVELOPMENT_PLAN.md",
+        "development/personal-style-comfort/CATALOG_SEED_GUIDE.md"
+      ]
+    },
+    {
+      "id": "CAT-PERSONAL-STYLE",
+      "category": "Catalog",
+      "description": "Expanded all-season men's, women's and shared clothing catalog, aliases, region coverage and full-body slots",
+      "originalAuthorization": "Owner approval 2026-12-17: Personal Style & Comfort, full stable release via Codex, automated/emulator acceptance without physical device",
+      "targetRelease": "v1.6.5 (proposed next available)",
+      "priority": "High",
+      "dependencies": [
+        "REC-ENGINE",
+        "WD-ITEMS"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not required for this owner-authorized GitHub release; physical and store evidence remains separate",
+      "distributionImplications": "Full stable GitHub release after automated gates; preserve channel and signing strategy; other store acceptance not claimed",
+      "acceptanceCriteria": "Audit and integrate candidate seed with existing IDs, validate all activity subtypes, canonicalize duplicates, preserve references and provenance, report final runtime count.",
+      "remainingBlockers": "Implementation, catalog normalization, automated validation, signed build and website verification pending",
+      "evidence": [
+        "development/personal-style-comfort/DEVELOPMENT_PLAN.md",
+        "development/personal-style-comfort/CATALOG_SEED_GUIDE.md"
+      ]
+    },
+    {
+      "id": "SET-PERSONAL-STYLE",
+      "category": "Settings",
+      "description": "Optional profile-specific style and coverage settings, onboarding, migration, backup/restore and targeted settings screenshots",
+      "originalAuthorization": "Owner approval 2026-12-17: Personal Style & Comfort, full stable release via Codex, automated/emulator acceptance without physical device",
+      "targetRelease": "v1.6.5 (proposed next available)",
+      "priority": "High",
+      "dependencies": [
+        "WD-PROFILE",
+        "SET-EXPORT",
+        "REC-PERSONAL-STYLE",
+        "CAT-PERSONAL-STYLE"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not required for this owner-authorized GitHub release; physical and store evidence remains separate",
+      "distributionImplications": "Full stable GitHub release after automated gates; preserve channel and signing strategy; other store acceptance not claimed",
+      "acceptanceCriteria": "Skip-onboarding, preserve prior data and credentials, all profile settings restore, update relevant docs/settings captures only; pass automated release gate.",
+      "remainingBlockers": "Implementation, catalog normalization, automated validation, signed build and website verification pending",
+      "evidence": [
+        "development/personal-style-comfort/DEVELOPMENT_PLAN.md",
+        "development/personal-style-comfort/CATALOG_SEED_GUIDE.md"
+      ]
     }
   ]
 }
