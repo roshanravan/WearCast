@@ -59,6 +59,12 @@ jobs:
           ref: 6d2f01663197af57e797b2c8ea6941abe0b315d6
           path: frozen
           persist-credentials: false
+      - uses: actions/checkout@v4
+        if: github.ref_name == 'v1.6.8'
+        with:
+          ref: b4ba4ef618ef8871e1c1cea6d66308c671c1aad2
+          path: frozen
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -112,8 +118,13 @@ jobs:
             git diff --exit-code 6d2f01663197af57e797b2c8ea6941abe0b315d6 HEAD -- app gradle gradle.properties build.gradle.kts settings.gradle.kts gradlew gradlew.bat
             grep -Ex '[a-f0-9]{64}' docs/V1.6.7_ACCEPTED_APK_SHA256.txt
           fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.8 ]]; then
+            test "$(git -C frozen rev-parse HEAD)" = b4ba4ef618ef8871e1c1cea6d66308c671c1aad2
+            git diff --exit-code b4ba4ef618ef8871e1c1cea6d66308c671c1aad2 HEAD -- app gradle gradle.properties build.gradle.kts settings.gradle.kts gradlew gradlew.bat
+            grep -Ex '[a-f0-9]{64}' docs/V1.6.8_ACCEPTED_APK_SHA256.txt
+          fi
       - name: Build, lint and test
-        working-directory: ${{ (github.ref_name == 'v1.6.0' || github.ref_name == 'v1.6.1' || github.ref_name == 'v1.6.2' || github.ref_name == 'v1.6.3' || github.ref_name == 'v1.6.4' || github.ref_name == 'v1.6.5' || github.ref_name == 'v1.6.6' || github.ref_name == 'v1.6.7') && 'frozen' || '.' }}
+        working-directory: ${{ (github.ref_name == 'v1.6.0' || github.ref_name == 'v1.6.1' || github.ref_name == 'v1.6.2' || github.ref_name == 'v1.6.3' || github.ref_name == 'v1.6.4' || github.ref_name == 'v1.6.5' || github.ref_name == 'v1.6.6' || github.ref_name == 'v1.6.7' || github.ref_name == 'v1.6.8') && 'frozen' || '.' }}
         run: bash ./gradlew :app:assembleGithubRelease :app:testGithubReleaseUnitTest :app:lintGithubRelease --stacktrace
       - name: Sign GitHub APK
         env:
@@ -127,7 +138,7 @@ jobs:
           mkdir dist
           tools="$ANDROID_HOME/build-tools/35.0.0"
           unsigned="app/build/outputs/apk/github/release/app-github-release-unsigned.apk"
-          if [[ "$GITHUB_REF_NAME" == v1.6.0 || "$GITHUB_REF_NAME" == v1.6.1 || "$GITHUB_REF_NAME" == v1.6.2 || "$GITHUB_REF_NAME" == v1.6.3 || "$GITHUB_REF_NAME" == v1.6.4 || "$GITHUB_REF_NAME" == v1.6.5 || "$GITHUB_REF_NAME" == v1.6.6 || "$GITHUB_REF_NAME" == v1.6.7 ]]; then unsigned="frozen/$unsigned"; fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.0 || "$GITHUB_REF_NAME" == v1.6.1 || "$GITHUB_REF_NAME" == v1.6.2 || "$GITHUB_REF_NAME" == v1.6.3 || "$GITHUB_REF_NAME" == v1.6.4 || "$GITHUB_REF_NAME" == v1.6.5 || "$GITHUB_REF_NAME" == v1.6.6 || "$GITHUB_REF_NAME" == v1.6.7 || "$GITHUB_REF_NAME" == v1.6.8 ]]; then unsigned="frozen/$unsigned"; fi
           "$tools/zipalign" -c -P 16 4 "$unsigned"
           "$tools/apksigner" sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true \
             --v3-signing-enabled false --v4-signing-enabled false --ks "$RUNNER_TEMP/wearcast.p12" \
@@ -170,6 +181,9 @@ jobs:
           fi
           if [[ "$GITHUB_REF_NAME" == v1.6.7 ]]; then
             test "$(sha256sum "$apk" | cut -d ' ' -f 1)" = "$(cat docs/V1.6.7_ACCEPTED_APK_SHA256.txt)"
+          fi
+          if [[ "$GITHUB_REF_NAME" == v1.6.8 ]]; then
+            test "$(sha256sum "$apk" | cut -d ' ' -f 1)" = "$(cat docs/V1.6.8_ACCEPTED_APK_SHA256.txt)"
           fi
           cd dist
           sha256sum *.apk > SHA256SUMS.txt
@@ -443,6 +457,63 @@ jobs:
           "$tools/zipalign" -c -P 16 4 "$RUNNER_TEMP/WearCast-v1.6.7.apk"
           python3 tools/verify_native_alignment.py "$RUNNER_TEMP/WearCast-v1.6.7.apk"
           signature="$("$tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/WearCast-v1.6.7.apk")"
+          grep -Fx 'Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb' <<< "$signature"
+          grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$signature"
+      - name: Enable KVM
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Verify public update discovery
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: ${{ matrix.profile }}
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: python3 tools/v163_public_discovery.py --${{ matrix.check }}-only
+
+  public-v168-discovery:
+    if: github.ref_name == 'v1.6.8'
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 29
+            profile: pixel_2
+            check: wearcast
+          - api: 36
+            profile: pixel_6
+            check: obtainium
+    env:
+      WEARCAST_DISCOVERY_VERSION: '1.6.8'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Independently verify public signed APK and checksum
+        run: |
+          base=https://github.com/roshanravan/WearCast/releases/download/v1.6.8
+          curl -fsSL "$base/WearCast-v1.6.8.apk" -o "$RUNNER_TEMP/WearCast-v1.6.8.apk"
+          curl -fsSL "$base/SHA256SUMS.txt" -o "$RUNNER_TEMP/SHA256SUMS.txt"
+          (cd "$RUNNER_TEMP" && sha256sum -c SHA256SUMS.txt)
+          test "$(sha256sum "$RUNNER_TEMP/WearCast-v1.6.8.apk" | cut -d ' ' -f 1)" = "$(cat docs/V1.6.8_ACCEPTED_APK_SHA256.txt)"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          "$tools/aapt" dump badging "$RUNNER_TEMP/WearCast-v1.6.8.apk" | grep -F "package: name='com.wearcast.app' versionCode='20' versionName='1.6.8'"
+          "$tools/zipalign" -c -P 16 4 "$RUNNER_TEMP/WearCast-v1.6.8.apk"
+          python3 tools/verify_native_alignment.py "$RUNNER_TEMP/WearCast-v1.6.8.apk"
+          signature="$("$tools/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/WearCast-v1.6.8.apk")"
           grep -Fx 'Signer #1 certificate SHA-256 digest: 478fc00b79722cd9bf2d1d06b352c866aadae11678c5f650de5b82679b1243cb' <<< "$signature"
           grep -Fx 'Verified using v2 scheme (APK Signature Scheme v2): true' <<< "$signature"
       - name: Enable KVM
