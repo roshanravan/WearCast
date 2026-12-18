@@ -67,8 +67,21 @@ class VisualFixtureProbe {
             val newYork = Place("New York", 40.71, -74.01)
             val oslo = Place("Oslo", 59.91, 10.75)
             store.savePlaces(listOf(newYork, oslo))
-            store.write(newYork, CachedWeather(visualForecast(observed, ZoneId.of("America/New_York"), false)
-                .toString(), 39, observed.toEpochMilli()))
+            val newYorkForecast = visualForecast(observed, ZoneId.of("America/New_York"), false)
+            if (arguments.getString("weatherUi") == "true") {
+                newYorkForecast.put("wc_requested_lat", newYork.lat).put("wc_requested_lon", newYork.lon)
+                val hourly = newYorkForecast.getJSONObject("hourly")
+                val epoch = hourly.getJSONArray("epoch_time")
+                hourly.put("dew_point_2m", JSONArray(List(epoch.length()) { 3 }))
+                    .put("visibility", JSONArray(List(epoch.length()) { 12000 }))
+                newYorkForecast.put("wc_advanced_hourly", JSONObject().put("epoch_time", epoch)
+                    .put("pressure_msl", JSONArray(List(epoch.length()) { 1015 }))
+                    .put("cloud_cover", JSONArray(List(epoch.length()) { 65 })))
+                store.prefs.edit().putBoolean("home.weatherSnapshot", true)
+                    .putString("home.weatherFields", defaultSnapshotChoices.joinToString("|"))
+                    .putBoolean("weatherAdvanced:${newYork.id}", true).putInt("setup.step", -1).commit()
+            }
+            store.write(newYork, CachedWeather(newYorkForecast.toString(), 39, observed.toEpochMilli()))
             store.write(oslo, CachedWeather(visualForecast(observed, ZoneId.of("Europe/Oslo"), true)
                 .toString(), 21, observed.toEpochMilli()))
             val alternate = WeatherRegistry.nws

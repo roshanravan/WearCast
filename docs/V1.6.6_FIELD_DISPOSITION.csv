@@ -1,0 +1,122 @@
+id,group,target_keys,runtime_registry,validation_status,source_condition
+air_temperature,temperature,temp_c;temp_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+apparent_temperature,temperature,feels_c;feels_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_high,temperature,high_c;high_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_low,temperature,low_c;low_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_mean,temperature,mean_c;mean_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+apparent_high,temperature,feels_high_c;feels_high_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+apparent_low,temperature,feels_low_c;feels_low_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+dewpoint,temperature,dewpoint_c;dewpoint_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+wind_chill,temperature,wind_chill_c;wind_chill_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,valid domain only
+heat_index,temperature,heat_index_c;heat_index_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,valid domain only
+frost_point,temperature,frost_point_c;frost_point_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,valid domain only
+temp_change_3h,temperature,temp_change_3h_c;temp_change_3h_f,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+wind_speed,wind,wind_kmh;wind_mph;wind_ms;wind_knots,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+wind_gust,wind,gust_kmh;gust_mph;gust_ms;gust_knots,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+wind_direction,wind,wind_dir_deg;wind_dir_cardinal,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+beaufort,wind,beaufort;beaufort_label,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_wind_max,wind,wind_max_kmh;wind_max_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_gust_max,wind,gust_max_kmh;gust_max_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+dominant_wind_dir,wind,wind_dominant_deg;wind_dominant_cardinal,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+wind_speed_80m,wind,wind_80m_kmh;wind_80m_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+wind_dir_80m,wind,wind_80m_dir_deg;wind_80m_dir_cardinal,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+wind_speed_120m,wind,wind_120m_kmh;wind_120m_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+wind_dir_120m,wind,wind_120m_dir_deg;wind_120m_dir_cardinal,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+wind_speed_180m,wind,wind_180m_kmh;wind_180m_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+wind_dir_180m,wind,wind_180m_dir_deg;wind_180m_dir_cardinal,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected Open-Meteo models only
+headwind,wind,headwind_kmh;headwind_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,heading required
+tailwind,wind,tailwind_kmh;tailwind_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,heading required
+crosswind,wind,crosswind_kmh;crosswind_mph,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,heading required
+rain_probability,precipitation,rain_chance,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+precipitation_total,precipitation,precip_mm;precip_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+rain_amount,precipitation,rain_mm;rain_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+showers_amount,precipitation,showers_mm;showers_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+snowfall,precipitation,snowfall_cm;snowfall_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+snow_depth,precipitation,snow_depth_cm;snow_depth_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+freezing_level,precipitation,freezing_level_m;freezing_level_ft,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+snow_level,precipitation,snow_level_m;snow_level_ft,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,NWS optional
+ice_accumulation,precipitation,ice_accum_mm;ice_accum_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,NWS optional
+rain_rate,precipitation,precip_rate_mm_h;precip_rate_in_h,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+day_precip,precipitation,day_precip_mm;day_precip_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+day_rain,precipitation,day_rain_mm;day_rain_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+day_showers,precipitation,day_showers_mm;day_showers_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+day_snowfall,precipitation,day_snowfall_cm;day_snowfall_in,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+precip_hours,precipitation,precip_hours,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+day_rain_prob_max,precipitation,day_rain_chance_max,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+next_precip_window,precipitation,next_precip_start_epoch;next_precip_end_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+humidity,atmosphere,humidity,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+visibility,atmosphere,visibility_m;visibility_km;visibility_mi,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+sea_level_pressure,atmosphere,pressure_msl_hpa;pressure_msl_inhg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+surface_pressure,atmosphere,pressure_surface_hpa;pressure_surface_inhg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+pressure_change,atmosphere,pressure_change_3h_hpa;pressure_trend,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+cloud_cover,atmosphere,cloud_cover_pct,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+cloud_low,atmosphere,cloud_low_pct,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+cloud_mid,atmosphere,cloud_mid_pct,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+cloud_high,atmosphere,cloud_high_pct,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+cloud_ceiling,atmosphere,ceiling_m;ceiling_ft,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,NWS conditional
+cape,atmosphere,cape_j_kg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected model availability
+lightning_potential,atmosphere,lightning_potential,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,selected regional models only
+weather_condition,atmosphere,weather_code;weather_condition;weather_icon,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+us_aqi,air_quality,aqi;aqi_us,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+eu_aqi,air_quality,aqi_eu,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+pm2_5,air_quality,aq_pm2_5,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+pm10,air_quality,aq_pm10,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+carbon_monoxide,air_quality,aq_carbon_monoxide,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+nitrogen_dioxide,air_quality,aq_nitrogen_dioxide,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+sulphur_dioxide,air_quality,aq_sulphur_dioxide,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+ozone,air_quality,aq_ozone,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global/model-dependent
+carbon_dioxide,air_quality,aq_carbon_dioxide,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global greenhouse gas domain/model-dependent
+methane,air_quality,aq_methane,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,global greenhouse gas domain/model-dependent; validate unit
+dust,air_quality,aq_dust,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,model-dependent
+aerosol_optical_depth,air_quality,aq_aerosol_optical_depth,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,model-dependent
+ammonia,air_quality,aq_ammonia,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; validate
+alder_pollen,air_quality,pollen_alder,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+birch_pollen,air_quality,pollen_birch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+grass_pollen,air_quality,pollen_grass,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+mugwort_pollen,air_quality,pollen_mugwort,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+olive_pollen,air_quality,pollen_olive,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+ragweed_pollen,air_quality,pollen_ragweed,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,Europe only; may be absent out of season
+uv,solar,uv,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+uv_clear,solar,uv_clear,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+uv_max,solar,uv_max,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+uv_clear_max,solar,uv_clear_max,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+sunrise,solar,sunrise_epoch;sunrise_local,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,coordinate/time zone; polar no-event supported
+sunset,solar,sunset_epoch;sunset_local,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,coordinate/time zone; polar no-event supported
+daylight_duration,solar,daylight_seconds,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+sunshine_duration,solar,sunshine_seconds,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+solar_radiation,solar,solar_w_m2,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+direct_radiation,solar,solar_direct_w_m2,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+diffuse_radiation,solar,solar_diffuse_w_m2,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+daily_radiation,solar,solar_daily_mj_m2,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,provider/model dependent; validate
+civil_dawn,solar,civil_dawn_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+civil_dusk,solar,civil_dusk_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+nautical_dawn,solar,nautical_dawn_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+nautical_dusk,solar,nautical_dusk_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+astro_dawn,solar,astro_dawn_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+astro_dusk,solar,astro_dusk_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+solar_noon,solar,solar_noon_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+sun_elevation,solar,sun_elevation_deg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+sun_azimuth,solar,sun_azimuth_deg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+daylight_remaining,solar,daylight_remaining_s,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+next_sunrise,solar,next_sunrise_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+next_sunset,solar,next_sunset_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+golden_am,solar,golden_am_start_epoch;golden_am_end_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+golden_pm,solar,golden_pm_start_epoch;golden_pm_end_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+blue_am,solar,blue_am_start_epoch;blue_am_end_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+blue_pm,solar,blue_pm_start_epoch;blue_pm_end_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"location/date/timezone, polar exceptions"
+moon_phase,lunar,moon_phase;moon_phase_code,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moon_age,lunar,moon_age_days,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moon_illumination,lunar,moon_illumination_pct,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moonrise,lunar,moonrise_epoch;moonrise_local,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moonset,lunar,moonset_epoch;moonset_local,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moon_elevation,lunar,moon_elevation_deg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+moon_azimuth,lunar,moon_azimuth_deg,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+next_new_moon,lunar,next_new_moon_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+next_first_quarter,lunar,next_first_quarter_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+next_full_moon,lunar,next_full_moon_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+next_last_quarter,lunar,next_last_quarter_epoch,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,location/timezone; event may not occur within local date
+official_alerts,alerts,alert_status;alert_count;alert_title;alert_severity;alert_expires_epoch;alert_url,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,"eligible US locations, opt-in"
+weather_source,source,provider;updated_epoch;freshness;requested_provider;actual_provider;fallback_active;forecast_issued_epoch;weather_valid_epoch;weather_kind;timezone,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,always if fetch succeeded
+air_meta,source,aq_provider;aq_updated_epoch;aq_valid_epoch;aq_freshness,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,when queried
+station_meta,source,station_id;station_observed_epoch;station_distance_km,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,NWS only if available
+astro_meta,source,astro_source;astro_epoch;astro_timezone,all named keys present,Runtime implementation; field availability and final emulator acceptance separate,when enabled

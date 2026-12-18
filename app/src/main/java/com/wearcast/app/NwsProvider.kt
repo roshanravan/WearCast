@@ -28,10 +28,16 @@ class NwsProvider(private val http: WeatherHttp, private val now: () -> Instant 
         }.getOrNull()
         val observed = runCatching {
             val stationList = http.get(point.getString("observationStations"), vendor).getJSONArray("features")
-            val station = stationList.optJSONObject(0)?.optJSONObject("properties")?.optString("stationIdentifier")
+            val stationFeature = stationList.optJSONObject(0) ?: return@runCatching null
+            val station = stationFeature.optJSONObject("properties")?.optString("stationIdentifier")
                 ?.takeIf { it.matches(Regex("[A-Z0-9]{3,10}")) } ?: return@runCatching null
             val values = http.get("https://api.weather.gov/stations/$station/observations/latest", vendor).getJSONObject("properties")
-            nwsObservation(values, zone, currentTime, hours.first())
+            nwsObservation(values, zone, currentTime, hours.first())?.apply {
+                put("station_id", station)
+                val coords = stationFeature.optJSONObject("geometry")?.optJSONArray("coordinates")
+                val longitude = coords?.optDouble(0)?.takeIf { it in -180.0..180.0 }; val latitude = coords?.optDouble(1)?.takeIf { it in -90.0..90.0 }
+                if (latitude != null && longitude != null) put("station_distance_km", stationDistanceKm(place.lat, place.lon, latitude, longitude))
+            }
         }.getOrNull()
         val payload = JSONObject().put("timezone", zone.id).put("hourly", canonicalHourly(zone, hours))
             .put("current", observed ?: hours.first().toCurrent(zone)).put("current_kind", if (observed != null) "Observation" else "Hourly forecast")
@@ -142,4 +148,11 @@ internal fun normalizeNwsDetailGrid(properties: JSONObject, hours: List<Forecast
         }))
     }
     return result
+}
+
+
+private fun stationDistanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+    val dLat = Math.toRadians(lat2-lat1); val dLon = Math.toRadians(lon2-lon1)
+    val a = kotlin.math.sin(dLat/2).let { it*it } + kotlin.math.cos(Math.toRadians(lat1)) * kotlin.math.cos(Math.toRadians(lat2)) * kotlin.math.sin(dLon/2).let { it*it }
+    return 6371.0088 * 2 * kotlin.math.asin(kotlin.math.sqrt(a.coerceIn(0.0,1.0)))
 }

@@ -321,6 +321,7 @@ class MainActivity : ComponentActivity() {
  var settingsSearch by rememberSaveable { mutableStateOf("") }
  var wardrobeArea by rememberSaveable { mutableStateOf(WardrobeArea.GARMENTS) }
  var weatherSettings by rememberSaveable { mutableStateOf(false) }
+ var weatherHeading by remember(displayedPlace?.id) { mutableStateOf(displayedPlace?.let { prefs.getInt("weatherHeading:${it.id}", -1).takeIf { angle -> angle in 0..359 } }) }
 
  var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
@@ -708,7 +709,11 @@ class MainActivity : ComponentActivity() {
  SettingsArea.COMFORT -> {
  ComfortControls()
  }
- SettingsArea.WEATHER -> Button(onClick={weatherSettings=true}){Text("Choose forecast sources")}
+ SettingsArea.WEATHER -> {
+     Button(onClick={weatherSettings=true}){Text("Choose forecast sources")}
+     OutlinedButton(onClick={page="Weather details"}, enabled = root != null && forecast != null) { Text("Weather details and optional data") }
+     OutlinedButton(onClick={settingsArea=SettingsArea.APPEARANCE}) { Text("Customize Weather Snapshot") }
+ }
  SettingsArea.AI -> AiIntelligenceSettings()
  SettingsArea.WARDROBE -> Button(onClick={wardrobeArea=WardrobeArea.PROFILES;page="Wardrobe"}){Text("Manage local profiles")}
  SettingsArea.BACKUP -> {
@@ -853,7 +858,11 @@ class MainActivity : ComponentActivity() {
      onAdvancedAir = { enabled -> displayedPlace?.let { place ->
          store.setWeatherDetailPreference(place, displayedLive, "weatherAirAdvanced", enabled)
          if (enabled) load(place.lat, place.lon, place.name, force = true) else { showCache(place, displayedLive); lifecycleScope.launch(Dispatchers.IO) { WearWidget.updateAll(applicationContext); syncKustomFromSavedCities(applicationContext) } }
-     } }) { page = "Home" }
+     } }, alertFields = officialAlertValues(prefs.getBoolean("weatherAlerts", false), displayedPlace?.let(WeatherRegistry::mayHaveNwsCoverage) == true, alertReading), heading = weatherHeading, onHeading = { heading ->
+     weatherHeading = heading
+     displayedPlace?.let { place -> prefs.edit().putInt("weatherHeading:${place.id}", heading ?: -1).apply() }
+     lifecycleScope.launch(Dispatchers.IO) { syncKustomFromSavedCities(applicationContext) }
+ }) { page = "Home" }
  if(destination=="Home" && displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
  if(root!=null){

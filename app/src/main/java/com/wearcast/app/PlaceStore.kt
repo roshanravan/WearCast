@@ -83,7 +83,7 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
 
     fun remove(place: Place) = synchronized(PlaceStore::class.java) {
         val key = "weather:${place.id}"
-        val edit = prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").remove("weatherPreference:${place.id}").remove("weatherAdvanced:${place.id}").remove("weatherAirAdvanced:${place.id}")
+        val edit = prefs.edit().remove(key).remove("$key:aqi").remove("$key:updated").remove("weatherPreference:${place.id}").remove("weatherAdvanced:${place.id}").remove("weatherAirAdvanced:${place.id}").remove("weatherHeading:${place.id}")
         prefs.all.keys.filter { it.startsWith("$key:source:") || it.startsWith("$key:air") ||
             it == "weather:alerts:${place.id}" || it == "weather:alerts:${place.id}:updated" }.forEach(edit::remove)
         edit.apply()
@@ -97,7 +97,11 @@ class PlaceStore internal constructor(val prefs: SharedPreferences) {
             val field = if (group == "weatherAdvanced") "wc_advanced_hourly" else "wc_air_details"
             prefs.all.entries.filter { (key, value) -> (key == prefix || key.startsWith("$prefix:source:")) && value is String }
                 .forEach { (key, value) -> runCatching { JSONObject(value as String) }.getOrNull()?.let { data ->
-                    if (data.has(field)) { data.remove(field); editor.putString(key, data.toString()) }
+                    if (data.has(field) || group == "weatherAdvanced" && data.has("wc_lightning_15")) {
+                        data.remove(field)
+                        if (group == "weatherAdvanced") data.remove("wc_lightning_15")
+                        editor.putString(key, data.toString())
+                    }
                 } }
             if (group == "weatherAirAdvanced") editor.remove("$prefix:air:details")
         }

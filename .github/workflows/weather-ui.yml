@@ -1,0 +1,51 @@
+name: Verify advanced weather UI
+on:
+  push:
+    branches: [codex/wearcast-1.6.6]
+    paths: ['app/**', 'tools/weather_ui.py', '.github/workflows/weather-ui.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: bash gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest
+      - run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: |
+            adb install app/build/outputs/apk/github/debug/app-github-debug.apk
+            adb install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
+            adb shell am instrument -w -e visualFixture manual -e weatherUi true -e fixtureObservedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" -e class com.wearcast.app.VisualFixtureProbe#seedEmptyDebugEmulator com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/fixture.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/fixture.log"
+            python3 tools/weather_ui.py
+            adb shell am instrument -w -e class com.wearcast.app.WidgetRenderingTest com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/widgets.log"
+            grep -F 'OK (' "$RUNNER_TEMP/widgets.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v166-weather-ui-evidence
+          path: |
+            ${{ runner.temp }}/weather-*.png
+            ${{ runner.temp }}/fixture.log
+            ${{ runner.temp }}/widgets.log

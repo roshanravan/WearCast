@@ -157,14 +157,14 @@ class WearWidget : AppWidgetProvider() {
             val name = place.name.substringBefore(",")
             if (config.layout in weatherWidgetFields.keys) {
                 val reading = root.weatherForNow(forecast, now)?.hour
-                val details = weatherDetailValues(root, forecast, cache?.aqi ?: -1, now)
+                val details = snapshotValues(root, forecast, cache?.aqi ?: -1, now)
                 val visual = weatherVisual(reading?.code, reading?.daylight)
                 onVisual(visual)
                 val metricKeys = if (config.layout == WidgetLayout.CUSTOM_WEATHER) config.customFields else weatherWidgetFields.getValue(config.layout)
-                val imperial = mapOf("dewpoint_c" to "dewpoint_f", "precip_mm" to "precip_in", "snow_depth_cm" to "snow_depth_in", "visibility_km" to "visibility_mi", "pressure_msl_hpa" to "pressure_msl_inhg")
+                val imperial = unitPairs
                 val metrics = metricKeys.mapNotNull { key ->
                     val displayKey = if (config.fahrenheit) imperial[key] ?: key else key
-                    weatherDetailFields.firstOrNull { it.key == displayKey }?.let { "${it.label} · ${it.formatted(details)}" }
+                    snapshotMeasurements.firstOrNull { it.key == displayKey }?.let { "${it.label} · ${it.formatted(details)}" }
                 }
                 val forecastLines = if (config.layout == WidgetLayout.WEATHER_FORECAST) forecast.hours.filter { it.start >= now }.take(4).map {
                     "${it.start.atZone(forecast.zone).format(DateTimeFormatter.ofPattern("HH:mm"))} · ${temperature(it.temperature, config.fahrenheit)}"
@@ -229,7 +229,7 @@ class WearWidget : AppWidgetProvider() {
 
 internal val weatherWidgetFields = mapOf(
     WidgetLayout.WEATHER to emptyList<String>(),
-    WidgetLayout.WIND to listOf("wind_ms", "gust_ms", "wind_dir_cardinal"),
+    WidgetLayout.WIND to listOf("wind_kmh", "gust_kmh", "wind_dir_cardinal"),
     WidgetLayout.ATMOSPHERE to listOf("pressure_msl_hpa", "dewpoint_c", "cloud_cover_pct"),
     WidgetLayout.PRECIPITATION to listOf("precip_mm", "snow_depth_cm", "visibility_km"),
     WidgetLayout.AIR to listOf("aqi_us", "aq_provider"),

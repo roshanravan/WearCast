@@ -71,8 +71,8 @@ internal fun NavigationChoices(nav: String, change: (String) -> Unit) {
 
 internal val sections = listOf("Metrics", "Plan Your Day", "Next 24 hours", "Upcoming Forecast")
 internal const val WEATHER_SNAPSHOT = "Weather Snapshot"
-internal val snapshotChoices = listOf("wind_dir_cardinal", "wind_ms", "gust_ms", "dewpoint_c", "precip_mm", "visibility_km", "aqi_us", "sunrise_local", "sunset_local", "snow_depth_cm", "beaufort_label")
-internal val defaultSnapshotChoices = listOf("wind_dir_cardinal", "dewpoint_c", "visibility_km", "aqi_us")
+internal val snapshotChoices = listOf("temp_c", "feels_c", "wind_kmh", "wind_dir_cardinal", "gust_kmh", "rain_chance", "humidity", "uv", "dewpoint_c", "pressure_msl_hpa", "cloud_cover_pct", "precip_mm", "visibility_km", "aqi_us", "sunrise_local", "sunset_local", "daylight_remaining_s", "moon_phase", "snow_depth_cm", "beaufort_label")
+internal val defaultSnapshotChoices = listOf("wind_kmh", "rain_chance", "humidity", "uv")
 internal val dashboards = listOf("Minimal", "Balanced", "Comprehensive", "Custom")
 
 internal data class Dashboard(
@@ -145,13 +145,24 @@ internal fun DashboardEditor(home: Dashboard, change: (Dashboard) -> Unit) {
     }, { Text("Weather Snapshot") })
     if (home.snapshot) {
         Text("Choose up to eight cached weather measurements.")
-        snapshotChoices.forEach { key ->
-            val field = weatherDetailFields.first { it.key == key }
-            FilterChip(key in home.snapshotFields, {
-                val next = if (key in home.snapshotFields) home.snapshotFields - key else home.snapshotFields + key
-                if (next.size in 1..8) change(home.copy(snapshotFields = next))
-            }, { Text(field.label + if (field.unit.isBlank()) "" else " (${field.unit})") },
-                enabled = key in home.snapshotFields || home.snapshotFields.size < 8)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            snapshotChoices.forEach { key ->
+                val field = snapshotMeasurements.first { it.key == key }
+                FilterChip(key in home.snapshotFields, {
+                    val next = if (key in home.snapshotFields) home.snapshotFields - key else home.snapshotFields + key
+                    if (next.size in 1..8) change(home.copy(snapshotFields = next))
+                }, { Text(field.label) }, enabled = key in home.snapshotFields || home.snapshotFields.size < 8)
+            }
+        }
+        Text("Snapshot order", style = MaterialTheme.typography.titleSmall)
+        home.snapshotFields.forEachIndexed { index, field ->
+            val label = snapshotMeasurements.first { it.key == field }.label
+            fun move(offset: Int) = change(home.copy(snapshotFields = home.snapshotFields.toMutableList().apply { add(index + offset, removeAt(index)) }))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Text(label, Modifier.weight(1f))
+                IconButton({ move(-1) }, enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $label up") }
+                IconButton({ move(1) }, enabled = index < home.snapshotFields.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $label down") } }
+            }
         }
     }
     if (home.mode == "Custom") {

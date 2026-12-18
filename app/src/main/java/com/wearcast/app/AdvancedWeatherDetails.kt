@@ -16,15 +16,25 @@ import java.time.format.DateTimeFormatter
 
 @Composable
 internal fun AdvancedWeatherDetails(root: JSONObject, forecast: HourlyForecast, city: String, aqi: Int,
-    fahrenheit: Boolean, advancedEnabled: Boolean, onAdvanced: (Boolean) -> Unit, advancedAir: Boolean, onAdvancedAir: (Boolean) -> Unit, onClose: () -> Unit) {
+    fahrenheit: Boolean, advancedEnabled: Boolean, onAdvanced: (Boolean) -> Unit, advancedAir: Boolean, onAdvancedAir: (Boolean) -> Unit, alertFields: Map<String, String>, heading: Int?, onHeading: (Int?) -> Unit, onClose: () -> Unit) {
     val mph = LocalMph.current
-    val now = remember(root) { Instant.now() }
-    val values = remember(root, forecast, aqi) { weatherDetailValues(root, forecast, aqi, now) }
+    val now by produceState(Instant.now()) {
+        while (true) { value = Instant.now(); kotlinx.coroutines.delay(60_000 - value.toEpochMilli() % 60_000) }
+    }
+    val calculated by produceState(emptyMap<String, String>(), root, forecast, aqi, heading, now) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { snapshotValues(root, forecast, aqi, now, heading) }
+    }
+    val values = calculated + alertFields
     val reading = root.weatherForNow(forecast, now)
+    var headingText by rememberSaveable(city) { mutableStateOf(heading?.toString().orEmpty()) }
     var expanded by rememberSaveable { mutableStateOf("Temperature & comfort") }
-    val fields = weatherDetailFields.filter { it.group !in setOf("Forecast", "Hourly forecast", "Daily forecast") && it.key !in setOf("wind_ms", "wind_knots", "gust_ms", "gust_knots", "visibility_m", "sunrise_epoch", "sunset_epoch", "weather_detail_schema") &&
-        if (fahrenheit) it.key !in setOf("dewpoint_c", "precip_mm", "snow_depth_cm", "freezing_level_m", "visibility_km")
-        else it.key !in setOf("dewpoint_f", "precip_in", "snow_depth_in", "freezing_level_ft", "visibility_mi") }
+    val fields = snapshotMeasurements.filter { field ->
+        field.group !in setOf("Forecast", "Hourly forecast", "Daily forecast") &&
+            field.key !in setOf("visibility_m", "sunrise_epoch", "sunset_epoch", "weather_detail_schema") &&
+            if (field.unit in setOf("km/h", "mph")) {
+                if (mph) field.key !in unitPairs.keys else field.key !in unitPairs.values
+            } else if (fahrenheit) field.key !in unitPairs.keys else field.key !in unitPairs.values
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedButton(onClick = onClose) { Text("Back to Home") }
             Text("Weather details", style = MaterialTheme.typography.headlineMedium)
@@ -33,7 +43,7 @@ internal fun AdvancedWeatherDetails(root: JSONObject, forecast: HourlyForecast, 
             Text(if (forecast.isStale(now)) "Stale cached forecast" else "Cached forecast · ${reading?.basis?.label ?: "Current conditions unavailable"}", style = MaterialTheme.typography.bodySmall)
             Text("${temperature(reading?.hour?.temperature, fahrenheit)} · Feels ${temperature(reading?.hour?.apparent, fahrenheit)}", style = MaterialTheme.typography.titleLarge)
             FilterChip(advancedEnabled, { onAdvanced(!advancedEnabled) }, { Text("Additional forecast measurements") })
-            Text("Optional additional forecast request for this city on refresh. Open-Meteo supports these measurements where the selected model provides them.", style = MaterialTheme.typography.bodySmall)
+            Text("Optional additional forecast request for this city on refresh. Best Match in Central Europe may also request a small lightning-potential series. Technical model indicators are not official warnings.", style = MaterialTheme.typography.bodySmall)
             FilterChip(advancedAir, { onAdvancedAir(!advancedAir) }, { Text("Additional air quality and pollen") })
             Text("Independent modeled CAMS air fields. Pollen depends on region and season; an unavailable value does not mean zero.", style = MaterialTheme.typography.bodySmall)
             Text("Hourly fields describe the forecast interval containing the current time. Missing measurements are unavailable for this cached source.", style = MaterialTheme.typography.bodySmall)
@@ -42,6 +52,12 @@ internal fun AdvancedWeatherDetails(root: JSONObject, forecast: HourlyForecast, 
                     Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         TextButton(onClick = { expanded = if (expanded == group) "" else group }) {
                             Text(if (expanded == group) "$group −" else "$group +", style = MaterialTheme.typography.titleMedium)
+                        }
+                        if (expanded == group && group == "Wind intelligence") {
+                            OutlinedTextField(headingText, { headingText = it.take(3) }, label = { Text("Travel heading (0–359° true north)") }, singleLine = true)
+                            Button(onClick = { onHeading(headingText.toIntOrNull()) }, enabled = headingText.toIntOrNull()?.let { it in 0..359 } == true) { Text("Set heading") }
+                            TextButton(onClick = { headingText = ""; onHeading(null) }) { Text("Clear heading") }
+                            Text("Components are calculated from the same hourly forecast wind and your chosen heading; no route tracking.", style = MaterialTheme.typography.bodySmall)
                         }
                         if (expanded == group) metrics.forEach { metric ->
                             Text(metric.label, style = MaterialTheme.typography.labelMedium)

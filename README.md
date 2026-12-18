@@ -17,6 +17,8 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 **New in v1.6.5** · Choose styles for each profile, set coverage by body area and try an occasion without changing your defaults. Browse 797 offline clothing and equipment types. [Personal comfort tutorial](docs/PERSONAL_STYLE.md) · [Release notes](docs/RELEASE_NOTES_1.6.5.md) · [Test evidence](docs/V1.6.5_DEVELOPMENT.md)
 
+**Advanced Weather Intelligence (v1.6.6 development)** adds optional progressive weather detail and a larger cache-only registry. [Development guide](docs/ADVANCED_WEATHER.md) · [Acceptance tracker](docs/V1.6.6_DEVELOPMENT.md)
+
 [What’s new in v1.6.1](docs/RELEASE_NOTES_1.6.1.md) · Choose your navigation style, arrange Home in the Personalization Center and customize WearCast Live with Notification Studio.
 
 [What's new in v1.6.2](docs/RELEASE_NOTES_1.6.2.md) · [Settings export and redesigned Locations](docs/V1.6.2_SETTINGS.md)

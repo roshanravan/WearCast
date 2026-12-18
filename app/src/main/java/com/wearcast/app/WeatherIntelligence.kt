@@ -144,7 +144,7 @@ internal fun ensembleRanges(payload: JSONObject, now: Instant): List<EnsembleRan
 private val airQualityUnits = mapOf(
     "european_aqi" to "EAQI", "pm2_5" to "μg/m³", "pm10" to "μg/m³", "carbon_monoxide" to "μg/m³",
     "nitrogen_dioxide" to "μg/m³", "sulphur_dioxide" to "μg/m³", "ozone" to "μg/m³", "dust" to "μg/m³",
-    "aerosol_optical_depth" to "", "alder_pollen" to "grains/m³", "birch_pollen" to "grains/m³", "grass_pollen" to "grains/m³",
+    "aerosol_optical_depth" to "", "carbon_dioxide" to "ppm", "methane" to "μg/m³", "ammonia" to "μg/m³", "alder_pollen" to "grains/m³", "birch_pollen" to "grains/m³", "grass_pollen" to "grains/m³",
     "mugwort_pollen" to "grains/m³", "olive_pollen" to "grains/m³", "ragweed_pollen" to "grains/m³"
 )
 

@@ -194,11 +194,13 @@ const builderPresets = {
 };
 
 let allUnitPairs = {};
+const fixedTemplateFields = {};
 function setupBuilder(formulas, templates, unitPairs) {
   allUnitPairs = unitPairs;
   for (const [index, template] of templates.entries()) {
     const key = "wearcast-" + index;
     builderPresets[key] = template.keys;
+    if (template.fixedFields) fixedTemplateFields[key] = template.fixedFields;
     const option = document.createElement("option"); option.value = key;
     option.textContent = template.name + " · " + template.size;
     get("formula-template").append(option);
@@ -227,6 +229,16 @@ function updateBuilder() {
   const slot = get("slot").value;
   const unit = get("formula-unit").value;
   const keys = [...get("builder-fields").querySelectorAll("input:checked")].map(input => input.value);
+  const fixed = fixedTemplateFields[get("formula-template").value];
+  if (fixed) {
+    get("builder-output").textContent = fixed.map(field => {
+      const namespace = field.namespace || "wearcast" + field.slot;
+      const key = unit === "f" ? allUnitPairs[field.key] || field.key : field.key;
+      return "$br(" + namespace + "," + key + ")$";
+    }).join("\n");
+    get("builder-copy").disabled = false;
+    return;
+  }
   const fields = [...new Set(keys.map(key => {
     if (unit === "f") return allUnitPairs[key] || key.replace(/^([hd][0-9]{2}_(?:temp|high|low))_c$/, "$1_f");
     const metric = Object.keys(allUnitPairs).find(name => allUnitPairs[name] === key);

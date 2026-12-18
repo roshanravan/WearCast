@@ -48,6 +48,40 @@ class WeatherDetailRegistryTest {
         assertTrue(polar.getValue("next_sunrise_epoch").toLong() > now.epochSecond)
     }
 
+    @Test fun additionalProviderFieldsRespectUnitsAndIntervalSemantics() {
+        val raw = JSONObject("""{"timezone":"UTC","hourly_units":{"pressure_msl":"hPa","rain":"mm","cloud_cover":"bogus"},"hourly":{"time":[1000,4600,8200],"pressure_msl":[1000,1001,1002],"rain":[1,0,2],"cloud_cover":[0,20,50]}}""")
+        val supplemental = verifiedAdvancedHourly(raw)
+        assertEquals(0.0, supplemental.getJSONArray("rain").getDouble(0), 0.0)
+        assertTrue(supplemental.getJSONArray("rain").isNull(2))
+        assertEquals(1000.0, supplemental.getJSONArray("pressure_msl").getDouble(0), 0.0)
+        assertFalse(supplemental.has("cloud_cover"))
+        val grid = JSONObject("""{"skyCover":{"uom":"wmoUnit:percent","values":[{"validTime":"2026-12-18T12:00:00+00:00/PT3H","value":0}]},"quantitativePrecipitation":{"uom":"wmoUnit:mm","values":[{"validTime":"2026-12-18T12:00:00+00:00/PT3H","value":9}]}}""")
+        val hours = (12..14).map { ForecastHour(Instant.parse("2026-12-18T${it}:00:00Z"), null, 10.0, null, null) }
+        val normalized = normalizeNwsDetailGrid(grid,hours)
+        assertEquals(0.0, normalized.getJSONArray("cloud_cover").getDouble(2), 0.0)
+        assertTrue(normalized.getJSONArray("nws_precipitation").isNull(0))
+        val air = verifiedAirQuality(JSONObject("""{"current_units":{"time":"unixtime","european_aqi":"EAQI","pm2_5":"μg/m³","pm10":"ppm"},"current":{"time":1000,"european_aqi":0,"pm2_5":0,"pm10":5}}"""))
+        assertEquals(0.0,air.getDouble("european_aqi"),0.0)
+        assertEquals(0.0,air.getDouble("pm2_5"),0.0)
+        assertFalse(air.has("pm10"))
+    }
+
+    @Test fun frostPointAndWindComponentsRespectDomains() {
+        assertEquals(-8.89, calculatedFrostPointC(-10.0)!!, 0.2)
+        assertNull(calculatedFrostPointC(5.0))
+        val wind = windComponents(20.0,90.0,0)
+        assertEquals(20.0,wind.getValue("crosswind_kmh").toDouble(),0.00001)
+        assertEquals("Right",wind["crosswind_side"])
+        assertEquals(20.0,windComponents(20.0,180.0,0).getValue("tailwind_kmh").toDouble(),0.00001)
+        assertEquals(20.0,windComponents(20.0,0.0,0).getValue("headwind_kmh").toDouble(),0.00001)
+        val fields = kustomFormulas(1).keys.filter { !it.startsWith("Wardrobe ·") }.filterNot { it.matches(Regex("h[0-9]{2}_(temp_f|weather_icon)|d[0-9]{2}_(high_f|low_f)")) }
+        val payload = fields.associateWith { "0" }
+        val batches = kustomDispatchKeys(payload, setOf("h01_temp_f", "h01_weather_icon"))
+        assertTrue(batches.all { it.size <= 350 })
+        assertTrue(batches.flatten().contains("h01_temp_f"))
+        assertTrue(batches.flatten().contains("h01_weather_icon"))
+    }
+
     @Test fun indexedForecastPreservesMissingIntervals() {
         val now = Instant.parse("2026-12-18T12:30:00Z")
         val json = JSONObject("""{"timezone":"UTC","hourly":{"time":["2026-12-18T13:00","2026-12-18T15:00"],"temperature_2m":[0,5]}}""")
@@ -59,7 +93,7 @@ class WeatherDetailRegistryTest {
         assertEquals("2026-12-18", result["d00_date"])
         assertNull(result["d00_high_c"])
         assertTrue(result.keys.all { key -> weatherDetailFields.any { it.key == key } })
-        assertTrue(kustomFormulas(1).size - 2 <= 350)
+        assertTrue(kustomFormulas(1).size - 2 - 24 - 14 - 24 <= 350)
     }
 
     @Test fun cacheDetailsDistinguishMissingAndZeroAndNeverUseASeparateHour() {

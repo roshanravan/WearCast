@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.6.6 — Advanced Weather Intelligence (code 18; acceptance in progress)
+
+- Add an optional Weather Snapshot, dedicated Weather Details, optional per-city data groups and offline solar/lunar calculations.
+- Expand existing source measurements, normalized interval handling and derived thermal/wind calculations.
+- Add nine weather-only native widget layouts, 392 KWGT city-slot variable definitions, 31 editor templates and cached indexed forecast sharing.
+- Expand the web formula builder and migrate new preferences through secure backup.
+
+[Release notes](docs/RELEASE_NOTES_1.6.6.md) · [Advanced Weather guide](docs/ADVANCED_WEATHER.md)
+
 ## 1.6.5 — Personal Style & Comfort (code 17)
 
 - Add optional profile preferences, 16 styles, temporary occasions, five coverage presets and individual region controls.

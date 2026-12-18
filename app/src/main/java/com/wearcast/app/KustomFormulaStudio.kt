@@ -69,10 +69,10 @@ private fun kustomTemplates(slot: Int): List<KustomTemplate> {
             "city provider freshness updated_epoch"),
         template("Wind Intelligence", "3 × 2", "Enable advanced cached weather sharing.", "city wind_kmh gust_kmh wind_dir_cardinal beaufort_label"),
         template("Rain & Snow", "4 × 2", "Enable advanced cached weather sharing.", "city rain_chance precip_mm snow_depth_cm freezing_level_m visibility_km"),
-        template("Sunrise & Sunset", "3 × 2", "Available when the forecast contains both solar events.", "city sunrise_local sunset_local daylight_seconds"),
+        template("Sunrise & Sunset", "3 × 2", "Available when the forecast contains both solar events.", "city sunrise_local sunset_local daylight_seconds next_sunrise_epoch next_sunset_epoch"),
         template("Air Quality Sources", "3 × 2", "Modeled US AQI from the existing CAMS feed.", "city aqi_us aq_provider aq_updated_epoch"),
-        template("Atmospheric Overview", "4 × 2", "Hourly dew point, visibility and humidity.", "city dewpoint_c visibility_km humidity"),
-        template("Weather Source Details", "4 × 2", "Actual cached source and forecast interval.", "city actual_provider fallback_active weather_valid_epoch freshness"),
+        template("Atmospheric Overview", "4 × 2", "Hourly dew point, visibility and humidity.", "city pressure_msl_hpa pressure_trend humidity dewpoint_c cloud_cover_pct visibility_km"),
+        template("Weather Source Details", "4 × 2", "Actual cached source and forecast interval.", "city requested_provider actual_provider fallback_active weather_valid_epoch alert_status alert_title freshness"),
         template("Hourly Weather Forecast", "4 × 3", "Choose a cached forecast horizon in KWGT Studio.", "city hourly_summary provider freshness"),
         template("Seven-Day Weather Forecast", "4 × 3", "Daily temperatures require full-day coverage.", "city daily_summary provider freshness"),
         template("Minimal Weather", "2 × 1", "Weather-only city and condition.", "city temp_c weather_condition"),
@@ -85,10 +85,19 @@ private fun kustomTemplates(slot: Int): List<KustomTemplate> {
     )
 }
 
-private val unitPairs = mapOf("temp_c" to "temp_f", "feels_c" to "feels_f", "high_c" to "high_f",
+internal val unitPairs = mapOf("temp_c" to "temp_f", "feels_c" to "feels_f", "high_c" to "high_f",
     "low_c" to "low_f", "wind_kmh" to "wind_mph", "gust_kmh" to "gust_mph",
     "dewpoint_c" to "dewpoint_f", "precip_mm" to "precip_in", "snow_depth_cm" to "snow_depth_in",
-    "freezing_level_m" to "freezing_level_ft", "visibility_km" to "visibility_mi")
+    "freezing_level_m" to "freezing_level_ft", "visibility_km" to "visibility_mi",
+    "wind_chill_c" to "wind_chill_f", "heat_index_c" to "heat_index_f", "frost_point_c" to "frost_point_f",
+    "mean_c" to "mean_f", "feels_high_c" to "feels_high_f", "feels_low_c" to "feels_low_f", "temp_change_3h_c" to "temp_change_3h_f",
+    "wind_max_kmh" to "wind_max_mph", "gust_max_kmh" to "gust_max_mph", "wind_80m_kmh" to "wind_80m_mph",
+    "wind_120m_kmh" to "wind_120m_mph", "wind_180m_kmh" to "wind_180m_mph", "headwind_kmh" to "headwind_mph",
+    "tailwind_kmh" to "tailwind_mph", "crosswind_kmh" to "crosswind_mph", "pressure_msl_hpa" to "pressure_msl_inhg",
+    "pressure_surface_hpa" to "pressure_surface_inhg", "rain_mm" to "rain_in", "showers_mm" to "showers_in",
+    "snowfall_cm" to "snowfall_in", "day_precip_mm" to "day_precip_in", "day_rain_mm" to "day_rain_in",
+    "day_showers_mm" to "day_showers_in", "day_snowfall_cm" to "day_snowfall_in", "precip_rate_mm_h" to "precip_rate_in_h",
+    "snow_level_m" to "snow_level_ft", "ice_accum_mm" to "ice_accum_in", "ceiling_m" to "ceiling_ft")
 private val names = mapOf("temp" to "Current temperature", "feels" to "Feels-like temperature", "high" to "Daily high",
     "low" to "Daily low", "wind" to "Wind speed", "gust" to "Wind gusts", "updated_epoch" to "Last update",
     "version" to "Contract version", "aqi" to "Air quality index", "uv" to "UV index", "provider" to "Forecast provider",

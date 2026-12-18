@@ -20,10 +20,10 @@ import androidx.compose.ui.unit.dp
 
 internal enum class SettingsArea(val label: String, val summary: String, val icon: Int, val keywords: String = "") {
     LOCATIONS("Locations", "Saved cities, default city and current location", R.drawable.wc_pin),
-    WEATHER("Weather Intelligence", "Forecast sources, fallback and alerts", R.drawable.wc_overcast),
+    WEATHER("Weather Intelligence", "Forecast sources, details, data groups, fallback and alerts", R.drawable.wc_overcast, "weather snapshot pressure humidity pollen sun moon wind astronomy forecast"),
     COMFORT("Personal comfort", "Temperature sensitivity, clothing, styles, coverage, fit, fabric and footwear", R.drawable.wc_cold),
     APPEARANCE("Personalization Center", "Theme, wallpaper colors, units and dashboard detail", R.drawable.wc_sun,
-        "appearance setup home navigation floating classic menu light dark mode system amoled celsius fahrenheit font typography"),
+        "appearance setup home navigation floating classic menu light dark mode system amoled celsius fahrenheit font typography weather snapshot"),
     AI("AI Intelligence Center", "Optional providers, models and privacy", R.drawable.wc_camera),
     WARDROBE("Wardrobe and profiles", "Local profiles, clothing recommendations and saved outfits", R.drawable.wc_shirt),
     TRAVEL("Travel packing", "Destinations, travelers, laundry and checklists", R.drawable.wc_pack),

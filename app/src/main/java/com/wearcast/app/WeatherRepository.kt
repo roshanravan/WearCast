@@ -89,9 +89,9 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
     }
 
     private fun WeatherSnapshot.withoutDisabledDetails(place: Place): WeatherSnapshot {
-        if (!available || !cached.json.contains("wc_advanced_hourly") && !cached.json.contains("wc_air_details")) return this
+        if (!available || !cached.json.contains("wc_advanced_hourly") && !cached.json.contains("wc_air_details") && !cached.json.contains("wc_lightning_15")) return this
         val root = JSONObject(cached.json)
-        if (!store.prefs.getBoolean("weatherAdvanced:${place.id}", false)) root.remove("wc_advanced_hourly")
+        if (!store.prefs.getBoolean("weatherAdvanced:${place.id}", false)) { root.remove("wc_advanced_hourly"); root.remove("wc_lightning_15") }
         if (!store.prefs.getBoolean("weatherAirAdvanced:${place.id}", false)) root.remove("wc_air_details")
         return copy(cached = cached.copy(json = root.toString()))
     }

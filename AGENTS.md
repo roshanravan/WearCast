@@ -43,3 +43,7 @@ Follow [the permanent screenshot and website maintenance policy](docs/DOCUMENTAT
 ## v1.6.4 Secure Backup & Restore
 
 The owner authorized stable GitHub publication after mandatory automated and emulator acceptance. Physical owner-device testing is excluded for this release. Use only synthetic credentials, no live AI requests, and the permanent GitHub Actions signing secrets. Preserve standard export credential exclusion and destination Keystore protection. See [secure backup documentation](docs/SECURE_SETTINGS_BACKUP.md) and [acceptance tracker](docs/V1.6.4_DEVELOPMENT.md).
+
+## v1.6.6 Advanced Weather Intelligence
+
+The owner authorized implementation and stable GitHub publication after automated acceptance on isolated emulators. Read all [approved requirements](docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md), maintain the [acceptance tracker](docs/V1.6.6_DEVELOPMENT.md), keep the established source choices and package/signing identity, and apply the permanent targeted screenshot policy. Do not involve the owner device or paid APIs.

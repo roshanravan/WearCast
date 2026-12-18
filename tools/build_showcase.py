@@ -85,11 +85,18 @@ def build(destination):
         columns = re.findall(r'WeatherDetailField\("([a-z_0-9]+)", "([^"]+)", "([^"]*)", "([^"]+)"\)', block)
         for index in bounds:
             formulas.extend(dict(name=f"{prefix}{index:02}_{key}", label=f"{prefix.upper()}{index:02} {label}", unit=unit, category=group) for key, label, unit, group in columns)
-    assert len(formulas) <= 350
+    assert len(formulas) - 24 - 14 - 24 <= 350
     templates = [dict(name=name, size=size, description=description, keys=keys.split()) for name, size, description, keys in
                  re.findall(r'template\("([^"]+)", "([^"]+)", "([^"]+)",\s*"([^"]+)"\)', studio)]
     assert all(set(template["keys"]).issubset({field["name"] for field in formulas}) for template in templates)
-    unit_block = studio.split("private val unitPairs = mapOf(", 1)[1].split(")", 1)[0]
+    for count, name in [(2, "Two-city weather comparison"), (3, "Three-city weather comparison")]:
+        assert name in studio
+        templates.append(dict(name=name, size=f"4 × {count}", description="Configure city slots before sharing.", keys=[],
+                              fixedFields=[dict(slot=slot, key=key) for slot in range(1, count+1) for key in ("city", "temp_c")]))
+    assert "Personal wardrobe favorites" in studio
+    templates.append(dict(name="Personal wardrobe favorites", size="4 × 2", description="Separate explicit wardrobe sharing consent.", keys=[],
+                          fixedFields=[dict(namespace="wearcast_wardrobe", key="favorites")]))
+    unit_block = studio.split("internal val unitPairs = mapOf(", 1)[1].split(")", 1)[0]
     unit_pairs = dict(re.findall(r'"([a-z_0-9]+)" to "([a-z_0-9]+)"', unit_block))
     digests = {}
     for record in (ROOT / "docs").glob("V*_ACCEPTED_APK_SHA256.txt"):
@@ -115,7 +122,7 @@ def build(destination):
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
                       ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
-                      ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
+                      ("Advanced Weather Intelligence", "ADVANCED_WEATHER.md"), ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
                       ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),
                       ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),
                       ("Travel and examples", "SCENARIOS.md"), ("Clothing and notifications", "V1.6.0_USER_GUIDE.md"),

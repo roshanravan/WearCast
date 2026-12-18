@@ -37,7 +37,7 @@ private val widgetSetting = Regex("widget:[0-9]+:(location|activity|layout|f|det
 
 internal fun isExportableGeneralSetting(key: String): Boolean =
     key in mainSettings || widgetSetting.matches(key) || key.startsWith("personalizeWardrobe.") ||
-        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:") || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:")
+        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:") || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("weatherHeading:")
 
 internal fun isExportableAiSetting(key: String): Boolean =
     key == "enabled" || key == "mode" || key.startsWith("model.") || key.startsWith("provider.") ||
@@ -62,7 +62,7 @@ internal fun settingsExport(context: Context, includeCredentials: Boolean = fals
                 "studio.mode", "studio.icons", "studio.order", "studio.hidden", "studio.title", "studio.compact", "studio.owned")
         })
         .put("kwgt", section("kustomBridge") { key ->
-            key in setOf("enabled", "auto", "weather", "clothing", "weatherDetails", "forecastHours", "adviceMode", "activity", "city.1", "city.2", "city.3")
+            key in setOf("enabled", "auto", "weather", "clothing", "weatherDetails", "forecastHours", "forecastImperial", "forecastIcons", "adviceMode", "activity", "city.1", "city.2", "city.3")
         })
         .put("updates", section("app_updates") { key ->
             key in setOf("frequency", "notifyUpdates", "autoDownload", "mobileDownloads", "chargingOnly", "skipTag")

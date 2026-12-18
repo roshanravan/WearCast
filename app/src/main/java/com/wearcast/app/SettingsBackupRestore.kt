@@ -31,7 +31,7 @@ private fun type(group: SettingsGroup, key: String): SettingType? = when (group)
     SettingsGroup.GENERAL, SettingsGroup.WIDGETS -> when {
         !isExportableGeneralSetting(key) -> null
         key in generalBooleans || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("personalizeWardrobe.") || key.endsWith(":f") -> SettingType.BOOLEAN
-        key in generalInts || key.startsWith("sensitivity.") || key.endsWith(":bg") || key.endsWith(":fg") -> SettingType.INT
+        key in generalInts || key.startsWith("weatherHeading:") || key.startsWith("sensitivity.") || key.endsWith(":bg") || key.endsWith(":fg") -> SettingType.INT
         key in generalFloats || key.endsWith(":font") -> SettingType.FLOAT
         key in setOf("home.hidden", "home.folded") -> SettingType.SET
         else -> SettingType.STRING
@@ -54,7 +54,7 @@ private fun type(group: SettingsGroup, key: String): SettingType? = when (group)
         else -> null
     }
     SettingsGroup.KWGT -> when (key) {
-        "enabled", "auto", "weather", "clothing", "weatherDetails" -> SettingType.BOOLEAN
+        "enabled", "auto", "weather", "clothing", "weatherDetails", "forecastImperial", "forecastIcons" -> SettingType.BOOLEAN
         "adviceMode", "activity", "city.1", "city.2", "city.3" -> SettingType.STRING
         "forecastHours" -> SettingType.INT
         else -> null
@@ -111,6 +111,7 @@ private fun validatedValue(group: SettingsGroup, key: String, value: Any): Any? 
             require(value is Number && value.toDouble() in Int.MIN_VALUE.toDouble()..Int.MAX_VALUE.toDouble() && value.toDouble() == value.toInt().toDouble())
             value.toInt().also {
                 if (key.startsWith("limit.")) require(it in 1..999)
+                if (key.startsWith("weatherHeading:")) require(it in -1..359)
                 if (group == SettingsGroup.KWGT && key == "forecastHours") require(it in setOf(0, 6, 12, 24))
             }
         }

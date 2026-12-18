@@ -365,9 +365,12 @@ internal fun TodayForecast(
     }
     }
     val snapshotPanel: @Composable () -> Unit = {
-        val values = remember(root, forecast, aqi, now) { weatherDetailValues(root, forecast, aqi, now) }
+        val values by produceState(emptyMap<String, String>(), root, forecast, aqi, now) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { snapshotValues(root, forecast, aqi, now) }
+        }
         dashboard.snapshotFields.forEach { key ->
-            val field = weatherDetailFields.firstOrNull { it.key == key }
+            val displayKey = if (key.endsWith("_kmh")) { if (LocalMph.current) unitPairs[key] ?: key else key } else if (fahrenheit) unitPairs[key] ?: key else key
+            val field = snapshotMeasurements.firstOrNull { it.key == displayKey }
             if (field != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(field.label, Modifier.weight(1f))
                 Text(field.formatted(values))

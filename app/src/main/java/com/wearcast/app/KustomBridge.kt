@@ -58,7 +58,7 @@ private val expandedKustomFields = kustomFields + weatherDetailFields.map { it.k
 
 internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> ClothingCatalog, request: ActivityRequest,
     weather: Boolean, clothing: Boolean, now: Instant,
-    adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW, advancedWeather: Boolean = false, forecastHours: Int = 0): Map<String, String> {
+    adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW, advancedWeather: Boolean = false, forecastHours: Int = 0, forecastImperial: Boolean = false, forecastIcons: Boolean = false, windHeading: Int? = null): Map<String, String> {
     val data = JSONObject(cached.json)
     val current = data.optJSONObject("current")
     val forecast = data.hourlyForecast(cached.updated)
@@ -71,7 +71,16 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
     val dayIndex = daily?.optJSONArray("time")?.let { times ->
         (0 until times.length()).firstOrNull { times.optString(it) == today.toString() }
     }
-    fun dailyValue(key: String) = dayIndex?.let { daily?.optJSONArray(key)?.optDouble(it)?.takeIf(Double::isFinite) }
+    val dayStart = today.atStartOfDay(forecast.zone).toInstant()
+    val dayEnd = today.plusDays(1).atStartOfDay(forecast.zone).toInstant()
+    val wholeDay = forecast.window(dayStart, java.time.Duration.between(dayStart, dayEnd))
+    fun dailyValue(key: String): Double? {
+        val supplied = dayIndex?.let { daily?.optJSONArray(key)?.optDouble(it)?.takeIf(Double::isFinite) }
+        if (supplied != null) return supplied
+        val samples = wholeDay.mapNotNull { it.temperature }
+        if (samples.isEmpty() || samples.size != wholeDay.size) return null
+        return if (key == "temperature_2m_max") samples.maxOrNull() else samples.minOrNull()
+    }
     return buildMap {
         fun putNumber(key: String, value: Number?) { if (value != null) put(key, value.toString()) }
         put("version", "1")
@@ -114,8 +123,8 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
                 put("weather_icon", appearance.key)
             }
             put("provider", data.sourceName())
-            if (advancedWeather) putAll(weatherDetailValues(data, forecast, cached.aqi, now))
-            if (forecastHours > 0) putAll(indexedForecastValues(forecast, now, forecastHours))
+            if (advancedWeather) putAll(weatherDetailValues(data, forecast, cached.aqi, now, windHeading))
+            if (forecastHours > 0) putAll(indexedForecastValues(forecast, now, forecastHours, forecastImperial, forecastIcons))
         }
         if (clothing && !forecast.isStale(now) && (hours.isNotEmpty() || adviceMode == RecommendationMode.ACTIVITY_WINDOW)) {
             val engine = RecommendationEngine(catalog())
@@ -156,8 +165,22 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
     }
 }
 
-private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) =
-    sendKustomVariables(context, "wearcast$slot", expandedKustomFields, values)
+internal fun kustomDispatchKeys(values: Map<String, String>, previous: Set<String>): List<List<String>> {
+    val allowed = expandedKustomFields.toSet()
+    val current = (kustomFields + values.keys.filter { it in allowed }).distinct()
+    val removed = previous.filter { it in allowed && it !in current }
+    require(current.size <= 350) { "Select a shorter forecast horizon or fewer fields" }
+    val all = current + removed
+    return if (all.size <= 350) listOf(all) else listOf(removed, current)
+}
+
+private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) {
+    val prefs = context.getSharedPreferences("kustomBridge", Context.MODE_PRIVATE)
+    val previous = prefs.getStringSet("sentFields.$slot", emptySet()).orEmpty()
+    val batches = kustomDispatchKeys(values, previous)
+    for (fields in batches) sendKustomVariables(context, "wearcast$slot", fields, values)
+    prefs.edit().putStringSet("sentFields.$slot", values.keys.intersect(expandedKustomFields.toSet())).apply()
+}
 
 internal fun kustomRevision(values: Map<String, String>): String {
     val payload = JSONArray(expandedKustomFields.map { values[it].orEmpty().replace('$', '＄') })
@@ -166,6 +189,9 @@ internal fun kustomRevision(values: Map<String, String>): String {
 }
 
 private fun sendKustomVariables(context: Context, namespace: String, fields: List<String>, values: Map<String, String>) {
+    require(fields.size <= 350)
+    val estimatedBytes = fields.sumOf { key -> 24 + key.toByteArray(Charsets.UTF_8).size * 2 + values[key].orEmpty().toByteArray(Charsets.UTF_8).size * 2 }
+    require(estimatedBytes <= 64 * 1024) { "Widget payload exceeds the conservative sharing limit" }
     context.sendBroadcast(Intent(KUSTOM_ACTION + "SEND_VAR").setPackage(KWGT_PACKAGE)
         .putExtra(KUSTOM_ACTION + "EXT_NAME", namespace)
         .putExtra(KUSTOM_ACTION + "VAR_NAME_ARRAY", fields.toTypedArray())
@@ -210,9 +236,19 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
     val activity = ActivityProfile.entries.firstOrNull { it.name == prefs.getString("activity", "") }
         ?: ActivityProfile.EVERYDAY
     return runCatching {
-        val sensitivity = if (clothing) PlaceStore(context).prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0) else 0
-        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity, style = if (clothing) PlaceStore(context).prefs.personalStyle() else emptySet()), weather, clothing, Instant.now(),
-            RecommendationMode.from(prefs.getString("adviceMode", null)), prefs.getBoolean("weatherDetails", false), prefs.getInt("forecastHours", 0))
+        val placePrefs = PlaceStore(context).prefs
+        val root = JSONObject(cache.json)
+        if (!placePrefs.getBoolean("weatherAdvanced:${place.id}", false)) { root.remove("wc_advanced_hourly"); root.remove("wc_lightning_15") }
+        if (!placePrefs.getBoolean("weatherAirAdvanced:${place.id}", false)) root.remove("wc_air_details")
+        val safeCache = cache.copy(json = root.toString())
+        val sensitivity = if (clothing) placePrefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0) else 0
+        val values = kustomValues(place, safeCache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity, style = if (clothing) placePrefs.personalStyle() else emptySet()), weather, clothing, Instant.now(),
+            RecommendationMode.from(prefs.getString("adviceMode", null)), prefs.getBoolean("weatherDetails", false), prefs.getInt("forecastHours", 0), prefs.getBoolean("forecastImperial", false), prefs.getBoolean("forecastIcons", false) && prefs.getInt("forecastHours", 0) <= 12,
+            placePrefs.getInt("weatherHeading:${place.id}", -1).takeIf { it in 0..359 })
+        if (weather && prefs.getBoolean("weatherDetails", false)) {
+            val store = PlaceStore(context)
+            values + officialAlertValues(store.prefs.getBoolean("weatherAlerts", false), WeatherRegistry.mayHaveNwsCoverage(place), WeatherRepository.get(context).alertReading(place, fetch = false))
+        } else values
     }.getOrDefault(emptyMap())
 }
 
@@ -226,7 +262,7 @@ private fun dispatchKustomSlot(context: Context, slot: Int, values: Map<String, 
     if (!manual && prefs.getString("revision.$slot", null) == revision) return
     val sent = runCatching { sendKustom(context, slot, values) }.isSuccess
     val edit = prefs.edit().putLong("dispatch.time", System.currentTimeMillis())
-        .putInt("dispatch.count", expandedKustomFields.size).putInt("dispatch.slot", slot)
+        .putInt("dispatch.count", (kustomFields + values.keys).distinct().size).putInt("dispatch.slot", slot)
         .putString("status", when {
             !sent -> "Broadcast prepared. Android could not dispatch it."
             values.isEmpty() -> "Empty slot $slot broadcast dispatched. Check KWGT for cleared values."
@@ -296,6 +332,8 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     var weather by remember { mutableStateOf(prefs.getBoolean("weather", true)) }
     var clothing by remember { mutableStateOf(prefs.getBoolean("clothing", false)) }
     var weatherDetails by remember { mutableStateOf(prefs.getBoolean("weatherDetails", false)) }
+    var forecastIcons by remember { mutableStateOf(prefs.getBoolean("forecastIcons", false)) }
+    var forecastImperial by remember { mutableStateOf(prefs.getBoolean("forecastImperial", false)) }
     var forecastHours by remember { mutableIntStateOf(prefs.getInt("forecastHours", 0)) }
     var adviceMode by remember { mutableStateOf(RecommendationMode.from(prefs.getString("adviceMode", null))) }
     var auto by remember { mutableStateOf(prefs.getBoolean("auto", false)) }
@@ -407,6 +445,16 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
                 }
             }
             Text("Share with KWGT", style = MaterialTheme.typography.titleSmall)
+            OutlinedButton(onClick = {
+                synchronized(bridgeLock) {
+                    weather = true
+                    clothing = false
+                    prefs.edit().putBoolean("weather", true).putBoolean("clothing", false).apply()
+                    clearKustomWardrobe(context)
+                    if (!auto) clearSlots()
+                    syncKustomFromSavedCities(context)
+                }
+            }) { Text("Weather only") }
             FilterChip(weather, {
                 synchronized(bridgeLock) {
                     weather = !weather
@@ -425,6 +473,23 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
             }, { Text("Advanced cached weather") })
             if (weather) {
                 Text("Cached forecast export", style = MaterialTheme.typography.titleSmall)
+                FilterChip(forecastIcons && forecastHours <= 12, {
+                    synchronized(bridgeLock) {
+                        forecastIcons = !forecastIcons
+                        prefs.edit().putBoolean("forecastIcons", forecastIcons).apply()
+                        if (!auto) clearSlots()
+                        syncKustomFromSavedCities(context)
+                    }
+                }, { Text("Hourly weather icons (6 or 12 hours)") }, enabled = forecastHours in 6..12)
+                if (forecastHours == 24) Text("24-hour export includes time, temperature and rain probability. Choose 6 or 12 hours for icons.", style = MaterialTheme.typography.bodySmall)
+                FilterChip(forecastImperial, {
+                    synchronized(bridgeLock) {
+                        forecastImperial = !forecastImperial
+                        prefs.edit().putBoolean("forecastImperial", forecastImperial).apply()
+                        if (!auto) clearSlots()
+                        syncKustomFromSavedCities(context)
+                    }
+                }, { Text(if (forecastImperial) "Forecast °F" else "Forecast °C") })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(0, 6, 12, 24).forEach { hours ->
                         FilterChip(forecastHours == hours, {

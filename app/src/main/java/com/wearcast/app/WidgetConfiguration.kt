@@ -92,7 +92,7 @@ data class WidgetConfig(
                 prefs.getInt(key+"fg", prefs.getInt("widgetFg", -1)),
                 prefs.getFloat(key+"font", prefs.getFloat("widgetSize", 14f)).coerceIn(10f, 24f),
                 RecommendationMode.from(prefs.getString(key+"adviceMode", null)),
-                prefs.getString(key+"weatherFields", null)?.split("|")?.filter { name -> weatherDetailFields.any { it.key == name } }?.distinct()?.take(6)?.takeIf { it.isNotEmpty() } ?: defaultSnapshotChoices
+                prefs.getString(key+"weatherFields", null)?.split("|")?.filter { name -> snapshotMeasurements.any { it.key == name } }?.distinct()?.take(6)?.takeIf { it.isNotEmpty() } ?: defaultSnapshotChoices
             )
         }
     }
@@ -166,7 +166,7 @@ class WidgetConfiguration : ComponentActivity() {
                             Text("Select up to six measurements", style = MaterialTheme.typography.titleMedium)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 snapshotChoices.forEach { name ->
-                                    val field = weatherDetailFields.first { it.key == name }
+                                    val field = snapshotMeasurements.first { it.key == name }
                                     FilterChip(name in config.customFields, {
                                         val next = if (name in config.customFields) config.customFields - name else config.customFields + name
                                         if (next.size in 1..6) config = config.copy(customFields = next)
