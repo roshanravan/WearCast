@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -579,21 +581,21 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
     var categoryConfirmed by remember { mutableStateOf(item.fields["category_source"] != "unconfirmed") }
     var attributes by remember(item.id) { mutableStateOf(item.fields) }
     val count = quantity.toIntOrNull()
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-      Surface(Modifier.fillMaxSize()) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+      Surface(Modifier.fillMaxWidth().heightIn(max = (LocalConfiguration.current.screenHeightDp - 56).coerceAtLeast(180).dp)) {
         Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
           Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
               Text("Garment details", style = MaterialTheme.typography.headlineSmall)
               TextButton(onClick = onDismiss) { Text("Cancel") }
           }
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true)
+            OutlinedTextField(name, { name = it.take(120) }, modifier = Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
             item.fields["source_url"]?.let { source ->
                 Text("Published source · ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)
                 Text(source, style = MaterialTheme.typography.bodySmall)
             }
-            OutlinedTextField(description, { description = it.take(500) }, label = { Text("Notes") }, maxLines = 2)
-            OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(2) }, label = { Text("Quantity") }, singleLine = true)
+            OutlinedTextField(description, { description = it.take(500) }, modifier = Modifier.fillMaxWidth(), label = { Text("Notes") }, maxLines = 2)
+            OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(2) }, modifier = Modifier.fillMaxWidth(), label = { Text("Quantity") }, singleLine = true)
             androidx.compose.foundation.layout.Box {
                 TextButton(onClick = { categoryMenu = true }, enabled = item.catalogId == null) { Text(if (categoryConfirmed) category.displayName() else "Choose garment category") }
                 androidx.compose.material3.DropdownMenu(categoryMenu, { categoryMenu = false }) {
