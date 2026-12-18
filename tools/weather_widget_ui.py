@@ -13,14 +13,16 @@ if click(launcher,'Search',partial=True,optional=True):
 click(launcher,'WearCast',partial=True,scroll=True)
 time.sleep(1)
 print('Launcher controls:',labels(launcher),flush=True)
+preview=next((n for n in nodes(launcher) if 'wearcast widget' in n.get('content-desc','').lower() and 'wide' in n.get('content-desc','').lower()),None)
+if preview is None: raise RuntimeError('WearCast widget preview not found')
+x,y,x2,y2=map(int,re.findall(r'\d+',preview.get('bounds')))
+# Modern Launcher3 may expose an Add action only after tapping the preview; try that path first.
+adb('shell','input','tap',(x+x2)//2,(y+y2)//2);time.sleep(1)
 if not click(launcher,'Add',partial=True,optional=True):
- candidates=[n for n in nodes(launcher) if 'wearcast' in (n.get('text','')+' '+n.get('content-desc','')).lower()]
- candidates=[n for n in candidates if n.get('bounds') and len(re.findall(r'\d+',n.get('bounds')))==4]
- for n in reversed(candidates):
-  x,y,x2,y2=map(int,re.findall(r'\d+',n.get('bounds')))
-  if x2-x>50 and y2-y>35:
-   adb('shell','input','swipe',(x+x2)//2,(y+y2)//2,w//2,h//2,1100);break
+ # The exact widget preview, rather than the search box/group row, must start the drag.
+ adb('shell','input','swipe',(x+x2)//2,(y+y2)//2,w//2,h//4,1800)
  time.sleep(2)
+print('After placement:',[(n.get('package'),n.get('text'),n.get('content-desc')) for n in nodes() if n.get('text') or n.get('content-desc')][:24],flush=True)
 if not any('WearCast widget' in t for t in labels(PACKAGE)):
  click(launcher,'Add',partial=True,optional=True);time.sleep(1)
 if not any('WearCast widget' in t for t in labels(PACKAGE)):
