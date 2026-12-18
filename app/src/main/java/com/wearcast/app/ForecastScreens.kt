@@ -81,10 +81,11 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                     owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
                     item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
                     owned != null && item.properties["uv"] != null -> "${item.name} · check the UV rating on your label"
-                    else -> item.name
+                    else -> item.clothingLabel()
                 }
                 Column {
                     Text(label, style = MaterialTheme.typography.bodyMedium)
+                    if (item.role != EquipmentRole.ESSENTIAL && limit == Int.MAX_VALUE) Text(item.priorityLabel(), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
                     if (unavailable.isNotEmpty()) {
                         val reason = if (unavailable.all { it.availability == GarmentAvailability.LAUNDRY })
                             "Your catalog match is in laundry." else "Your catalog match is currently unavailable."
@@ -167,7 +168,7 @@ internal fun TodayForecast(
     val today = now.atZone(forecast.zone).toLocalDate()
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
-    val request = ActivityRequest(activity, sensitivity = sensitivity, style = (style + OccasionPicker()).withWardrobe(owned))
+    val request = ActivityRequest(activity, sensitivity = sensitivity, style = (TodaysVibe(catalog.styleReference, today, style) + OccasionPicker()).withWardrobe(owned, catalog.styleReference))
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
     val nowOutfit = remember(engine, request, nowWeather) {
         nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }
@@ -203,7 +204,7 @@ internal fun TodayForecast(
                     nowOutfit.items.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (LocalIllustrations.current) WearIcon(item.icon(), size = 22, tint = foreground)
-                            Text(if (item.role == EquipmentRole.ESSENTIAL) "${item.name} (essential)" else item.name, Modifier.padding(start = 6.dp))
+                            Text(if (item.role == EquipmentRole.ESSENTIAL) "${item.name} (essential)" else item.clothingLabel(), Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -447,7 +448,7 @@ internal fun ActivityForecast(
     var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
     var storedMotorcycle by remember(variant, context) { mutableStateOf(readMotorcycleSetup(context, variant)) }
     val motorcycle = storedMotorcycle.takeIf { profile == ActivityProfile.MOTORCYCLING }
-    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle, (style + OccasionPicker()).withWardrobe(owned))
+    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle, (style + OccasionPicker()).withWardrobe(owned, catalog.styleReference))
     val offsets = forecast.zone.rules.getValidOffsets(start)
     val instant = offsets.getOrNull(if (laterOffset) 1 else 0)?.let(start::toInstant)
     val now = Instant.now()

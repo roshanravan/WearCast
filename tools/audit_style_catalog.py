@@ -7,7 +7,7 @@ from pathlib import Path
 
 baseline = "6d39c715f93f87fb3ba271cc9096119040e6646a"
 path = Path("app/src/main/assets/catalog.json")
-before = json.loads(subprocess.check_output(["git", "show", f"{baseline}:{path}"]))
+before = json.loads(subprocess.check_output(["git", "show", f"{baseline}:{path.as_posix()}"]))
 after = json.loads(path.read_text())
 rows = after["items"]
 assert before["schema"] == after["schema"] == 1

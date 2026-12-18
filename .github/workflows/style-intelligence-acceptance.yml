@@ -1,0 +1,70 @@
+name: Verify v1.6.7 isolated catalog UI and v1.6.6 migration
+on:
+  push:
+    branches: [codex/wearcast-1.6.7]
+    paths: ['app/**', 'tools/style_intelligence_ui.py', '.github/workflows/style-intelligence-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  migration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b94af63ec7df4ce3e9ce1ec87c86363aa1c86e2
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Build candidate and historical source with the same disposable debug identity
+        run: |
+          (cd baseline && bash gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest)
+          bash gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest :app:testGithubReleaseUnitTest
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          for file in baseline/app/build/outputs/apk/github/debug/app-github-debug.apk app/build/outputs/apk/github/debug/app-github-debug.apk; do
+            "$tools/apksigner" verify --print-certs "$file" | grep -F 'Signer #1 certificate SHA-256 digest:'
+          done
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: |
+            adb shell am start -W -a android.settings.SETTINGS
+            adb shell uiautomator dump /data/local/tmp/health.xml
+            adb install baseline/app/build/outputs/apk/github/debug/app-github-debug.apk
+            adb install baseline/app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
+            adb shell am instrument -w -e visualFixture manual -e weatherUi true -e fixtureObservedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" -e class com.wearcast.app.VisualFixtureProbe#seedEmptyDebugEmulator com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/seed.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/seed.log"
+            adb install -r app/build/outputs/apk/github/debug/app-github-debug.apk
+            adb install -r app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
+            adb shell am instrument -w -e visualFixture verify-retention -e class com.wearcast.app.VisualFixtureProbe#verifiesExistingFixtureAfterInPlaceUpgrade com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/migration.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/migration.log"
+            python3 tools/style_intelligence_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v167-isolated-ui-evidence
+          path: |
+            ${{ runner.temp }}/v167-matching.png
+            ${{ runner.temp }}/v167-vibe.png
+            ${{ runner.temp }}/v167-style.png
+          if-no-files-found: warn

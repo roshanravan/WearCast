@@ -62,4 +62,7 @@ root["items"] = list(items.values())
 asset.write_text(json.dumps(root, indent=2, ensure_ascii=False)+"\n")
 with open("docs/STYLE_MAPPING.csv","w") as out:
     csv.writer(out,lineterminator="\n").writerows([["source","canonical","decision"],*mapping])
+if "style_reference" in root:
+    from refine_clothing_catalog import build
+    build()
 print(len(items),Counter(i["category"] for i in items.values()),Counter(i.get("style",{}).get("affinity") for i in items.values()))

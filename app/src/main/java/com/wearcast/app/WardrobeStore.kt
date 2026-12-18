@@ -18,7 +18,8 @@ internal enum class GarmentAvailability { READY, LAUNDRY, UNAVAILABLE }
 internal val garmentPropertyKeys = setOf("brand", "model", "subcategory", "material", "color", "pattern", "size",
     "season", "activities", "insulation", "water", "wind", "care", "barcode", "certification", "uv_rating",
     "upf", "breathability", "moisture", "quick_drying", "reflectivity", "traction", "hem", "sleeve", "collar", "closure", "construction", "fit",
-    "fabric_weight", "warmth", "style_number", "sku", "variant", "category_hint")
+    "fabric_weight", "warmth", "style_number", "sku", "variant", "category_hint",
+    "pockets", "pocket_closure", "wrinkle_resistant", "delicate", "walking_friendly", "packable", "bulk")
 
 internal data class WardrobeItem(
     val id: String = UUID.randomUUID().toString(),

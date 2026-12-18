@@ -97,13 +97,13 @@ internal fun generatePackingList(
             "$name (${travelerIndices.merge(name, 1, Int::plus)})"
         val suggestions = weatherByStop.flatMap { (stop, hours, requests) ->
             requests.map { request ->
-                val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity, style = traveler.style.withWardrobe(traveler.items)), hours)
+                val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity, style = traveler.style.withWardrobe(traveler.items, catalog.styleReference)), hours)
                 guidance.advice.filter { "Coverage unconfirmed" in it }.forEach {
                     if ("$label · $it" !in notes) notes += "$label · $it"
                 }
                 val clothing = guidance.items.filter { it.category !in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) }
                 if (clothing.isNotEmpty()) combinations += "$label · ${stop.place.name} · ${request.profile.label}: " +
-                    clothing.joinToString(" + ") { it.name }
+                    clothing.joinToString(" + ") { it.clothingLabel() }
                 guidance.items
             }.flatten()
         }.distinctBy(CatalogItem::id)
@@ -115,7 +115,7 @@ internal fun generatePackingList(
             }
             val ready = traveler.items.filter { it.catalogId == item.id && it.category == item.category && it.availability == GarmentAvailability.READY }
                 .sumOf(WardrobeItem::quantity)
-            PackingRow(label, item.category, item.name, quantity.coerceAtMost(99), ready)
+            PackingRow(label, item.category, item.clothingLabel(), quantity.coerceAtMost(99), ready)
         }.sortedBy { it.category }
     }
     return PackingList(name, notes, rows, combinations.toList())

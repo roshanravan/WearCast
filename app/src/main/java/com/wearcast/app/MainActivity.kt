@@ -511,7 +511,7 @@ class MainActivity : ComponentActivity() {
      Text("Current preview", style = MaterialTheme.typography.titleMedium)
      Text(if (reading == null || reading.stale) "A fresh cached forecast is needed."
           else RecommendationEngine(catalog).recommend(ActivityRequest(sensitivity=sensitivity,
-              style=style.withWardrobe(owned)),listOf(reading.hour)).summary())
+              style=style.withWardrobe(owned, catalog.styleReference)),listOf(reading.hour)).summary())
  }
  }
  val NotificationControls: @Composable () -> Unit = {
@@ -815,6 +815,7 @@ class MainActivity : ComponentActivity() {
                          prefs.edit()
                              .remove(temperatureSensitivityKey(profile))
                              .remove("personalizeWardrobe.$profile")
+                             .remove("style1.$profile")
                              .apply()
                      },
                      onChanged = {
@@ -841,12 +842,14 @@ class MainActivity : ComponentActivity() {
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(destination=="Home" && root!=null && forecast!=null){
+ key(wardrobeProfile) {
  TodayForecast(wide, dashboard, { dashboard=it; it.save(prefs) }, root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
      }, style, onWeatherDetails = { page = "Weather details" }) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
+ }
  }
  }
  if (destination == "Weather details" && root != null && forecast != null) AdvancedWeatherDetails(root, forecast, city, aqi, fahrenheit,

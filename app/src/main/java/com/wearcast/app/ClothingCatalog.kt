@@ -14,7 +14,8 @@ data class CatalogItem(
     val role: EquipmentRole,
     val uses: Set<String>,
     val properties: Map<String, String?>,
-    val style: GarmentStyle? = null
+    val style: GarmentStyle? = null,
+    val refinement: ClothingRefinement = ClothingRefinement()
 ) {
     fun matches(request: ActivityRequest) =
         request.profile.name in uses || "${request.profile.name}/${request.variant}" in uses
@@ -22,10 +23,11 @@ data class CatalogItem(
 
 interface ClothingCatalog {
     val items: List<CatalogItem>
+    val styleReference: StyleReference get() = StyleReference()
     fun item(id: String): CatalogItem
 }
 
-private class OfflineCatalog(override val items: List<CatalogItem>) : ClothingCatalog {
+private class OfflineCatalog(override val items: List<CatalogItem>, override val styleReference: StyleReference) : ClothingCatalog {
     private val byId = items.associateBy(CatalogItem::id)
     init {
         require(byId.size == items.size)
@@ -61,8 +63,9 @@ object MasterCatalog {
                 (0 until uses.length()).map(uses::getString).toSet(),
                 listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure",
                     "weather", "uv", "upf", "quick_drying", "reflectivity", "traction")
-                    .associateWith { if (row.isNull(it)) null else row.getString(it) }, row.optJSONObject("style")?.garmentStyle())
-        })
+                    .associateWith { if (row.isNull(it)) null else row.getString(it) }, row.optJSONObject("style")?.garmentStyle(),
+                row.optJSONObject("refinement")?.clothingRefinement() ?: ClothingRefinement())
+        }, root.optJSONObject("style_reference")?.styleReference() ?: StyleReference())
     }
 }
 
@@ -78,7 +81,7 @@ data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
             ClothingCategory.ACCESSORY -> "Accessories"
             ClothingCategory.EQUIPMENT -> "Equipment"
         }
-        category to ("$label · " + matches.joinToString(", ") { it.name + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" })
+        category to ("$label · " + matches.joinToString(", ") { it.clothingLabel() + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" })
     }
 
     fun lines() = rows().map { it.second }

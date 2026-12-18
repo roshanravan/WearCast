@@ -47,3 +47,7 @@ The owner authorized stable GitHub publication after mandatory automated and emu
 ## v1.6.6 Advanced Weather Intelligence
 
 The owner authorized implementation and stable GitHub publication after automated acceptance on isolated emulators. Read all [approved requirements](docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md), maintain the [acceptance tracker](docs/V1.6.6_DEVELOPMENT.md), keep the established source choices and package/signing identity, and apply the permanent targeted screenshot policy. Do not involve the owner device or paid APIs.
+
+## v1.6.7 Personal Clothing & Style Intelligence
+
+Implement only the seven owner-approved proposals and existing catalog / Style & Mood scope in [the controlling guide](docs/development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md). Reuse the precomputed research, preserve all stable catalog IDs and weather-first safeguards, and maintain [candidate acceptance](docs/V1.6.7_DEVELOPMENT.md). Publication and production signing require separate owner authorization. No personal-device testing, paid API calls or deferred feature scope.

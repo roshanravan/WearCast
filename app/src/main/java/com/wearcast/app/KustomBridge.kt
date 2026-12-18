@@ -135,11 +135,11 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
             for ((category, key) in mapOf(ClothingCategory.BASE to "base", ClothingCategory.MIDDLE to "middle",
                 ClothingCategory.OUTER to "outer", ClothingCategory.LOWER to "lower", ClothingCategory.FOOTWEAR to "footwear",
                 ClothingCategory.SOCKS to "socks", ClothingCategory.ACCESSORY to "accessories", ClothingCategory.EQUIPMENT to "equipment")) {
-                put(key, groups[category].orEmpty().joinToString { it.name })
+                put(key, groups[category].orEmpty().joinToString { it.clothingLabel() })
             }
             put("activity", request.profile.label)
             putNumber("duration_minutes", request.duration.toMinutes())
-            put("weather_protection", groups[ClothingCategory.OUTER].orEmpty().joinToString { it.name })
+            put("weather_protection", groups[ClothingCategory.OUTER].orEmpty().joinToString { it.clothingLabel() })
             put("rain_protection", outfit.items.filter { it.properties["water"] != null ||
                 it.subcategory == "rain-overlayer" }.joinToString { it.name })
             put("uv_protection", outfit.items.filter { it.id in setOf("sun-hat", "sunglasses", "sunscreen", "sun-sleeves") }

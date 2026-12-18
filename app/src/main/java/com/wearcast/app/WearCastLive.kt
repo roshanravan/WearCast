@@ -113,15 +113,15 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             val owned = if (studio.mode == "Custom" && studio.owned) runCatching {
                 WardrobeStore(context).use { it.items(profile) }
             }.getOrDefault(emptyList()) else emptyList()
-            val outfit = RecommendationEngine(catalog).recommend(request.copy(style=request.style.withWardrobe(owned)), listOf(reading.hour))
+            val outfit = RecommendationEngine(catalog).recommend(request.copy(style=request.style.withWardrobe(owned, catalog.styleReference)), listOf(reading.hour))
             val aqi = freshUsAqi(cached?.aqi ?: -1, root?.optLong("wc_aqi_updated", 0) ?: 0, now)
             val h = reading.hour
             val preparation = prepareForLater(forecast, h, now, request, aqi)
             val fields = mutableMapOf<String,String>()
             outfit.items.groupBy { it.category }.forEach { (category, items) ->
                 fields[garmentFields[category.ordinal]] = items.joinToString { item ->
-                    if (owned.isEmpty()) item.name else wardrobeMatch(item,owned,catalog)
-                        ?.takeIf { it.exact }?.garment?.name ?: item.name
+                    if (owned.isEmpty()) item.clothingLabel() else wardrobeMatch(item,owned,catalog)
+                        ?.takeIf { it.exact }?.garment?.name ?: item.clothingLabel()
                 }
             }
             fields["Location"] = city

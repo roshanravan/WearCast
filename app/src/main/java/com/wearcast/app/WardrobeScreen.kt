@@ -505,14 +505,14 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         text = {
             Column {
                 OutlinedTextField(templateSearch, { templateSearch = it }, label = { Text("Search templates") })
-                val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) || it.style?.aliases?.any { alias -> alias.contains(templateSearch.trim(), true) } == true }
+                val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) || it.refinement.family.replace('_', ' ').replace(':', ' ').contains(templateSearch.trim(), true) || it.style?.aliases?.any { alias -> alias.contains(templateSearch.trim(), true) } == true }
                 results.take(5).forEach { template ->
                     TextButton(onClick = {
                         draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.name,
                             category = template.category, fields = mapOf("name_source" to "catalog", "category_source" to "catalog"))
                         addingTemplate = false
                         duplicateAccepted = false
-                    }) { Text(template.name) }
+                    }) { Text(template.clothingLabel()) }
                 }
                 if (results.isEmpty()) Text("No matching templates.")
                 if (results.size > 5) Text("Refine your search to see more results.")
@@ -594,6 +594,11 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
           }
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(name, { name = it.take(120); acceptedNameSource = "user" }, modifier = Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+            item.catalogId?.let { id -> runCatching { catalog.item(id) }.getOrNull() }?.let { template ->
+                if (template.refinement.family.isNotBlank()) Text("Catalog family · ${template.refinement.family.replace(':', ' ').replace('_', ' ')}", style = MaterialTheme.typography.bodySmall)
+                template.refinement.guidance.forEach { Text(it.trim(), style = MaterialTheme.typography.bodySmall) }
+                template.style?.possibleMaterials?.takeIf { it.isNotEmpty() }?.let { Text("Possible materials · ${it.joinToString()}. Check the actual label.", style = MaterialTheme.typography.bodySmall) }
+            }
             item.fields["source_url"]?.let { source ->
                 Text("Published source Â· ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)
                 Text(source, style = MaterialTheme.typography.bodySmall)
@@ -658,7 +663,8 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 "Performance" to listOf("breathability", "moisture", "quick_drying", "reflectivity", "traction"),
                 "Activities" to listOf("activities"),
                 "Product identification" to listOf("style_number", "sku", "variant", "barcode"),
-                "Care" to listOf("care")
+                "Care" to listOf("care", "delicate"),
+                "Convenience (confirmed details)" to listOf("pockets", "pocket_closure", "wrinkle_resistant", "walking_friendly", "packable", "bulk")
             )
             val labels = mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
                 "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
@@ -669,6 +675,9 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 "quick_drying" to "Quick drying", "reflectivity" to "Reflective features", "traction" to "Footwear traction",
                 "hem" to "Hem length", "sleeve" to "Sleeve length", "collar" to "Collar", "closure" to "Closure", "construction" to "Construction",
                 "fit" to "Fit", "fabric_weight" to "Fabric weight (gsm if known)", "warmth" to "Warmth description",
+                "pockets" to "Pockets (yes/no)", "pocket_closure" to "Pocket closure (zipper/button)",
+                "wrinkle_resistant" to "Wrinkle resistant (yes/no)", "delicate" to "Delicate handling (yes/no)",
+                "walking_friendly" to "Walking friendly (yes/no)", "packable" to "Packable (yes/no)", "bulk" to "Layer bulk (bulky/light)",
                 "style_number" to "Manufacturer style number", "sku" to "SKU", "variant" to "Product variant")
             sections.forEach { (section, fields) ->
                 TextButton(onClick = { expanded = if (section in expanded) expanded - section else expanded + section }) {

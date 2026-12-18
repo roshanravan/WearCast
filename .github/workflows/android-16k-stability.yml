@@ -2,7 +2,7 @@ name: Verify Android runtime compatibility
 
 on:
   push:
-    branches: ['codex/wearcast-1.5.1', 'codex/wearcast-1.6.0', 'codex/smartscan-2.0', 'codex/wearcast-1.6.4', 'codex/wearcast-1.6.6']
+    branches: ['codex/wearcast-1.5.1', 'codex/wearcast-1.6.0', 'codex/smartscan-2.0', 'codex/wearcast-1.6.4', 'codex/wearcast-1.6.6', 'codex/wearcast-1.6.7']
     paths:
       - 'app/**'
       - 'gradle/**'
