@@ -140,7 +140,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
             val settings = if (includeBackupSettings) WardrobeProfileSettings(
                 prefs.getInt(temperatureSensitivityKey(profileId), 0),
                 prefs.getBoolean("personalizeWardrobe.$profileId", false),
-                PlannerPreferences(context, profileId).read()
+                PlannerPreferences(context, profileId).read(), prefs.getString("style1.$profileId", null)
             ) else null
             val backup = store.export(profileId, includePhotos = includeBackupPhotos, settings = settings)
             requireNotNull(context.contentResolver.openOutputStream(uri)).bufferedWriter().use { it.write(backup) }
@@ -173,6 +173,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                     val planner = PlannerPreferences(context, profileId)
                     settings.planner?.let(planner::save) ?: planner.clear()
                     prefs.edit().putInt(temperatureSensitivityKey(profileId), settings.sensitivity)
+                        .also { editor -> settings.style?.let { editor.putString("style1.$profileId", it) } }
                         .putBoolean("personalizeWardrobe.$profileId", settings.personalized).apply()
                     appliedSettings = true
                 }

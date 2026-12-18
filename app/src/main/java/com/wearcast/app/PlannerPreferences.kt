@@ -34,10 +34,12 @@ internal class PlannerPreferences(context: Context, private val profile: String)
 internal data class WardrobeProfileSettings(
     val sensitivity: Int,
     val personalized: Boolean,
-    val planner: PlannerDefaults?
+    val planner: PlannerDefaults?,
+    val style: String? = null
 ) {
     fun encode(): JSONObject = JSONObject()
         .put("sensitivity", sensitivity)
+        .put("style1", style)
         .put("personalized", personalized)
         .put("planner", planner?.let { JSONObject(it.encode()) } ?: JSONObject.NULL)
 
@@ -47,7 +49,7 @@ internal data class WardrobeProfileSettings(
             require(sensitivity in -1..1)
             val planner = if (json.isNull("planner")) null
                 else requireNotNull(PlannerDefaults.decode(json.getJSONObject("planner").toString()))
-            return WardrobeProfileSettings(sensitivity, json.getBoolean("personalized"), planner)
+            return WardrobeProfileSettings(sensitivity, json.getBoolean("personalized"), planner, if (json.isNull("style1")) null else json.getString("style1").also { require(it.length <= 65536) })
         }
     }
 }
