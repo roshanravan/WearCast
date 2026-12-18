@@ -229,11 +229,12 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                     Text(if (showHistory) "Hide AI request history" else "AI request history")
                 }
                 if (showHistory) {
-                    Text("Up to 20 recent recognition attempts. This device keeps the time, provider, routing mode and result.")
+                    Text("Up to 20 recent recognition attempts. This device keeps the time, provider, routing mode, result and HTTP error code when available.")
                     if (history.isEmpty()) Text("No recent recognition attempts.")
                     val format = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
                     history.forEach { entry ->
-                        Text("${format.format(java.util.Date(entry.time))} · ${entry.provider.label} · ${entry.mode.label} · ${entry.outcome.label}",
+                        Text("${format.format(java.util.Date(entry.time))} · ${entry.provider.label} · ${entry.mode.label} · ${entry.outcome.label}" +
+                            (entry.httpStatus?.let { " (HTTP $it)" } ?: ""),
                             style = MaterialTheme.typography.bodySmall)
                     }
                     TextButton(enabled = !busy && !diagnostic && history.isNotEmpty(), onClick = {
@@ -277,6 +278,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                     check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
                     val time = System.currentTimeMillis()
                     var outcome = WardrobeAiOutcome.FAILED
+                    var httpStatus: Int? = null
                     try {
                         requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges, description).also {
                             outcome = if (it.isEmpty()) WardrobeAiOutcome.EMPTY else WardrobeAiOutcome.SUGGESTIONS
@@ -286,6 +288,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                         throw cancelled
                     } catch (failure: WardrobeAiRequestException) {
                         outcome = failure.outcome
+                        httpStatus = failure.httpStatus
                         throw failure
                     } catch (failure: java.io.IOException) {
                         outcome = WardrobeAiOutcome.NETWORK
@@ -294,7 +297,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                         outcome = WardrobeAiOutcome.RESPONSE
                         throw failure
                     } finally {
-                        val entry = WardrobeAiUsage(time, provider, mode, outcome)
+                        val entry = WardrobeAiUsage(time, provider, mode, outcome, httpStatus)
                         val updated = appendWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null), entry)
                         prefs.edit().putString(AI_USAGE_HISTORY_KEY, updated).apply()
                     }

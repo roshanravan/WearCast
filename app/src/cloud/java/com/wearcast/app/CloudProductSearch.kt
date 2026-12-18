@@ -163,7 +163,9 @@ internal fun executeCloudProductResearch(context: Context, route: ProductResearc
     check(next in 1..prefs.getInt("limit.${provider.name}", 20))
     check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
     val response = try { requestJson(researchProviderRequest(route, query, key), 512_000, provider.label) }
-    catch (failure: WardrobeAiRequestException) { throw ProductResearchException(failure.outcome.label) }
+    catch (failure: WardrobeAiRequestException) {
+        throw ProductResearchException(failure.outcome.label + (failure.httpStatus?.let { " (HTTP $it)" } ?: ""))
+    }
     return when (route.provider) {
         ProductResearchProvider.OPENAI -> ProductResearchOutcome.Links(parseOpenAiProductSources(response))
         ProductResearchProvider.GEMINI -> parseGeminiProductResearch(response)

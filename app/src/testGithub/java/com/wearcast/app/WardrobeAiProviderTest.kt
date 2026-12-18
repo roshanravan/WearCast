@@ -32,11 +32,17 @@ class WardrobeAiProviderTest {
         cases.forEach { (status, expected) ->
             val failure = wardrobeHttpFailure("Fixture", status)
             assertEquals(expected, failure.outcome)
+            assertEquals(status, failure.httpStatus)
+            assertTrue(failure.message.orEmpty().contains("HTTP $status"))
             val history = appendWardrobeAiUsage(null, WardrobeAiUsage(1L, WardrobeAiProvider.GEMINI,
-                WardrobeAiMode.PAID_ALLOWED, failure.outcome))
-            assertEquals(expected, readWardrobeAiUsage(history).single().outcome)
+                WardrobeAiMode.PAID_ALLOWED, failure.outcome, failure.httpStatus))
+            val entry = readWardrobeAiUsage(history).single()
+            assertEquals(expected, entry.outcome)
+            assertEquals(status, entry.httpStatus)
             assertFalse(history.contains("Fixture"))
         }
+        val olderEntry = """[{"time":1,"provider":"GEMINI","mode":"PAID_ALLOWED","outcome":"UNSUPPORTED"}]"""
+        assertNull(readWardrobeAiUsage(olderEntry).single().httpStatus)
     }
     @Test fun photoAuthorizationIsSpecificToCostModeEndpointAndSelectedImage() {
         val router = WardrobeAiProvider.OPENROUTER
