@@ -25,7 +25,13 @@ BASELINES = {
 TEMP = Path(os.environ["RUNNER_TEMP"])
 SDK = Path(os.environ["ANDROID_HOME"])
 TOOLS = SDK / "build-tools/35.0.0"
-APK = TEMP / "WearCast-v1.6.2.apk"
+CANDIDATE_VERSION = os.environ.get("WEARCAST_CANDIDATE_VERSION", "1.6.2")
+CANDIDATE_CODE = int(os.environ.get("WEARCAST_CANDIDATE_CODE", "14"))
+if CANDIDATE_VERSION == "1.6.3" and CANDIDATE_CODE == 15:
+    BASELINES["1.6.2"] = "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"
+elif (CANDIDATE_VERSION, CANDIDATE_CODE) != ("1.6.2", 14):
+    raise RuntimeError("Unknown acceptance candidate")
+APK = TEMP / f"WearCast-v{CANDIDATE_VERSION}.apk"
 PREFS = "shared_prefs/MainActivity.xml"
 PRIVATE = f"/data/user/0/{PACKAGE}"
 CITIES = [
@@ -68,7 +74,7 @@ def verify(apk, version, code):
 
 
 def prepare():
-    signature = verify(APK, "1.6.2", 14)
+    signature = verify(APK, CANDIDATE_VERSION, CANDIDATE_CODE)
     output(TOOLS / "zipalign", "-c", "-P", "16", "4", APK)
     native = output(sys.executable, "tools/verify_native_alignment.py", APK).decode()
     for code, (version, expected) in enumerate(BASELINES.items(), start=5):
@@ -81,12 +87,12 @@ def prepare():
     report = (
         f"Frozen application revision {os.environ['FROZEN_REVISION']}\n"
         f"Signed APK SHA-256 {digest(APK)}\n"
-        "com.wearcast.app 1.6.2 (14)\n"
-        "16 KiB ZIP alignment and eight public baseline identities verified.\n"
+        f"com.wearcast.app {CANDIDATE_VERSION} ({CANDIDATE_CODE})\n"
+        f"16 KiB ZIP alignment and {len(BASELINES)} public baseline identities verified.\n"
         f"{signature}\n{native}"
     )
     print(report, flush=True)
-    (TEMP / "v162-verification.txt").write_text(report, encoding="utf-8")
+    (TEMP / f"v{CANDIDATE_VERSION.replace('.', '')}-verification.txt").write_text(report, encoding="utf-8")
 
 
 def launch(version):
@@ -187,7 +193,7 @@ def test():
             raise RuntimeError("Android restarted during preflight")
     print("16 KiB Settings and UiAutomation preflight passed", flush=True)
     adb("install", APK)
-    launch("1.6.2")
+    launch(CANDIDATE_VERSION)
     print("Fresh signed install and launch: PASS", flush=True)
     adb("uninstall", PACKAGE)
     for version in BASELINES:
@@ -196,11 +202,11 @@ def test():
         adb("shell", "am", "force-stop", PACKAGE)
         seed_preferences()
         before = None
-        if version in ("1.5.0", "1.6.0", "1.6.1"):
+        if version in ("1.5.0", "1.6.0", "1.6.1", "1.6.2"):
             seed_wardrobe()
             before = wardrobe()
         adb("install", "-r", APK)
-        if launch("1.6.2") != first_install:
+        if launch(CANDIDATE_VERSION) != first_install:
             raise RuntimeError(f"Install timestamp changed for upgrade from {version}")
         adb("shell", "am", "force-stop", PACKAGE)
         verify_preferences()
@@ -208,7 +214,7 @@ def test():
             raise RuntimeError("Synthetic wardrobe or outfit rows changed after the upgrade")
         if adb("shell", "pidof", "system_server").strip() != system:
             raise RuntimeError("Android system_server restarted during the upgrade matrix")
-        print(f"{version} to 1.6.2: PASS (install, launch, cities, Celsius"
+        print(f"{version} to {CANDIDATE_VERSION}: PASS (install, launch, cities, Celsius"
               f"{', wardrobe and outfit rows' if before is not None else ''})", flush=True)
         adb("uninstall", PACKAGE)
 

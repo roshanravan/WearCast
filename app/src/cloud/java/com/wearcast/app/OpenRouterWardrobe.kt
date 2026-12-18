@@ -114,7 +114,13 @@ internal fun openRouterVisionModels(body: JSONObject, allowPaid: Boolean): List<
 
 internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter", local: Boolean = false): JSONObject =
     (if (local) localClient else cloudClient).newCall(request).execute().use { response ->
-    if (!response.isSuccessful) throw wardrobeHttpFailure(provider, response.code)
+    if (!response.isSuccessful) {
+        val error = runCatching {
+            val bytes = response.peekBody(16_384).string()
+            JSONObject(bytes)
+        }.getOrNull()
+        throw wardrobeHttpFailure(provider, response.code, error)
+    }
     val source = requireNotNull(response.body).source()
     val output = Buffer()
     while (true) {

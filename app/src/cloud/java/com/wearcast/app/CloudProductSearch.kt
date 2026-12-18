@@ -186,7 +186,7 @@ internal fun CloudResearchSettings(provider: ProductResearchProvider, enabled: B
     var busy by remember(ai) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     Text(if (provider == ProductResearchProvider.GEMINI)
-        "Gemini grounding requires your own eligible API account and may bill model tokens and search queries. Google retains grounding inputs and outputs under its terms. Results appear with Google search suggestions and cannot be automatically imported."
+        "Gemini grounding requires an eligible API billing tier and a current search-capable model, such as gemini-3.5-flash-lite. Model tokens and search queries may incur charges. Google retains grounding inputs and outputs under its terms. Results appear with Google search suggestions and cannot be automatically imported."
         else "OpenAI web search requires your own API account and a Responses model with web search. Search and model usage may incur charges.")
     OutlinedTextField(model, onModel, label = { Text("${provider.label} model ID") }, enabled = enabled && !busy, singleLine = true)
     OutlinedTextField(keyEntry, { keyEntry = it.take(512) }, label = { Text(if (saved) "Replace shared API key" else "Personal API key") },

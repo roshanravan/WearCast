@@ -27,7 +27,7 @@ class WardrobeAiProviderTest {
     @Test fun diagnosticsClassifyHttpFailureWithoutIncludingRawResponse() {
         val cases = mapOf(401 to WardrobeAiOutcome.AUTHENTICATION, 402 to WardrobeAiOutcome.BILLING,
             403 to WardrobeAiOutcome.AUTHENTICATION, 429 to WardrobeAiOutcome.RATE_LIMIT,
-            400 to WardrobeAiOutcome.UNSUPPORTED, 404 to WardrobeAiOutcome.UNSUPPORTED,
+            400 to WardrobeAiOutcome.INVALID_REQUEST, 404 to WardrobeAiOutcome.MODEL_UNAVAILABLE,
             500 to WardrobeAiOutcome.FAILED)
         cases.forEach { (status, expected) ->
             val failure = wardrobeHttpFailure("Fixture", status)
@@ -43,6 +43,27 @@ class WardrobeAiProviderTest {
         }
         val olderEntry = """[{"time":1,"provider":"GEMINI","mode":"PAID_ALLOWED","outcome":"UNSUPPORTED"}]"""
         assertNull(readWardrobeAiUsage(olderEntry).single().httpStatus)
+    }
+
+    @Test fun structuredErrorCodesDistinguishQuotaRateBillingAndModelFailures() {
+        val cases = listOf(
+            Triple(429, "insufficient_quota", WardrobeAiOutcome.QUOTA),
+            Triple(429, "rate_limit_exceeded", WardrobeAiOutcome.THROTTLED),
+            Triple(400, "model_deprecated", WardrobeAiOutcome.MODEL_UNAVAILABLE),
+            Triple(400, "API_KEY_INVALID", WardrobeAiOutcome.AUTHENTICATION),
+            Triple(403, "BILLING_DISABLED", WardrobeAiOutcome.BILLING)
+        )
+        for ((status, code, expected) in cases) {
+            val body = JSONObject().put("error", JSONObject().put("code", code).put("message", "private-test-value"))
+            val failure = wardrobeHttpFailure("Fixture", status, body)
+            assertEquals(expected, failure.outcome)
+            assertFalse(failure.message.orEmpty().contains("private-test-value"))
+        }
+        for ((id, expected) in listOf("RequestsPerDay" to WardrobeAiOutcome.QUOTA, "RequestsPerMinute" to WardrobeAiOutcome.THROTTLED)) {
+            val body = JSONObject("""{"error":{"details":[{"@type":"type.googleapis.com/google.rpc.QuotaFailure","violations":[{"quotaId":"$id"}]}]}}""")
+            assertEquals(expected, wardrobeHttpFailure("Gemini", 429, body).outcome)
+        }
+        assertEquals(WardrobeAiOutcome.RATE_LIMIT, wardrobeHttpFailure("Gemini", 429, JSONObject("""{"error":{"status":"RESOURCE_EXHAUSTED"}}""")).outcome)
     }
     @Test fun photoAuthorizationIsSpecificToCostModeEndpointAndSelectedImage() {
         val router = WardrobeAiProvider.OPENROUTER

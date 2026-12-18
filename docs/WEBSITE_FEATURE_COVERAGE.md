@@ -2,6 +2,8 @@
 
 Public claims use the official **v1.6.2 GitHub build (14)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.2.md) for the stable patch, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
 
+The pending v1.6.3 SmartScan 2.0 candidate adds a substantially enhanced editor, research routing and text/multiple-photo recognition. The [candidate guide](SMARTSCAN_2_USER_GUIDE.md) and [release notes](RELEASE_NOTES_1.6.3.md) document these changes. Existing gallery ordering and assets remain intact. The website already discovers the official APK and release notes from GitHub's latest stable release; update the release history and verified digest when publication is authorized and completed.
+
 | Website area | Stable scope and boundaries | Authoritative evidence |
 | --- | --- | --- |
 | Weather and locations | Ten weather choices, individual Open-Meteo models, direct eligible NWS, fallback, comparisons, cache freshness, local-time planning, UV, AQI and eligible warnings. Saved-city actions and export are v1.6.2. | [Weather Intelligence](WEATHER_INTELLIGENCE.md) · [Settings](V1.6.2_SETTINGS.md) |

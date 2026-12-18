@@ -365,14 +365,15 @@
       ],
       "implementation": "Released",
       "testing": "Testing",
-      "documentation": "Implemented",
-      "physicalAcceptance": "Pending if applicable; see evidence",
+      "documentation": "Verified",
+      "physicalAcceptance": "Live Columbia canonical manufacturer style and editor population passed physical candidate; SmartScan 2.0 extension pending publication.",
       "distributionImplications": "Inherited per-channel acceptance; see release strategy",
       "acceptanceCriteria": "Test representative manufacturer and receipt formats",
-      "remainingBlockers": "Test representative manufacturer and receipt formats",
+      "remainingBlockers": "Manufacturer access, structured data and non-Columbia site/receipt coverage remain source-dependent.",
       "evidence": [
         "V1.5_FEATURE_IMPLEMENTATION_MATRIX.md",
-        "V1.5_RELEASE_READINESS.md"
+        "V1.5_RELEASE_READINESS.md",
+        "SMARTSCAN_2_DEVELOPMENT.md"
       ]
     },
     {
@@ -404,17 +405,18 @@
       "targetRelease": "v1.5.1",
       "priority": "Normal",
       "dependencies": [],
-      "implementation": "Partially implemented",
+      "implementation": "Implemented",
       "testing": "Testing",
-      "documentation": "Implemented",
-      "physicalAcceptance": "See evidence",
+      "documentation": "Verified",
+      "physicalAcceptance": "Gemini 3.5 Flash-Lite text, image and multi-photo passed physical candidate. Google Search grounding HTTP 429; optional account eligibility gate.",
       "distributionImplications": "Inherited per-channel acceptance; see release strategy",
       "acceptanceCriteria": "Disabled in 1.5.0; device-safe authentication, consent and paid mode require implementation",
-      "remainingBlockers": "Native generateContent adapter exists on the development branch. Requires consented live test with a compatible vision model and personal credential.",
+      "remainingBlockers": "Grounding requires eligible API billing tier or available quota. Recognition verified; broader provider/model acceptance remains account-specific.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
         "V1.5_RELEASE_READINESS.md",
-        "V1.5.1_DEVELOPMENT.md"
+        "V1.5.1_DEVELOPMENT.md",
+        "SMARTSCAN_2_DEVELOPMENT.md"
       ]
     },
     {
@@ -1248,16 +1250,17 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Partially implemented",
-      "testing": "Testing",
-      "documentation": "Implemented",
-      "physicalAcceptance": "Unverified",
+      "implementation": "Implemented",
+      "testing": "Verified",
+      "documentation": "Verified",
+      "physicalAcceptance": "OpenAI gpt-4o text, image, multi-photo and web search passed physical candidate.",
       "distributionImplications": "Provider and edition eligibility review",
       "acceptanceCriteria": "Verify live consent, credential boundaries, billing and task capabilities with synthetic fixtures before advertising support.",
-      "remainingBlockers": "Metered API; consumer subscriptions do not establish API entitlement. Client-side permanent keys are discouraged; safe user-owned gateway is a gating question.",
+      "remainingBlockers": "Other models and accounts need their own validation; personal API credentials and explicit consent remain necessary.",
       "evidence": [
         "AI_PROVIDER_MATRIX.md",
-        "AI_ARCHITECTURE.md"
+        "AI_ARCHITECTURE.md",
+        "SMARTSCAN_2_DEVELOPMENT.md"
       ]
     },
     {

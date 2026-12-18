@@ -19,6 +19,8 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [What's new in v1.6.2](docs/RELEASE_NOTES_1.6.2.md) · [Settings export and redesigned Locations](docs/V1.6.2_SETTINGS.md)
 
+**Upcoming v1.6.3 SmartScan 2.0** includes richer garment AutoFill, text and multi-photo recognition, independent product research and source-verified specifications. [Candidate release notes](docs/RELEASE_NOTES_1.6.3.md) · [SmartScan usage guide](docs/SMARTSCAN_2_USER_GUIDE.md). Official downloads remain available from the [stable release page](https://github.com/roshanravan/WearCast/releases/latest).
+
 [**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
 
 ## New in v1.6.2

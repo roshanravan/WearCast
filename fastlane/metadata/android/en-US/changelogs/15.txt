@@ -1,0 +1,1 @@
+SmartScan 2.0: richer garment review, text and multi-photo recognition, independently configured product research, source-attributed specifications, and clearer privacy-safe AI diagnostics. Gemini grounding remains optional and account-dependent.

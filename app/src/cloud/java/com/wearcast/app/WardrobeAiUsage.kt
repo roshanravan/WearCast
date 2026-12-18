@@ -5,8 +5,10 @@ import org.json.JSONObject
 
 internal enum class WardrobeAiOutcome(val label: String) {
     SUGGESTIONS("Suggestions returned"), EMPTY("No suggestions"), FAILED("Request failed"), INTERRUPTED("Interrupted"),
-    AUTHENTICATION("Key or permission rejected"), BILLING("Billing limit"), RATE_LIMIT("Rate or quota limit"),
-    UNSUPPORTED("Request or model rejected"), RESPONSE("Invalid response"), NETWORK("Connection failed")
+    AUTHENTICATION("Key or permission rejected"), BILLING("Billing restriction"), RATE_LIMIT("Rate or quota limit"),
+    QUOTA("API quota exhausted"), THROTTLED("Rate limit"),
+    UNSUPPORTED("Request or model rejected"), MODEL_UNAVAILABLE("Unsupported or unavailable model/API route"), INVALID_REQUEST("Invalid request"),
+    RESPONSE("Invalid response"), NETWORK("Connection failed")
 }
 
 internal class WardrobeAiRequestException(
@@ -15,14 +17,45 @@ internal class WardrobeAiRequestException(
     val httpStatus: Int? = null
 ) : IllegalStateException(message)
 
-internal fun wardrobeHttpFailure(provider: String, status: Int): WardrobeAiRequestException {
-    val (outcome, explanation) = when (status) {
-        401, 403 -> WardrobeAiOutcome.AUTHENTICATION to "rejected this key or its permissions."
-        402 -> WardrobeAiOutcome.BILLING to "declined the request under its billing limits."
-        429 -> WardrobeAiOutcome.RATE_LIMIT to "reached a rate or quota limit. Check project usage and billing, or use offline SmartScan."
-        404 -> WardrobeAiOutcome.UNSUPPORTED to "could not find the requested model or API route. Check current model availability and account access."
-        400, 415, 422 -> WardrobeAiOutcome.UNSUPPORTED to "rejected the request format or model. Check image and structured output support."
-        else -> WardrobeAiOutcome.FAILED to "did not return a compatible response. Try a supported model or offline SmartScan."
+internal fun wardrobeHttpFailure(provider: String, status: Int, body: JSONObject? = null): WardrobeAiRequestException {
+    // Only structured provider codes and quota identifiers affect classification. Never retain or display error bodies or messages.
+    val error = body?.optJSONObject("error")
+    val details = error?.optJSONArray("details") ?: JSONArray()
+    val codes = buildSet {
+        error?.optString("code")?.let(::add)
+        error?.optString("type")?.let(::add)
+        for (index in 0 until details.length()) {
+            val detail = details.optJSONObject(index) ?: continue
+            if (detail.optString("@type") == "type.googleapis.com/google.rpc.ErrorInfo") add(detail.optString("reason"))
+        }
+    }
+    val quotaIds = buildList {
+        for (index in 0 until details.length()) {
+            val detail = details.optJSONObject(index) ?: continue
+            if (detail.optString("@type") != "type.googleapis.com/google.rpc.QuotaFailure") continue
+            val violations = detail.optJSONArray("violations") ?: continue
+            for (entry in 0 until violations.length()) violations.optJSONObject(entry)?.optString("quotaId")?.let(::add)
+        }
+    }
+    val outcome = when {
+        codes.any { it in setOf("billing_not_enabled", "billing_hard_limit_reached", "BILLING_DISABLED", "BILLING_NOT_ENABLED") } || status == 402 -> WardrobeAiOutcome.BILLING
+        codes.any { it in setOf("invalid_api_key", "API_KEY_INVALID", "API_KEY_SERVICE_BLOCKED") } || status in setOf(401, 403) -> WardrobeAiOutcome.AUTHENTICATION
+        codes.any { it in setOf("model_not_found", "unsupported_model", "model_deprecated", "MODEL_NOT_FOUND", "MODEL_DEPRECATED") } || status == 404 -> WardrobeAiOutcome.MODEL_UNAVAILABLE
+        codes.any { it in setOf("insufficient_quota", "quota_exceeded", "QUOTA_EXCEEDED") } || quotaIds.any { it.contains("PerDay", true) || it.contains("PerMonth", true) } -> WardrobeAiOutcome.QUOTA
+        codes.any { it in setOf("rate_limit_exceeded", "RATE_LIMIT_EXCEEDED") } || quotaIds.any { it.contains("PerMinute", true) || it.contains("PerSecond", true) } -> WardrobeAiOutcome.THROTTLED
+        status == 429 -> WardrobeAiOutcome.RATE_LIMIT
+        status in setOf(400, 415, 422) -> WardrobeAiOutcome.INVALID_REQUEST
+        else -> WardrobeAiOutcome.FAILED
+    }
+    val explanation = when (outcome) {
+        WardrobeAiOutcome.AUTHENTICATION -> "rejected this key or its permissions."
+        WardrobeAiOutcome.BILLING -> "reported a billing restriction. Check your own API project billing settings."
+        WardrobeAiOutcome.QUOTA -> "reported exhausted API quota. Check the project's model and tool limits."
+        WardrobeAiOutcome.THROTTLED -> "reported a request rate limit. Wait before making another request."
+        WardrobeAiOutcome.RATE_LIMIT -> "reported a rate or quota limit without distinguishing which. Check project usage and billing."
+        WardrobeAiOutcome.MODEL_UNAVAILABLE -> "could not use the requested model or API route. Check current model availability, deprecation and account access."
+        WardrobeAiOutcome.INVALID_REQUEST -> "rejected the request format. Check the model's supported inputs and output format."
+        else -> "did not return a compatible response. Try offline SmartScan."
     }
     return WardrobeAiRequestException(outcome, "$provider (HTTP $status) $explanation", status)
 }
