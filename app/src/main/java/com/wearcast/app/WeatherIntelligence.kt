@@ -58,18 +58,24 @@ class NwsAlerts(private val http: WeatherHttp) : AlertProvider {
 }
 
 data class AirQualityReading(val value: Int, val fetched: Long, val standard: String = "US AQI",
-    val source: String = "Open-Meteo / CAMS")
+    val source: String = "Open-Meteo / CAMS", val details: JSONObject? = null)
 interface AirQualityProvider {
     fun at(place: Place): AirQualityReading
 }
 
-class OpenMeteoAirQuality(private val http: WeatherHttp) : AirQualityProvider {
+class OpenMeteoAirQuality(private val http: WeatherHttp,
+    private val advancedEnabled: (Place) -> Boolean = { false }) : AirQualityProvider {
     override fun at(place: Place): AirQualityReading {
         val response = http.get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=us_aqi",
             WeatherVendor.OPEN_METEO).getJSONObject("current")
         val value = response.optInt("us_aqi", -1)
         require(value >= 0) { "US AQI unavailable" }
-        return AirQualityReading(value, System.currentTimeMillis())
+        val extra = if (advancedEnabled(place)) runCatching {
+            val fields = airQualityUnits.keys.joinToString(",")
+            val data = http.get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=$fields&timeformat=unixtime", WeatherVendor.OPEN_METEO)
+            verifiedAirQuality(data)
+        }.getOrNull() else null
+        return AirQualityReading(value, System.currentTimeMillis(), details = extra)
     }
 }
 
@@ -133,3 +139,25 @@ internal fun ensembleRanges(payload: JSONObject, now: Instant): List<EnsembleRan
     }.take(12).toList()
 }
 
+
+
+private val airQualityUnits = mapOf(
+    "european_aqi" to "EAQI", "pm2_5" to "μg/m³", "pm10" to "μg/m³", "carbon_monoxide" to "μg/m³",
+    "nitrogen_dioxide" to "μg/m³", "sulphur_dioxide" to "μg/m³", "ozone" to "μg/m³", "dust" to "μg/m³",
+    "aerosol_optical_depth" to "", "alder_pollen" to "grains/m³", "birch_pollen" to "grains/m³", "grass_pollen" to "grains/m³",
+    "mugwort_pollen" to "grains/m³", "olive_pollen" to "grains/m³", "ragweed_pollen" to "grains/m³"
+)
+
+internal fun verifiedAirQuality(data: JSONObject): JSONObject {
+    val current = data.getJSONObject("current")
+    val units = data.getJSONObject("current_units")
+    val result = JSONObject()
+    val time = current.optLong("time", 0)
+    if (time <= 0 || units.optString("time") != "unixtime") return result
+    result.put("valid_epoch", time)
+    for ((field, unit) in airQualityUnits) {
+        val value = current.number(field)?.takeIf { it >= 0 } ?: continue
+        if (units.has(field) && units.optString(field) == unit) result.put(field, value)
+    }
+    return result
+}

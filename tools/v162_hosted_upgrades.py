@@ -27,12 +27,14 @@ SDK = Path(os.environ["ANDROID_HOME"])
 TOOLS = SDK / "build-tools/35.0.0"
 CANDIDATE_VERSION = os.environ.get("WEARCAST_CANDIDATE_VERSION", "1.6.2")
 CANDIDATE_CODE = int(os.environ.get("WEARCAST_CANDIDATE_CODE", "14"))
-if (CANDIDATE_VERSION, CANDIDATE_CODE) in (("1.6.3", 15), ("1.6.4", 16), ("1.6.5", 17)):
+if (CANDIDATE_VERSION, CANDIDATE_CODE) in (("1.6.3", 15), ("1.6.4", 16), ("1.6.5", 17), ("1.6.6", 18)):
     BASELINES["1.6.2"] = "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"
-    if CANDIDATE_VERSION in ("1.6.4","1.6.5"):
+    if CANDIDATE_VERSION in ("1.6.4","1.6.5","1.6.6"):
         BASELINES["1.6.3"] = "da4d5e65b56366646d7626a2fe49a198ead41f93fcc3e0da2a24c6f00af7ac0e"
-    if CANDIDATE_VERSION == "1.6.5":
+    if CANDIDATE_VERSION in ("1.6.5", "1.6.6"):
         BASELINES["1.6.4"] = "b31d45a64be3d5b899354b9cb7fa42e04330c6dfb374cda6b26dbb7b6086d8b7"
+    if CANDIDATE_VERSION == "1.6.6":
+        BASELINES["1.6.5"] = "502707a92bd6db1b5c6ffd7bf88eb212a4853aa629845e2e37eb8b07b3aafbac"
 elif (CANDIDATE_VERSION, CANDIDATE_CODE) != ("1.6.2", 14):
     raise RuntimeError("Unknown acceptance candidate")
 APK = TEMP / f"WearCast-v{CANDIDATE_VERSION}.apk"

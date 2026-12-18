@@ -70,31 +70,40 @@ internal fun NavigationChoices(nav: String, change: (String) -> Unit) {
 }
 
 internal val sections = listOf("Metrics", "Plan Your Day", "Next 24 hours", "Upcoming Forecast")
+internal const val WEATHER_SNAPSHOT = "Weather Snapshot"
+internal val snapshotChoices = listOf("wind_dir_cardinal", "wind_ms", "gust_ms", "dewpoint_c", "precip_mm", "visibility_km", "aqi_us", "sunrise_local", "sunset_local", "snow_depth_cm", "beaufort_label")
+internal val defaultSnapshotChoices = listOf("wind_dir_cardinal", "dewpoint_c", "visibility_km", "aqi_us")
 internal val dashboards = listOf("Minimal", "Balanced", "Comprehensive", "Custom")
 
 internal data class Dashboard(
     val mode: String = "Balanced",
     val order: List<String> = sections,
     val hidden: Set<String> = emptySet(),
-    val folded: Set<String> = emptySet()
+    val folded: Set<String> = emptySet(),
+    val snapshot: Boolean = false,
+    val snapshotFields: List<String> = defaultSnapshotChoices
 ) {
     val visible get() = when (mode) {
-        "Minimal" -> sections.take(1)
-        "Custom" -> order - hidden
-        else -> sections
+        "Minimal" -> if (snapshot) listOf(WEATHER_SNAPSHOT) + sections.take(1) else sections.take(1)
+        "Custom" -> (if (snapshot) (order + WEATHER_SNAPSHOT).distinct() else order - WEATHER_SNAPSHOT) - hidden
+        else -> if (snapshot) listOf(WEATHER_SNAPSHOT) + sections else sections
     }
 
     fun save(prefs: SharedPreferences) {
         prefs.edit().putString("home.mode", mode).putString("home.order", order.joinToString("|"))
-            .putStringSet("home.hidden", hidden).putStringSet("home.folded", folded).apply()
+            .putStringSet("home.hidden", hidden).putStringSet("home.folded", folded)
+            .putBoolean("home.weatherSnapshot", snapshot).putString("home.weatherFields", snapshotFields.joinToString("|")).apply()
     }
 
     companion object {
         fun read(prefs: SharedPreferences) = Dashboard(
             prefs.getString("home.mode", null)?.takeIf { it in dashboards } ?: "Balanced",
-            (prefs.getString("home.order", "").orEmpty().split("|").filter { it in sections } + sections).distinct(),
+            (prefs.getString("home.order", "").orEmpty().split("|").filter { it in sections || it == WEATHER_SNAPSHOT } + sections).distinct(),
             prefs.getStringSet("home.hidden", null).orEmpty().toSet(),
-            prefs.getStringSet("home.folded", null).orEmpty().toSet()
+            prefs.getStringSet("home.folded", null).orEmpty().toSet(),
+            prefs.getBoolean("home.weatherSnapshot", false),
+            prefs.getString("home.weatherFields", null)?.split("|")?.filter { it in snapshotChoices }?.distinct()?.take(8)
+                ?.takeIf { it.isNotEmpty() } ?: defaultSnapshotChoices
         )
     }
 }
@@ -130,9 +139,24 @@ internal fun FieldOrder(order: List<String>, hidden: Set<String>, update: (List<
 internal fun DashboardEditor(home: Dashboard, change: (Dashboard) -> Unit) {
     Choices("Home dashboard", dashboards, home.mode) { change(home.copy(mode = it)) }
     Text((listOf("What to Wear Now") + home.visible).joinToString(" → "))
+    FilterChip(home.snapshot, {
+        val enabled = !home.snapshot
+        change(home.copy(snapshot = enabled, order = if (enabled && WEATHER_SNAPSHOT !in home.order) listOf(WEATHER_SNAPSHOT) + home.order else home.order))
+    }, { Text("Weather Snapshot") })
+    if (home.snapshot) {
+        Text("Choose up to eight cached weather measurements.")
+        snapshotChoices.forEach { key ->
+            val field = weatherDetailFields.first { it.key == key }
+            FilterChip(key in home.snapshotFields, {
+                val next = if (key in home.snapshotFields) home.snapshotFields - key else home.snapshotFields + key
+                if (next.size in 1..8) change(home.copy(snapshotFields = next))
+            }, { Text(field.label + if (field.unit.isBlank()) "" else " (${field.unit})") },
+                enabled = key in home.snapshotFields || home.snapshotFields.size < 8)
+        }
+    }
     if (home.mode == "Custom") {
         Text("Tap a section to show or hide it. Drag ≡ or use the arrows to move it.")
-        FieldOrder(home.order, home.hidden) { order, hidden -> change(home.copy(order = order, hidden = hidden)) }
+        FieldOrder(if (home.snapshot) (home.order + WEATHER_SNAPSHOT).distinct() else home.order - WEATHER_SNAPSHOT, home.hidden) { order, hidden -> change(home.copy(order = order, hidden = hidden)) }
     }
     TextButton({ change(Dashboard()) }) { Text("Reset dashboard") }
 }

@@ -91,7 +91,7 @@ function renderFormulas(data) {
   }));
 }
 const showcase = fetch("showcase.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-showcase.then(({shots, formulas, weather, activities, ai, widgets, guides}) => {
+showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activities, ai, widgets, guides}) => {
   for (const category of ["All", ...new Set(shots.map(shot => shot.category))]) {
     const button = document.createElement("button"); button.textContent = category;
     button.setAttribute("aria-pressed", String(category === "All"));
@@ -106,7 +106,7 @@ showcase.then(({shots, formulas, weather, activities, ai, widgets, guides}) => {
   get("formula-category").onchange = () => renderFormulas(formulas);
   get("slot").onchange = () => { renderFormulas(formulas); updateBuilder(); };
   renderFeatures(weather, activities, ai, widgets, guides);
-  setupBuilder(formulas); updateBuilder();
+  setupBuilder(formulas, templates, unitPairs); updateBuilder();
   renderFormulas(formulas);
 }).catch(() => { slide.textContent = "The gallery could not load. See the screenshot archive on GitHub."; });
 fetch("https://api.github.com/repos/roshanravan/WearCast/releases/latest").then(r => r.ok ? r.json() : null).then(release => {
@@ -193,7 +193,16 @@ const builderPresets = {
   layers:["base","middle","outer","carry"]
 };
 
-function setupBuilder(formulas) {
+let allUnitPairs = {};
+function setupBuilder(formulas, templates, unitPairs) {
+  allUnitPairs = unitPairs;
+  for (const [index, template] of templates.entries()) {
+    const key = "wearcast-" + index;
+    builderPresets[key] = template.keys;
+    const option = document.createElement("option"); option.value = key;
+    option.textContent = template.name + " · " + template.size;
+    get("formula-template").append(option);
+  }
   for (const field of formulas) {
     const label = document.createElement("label");
     const input = document.createElement("input");
@@ -218,7 +227,11 @@ function updateBuilder() {
   const slot = get("slot").value;
   const unit = get("formula-unit").value;
   const keys = [...get("builder-fields").querySelectorAll("input:checked")].map(input => input.value);
-  const fields = [...new Set(keys.map(key => key.replace(/^(temp|feels|low|high)_[cf]$/, "$1_" + unit)))];
+  const fields = [...new Set(keys.map(key => {
+    if (unit === "f") return allUnitPairs[key] || key.replace(/^([hd][0-9]{2}_(?:temp|high|low))_c$/, "$1_f");
+    const metric = Object.keys(allUnitPairs).find(name => allUnitPairs[name] === key);
+    return metric || key.replace(/^([hd][0-9]{2}_(?:temp|high|low))_f$/, "$1_c");
+  }))];
   get("builder-output").textContent = fields.map(key => "$br(wearcast" + slot + "," + key + ")$").join("\n");
   get("builder-copy").disabled = fields.length === 0;
 }

@@ -154,6 +154,7 @@ internal fun TodayForecast(
     activity: ActivityProfile,
     onActivity: (ActivityProfile) -> Unit,
     style: Set<String> = emptySet(),
+    onWeatherDetails: () -> Unit = {},
     onShare: (String) -> Unit
 ) {
     val days = remember(forecast) { forecast.byLocalDay() }
@@ -187,6 +188,7 @@ internal fun TodayForecast(
                 Text("${temperature(current?.temperature, fahrenheit)} · ${visual.label}\nFeels like ${temperature(current?.apparent, fahrenheit)}",
                     style = MaterialTheme.typography.titleMedium, color = foreground)
             }
+            OutlinedButton(onClick = onWeatherDetails) { Text("Weather details") }
             var expanded by rememberSaveable { mutableStateOf(false) }
         if (nowWeather?.stale == true) {
             Text("Stale cached weather. Refresh for current clothing advice.")
@@ -362,11 +364,22 @@ internal fun TodayForecast(
         }
     }
     }
-    val panels = sections.zip(listOf(metrics, plan, hourly, future)).toMap()
+    val snapshotPanel: @Composable () -> Unit = {
+        val values = remember(root, forecast, aqi, now) { weatherDetailValues(root, forecast, aqi, now) }
+        dashboard.snapshotFields.forEach { key ->
+            val field = weatherDetailFields.firstOrNull { it.key == key }
+            if (field != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(field.label, Modifier.weight(1f))
+                Text(field.formatted(values))
+            }
+        }
+        OutlinedButton(onClick = onWeatherDetails) { Text("View all weather details") }
+    }
+    val panels = sections.zip(listOf(metrics, plan, hourly, future)).toMap() + (WEATHER_SNAPSHOT to snapshotPanel)
     val panel: @Composable (String) -> Unit = { name ->
         key(name) {
             val token = "${dashboard.mode}:$name"
-            val defaultOpen = dashboard.mode == "Comprehensive" || name == "Metrics"
+            val defaultOpen = dashboard.mode == "Comprehensive" || name == "Metrics" || name == WEATHER_SNAPSHOT
             val open = defaultOpen != (token in dashboard.folded)
             Disclosure(name, open, {
                 val toggled = if (token in dashboard.folded) dashboard.folded - token else dashboard.folded + token
@@ -374,7 +387,7 @@ internal fun TodayForecast(
             }, panels.getValue(name))
         }
     }
-    val (left, right) = dashboard.visible.partition { it in sections.take(2) }
+    val (left, right) = dashboard.visible.partition { it in sections.take(2) || it == WEATHER_SNAPSHOT }
     if (wide && right.isNotEmpty() && dashboard.mode != "Custom") {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = sectionGap) {

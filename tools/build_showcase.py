@@ -75,6 +75,22 @@ def build(destination):
     studio = (base / "KustomFormulaStudio.kt").read_text(encoding="utf-8")
     field_labels = dict(re.findall(r'"([a-z_]+)" to "([^"]+)"', studio))
     formulas = [dict(name=name, label=field_labels.get(name, name.replace("_", " ").capitalize())) for name in names]
+    detail_source = (base / "WeatherDetailRegistry.kt").read_text(encoding="utf-8")
+    scalar_source = detail_source.split("internal val weatherDetailFields =", 1)[1].split(") + forecastDetailFields", 1)[0]
+    details = re.findall(r'WeatherDetailField\("([a-z_0-9]+)", "([^"]+)", "([^"]*)", "([^"]+)"\)', scalar_source)
+    assert len({key for key, *_ in details}) == len(details) and not set(names).intersection(key for key, *_ in details)
+    formulas.extend(dict(name=key, label=label, unit=unit, category=group) for key, label, unit, group in details)
+    for prefix, section, bounds in [("h", "indexedHourlyFields", range(1, 25)), ("d", "indexedDailyFields", range(7))]:
+        block = detail_source.split("private val " + section + " =", 1)[1].split("private ", 1)[0]
+        columns = re.findall(r'WeatherDetailField\("([a-z_0-9]+)", "([^"]+)", "([^"]*)", "([^"]+)"\)', block)
+        for index in bounds:
+            formulas.extend(dict(name=f"{prefix}{index:02}_{key}", label=f"{prefix.upper()}{index:02} {label}", unit=unit, category=group) for key, label, unit, group in columns)
+    assert len(formulas) <= 350
+    templates = [dict(name=name, size=size, description=description, keys=keys.split()) for name, size, description, keys in
+                 re.findall(r'template\("([^"]+)", "([^"]+)", "([^"]+)",\s*"([^"]+)"\)', studio)]
+    assert all(set(template["keys"]).issubset({field["name"] for field in formulas}) for template in templates)
+    unit_block = studio.split("private val unitPairs = mapOf(", 1)[1].split(")", 1)[0]
+    unit_pairs = dict(re.findall(r'"([a-z_0-9]+)" to "([a-z_0-9]+)"', unit_block))
     digests = {}
     for record in (ROOT / "docs").glob("V*_ACCEPTED_APK_SHA256.txt"):
         version = re.fullmatch(r"V(\d+\.\d+\.\d+)_ACCEPTED_APK_SHA256.txt", record.name)
@@ -94,8 +110,8 @@ def build(destination):
     providers = re.findall(r'^    [A-Z]+\("([^"]+)",', ai_block, re.M)
     layout = (base / "WidgetConfiguration.kt").read_text(encoding="utf-8").split("enum class WidgetLayout",1)[1].split("data class",1)[0]
     widgets = re.findall(r'\b[A-Z]+\("([^"]+)", "([^"]+)"\)', layout)
-    assert len(weather) == 10 and len(activities) == 13 and len(providers) == 10 and len(widgets) == 9
-    content = dict(shots=shots, formulas=formulas, digests=digests, weather=weather,
+    assert len(weather) == 10 and len(activities) == 13 and len(providers) == 10 and len(widgets) >= 9
+    content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
                       ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),

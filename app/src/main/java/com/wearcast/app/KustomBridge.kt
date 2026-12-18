@@ -54,10 +54,11 @@ private val kustomFields = listOf("version", "city", "temp_c", "feels_c", "high_
     "temp_f", "feels_f", "high_f", "low_f", "wind_mph", "gust_mph", "advice_mode",
     "weather_condition", "weather_icon", "advice_epoch", "carry", "weather_precautions", "clothing_timeline",
     "rain_protection", "uv_protection")
+private val expandedKustomFields = kustomFields + weatherDetailFields.map { it.key }
 
 internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> ClothingCatalog, request: ActivityRequest,
     weather: Boolean, clothing: Boolean, now: Instant,
-    adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW): Map<String, String> {
+    adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW, advancedWeather: Boolean = false, forecastHours: Int = 0): Map<String, String> {
     val data = JSONObject(cached.json)
     val current = data.optJSONObject("current")
     val forecast = data.hourlyForecast(cached.updated)
@@ -113,6 +114,8 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
                 put("weather_icon", appearance.key)
             }
             put("provider", data.sourceName())
+            if (advancedWeather) putAll(weatherDetailValues(data, forecast, cached.aqi, now))
+            if (forecastHours > 0) putAll(indexedForecastValues(forecast, now, forecastHours))
         }
         if (clothing && !forecast.isStale(now) && (hours.isNotEmpty() || adviceMode == RecommendationMode.ACTIVITY_WINDOW)) {
             val engine = RecommendationEngine(catalog())
@@ -154,10 +157,10 @@ internal fun kustomValues(place: Place, cached: CachedWeather, catalog: () -> Cl
 }
 
 private fun sendKustom(context: Context, slot: Int, values: Map<String, String>) =
-    sendKustomVariables(context, "wearcast$slot", kustomFields, values)
+    sendKustomVariables(context, "wearcast$slot", expandedKustomFields, values)
 
 internal fun kustomRevision(values: Map<String, String>): String {
-    val payload = JSONArray(kustomFields.map { values[it].orEmpty().replace('$', '＄') })
+    val payload = JSONArray(expandedKustomFields.map { values[it].orEmpty().replace('$', '＄') })
     val digest = MessageDigest.getInstance("SHA-256").digest(payload.toString().toByteArray())
     return Base64.encodeToString(digest, Base64.NO_WRAP)
 }
@@ -177,7 +180,7 @@ private val wardrobeFields = listOf("version", "favorites")
 internal fun kustomFormulas(slot: Int): Map<String, String> {
     require(slot in 1..3)
     return buildMap {
-        kustomFields.forEach { put(it, kustomFormula("wearcast$slot", it)) }
+        expandedKustomFields.forEach { put(it, kustomFormula("wearcast$slot", it)) }
         wardrobeFields.forEach { put("Wardrobe · $it", kustomFormula("wearcast_wardrobe", it)) }
     }
 }
@@ -209,7 +212,7 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
     return runCatching {
         val sensitivity = if (clothing) PlaceStore(context).prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0) else 0
         kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity, style = if (clothing) PlaceStore(context).prefs.personalStyle() else emptySet()), weather, clothing, Instant.now(),
-            RecommendationMode.from(prefs.getString("adviceMode", null)))
+            RecommendationMode.from(prefs.getString("adviceMode", null)), prefs.getBoolean("weatherDetails", false), prefs.getInt("forecastHours", 0))
     }.getOrDefault(emptyMap())
 }
 
@@ -223,7 +226,7 @@ private fun dispatchKustomSlot(context: Context, slot: Int, values: Map<String, 
     if (!manual && prefs.getString("revision.$slot", null) == revision) return
     val sent = runCatching { sendKustom(context, slot, values) }.isSuccess
     val edit = prefs.edit().putLong("dispatch.time", System.currentTimeMillis())
-        .putInt("dispatch.count", kustomFields.size).putInt("dispatch.slot", slot)
+        .putInt("dispatch.count", expandedKustomFields.size).putInt("dispatch.slot", slot)
         .putString("status", when {
             !sent -> "Broadcast prepared. Android could not dispatch it."
             values.isEmpty() -> "Empty slot $slot broadcast dispatched. Check KWGT for cleared values."
@@ -292,6 +295,8 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
     var slot by remember { mutableIntStateOf(1) }
     var weather by remember { mutableStateOf(prefs.getBoolean("weather", true)) }
     var clothing by remember { mutableStateOf(prefs.getBoolean("clothing", false)) }
+    var weatherDetails by remember { mutableStateOf(prefs.getBoolean("weatherDetails", false)) }
+    var forecastHours by remember { mutableIntStateOf(prefs.getInt("forecastHours", 0)) }
     var adviceMode by remember { mutableStateOf(RecommendationMode.from(prefs.getString("adviceMode", null))) }
     var auto by remember { mutableStateOf(prefs.getBoolean("auto", false)) }
     var selectedActivity by remember {
@@ -410,6 +415,29 @@ internal fun KustomStudio(places: PlaceStore, activeActivity: ActivityProfile,
                     syncKustomFromSavedCities(context)
                 }
             }, { Text("City weather") })
+            if (weather) FilterChip(weatherDetails, {
+                synchronized(bridgeLock) {
+                    weatherDetails = !weatherDetails
+                    prefs.edit().putBoolean("weatherDetails", weatherDetails).apply()
+                    if (!weatherDetails && !auto) clearSlots()
+                    syncKustomFromSavedCities(context)
+                }
+            }, { Text("Advanced cached weather") })
+            if (weather) {
+                Text("Cached forecast export", style = MaterialTheme.typography.titleSmall)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(0, 6, 12, 24).forEach { hours ->
+                        FilterChip(forecastHours == hours, {
+                            synchronized(bridgeLock) {
+                                forecastHours = hours
+                                prefs.edit().putInt("forecastHours", hours).apply()
+                                if (!auto) clearSlots()
+                                syncKustomFromSavedCities(context)
+                            }
+                        }, { Text(if (hours == 0) "Off" else "$hours hours") })
+                    }
+                }
+            }
             FilterChip(clothing, {
                 synchronized(bridgeLock) {
                     clothing = !clothing

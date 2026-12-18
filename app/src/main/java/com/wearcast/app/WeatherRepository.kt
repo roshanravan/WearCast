@@ -18,9 +18,9 @@ data class AlertReading(val alerts: List<OfficialAlert>, val available: Boolean,
 
 class WeatherRepository private constructor(private val store: PlaceStore, private val context: Context) {
     private val transport = WeatherHttp()
-    private val providers = listOf(OpenMeteoProvider(transport), NwsProvider(transport)).associateBy(WeatherProvider::vendor)
+    private val providers = listOf(OpenMeteoProvider(transport) { place -> store.prefs.getBoolean("weatherAdvanced:${place.id}", false) }, NwsProvider(transport, advancedEnabled = { place -> store.prefs.getBoolean("weatherAdvanced:${place.id}", false) })).associateBy(WeatherProvider::vendor)
     private val alerts: AlertProvider = NwsAlerts(transport)
-    private val aqProvider: AirQualityProvider = OpenMeteoAirQuality(transport)
+    private val aqProvider: AirQualityProvider = OpenMeteoAirQuality(transport) { place -> store.prefs.getBoolean("weatherAirAdvanced:${place.id}", false) }
     private val selection = WeatherSelection(store)
     private val inFlight = mutableMapOf<String, FutureTask<Any>>()
 
@@ -54,7 +54,7 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
             previousSnapshot.fallback && store.prefs.getBoolean("weatherFallback", false) &&
             previousSnapshot.fresh(System.currentTimeMillis()) && !requested.fresh(System.currentTimeMillis())
         val display = if (sameFallback || !requested.available && previousSnapshot.available) previousSnapshot else requested
-        return display.withAir(place, live, false)
+        return display.withAir(place, live, false).withoutDisabledDetails(place)
     }
 
     fun update(place: Place, live: Boolean = false, force: Boolean = false): WeatherSnapshot {
@@ -77,15 +77,23 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
             }
         }
         val fallback = selected.fallback || selected.choice != requested
-        val withAir = selected.copy(fallback = fallback).withAir(place, live, true)
+        val withAir = selected.copy(fallback = fallback).withAir(place, live, true, force)
         if (!withAir.available) return withAir
         val root = JSONObject(withAir.cached.json)
         root.put("wc_fallback", fallback).put("wc_requested_source", primary.id)
-        val snapshot = withAir.copy(cached = withAir.cached.copy(json = root.toString()))
+        val snapshot = withAir.copy(cached = withAir.cached.copy(json = root.toString())).withoutDisabledDetails(place)
         store.write(place, snapshot.cached, live)
         if (!live) runCatching { updateKustomFromCache(context, place, store.cache(place.id)) }
         WearCastLiveWorker.refresh(context)
         return snapshot
+    }
+
+    private fun WeatherSnapshot.withoutDisabledDetails(place: Place): WeatherSnapshot {
+        if (!available || !cached.json.contains("wc_advanced_hourly") && !cached.json.contains("wc_air_details")) return this
+        val root = JSONObject(cached.json)
+        if (!store.prefs.getBoolean("weatherAdvanced:${place.id}", false)) root.remove("wc_advanced_hourly")
+        if (!store.prefs.getBoolean("weatherAirAdvanced:${place.id}", false)) root.remove("wc_air_details")
+        return copy(cached = cached.copy(json = root.toString()))
     }
 
     private fun fetch(place: Place, live: Boolean, choice: WeatherChoice, force: Boolean): WeatherSnapshot {
@@ -114,21 +122,26 @@ class WeatherRepository private constructor(private val store: PlaceStore, priva
         }
     }
 
-    private fun WeatherSnapshot.withAir(place: Place, live: Boolean, fetch: Boolean): WeatherSnapshot {
+    private fun WeatherSnapshot.withAir(place: Place, live: Boolean, fetch: Boolean, force: Boolean = false): WeatherSnapshot {
         val key = "weather:${key(place, live)}:air"
         val timestamp = store.prefs.getLong("$key:updated", 0)
         val prior = store.prefs.getInt(key, -1)
-        val old = if (prior >= 0) AirQualityReading(prior, timestamp) else null
+        val advancedAir = store.prefs.getBoolean("weatherAirAdvanced:${place.id}", false)
+        val cachedDetails = if (advancedAir) runCatching { JSONObject(store.prefs.getString("$key:details", "").orEmpty()) }.getOrNull() else null
+        val old = if (prior >= 0) AirQualityReading(prior, timestamp, details = cachedDetails) else null
         val now = System.currentTimeMillis()
-        val air = if (!fetch || now - timestamp < WeatherService.STALE_MILLIS) old else runCatching {
+        val air = if (!fetch || (!force || !advancedAir) && now - timestamp < WeatherService.STALE_MILLIS) old else runCatching {
             once(key) {
                 val read = aqProvider.at(place)
-                store.prefs.edit().putInt(key, read.value).putLong("$key:updated", read.fetched).apply()
+                store.prefs.edit().putInt(key, read.value).putLong("$key:updated", read.fetched)
+                    .putString("$key:details", read.details?.toString()).apply()
                 read
             }
         }.getOrNull() ?: old
-        if (!available || air == null) return this
+        if (!available) return this
+        if (air == null) return copy(cached = cached.copy(json = JSONObject(cached.json).apply { remove("wc_air_details") }.toString()))
         val root = JSONObject(cached.json).put("wc_aqi_updated", air.fetched).put("wc_aqi_source", air.source)
+        if (advancedAir && air.details != null) root.put("wc_air_details", air.details) else root.remove("wc_air_details")
         return copy(cached = cached.copy(json = root.toString(), aqi = air.value))
     }
 

@@ -47,8 +47,8 @@ class WidgetRenderingTest {
                 "apparent_temperature":8,"wind_speed_10m":16.1}}""",
             aqi = -1, updated = System.currentTimeMillis()
         )
-        assertEquals(9, WidgetLayout.entries.size)
-        for ((index, layout) in WidgetLayout.entries.withIndex()) {
+        assertEquals(9, WidgetLayout.entries.count { it !in weatherWidgetFields.keys })
+        for ((index, layout) in WidgetLayout.entries.filter { it !in weatherWidgetFields.keys }.withIndex()) {
             val config = WidgetConfig.read(store.prefs, -100).copy(
                 layout = layout, fg = Color.YELLOW, bg = Color.BLACK, fahrenheit = true
             )
@@ -71,6 +71,28 @@ class WidgetRenderingTest {
                     assertTrue("$layout action height", action.height >= (48 * density).toInt())
                     assertTrue("$layout action label", action.contentDescription.isNotBlank())
                 }
+            }
+        }
+    }
+
+    @Test
+    fun newWeatherLayoutsRenderCachedConditionsWithoutAnOutfit() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val store = PlaceStore(context)
+        val now = Instant.now()
+        val start = now.truncatedTo(ChronoUnit.HOURS).epochSecond
+        val cache = CachedWeather("""{"timezone":"UTC","current":{"epoch_time":$start,"temperature_2m":10,"weather_code":0},"hourly":{"time":["${Instant.ofEpochSecond(start)}"],"epoch_time":[$start],"temperature_2m":[10],"dew_point_2m":[0],"wind_speed_10m":[0],"visibility":[1000]}}""", -1, now.toEpochMilli())
+        val place = Place("Fixture city", 40.7, -74.0)
+        assertEquals(9, weatherWidgetFields.size)
+        for ((index, layout) in weatherWidgetFields.keys.withIndex()) {
+            val config = WidgetConfig.read(store.prefs, -100).copy(layout = layout, fahrenheit = false)
+            val views = WearWidget.views(context, store, 22_000 + index, config, place, cache)
+            instrumentation.runOnMainSync {
+                val text = views.apply(context, FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text.toString()
+                assertTrue(text, text.contains("Fixture city"))
+                assertTrue(text, text.contains("10 °C"))
+                assertTrue(text, !text.contains("What to Wear Now"))
             }
         }
     }

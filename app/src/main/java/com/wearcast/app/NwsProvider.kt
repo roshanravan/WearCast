@@ -5,7 +5,7 @@ import java.time.ZoneId
 import org.json.JSONArray
 import org.json.JSONObject
 
-class NwsProvider(private val http: WeatherHttp, private val now: () -> Instant = Instant::now) : WeatherProvider {
+class NwsProvider(private val http: WeatherHttp, private val now: () -> Instant = Instant::now, private val advancedEnabled: (Place) -> Boolean = { false }) : WeatherProvider {
     override val vendor = WeatherVendor.NWS
 
     override fun forecast(place: Place, choice: WeatherChoice): ProviderForecast {
@@ -36,6 +36,12 @@ class NwsProvider(private val http: WeatherHttp, private val now: () -> Instant 
         val payload = JSONObject().put("timezone", zone.id).put("hourly", canonicalHourly(zone, hours))
             .put("current", observed ?: hours.first().toCurrent(zone)).put("current_kind", if (observed != null) "Observation" else "Hourly forecast")
             .put("nws_daily", daily?.let(::JSONArray))
+        if (advancedEnabled(place)) runCatching {
+            val grid = point.getString("forecastGridData")
+            require(grid.startsWith("https://api.weather.gov/gridpoints/") && !grid.contains("?"))
+            val properties = http.get(grid, vendor).getJSONObject("properties")
+            payload.put("wc_advanced_hourly", normalizeNwsDetailGrid(properties, hours))
+        }
         return ProviderForecast(payload, parseInstant(periods.optString("generatedAt")) ?: parseInstant(periods.optString("updateTime")))
     }
 }
@@ -103,3 +109,37 @@ internal fun nwsObservation(values: JSONObject, zone: ZoneId, now: Instant, fore
         daylight = forecast.daylight, code = nwsCondition(values.optString("textDescription"))).toCurrent(zone)
 }
 
+
+
+/** Additional grid values are kept outside the clothing forecast. Multi-hour period totals are not split. */
+internal fun normalizeNwsDetailGrid(properties: JSONObject, hours: List<ForecastHour>): JSONObject {
+    val result = JSONObject().put("epoch_time", JSONArray(hours.map { it.start.epochSecond }))
+    val mappings = mapOf(
+        "skyCover" to Triple("cloud_cover", "wmoUnit:percent", false),
+        "visibility" to Triple("nws_visibility", "wmoUnit:m", false),
+        "ceilingHeight" to Triple("nws_ceiling", "wmoUnit:m", false),
+        "windGust" to Triple("nws_gust", "wmoUnit:km_h-1", false),
+        "windDirection" to Triple("nws_direction", "wmoUnit:degree_(angle)", false),
+        "quantitativePrecipitation" to Triple("nws_precipitation", "wmoUnit:mm", true),
+        "iceAccumulation" to Triple("nws_ice", "wmoUnit:mm", true),
+        "snowfallAmount" to Triple("nws_snowfall", "wmoUnit:mm", true)
+    )
+    for ((name, mapping) in mappings) {
+        val (key, unit, total) = mapping
+        val field = properties.optJSONObject(name) ?: continue
+        if (field.optString("uom") != unit) continue
+        val intervals = field.optJSONArray("values")?.objects().orEmpty().mapNotNull { sample ->
+            val parts = sample.optString("validTime").split('/')
+            if (parts.size != 2) return@mapNotNull null
+            val start = parseInstant(parts[0]) ?: return@mapNotNull null
+            val duration = runCatching { java.time.Duration.parse(parts[1]) }.getOrNull() ?: return@mapNotNull null
+            if (duration.isNegative || duration.isZero || total && duration.seconds != 3600L) return@mapNotNull null
+            val value = sample.number("value")?.takeIf { it >= 0 } ?: return@mapNotNull null
+            Triple(start, start.plus(duration), value)
+        }
+        result.put(key, JSONArray(hours.map { hour ->
+            intervals.singleOrNull { (start, end, _) -> hour.start >= start && hour.start.plusSeconds(3600) <= end }?.third ?: JSONObject.NULL
+        }))
+    }
+    return result
+}

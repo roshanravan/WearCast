@@ -224,7 +224,7 @@ class MainActivity : ComponentActivity() {
  WearWidget.updateAll(this)
  WearCastLiveWorker.refresh(this)
  }
- private fun load(lat:Double,lon:Double,name:String){
+ private fun load(lat:Double,lon:Double,name:String,force:Boolean = false){
  val token=++requestId
  val place=Place(name,lat,lon)
  val live=mode=="live"
@@ -232,7 +232,7 @@ class MainActivity : ComponentActivity() {
  status="Refreshing forecast..."
  thread {
  try {
- val result=weather.update(place,live)
+ val result=weather.update(place,live,force)
  runOnUiThread{
  if(token==requestId){
  applyWeather(place,live,result)
@@ -321,6 +321,7 @@ class MainActivity : ComponentActivity() {
  var settingsSearch by rememberSaveable { mutableStateOf("") }
  var wardrobeArea by rememberSaveable { mutableStateOf(WardrobeArea.GARMENTS) }
  var weatherSettings by rememberSaveable { mutableStateOf(false) }
+
  var comparison by remember(displayedPlace?.id) { mutableStateOf<Pair<java.time.Instant,java.time.Duration>?>(null) }
  var privacy by remember { mutableStateOf(false) }
  var dynamic by remember { mutableStateOf(prefs.getBoolean("dynamic",false)) }
@@ -359,6 +360,7 @@ class MainActivity : ComponentActivity() {
  WearTheme(theme,dynamic,typography){
  CompositionLocalProvider(LocalIllustrations provides illustrations, LocalMph provides mph) {
  val todayScroll = rememberScrollState()
+ val weatherDetailsScroll = key(displayedPlace?.id) { rememberScrollState() }
  val activityScroll = rememberScrollState()
  val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
  val settingsScroll = key(settingsArea) { rememberScrollState() }
@@ -392,7 +394,7 @@ class MainActivity : ComponentActivity() {
  }
  // A subcomposition can otherwise observe the next route alongside the previous header.
  val destination = page
- val forecastPage = !wizard && (destination == "Home" || destination == "Activities")
+ val forecastPage = !wizard && (destination == "Home" || destination == "Activities" || destination == "Weather details")
  BackHandler(enabled = destination != "Home") {
      if (destination == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
  }
@@ -585,6 +587,7 @@ class MainActivity : ComponentActivity() {
      }
  } else {
  Column(Modifier.weight(1f).verticalScroll(when(destination) {
+     "Weather details" -> weatherDetailsScroll
      "Activities" -> activityScroll
      "Wardrobe" -> wardrobeScroll
      "Settings" -> settingsScroll
@@ -750,7 +753,7 @@ class MainActivity : ComponentActivity() {
          Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
              Text("Forecast coordinates go to the selected weather service and any enabled fallback. Optional US alerts use NOAA/NWS. City search sends your query to Open-Meteo or Android Geocoder.")
              Text("Settings, cached forecasts and wardrobe records stay on your device. You can manage these records in WearCast and clear app data in Android settings. Files you export are managed separately. WearCast has no advertising or analytics.")
-             Text("Open-Meteo data: CC BY 4.0. AndroidX, Compose and WorkManager: Apache 2.0.")
+             Text("Open-Meteo data: CC BY 4.0. AndroidX, Compose and WorkManager: Apache 2.0. Astronomy Engine 2.1.19: MIT, Don Cross.")
              DeveloperContact()
              TextButton(onClick = {
                  startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/roshanravan/WearCast/blob/main/PRIVACY.md")))
@@ -832,15 +835,25 @@ class MainActivity : ComponentActivity() {
  alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences, style
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
- }else if(root!=null && forecast!=null){
+ }else if(destination=="Home" && root!=null && forecast!=null){
  TodayForecast(wide, dashboard, { dashboard=it; it.save(prefs) }, root, forecast, catalog, sensitivity, fahrenheit, aqi, display, owned.takeIf { personalize },
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
-     }, style) { summary ->
+     }, style, onWeatherDetails = { page = "Weather details" }) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
+ if (destination == "Weather details" && root != null && forecast != null) AdvancedWeatherDetails(root, forecast, city, aqi, fahrenheit,
+     displayedPlace?.let { prefs.getBoolean("weatherAdvanced:${it.id}", false) } == true,
+     onAdvanced = { enabled -> displayedPlace?.let { place ->
+         store.setWeatherDetailPreference(place, displayedLive, "weatherAdvanced", enabled)
+         if (enabled) load(place.lat, place.lon, place.name, force = true) else { showCache(place, displayedLive); lifecycleScope.launch(Dispatchers.IO) { WearWidget.updateAll(applicationContext); syncKustomFromSavedCities(applicationContext) } }
+     } }, advancedAir = displayedPlace?.let { prefs.getBoolean("weatherAirAdvanced:${it.id}", false) } == true,
+     onAdvancedAir = { enabled -> displayedPlace?.let { place ->
+         store.setWeatherDetailPreference(place, displayedLive, "weatherAirAdvanced", enabled)
+         if (enabled) load(place.lat, place.lon, place.name, force = true) else { showCache(place, displayedLive); lifecycleScope.launch(Dispatchers.IO) { WearWidget.updateAll(applicationContext); syncKustomFromSavedCities(applicationContext) } }
+     } }) { page = "Home" }
  if(destination=="Home" && displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
  if(root!=null){

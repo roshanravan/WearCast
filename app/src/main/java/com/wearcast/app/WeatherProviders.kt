@@ -71,14 +71,23 @@ interface WeatherProvider {
     fun forecast(place: Place, choice: WeatherChoice): ProviderForecast
 }
 
-class OpenMeteoProvider(private val http: WeatherHttp) : WeatherProvider {
+class OpenMeteoProvider(private val http: WeatherHttp,
+    private val advancedEnabled: (Place) -> Boolean = { false }) : WeatherProvider {
     override val vendor = WeatherVendor.OPEN_METEO
     override fun forecast(place: Place, choice: WeatherChoice): ProviderForecast {
         val model = choice.model?.let { "&models=$it" }.orEmpty()
         val url = "https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}&timezone=auto&forecast_days=7&timeformat=unixtime$model"
         val current = "temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,precipitation"
         val hourly = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,uv_index,wind_gusts_10m,wind_direction_10m,visibility,dew_point_2m,snow_depth,freezing_level_height,is_day"
-        return ProviderForecast(normalizeOpenMeteo(http.get("$url&current=$current&hourly=$hourly&daily=sunrise,sunset", vendor)))
+        val core = normalizeOpenMeteo(http.get("$url&current=$current&hourly=$hourly&daily=sunrise,sunset", vendor))
+        if (advancedEnabled(place)) {
+            val optional = runCatching {
+                val fields = advancedOpenMeteoUnits.keys.joinToString(",")
+                verifiedAdvancedHourly(http.get("$url&hourly=$fields", vendor))
+            }.getOrNull()
+            if (optional != null) core.put("wc_advanced_hourly", optional)
+        }
+        return ProviderForecast(core)
     }
 }
 
@@ -95,7 +104,7 @@ internal fun normalizeOpenMeteo(raw: JSONObject): JSONObject {
     hourly.put("epoch_time", epoch)
     // Open-Meteo reports these accumulated or maximum values at the end of the preceding hour.
     // The shared model stores the value at the start of the covered interval.
-    for (field in listOf("precipitation", "precipitation_probability", "wind_gusts_10m")) {
+    for (field in listOf("precipitation", "precipitation_probability", "wind_gusts_10m", "rain", "showers", "snowfall", "shortwave_radiation", "direct_radiation", "diffuse_radiation")) {
         val reported = hourly.optJSONArray(field) ?: continue
         hourly.put(field, JSONArray((0 until epoch.length()).map { index ->
             if (index + 1 < epoch.length() && epoch.getLong(index + 1) - epoch.getLong(index) == 3600L)
@@ -145,3 +154,22 @@ internal fun ForecastHour.toCurrent(zone: ZoneId): JSONObject = JSONObject()
 
 internal fun Place.coordinate(): String = "${(lat * 10000).roundToInt() / 10000.0},${(lon * 10000).roundToInt() / 10000.0}"
 
+
+
+private val advancedOpenMeteoUnits = mapOf(
+    "pressure_msl" to "hPa", "surface_pressure" to "hPa", "cloud_cover" to "%", "cloud_cover_low" to "%",
+    "cloud_cover_mid" to "%", "cloud_cover_high" to "%", "rain" to "mm", "showers" to "mm",
+    "snowfall" to "cm", "shortwave_radiation" to "W/m²", "direct_radiation" to "W/m²", "diffuse_radiation" to "W/m²",
+    "uv_index_clear_sky" to ""
+)
+
+internal fun verifiedAdvancedHourly(raw: JSONObject): JSONObject {
+    val verified = normalizeOpenMeteo(raw).getJSONObject("hourly")
+    val units = raw.getJSONObject("hourly_units")
+    val result = JSONObject().put("epoch_time", verified.getJSONArray("epoch_time"))
+    for ((field, unit) in advancedOpenMeteoUnits) {
+        val series = verified.optJSONArray(field) ?: continue
+        if (units.has(field) && units.optString(field) == unit) result.put(field, series)
+    }
+    return result
+}

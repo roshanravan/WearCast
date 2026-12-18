@@ -66,12 +66,29 @@ private fun kustomTemplates(slot: Int): List<KustomTemplate> {
         KustomTemplate("Personal wardrobe favorites", "4 × 2", "Review and explicitly share favorite names from the bridge.",
             listOf(KustomField(slot, "Wardrobe · favorites"))),
         template("Weather intelligence and freshness", "4 × 2", "Forecast provenance and age. Update time is Unix seconds.",
-            "city provider freshness updated_epoch")
+            "city provider freshness updated_epoch"),
+        template("Wind Intelligence", "3 × 2", "Enable advanced cached weather sharing.", "city wind_kmh gust_kmh wind_dir_cardinal beaufort_label"),
+        template("Rain & Snow", "4 × 2", "Enable advanced cached weather sharing.", "city rain_chance precip_mm snow_depth_cm freezing_level_m visibility_km"),
+        template("Sunrise & Sunset", "3 × 2", "Available when the forecast contains both solar events.", "city sunrise_local sunset_local daylight_seconds"),
+        template("Air Quality Sources", "3 × 2", "Modeled US AQI from the existing CAMS feed.", "city aqi_us aq_provider aq_updated_epoch"),
+        template("Atmospheric Overview", "4 × 2", "Hourly dew point, visibility and humidity.", "city dewpoint_c visibility_km humidity"),
+        template("Weather Source Details", "4 × 2", "Actual cached source and forecast interval.", "city actual_provider fallback_active weather_valid_epoch freshness"),
+        template("Hourly Weather Forecast", "4 × 3", "Choose a cached forecast horizon in KWGT Studio.", "city hourly_summary provider freshness"),
+        template("Seven-Day Weather Forecast", "4 × 3", "Daily temperatures require full-day coverage.", "city daily_summary provider freshness"),
+        template("Minimal Weather", "2 × 1", "Weather-only city and condition.", "city temp_c weather_condition"),
+        template("Moon Intelligence", "3 × 2", "Local offline astronomy; enable advanced cached weather.", "city moon_phase moon_illumination_pct moonrise_local moonset_local"),
+        template("Sun & Moon Dashboard", "4 × 3", "Local solar and lunar observations of the sky geometry.", "city sunrise_local sunset_local moon_phase moon_illumination_pct"),
+        template("Outdoor Weather", "4 × 3", "Weather measurements for planning; review official warnings separately.", "city temp_c feels_c wind_kmh gust_kmh rain_chance visibility_km uv"),
+        template("Professional Weather Dashboard", "4 × 4", "Advanced measurements where available.", "city temp_c feels_c high_c low_c weather_condition wind_dir_cardinal rain_chance humidity pressure_msl_hpa cloud_cover_pct visibility_km aqi uv provider freshness"),
+        template("Comprehensive Weather & Clothing", "4 × 4", "Enable both weather and clothing sharing.", "city temp_c feels_c wind_dir_cardinal rain_chance aqi uv outfit carry weather_precautions provider freshness"),
+        template("Air Quality & Pollen", "4 × 3", "Enable the optional CAMS group; regional and seasonal pollen availability varies.", "city aqi_us aqi_eu aq_pm2_5 aq_pm10 pollen_grass pollen_birch aq_provider")
     )
 }
 
 private val unitPairs = mapOf("temp_c" to "temp_f", "feels_c" to "feels_f", "high_c" to "high_f",
-    "low_c" to "low_f", "wind_kmh" to "wind_mph", "gust_kmh" to "gust_mph")
+    "low_c" to "low_f", "wind_kmh" to "wind_mph", "gust_kmh" to "gust_mph",
+    "dewpoint_c" to "dewpoint_f", "precip_mm" to "precip_in", "snow_depth_cm" to "snow_depth_in",
+    "freezing_level_m" to "freezing_level_ft", "visibility_km" to "visibility_mi")
 private val names = mapOf("temp" to "Current temperature", "feels" to "Feels-like temperature", "high" to "Daily high",
     "low" to "Daily low", "wind" to "Wind speed", "gust" to "Wind gusts", "updated_epoch" to "Last update",
     "version" to "Contract version", "aqi" to "Air quality index", "uv" to "UV index", "provider" to "Forecast provider",
@@ -80,7 +97,7 @@ private val names = mapOf("temp" to "Current temperature", "feels" to "Feels-lik
     "advice_epoch" to "Recommendation timestamp", "carry" to "What to Carry", "clothing_timeline" to "Clothing timeline",
     "weather_icon" to "Normalized weather icon")
 
-private fun fieldUnit(key: String) = when {
+private fun fieldUnit(key: String) = weatherDetailFields.firstOrNull { it.key == key }?.unit ?: when {
     key.endsWith("_c") -> "°C"
     key.endsWith("_f") -> "°F"
     key.endsWith("_kmh") -> "km/h"
@@ -92,11 +109,12 @@ private fun fieldUnit(key: String) = when {
 }
 
 private fun fieldName(key: String): String {
+    weatherDetailFields.firstOrNull { it.key == key }?.let { return it.label }
     val base = key.replace(Regex("_(c|f|kmh|mph)$"), "")
     return names[base] ?: base.replace('_', ' ').replaceFirstChar(Char::uppercase)
 }
 
-private fun fieldCategory(key: String) = when (key) {
+private fun fieldCategory(key: String) = weatherDetailFields.firstOrNull { it.key == key }?.group ?: when (key) {
     "version", "updated_epoch", "freshness" -> "Bridge metadata"
     "base", "middle", "outer", "lower", "footwear", "socks", "accessories", "weather_protection", "outfit" -> "General clothing"
     "activity", "duration_minutes", "equipment", "precautions", "advice_mode" -> "Activity advice"
@@ -121,7 +139,7 @@ internal fun kustomText(fields: List<KustomField>, imperial: Boolean, labels: Bo
     val hasSeveralSlots = fields.map(KustomField::slot).distinct().size > 1
     var lastCategory: String? = null
     return fields.joinToString(if (multiline) "\n" else separator) { field ->
-        val key = if (imperial) unitPairs[field.key] ?: field.key else field.key
+        val key = if (imperial) unitPairs[field.key] ?: field.key.replace(Regex("^([hd][0-9]{2}_(?:temp|high|low))_c$"), "$1_f") else field.key
         val formula = kustomFormulas(field.slot).getValue(key)
         val prefix = if (labels) {
             val slot = if (hasSeveralSlots) "Slot ${field.slot} " else ""

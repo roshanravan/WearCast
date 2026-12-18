@@ -16,7 +16,7 @@ internal enum class SettingsGroup(val label: String, val store: String) {
 
 private enum class SettingType { STRING, BOOLEAN, INT, FLOAT, SET }
 private val cityKeys = setOf("mode", "activePlace", "defaultPlace")
-private val generalBooleans = setOf("dynamic", "fahrenheit", "notify", "weatherFallback", "weatherAlerts", "adaptive", "wind.mph", "home.icons", "type.bold", "type.contrast")
+private val generalBooleans = setOf("dynamic", "fahrenheit", "notify", "weatherFallback", "weatherAlerts", "adaptive", "wind.mph", "home.icons", "home.weatherSnapshot", "type.bold", "type.contrast")
 private val generalInts = setOf("notifyMinute", "sensitivity", "widgetBg", "widgetFg")
 private val generalFloats = setOf("type.body", "type.heading", "widgetSize")
 private val notificationBooleans = setOf("enabled", "alerts", "alert.quiet", "live.quiet", "expanded", "ongoing", "studio.icons", "studio.compact", "studio.owned")
@@ -30,7 +30,7 @@ private fun type(group: SettingsGroup, key: String): SettingType? = when (group)
     SettingsGroup.CITIES -> if (key in cityKeys || key == "places") SettingType.STRING else null
     SettingsGroup.GENERAL, SettingsGroup.WIDGETS -> when {
         !isExportableGeneralSetting(key) -> null
-        key in generalBooleans || key.startsWith("personalizeWardrobe.") || key.endsWith(":f") -> SettingType.BOOLEAN
+        key in generalBooleans || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("personalizeWardrobe.") || key.endsWith(":f") -> SettingType.BOOLEAN
         key in generalInts || key.startsWith("sensitivity.") || key.endsWith(":bg") || key.endsWith(":fg") -> SettingType.INT
         key in generalFloats || key.endsWith(":font") -> SettingType.FLOAT
         key in setOf("home.hidden", "home.folded") -> SettingType.SET
@@ -54,8 +54,9 @@ private fun type(group: SettingsGroup, key: String): SettingType? = when (group)
         else -> null
     }
     SettingsGroup.KWGT -> when (key) {
-        "enabled", "auto", "weather", "clothing" -> SettingType.BOOLEAN
+        "enabled", "auto", "weather", "clothing", "weatherDetails" -> SettingType.BOOLEAN
         "adviceMode", "activity", "city.1", "city.2", "city.3" -> SettingType.STRING
+        "forecastHours" -> SettingType.INT
         else -> null
     }
     SettingsGroup.UPDATES -> when (key) {
@@ -108,7 +109,10 @@ private fun validatedValue(group: SettingsGroup, key: String, value: Any): Any? 
         SettingType.BOOLEAN -> { require(value is Boolean); value }
         SettingType.INT -> {
             require(value is Number && value.toDouble() in Int.MIN_VALUE.toDouble()..Int.MAX_VALUE.toDouble() && value.toDouble() == value.toInt().toDouble())
-            value.toInt().also { if (key.startsWith("limit.")) require(it in 1..999) }
+            value.toInt().also {
+                if (key.startsWith("limit.")) require(it in 1..999)
+                if (group == SettingsGroup.KWGT && key == "forecastHours") require(it in setOf(0, 6, 12, 24))
+            }
         }
         SettingType.FLOAT -> {
             require(value is Number && value.toFloat().isFinite() && value.toFloat() in .1f..100f)

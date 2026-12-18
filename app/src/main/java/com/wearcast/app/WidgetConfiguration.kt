@@ -31,7 +31,9 @@ import kotlin.math.roundToInt
 enum class WidgetLayout(val label: String, val size: String) {
     LEGACY("Original", "4×2"), MINIMAL("Minimal", "2×2"), LAYERS("Clothing Layers", "4×2"),
     PLANNER("Daily Planner", "4×3"), DASHBOARD("Detailed Dashboard", "4×4"), AMOLED("AMOLED", "4×2"),
-    TRANSPARENT("Transparent Compact", "4×1"), CYCLING("Cycling", "4×2"), HIKING("Hiking", "4×2")
+    TRANSPARENT("Transparent Compact", "4×1"), CYCLING("Cycling", "4×2"), HIKING("Hiking", "4×2"),
+    WEATHER("Compact Weather", "3×2"), WIND("Wind Intelligence", "4×2"), ATMOSPHERE("Atmospheric Conditions", "4×2"),
+    PRECIPITATION("Rain & Snow", "4×2"), AIR("Air Quality", "3×2"), SOLAR("Sun & Daylight", "4×2"), MOON("Moon Intelligence", "4×2"), WEATHER_FORECAST("Weather Forecast", "4×3"), CUSTOM_WEATHER("Custom Weather", "4×3")
 }
 
 data class WidgetConfig(
@@ -43,7 +45,8 @@ data class WidgetConfig(
     val bg: Int,
     val fg: Int,
     val font: Float,
-    val adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW
+    val adviceMode: RecommendationMode = RecommendationMode.ACTIVITY_WINDOW,
+    val customFields: List<String> = defaultSnapshotChoices
 ) {
     fun save(prefs: SharedPreferences, id: Int) {
         write(prefs.edit(), id).apply()
@@ -54,7 +57,7 @@ data class WidgetConfig(
         return editor.putString(key+"location", location).putString(key+"activity", activity.name)
             .putString(key+"layout", layout.name).putBoolean(key+"f", fahrenheit).putString(key+"detail", detail.name)
             .putInt(key+"bg", bg).putInt(key+"fg", fg).putFloat(key+"font", font)
-            .putString(key+"adviceMode", adviceMode.name)
+            .putString(key+"adviceMode", adviceMode.name).putString(key+"weatherFields", customFields.joinToString("|"))
     }
 
     companion object {
@@ -88,18 +91,19 @@ data class WidgetConfig(
                 prefs.getInt(key+"bg", prefs.getInt("widgetBg", 0xFF173B57.toInt())),
                 prefs.getInt(key+"fg", prefs.getInt("widgetFg", -1)),
                 prefs.getFloat(key+"font", prefs.getFloat("widgetSize", 14f)).coerceIn(10f, 24f),
-                RecommendationMode.from(prefs.getString(key+"adviceMode", null))
+                RecommendationMode.from(prefs.getString(key+"adviceMode", null)),
+                prefs.getString(key+"weatherFields", null)?.split("|")?.filter { name -> weatherDetailFields.any { it.key == name } }?.distinct()?.take(6)?.takeIf { it.isNotEmpty() } ?: defaultSnapshotChoices
             )
         }
     }
 }
 
 private val widgetDraftSaver = listSaver<WidgetConfig, Any>(
-    save = { listOf(it.location, it.activity.name, it.layout.name, it.fahrenheit, it.detail.name, it.bg, it.fg, it.font, it.adviceMode.name) },
+    save = { listOf(it.location, it.activity.name, it.layout.name, it.fahrenheit, it.detail.name, it.bg, it.fg, it.font, it.adviceMode.name, it.customFields.joinToString("|")) },
     restore = {
         WidgetConfig(it[0] as String, ActivityProfile.valueOf(it[1] as String), WidgetLayout.valueOf(it[2] as String),
             it[3] as Boolean, DisplayMode.valueOf(it[4] as String), it[5] as Int, it[6] as Int, it[7] as Float,
-            RecommendationMode.from(it.getOrNull(8) as? String))
+            RecommendationMode.from(it.getOrNull(8) as? String), (it.getOrNull(9) as? String)?.split("|") ?: defaultSnapshotChoices)
     }
 )
 
@@ -158,13 +162,27 @@ class WidgetConfiguration : ComponentActivity() {
                                 }, { Text("${layout.label} ${layout.size}") })
                             }
                         }
+                        if (config.layout == WidgetLayout.CUSTOM_WEATHER) {
+                            Text("Select up to six measurements", style = MaterialTheme.typography.titleMedium)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                snapshotChoices.forEach { name ->
+                                    val field = weatherDetailFields.first { it.key == name }
+                                    FilterChip(name in config.customFields, {
+                                        val next = if (name in config.customFields) config.customFields - name else config.customFields + name
+                                        if (next.size in 1..6) config = config.copy(customFields = next)
+                                    }, { Text(field.label) }, enabled = name in config.customFields || config.customFields.size < 6)
+                                }
+                            }
+                        }
+                        if (config.layout !in weatherWidgetFields.keys) {
                         Text("Activity", style = MaterialTheme.typography.titleMedium)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             ActivityProfile.entries.forEach { activity ->
                                 FilterChip(config.activity == activity, { config = config.copy(activity = activity) }, { Text(activity.label) }, leadingIcon = { WearIcon(activity.icon(), size = 18) })
                             }
                         }
-                        if (config.layout !in setOf(WidgetLayout.TRANSPARENT, WidgetLayout.MINIMAL, WidgetLayout.PLANNER)) {
+                        }
+                        if (config.layout !in setOf(WidgetLayout.TRANSPARENT, WidgetLayout.MINIMAL, WidgetLayout.PLANNER) && config.layout !in weatherWidgetFields.keys) {
                             Text("Clothing advice", style = MaterialTheme.typography.titleMedium)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 RecommendationMode.entries.forEach { mode ->

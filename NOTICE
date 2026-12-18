@@ -20,3 +20,7 @@ Tesseract 5.5.1 and tessdata_fast 4.1.0 English, French and Spanish training dat
 https://github.com/tesseract-ocr/tesseract and https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0 .
 OCR includes Leptonica 1.85.0, libpng 1.6.48 and libjpeg v9f. This software is based in part on the work of the Independent JPEG Group. Upstream notices are packaged under assets/ocr.
 OkHttp 4.12.0, Apache License 2.0: https://github.com/square/okhttp/tree/parent-4.12.0 .
+
+v1.6.6 offline astronomy
+Astronomy Engine 2.1.19, Copyright (c) 2019-2023 Don Cross, MIT license.
+https://github.com/cosinekitty/astronomy/tree/v2.1.19 . The upstream MIT notice is preserved in the vendored source and packaged in assets/licenses/astronomy-MIT.txt.

@@ -29,15 +29,15 @@ import java.io.ByteArrayOutputStream
 private val mainSettings = setOf(
     "mode", "activePlace", "defaultPlace", "theme", "dynamic", "fahrenheit", "displayMode",
     "notify", "notifyMinute", "weatherPreference", "weatherFallback", "weatherAlerts", "sensitivity", "todayActivity", "wardrobeProfile", "widgetBg", "widgetFg", "widgetSize",
-    "navigation", "adaptive", "wind.mph", "home.mode", "home.order", "home.hidden", "home.folded", "home.icons",
+    "navigation", "adaptive", "wind.mph", "home.mode", "home.order", "home.hidden", "home.folded", "home.icons", "home.weatherSnapshot", "home.weatherFields",
     "type.family", "type.body", "type.heading", "type.bold", "type.hex", "type.contrast"
 )
 
-private val widgetSetting = Regex("widget:[0-9]+:(location|activity|layout|f|detail|bg|fg|font|adviceMode)")
+private val widgetSetting = Regex("widget:[0-9]+:(location|activity|layout|f|detail|bg|fg|font|adviceMode|weatherFields)")
 
 internal fun isExportableGeneralSetting(key: String): Boolean =
     key in mainSettings || widgetSetting.matches(key) || key.startsWith("personalizeWardrobe.") ||
-        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:")
+        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:") || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:")
 
 internal fun isExportableAiSetting(key: String): Boolean =
     key == "enabled" || key == "mode" || key.startsWith("model.") || key.startsWith("provider.") ||
@@ -62,7 +62,7 @@ internal fun settingsExport(context: Context, includeCredentials: Boolean = fals
                 "studio.mode", "studio.icons", "studio.order", "studio.hidden", "studio.title", "studio.compact", "studio.owned")
         })
         .put("kwgt", section("kustomBridge") { key ->
-            key in setOf("enabled", "auto", "weather", "clothing", "adviceMode", "activity", "city.1", "city.2", "city.3")
+            key in setOf("enabled", "auto", "weather", "clothing", "weatherDetails", "forecastHours", "adviceMode", "activity", "city.1", "city.2", "city.3")
         })
         .put("updates", section("app_updates") { key ->
             key in setOf("frequency", "notifyUpdates", "autoDownload", "mobileDownloads", "chargingOnly", "skipTag")

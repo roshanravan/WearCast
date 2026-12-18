@@ -95,6 +95,8 @@ class WearWidget : AppWidgetProvider() {
                 WidgetLayout.TRANSPARENT -> R.layout.wear_widget_transparent
                 WidgetLayout.CYCLING -> R.layout.wear_widget_cycling
                 WidgetLayout.HIKING -> R.layout.wear_widget_hiking
+                in weatherWidgetFields.keys -> R.layout.wear_widget_dashboard
+                else -> R.layout.wear_widget_dashboard
             }
             val views = RemoteViews(context.packageName, layout)
             views.setInt(R.id.widget_root, "setBackgroundColor", config.bg)
@@ -153,6 +155,22 @@ class WearWidget : AppWidgetProvider() {
             val stamp = (if (time == null) "Age unknown" else "$freshness $time") + " · " + source +
                 (nowWeather?.let { " · ${it.basis.label}" } ?: "")
             val name = place.name.substringBefore(",")
+            if (config.layout in weatherWidgetFields.keys) {
+                val reading = root.weatherForNow(forecast, now)?.hour
+                val details = weatherDetailValues(root, forecast, cache?.aqi ?: -1, now)
+                val visual = weatherVisual(reading?.code, reading?.daylight)
+                onVisual(visual)
+                val metricKeys = if (config.layout == WidgetLayout.CUSTOM_WEATHER) config.customFields else weatherWidgetFields.getValue(config.layout)
+                val imperial = mapOf("dewpoint_c" to "dewpoint_f", "precip_mm" to "precip_in", "snow_depth_cm" to "snow_depth_in", "visibility_km" to "visibility_mi", "pressure_msl_hpa" to "pressure_msl_inhg")
+                val metrics = metricKeys.mapNotNull { key ->
+                    val displayKey = if (config.fahrenheit) imperial[key] ?: key else key
+                    weatherDetailFields.firstOrNull { it.key == displayKey }?.let { "${it.label} · ${it.formatted(details)}" }
+                }
+                val forecastLines = if (config.layout == WidgetLayout.WEATHER_FORECAST) forecast.hours.filter { it.start >= now }.take(4).map {
+                    "${it.start.atZone(forecast.zone).format(DateTimeFormatter.ofPattern("HH:mm"))} · ${temperature(it.temperature, config.fahrenheit)}"
+                } else emptyList()
+                return (listOf("$name · ${temperature(reading?.temperature, config.fahrenheit)}", visual.label) + metrics + forecastLines + stamp).joinToString("\n")
+            }
             if (config.layout == WidgetLayout.TRANSPARENT) return "$name · $temp · $stamp"
             if (config.layout == WidgetLayout.MINIMAL) return "$name\n$temp\n$stamp"
             if (stale && config.layout != WidgetLayout.PLANNER) {
@@ -207,3 +225,15 @@ class WearWidget : AppWidgetProvider() {
         }
     }
 }
+
+
+internal val weatherWidgetFields = mapOf(
+    WidgetLayout.WEATHER to emptyList<String>(),
+    WidgetLayout.WIND to listOf("wind_ms", "gust_ms", "wind_dir_cardinal"),
+    WidgetLayout.ATMOSPHERE to listOf("pressure_msl_hpa", "dewpoint_c", "cloud_cover_pct"),
+    WidgetLayout.PRECIPITATION to listOf("precip_mm", "snow_depth_cm", "visibility_km"),
+    WidgetLayout.AIR to listOf("aqi_us", "aq_provider"),
+    WidgetLayout.SOLAR to listOf("sunrise_local", "sunset_local", "daylight_seconds"),
+    WidgetLayout.MOON to listOf("moon_phase", "moon_illumination_pct", "moonrise_local", "moonset_local"),
+    WidgetLayout.WEATHER_FORECAST to emptyList(), WidgetLayout.CUSTOM_WEATHER to emptyList()
+)

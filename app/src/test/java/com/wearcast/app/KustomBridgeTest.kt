@@ -18,14 +18,15 @@ class KustomBridgeTest {
         for (slot in 1..3) {
             val expected = publicFields.associateWith { "${'$'}br(wearcast$slot,$it)${'$'}" } +
                 listOf("version", "favorites").associate { "Wardrobe · $it" to "${'$'}br(wearcast_wardrobe,$it)${'$'}" }
-            assertEquals(expected, kustomFormulas(slot))
+            assertEquals(expected, kustomFormulas(slot).filterKeys { it in expected })
+            assertEquals(expected.size + weatherDetailFields.size, kustomFormulas(slot).size)
         }
     }
 
     @Test fun templatesAndBuilderSupportUnitsOrderAndMissingValues() {
         for (slot in 1..3) {
             val templates = kustomTemplateFields(slot)
-            assertEquals(16, templates.size)
+            assertEquals(31, templates.size)
             for (fields in templates.values) for (imperial in listOf(false, true)) {
                 assertTrue(kustomText(fields, imperial, labels = true, multiline = true, precision = 1).isNotBlank())
             }
@@ -60,7 +61,7 @@ class KustomBridgeTest {
         val values = kustomValues(Place("Fixture", 40.0, -70.0), cached, ::readCatalog,
             ActivityRequest(ActivityProfile.HIKING), weather = true, clothing = true, now = now)
         val dayPreparationFields = setOf("carry", "weather_precautions", "clothing_timeline")
-        assertEquals(kustomFormulas(1).keys.filterNot { it.startsWith("Wardrobe ·") || it in dayPreparationFields }.toSet(), values.keys)
+        assertEquals(kustomFormulas(1).keys.filterNot { it.startsWith("Wardrobe ·") || it in dayPreparationFields || weatherDetailFields.any { field -> field.key == it } }.toSet(), values.keys)
         assertEquals("Overcast", values["weather_condition"])
         assertEquals("overcast", values["weather_icon"])
         assertEquals(now.epochSecond.toString(), values["advice_epoch"])
