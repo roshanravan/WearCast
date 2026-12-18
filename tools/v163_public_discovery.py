@@ -27,11 +27,11 @@ def download(url, path, expected):
         raise RuntimeError(f"Checksum mismatch: {path.name}")
 
 
-def nodes(package):
+def nodes(package=None):
     path = "/data/local/tmp/wearcast-public-discovery.xml"
     adb("shell", "rm", "-f", path)
     adb("shell", "uiautomator", "dump", path)
-    return [n for n in ET.fromstring(adb("exec-out", "cat", path)).iter("node") if n.get("package") == package]
+    return [n for n in ET.fromstring(adb("exec-out", "cat", path)).iter("node") if package is None or n.get("package") == package]
 
 
 def labels(package):
@@ -105,6 +105,15 @@ def main():
             failures.append(str(error))
             print(f"WearCast discovery: {error}", flush=True)
     adb("install", obtainium)
+    adb("shell", "am", "start", "-W", "-n", OBTAINIUM + "/.MainActivity")
+    time.sleep(8)
+    permission_packages = {"com.android.permissioncontroller", "com.google.android.permissioncontroller", "com.android.packageinstaller"}
+    for n in nodes():
+        if n.get("package") in permission_packages and n.get("text") in {"Don't allow", "Deny", "Not now"}:
+            tap(n)
+            break
+    print("Obtainium launch packages:", sorted({n.get("package", "") for n in nodes()}), flush=True)
+    click(OBTAINIUM, "Okay", optional=True)
     adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
         "obtainium://add/https://github.com/roshanravan/WearCast", "-p", OBTAINIUM)
     time.sleep(8)
@@ -120,6 +129,11 @@ def main():
     except Exception as error:
         failures.append(str(error))
         print(f"Obtainium discovery: {error}", flush=True)
+        print("Foreground hierarchy packages:", sorted({n.get("package", "") for n in nodes()}), flush=True)
+        log = adb("logcat", "-d", "-s", "AndroidRuntime:E", "flutter:E").decode(errors="replace")
+        for line in log.splitlines():
+            if "FATAL EXCEPTION" in line or "Process: dev.imranr.obtainium" in line or "Unhandled Exception" in line:
+                print(line[:300], flush=True)
     if failures:
         raise RuntimeError("; ".join(failures))
 
