@@ -1950,12 +1950,12 @@
         "WX-AIR-ASTRO"
       ],
       "implementation": "Implemented",
-      "testing": "Testing",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Legacy Home/settings unchanged by default; progressive disclosure, adaptive themes/large text, current source and freshness.",
-      "remainingBlockers": "Core Weather Details UI passed; large-font/rotation follow-up pending.",
+      "remainingBlockers": "Core UI and large-text dark portrait/rotated content observed; full rotated-scroll automation follow-up pending.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",

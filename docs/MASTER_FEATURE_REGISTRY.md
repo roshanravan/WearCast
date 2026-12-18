@@ -109,7 +109,7 @@ The [GitHub release assessment](V1.5.1_GITHUB_RELEASE_READINESS.md) classifies r
 | `SET-PERSONAL-STYLE` | Optional profile-specific style and coverage settings, onboarding, migration, backup/restore and targeted settings screenshots | Next release (proposed v1.6.5) | Approved | Planned | Implemented (plan) | [Development plan](development/personal-style-comfort/DEVELOPMENT_PLAN.md) |
 | `WX-ADVANCED` | Existing-source advanced weather measurements, optional data groups and normalized provenance, caching and derived weather calculations | v1.6.6 | Implemented | Verified | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
 | `WX-AIR-ASTRO` | Advanced CAMS air quality and regional pollen, offline validated solar/lunar calculations | v1.6.6 | Implemented | Verified | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
-| `UX-WX-DETAIL` | Clothing-first Home with optional configurable Weather Snapshot, professional Weather Details and existing dashboard settings | v1.6.6 | Implemented | Testing | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
+| `UX-WX-DETAIL` | Clothing-first Home with optional configurable Weather Snapshot, professional Weather Details and existing dashboard settings | v1.6.6 | Implemented | Verified | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
 | `WGT-WX-CUSTOM` | Native weather-only, weather intelligence and custom weather widget layouts with independent config | v1.6.6 | Implemented | Verified | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
 | `KWGT-WX-EXPAND` | Additive KWGT weather-only variables, bounded forecast, Studio/templates, online formula builder parity | v1.6.6 | Implemented | Verified | Implemented | [Acceptance tracker](V1.6.6_DEVELOPMENT.md) |
 
