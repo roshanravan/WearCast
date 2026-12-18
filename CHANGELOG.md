@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.6 — Advanced Weather Intelligence (code 18; acceptance in progress)
+## 1.6.6 — Advanced Weather Intelligence (code 18)
 
 - Add an optional Weather Snapshot, dedicated Weather Details, optional per-city data groups and offline solar/lunar calculations.
 - Expand existing source measurements, normalized interval handling and derived thermal/wind calculations.

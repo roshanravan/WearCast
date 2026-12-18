@@ -1,6 +1,6 @@
 # WearCast master roadmap
 
-[WearCast v1.6.5](https://github.com/roshanravan/WearCast/releases/tag/v1.6.5) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
+[WearCast v1.6.6](https://github.com/roshanravan/WearCast/releases/tag/v1.6.6) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
 ## Released baseline
 
@@ -48,7 +48,7 @@ Profile preferences, occasion selection, coverage and catalog expansion. [User g
 
 Travel and Outdoor Intelligence remains scheduled for v1.7.0. Later milestones retain their existing scope.
 
-## Advanced Weather Intelligence (v1.6.6 development and acceptance)
+## Advanced Weather Intelligence (v1.6.6)
 
 Owner approved all 15 design/feature decisions on 2026-12-18. Keep clothing-first Home and existing sources; add optional customizable Weather Snapshot and Weather Details, advanced wind/atmospheric/precipitation measurements, air quality and regional pollen, validated offline Sun & Moon calculations, dashboard and native weather widget customization, weather-only KWGT sharing and additive variables/templates, parity with the online KWGT formula builder, opt-in data groups and cache optimization. Existing preferences/wardrobe data/formulas/widgets, free-service policy, model IDs and permanent signer remain intact. No new weather provider. Implementation/publication initiated separately through Codex; only materially changed screens get new screenshots. This planning package is not release evidence and does not displace v1.7+.
 
