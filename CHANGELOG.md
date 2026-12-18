@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased — SmartScan 2.0 development
+
+- Expand conservative garment identification from names and pasted specifications, with source labels and review before applying individual fields.
+- Replace the garment details dialog with a full-screen editor and collapsible property groups, category-aware fields and explicit choices for unclassified suggestions.
+- Expand optional AI photo recognition to visible garment characteristics, filter obviously incompatible model IDs and adapt image compression to payload limits.
+
+[Development audit and acceptance tracker](docs/SMARTSCAN_2_DEVELOPMENT.md)
+
 ## 1.6.2 — Settings Export and Saved Locations (code 14)
 
 - Export settings, saved cities, appearance, notification choices and AI provider configuration as JSON. Saved API keys remain in the device credential store.

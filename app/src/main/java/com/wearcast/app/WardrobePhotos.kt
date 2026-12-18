@@ -37,16 +37,33 @@ internal fun normalizedWardrobePhoto(context: Context, uri: Uri): ByteArray {
     return try {
         val oriented = orientPhoto(image, orientation)
         try {
-            val output = ByteArrayOutputStream()
-            // Apply orientation to the pixels and strip the source EXIF, including location.
-            check(oriented.compress(Bitmap.CompressFormat.JPEG, 80, output))
-            require(output.size() in 1..1_000_000)
-            output.toByteArray()
+            encodeWardrobeJpeg(oriented)
         } finally {
             if (oriented !== image) oriented.recycle()
         }
     } finally {
         image.recycle()
+    }
+}
+
+private fun encodeWardrobeJpeg(bitmap: Bitmap): ByteArray {
+    // Re-encoding from pixels strips source EXIF, including location.
+    var working = bitmap
+    try {
+        repeat(4) {
+            for (quality in listOf(85, 72, 58)) {
+                val output = ByteArrayOutputStream()
+                check(working.compress(Bitmap.CompressFormat.JPEG, quality, output))
+                if (output.size() in 1..1_000_000) return output.toByteArray()
+            }
+            val smaller = Bitmap.createScaledBitmap(working, (working.width * .75).toInt().coerceAtLeast(1),
+                (working.height * .75).toInt().coerceAtLeast(1), true)
+            if (working !== bitmap && smaller !== working) working.recycle()
+            working = smaller
+        }
+        throw IOException("Photo could not be reduced to the supported size.")
+    } finally {
+        if (working !== bitmap) working.recycle()
     }
 }
 

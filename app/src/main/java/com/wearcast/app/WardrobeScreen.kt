@@ -14,6 +14,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
@@ -309,8 +315,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                         openProposal = suggestion
                         draft = WardrobeItem(profileId = profileId, catalogId = suggestion.template?.id,
                             name = suggestion.name, category = suggestion.proposedCategory(),
-                            quantity = suggestion.quantity, fields = if (suggestion.template == null) suggestion.fields
-                            else suggestion.fields + ("category_source" to "catalog"))
+                            quantity = suggestion.quantity, fields = suggestion.fields + ("category_source" to when {
+                                suggestion.template != null -> "catalog"
+                                suggestion.identifiedCategory() == null -> "unconfirmed"
+                                else -> suggestion.fields["category_hint_source"] ?: "description"
+                            }))
                         duplicateAccepted = false
                     }) { Text("Review") }
                     TextButton(onClick = { proposed = proposed.filterIndexed { current, _ -> current != index } }) { Text("Reject") }
@@ -509,7 +518,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         confirmButton = { TextButton(onClick = { addingTemplate = false }) { Text("Close") } })
 
     draft?.let { item ->
-        WardrobeEditor(item, duplicateAccepted,
+        WardrobeEditor(item, catalog, duplicateAccepted,
             onDismiss = { draft = null; openProposal = null },
             onSave = { edited ->
                 val productCode = edited.fields["barcode"]?.let(::canonicalProductCode)
@@ -549,7 +558,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
 }
 
 @Composable
-private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: () -> Unit,
+private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplicate: Boolean, onDismiss: () -> Unit,
     onSave: (WardrobeItem) -> Unit) {
     var name by remember(item.id) { mutableStateOf(item.name) }
     var description by remember(item.id) { mutableStateOf(item.fields["description"].orEmpty()) }
@@ -559,11 +568,25 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
     var availability by remember(item.id) { mutableStateOf(item.availability) }
     var categoryMenu by remember { mutableStateOf(false) }
     var availabilityMenu by remember { mutableStateOf(false) }
-    var attributesOpen by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(setOf<String>()) }
+    var specs by remember { mutableStateOf("") }
+    var suggestions by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
+    var review by remember { mutableStateOf<WardrobeDraft?>(null) }
+    var imported by remember { mutableStateOf(false) }
+    var scanning by remember { mutableStateOf(false) }
+    var acceptedSources by remember { mutableStateOf(emptyMap<String, String>()) }
+    var acceptedCategory by remember { mutableStateOf<String?>(null) }
+    var categoryConfirmed by remember { mutableStateOf(item.fields["category_source"] != "unconfirmed") }
     var attributes by remember(item.id) { mutableStateOf(item.fields) }
     val count = quantity.toIntOrNull()
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Garment details") }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+      Surface(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(16.dp)) {
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+              Text("Garment details", style = MaterialTheme.typography.headlineSmall)
+              TextButton(onClick = onDismiss) { Text("Cancel") }
+          }
+          Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(name, { name = it.take(120) }, label = { Text("Name") }, singleLine = true)
             item.fields["source_url"]?.let { source ->
                 Text("Published source · ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)
@@ -572,11 +595,13 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
             OutlinedTextField(description, { description = it.take(500) }, label = { Text("Notes") }, maxLines = 2)
             OutlinedTextField(quantity, { quantity = it.filter(Char::isDigit).take(2) }, label = { Text("Quantity") }, singleLine = true)
             androidx.compose.foundation.layout.Box {
-                TextButton(onClick = { categoryMenu = true }, enabled = item.catalogId == null) { Text(category.displayName()) }
+                TextButton(onClick = { categoryMenu = true }, enabled = item.catalogId == null) { Text(if (categoryConfirmed) category.displayName() else "Choose garment category") }
                 androidx.compose.material3.DropdownMenu(categoryMenu, { categoryMenu = false }) {
                     ClothingCategory.entries.forEach { choice ->
                         androidx.compose.material3.DropdownMenuItem(text = { Text(choice.displayName()) }, onClick = {
                             category = choice
+                            acceptedCategory = "user"
+                            categoryConfirmed = true
                             categoryMenu = false
                         })
                     }
@@ -594,34 +619,64 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                 }
             }
             FilterChip(favorite, { favorite = !favorite }, { Text("Favorite") })
-            TextButton(onClick = { attributesOpen = !attributesOpen }) {
-                Text(if (attributesOpen) "Hide garment properties" else "Edit garment properties")
+            Text("Garment identification", style = MaterialTheme.typography.titleMedium)
+            OutlinedTextField(specs, { specs = it.take(4000) }, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Paste specifications (optional)") }, minLines = 2, maxLines = 5)
+            Button(onClick = {
+                val proposed = describeGarment(name, specs)
+                review = WardrobeDraft(name, 1, null, proposed)
+            }) { Text("AutoFill from text") }
+            OutlinedButton(onClick = { imported = true }) { Text("Import product URL") }
+            OutlinedButton(onClick = { scanning = true }) { Text("Scan label or barcode") }
+            CloudWardrobeEntry { candidates -> suggestions = candidates }
+            if (suggestions.isNotEmpty()) {
+                Text("Choose the intended garment", style = MaterialTheme.typography.titleMedium)
+                suggestions.forEach { candidate ->
+                    OutlinedButton(onClick = { review = candidate; suggestions = emptyList() }) { Text(candidate.name) }
+                }
             }
-            if (attributesOpen) {
-                Text("Name · ${garmentSourceLabel(if (name.trim() != item.name) "user" else item.fields["name_source"])}",
-                    style = MaterialTheme.typography.bodySmall)
-                Text("Category · ${garmentSourceLabel(if (category != item.category) "user" else item.fields["category_source"])}",
-                    style = MaterialTheme.typography.bodySmall)
-                mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
-                    "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
-                    "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
-                    "water" to "Water protection on label, such as Waterproof", "care" to "Care instructions", "barcode" to "Product identifier",
-                    "certification" to "Certification shown on label", "uv_rating" to "UV rating on label, such as UV400",
-                    "upf" to "UPF on fabric label", "breathability" to "Breathability", "moisture" to "Moisture wicking",
-                    "quick_drying" to "Quick-drying properties", "reflectivity" to "Reflective features",
-                    "traction" to "Footwear traction")
-                    .forEach { (key, label) ->
+
+            val sections = listOf(
+                "General" to listOf("brand", "model", "subcategory", "size"),
+                "Appearance" to listOf("color", "pattern", "fit", "sleeve", "collar", "closure"),
+                "Materials and construction" to listOf("material", "construction", "fabric_weight"),
+                "Thermal properties" to listOf("insulation", "warmth", "season"),
+                "Weather protection" to listOf("wind", "water", "uv_rating", "upf", "certification"),
+                "Performance" to listOf("breathability", "moisture", "quick_drying", "reflectivity", "traction"),
+                "Activities" to listOf("activities"),
+                "Product identification" to listOf("style_number", "sku", "variant", "barcode"),
+                "Care" to listOf("care")
+            )
+            val labels = mapOf("brand" to "Brand", "model" to "Model", "material" to "Materials", "color" to "Color",
+                "pattern" to "Pattern", "size" to "Size", "season" to "Season", "activities" to "Activities",
+                "subcategory" to "Subtype", "insulation" to "Insulation", "wind" to "Wind protection",
+                "water" to "Water protection on label", "care" to "Care instructions", "barcode" to "Product identifier",
+                "certification" to "Certification shown on label", "uv_rating" to "UV rating on label",
+                "upf" to "UPF on fabric label", "breathability" to "Breathability", "moisture" to "Moisture wicking",
+                "quick_drying" to "Quick drying", "reflectivity" to "Reflective features", "traction" to "Footwear traction",
+                "sleeve" to "Sleeve length", "collar" to "Collar", "closure" to "Closure", "construction" to "Construction",
+                "fit" to "Fit", "fabric_weight" to "Fabric weight (gsm if known)", "warmth" to "Warmth description",
+                "style_number" to "Manufacturer style number", "sku" to "SKU", "variant" to "Product variant")
+            sections.forEach { (section, fields) ->
+                TextButton(onClick = { expanded = if (section in expanded) expanded - section else expanded + section }) {
+                    Text(if (section in expanded) "− $section" else "+ $section")
+                }
+                if (section in expanded) fields.filter { key -> garmentFieldApplies(key, category) || attributes[key].orEmpty().isNotBlank() }
+                    .forEach { key ->
                         val value = attributes[key].orEmpty()
-                        val source = if (value.trim() != item.fields[key].orEmpty()) "user" else item.fields["${key}_source"]
-                        OutlinedTextField(value, { attributes = attributes + (key to it.take(500)) },
-                            modifier = Modifier.fillMaxWidth(), label = { Text(label) },
+                        val source = acceptedSources[key] ?: if (value.trim() != item.fields[key].orEmpty()) "user" else item.fields["${key}_source"]
+                        OutlinedTextField(value, {
+                            attributes = attributes + (key to it.take(500))
+                            acceptedSources = acceptedSources - key
+                        }, modifier = Modifier.fillMaxWidth(), label = { Text(labels[key] ?: key) },
                             supportingText = if (value.isBlank()) null else ({ Text(garmentSourceLabel(source)) }))
                     }
             }
+            attributes["source_url"]?.let { Text("Product source: $it", style = MaterialTheme.typography.bodySmall) }
             if (duplicate) Text("A similar item already exists. Save again to keep both.")
-        }
-    }, confirmButton = {
-        TextButton(enabled = name.isNotBlank() && count != null && count in 1..99, onClick = {
+          }
+          Button(enabled = categoryConfirmed && name.isNotBlank() && count != null && count in 1..99,
+              modifier = Modifier.fillMaxWidth(), onClick = {
             val fields = attributes.toMutableMap()
             fields["description"] = description
             (garmentPropertyKeys + "description").forEach { key ->
@@ -633,20 +688,64 @@ private fun WardrobeEditor(item: WardrobeItem, duplicate: Boolean, onDismiss: ()
                     }
                     value != item.fields[key] -> {
                         fields[key] = value
-                        fields["${key}_source"] = "user"
+                        fields["${key}_source"] = acceptedSources[key] ?: "user"
                     }
                 }
             }
             if (name.trim() != item.name) fields["name_source"] = "user"
-            if (category != item.category) fields["category_source"] = "user"
+            if (category != item.category || acceptedCategory != null) fields["category_source"] = acceptedCategory ?: "user"
             onSave(item.copy(name = name.trim(), category = category, quantity = requireNotNull(count),
                 favorite = favorite, availability = availability, fields = fields))
-        }) { Text("Save") }
-    }, dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
+              }) { Text("Save") }
+        }
+      }
+    }
+
+    if (imported) ProductImportDialog(catalog, onDraft = { review = it }, onClose = { imported = false })
+    if (scanning) SmartScanDialog(catalog, onDrafts = { candidates, _ -> suggestions = candidates }, onClose = { scanning = false })
+    review?.let { proposal ->
+        val proposedFields = proposal.fields.filterKeys { it in garmentPropertyKeys && it != "category_hint" }
+        val proposedCategory = proposal.template?.category ?: classifyGarmentName(proposal.name)
+            ?: proposal.fields["category_hint"]?.let { hint -> ClothingCategory.entries.firstOrNull { it.name == hint } }
+        var selected by remember(proposal) { mutableStateOf(proposedFields.keys.filter { attributes[it].isNullOrBlank() }.toSet()) }
+        var useCategory by remember(proposal) { mutableStateOf(false) }
+        AlertDialog(onDismissRequest = { review = null }, title = { Text("Review suggested properties") }, text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text("Review each field. Existing values are initially excluded. Estimates are not verified specifications.")
+                if (proposedCategory != null && item.catalogId == null) {
+                    FilterChip(useCategory, { useCategory = !useCategory }, { Text("Category: ${proposedCategory.displayName()}") })
+                }
+                if (proposedFields.isEmpty()) Text("No explicit properties found. Try a pasted specification or product URL.")
+                proposedFields.forEach { (key, value) ->
+                    FilterChip(key in selected, { selected = if (key in selected) selected - key else selected + key },
+                        { Text("${key.replace('_', ' ')}: $value") })
+                }
+                TextButton(onClick = { selected = proposedFields.keys; useCategory = proposedCategory != null && item.catalogId == null }) { Text("Select all") }
+            }
+        }, confirmButton = {
+            TextButton(onClick = {
+                selected.forEach { key ->
+                    attributes = attributes + (key to proposedFields.getValue(key))
+                    acceptedSources = acceptedSources + (key to (proposal.fields["${key}_source"] ?: "description"))
+                }
+                if (selected.isNotEmpty() && proposal.fields["source_url"] != null) {
+                    attributes = attributes + proposal.fields.filterKeys { it in setOf("source_url", "source_date") }
+                }
+                if (useCategory && proposedCategory != null && item.catalogId == null) {
+                    category = proposedCategory
+                    categoryConfirmed = true
+                    acceptedCategory = proposal.fields["category_hint_source"] ?: "description"
+                }
+                review = null
+            }) { Text("Apply selected") }
+        }, dismissButton = { TextButton(onClick = { review = null }) { Text("Reject") } })
+    }
 }
 
 private fun garmentSourceLabel(source: String?): String = when (source) {
-    "user", "description" -> "User entered"
+    "user" -> "User entered"
+    "description" -> "Text suggestion"
+    "pasted_specification" -> "Pasted specification"
     "photo_barcode" -> "Scanned from photo"
     "label_ocr" -> "Clothing label OCR"
     "receipt_ocr" -> "Receipt OCR"

@@ -33,3 +33,7 @@ The GitHub patch adds settings JSON export and redesigned saved-city controls. T
 ## Interactive Visual Showcase & Documentation
 
 Deferred for separate authorization. Potential work includes organized device, theme and navigation galleries, a carousel, a dedicated GitHub Pages showcase, demonstrations, animated previews, videos and improved visual tutorials. Keep historical galleries intact.
+
+## SmartScan 2.0 development
+
+[SmartScan 2.0 audit and implementation tracker](docs/SMARTSCAN_2_DEVELOPMENT.md) records the owner-approved garment recognition and editor improvements, with independent verification and external dependencies.

@@ -28,9 +28,12 @@ class ProductPageImportTest {
         )
         val fixture = """<script type="application/ld+json">{"@graph":[{"@type":"Product",
             "name":"Wool hiking socks","brand":{"name":"Example"},"mpn":"A1","material":"Wool",
-            "gtin13":"4006381333931","description":"Waterproof certified product"}]}</script>"""
+            "gtin13":"4006381333931","additionalProperty":[{"name":"Fabric weight","value":"280 gsm"}],"description":"Waterproof certified product"}]}</script>"""
         val draft = parsePublishedProduct(fixture, "https://example.org/product", LocalDate.parse("2026-12-10"), catalog) { it }!!
         assertEquals("Wool", draft.fields["material"])
+        assertEquals("A1", draft.fields["style_number"])
+        assertEquals("280 gsm", draft.fields["fabric_weight"])
+        assertEquals("product_page", draft.fields["fabric_weight_source"])
         assertEquals("product_page", draft.fields["material_source"])
         assertEquals("2026-12-10", draft.fields["source_date"])
         assertEquals("4006381333931", draft.fields["barcode"])

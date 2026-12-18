@@ -28,3 +28,7 @@ In **Activities**, enable **Learn from comfort feedback** for the selected profi
 Use **Save as profile default** in Activities to remember the chosen activity variant, exertion and duration for the selected wardrobe profile. The planner still opens with a fresh start time. A widget can open the activity configured for that widget. **Clear saved default** removes the saved preferences.
 
 These instructions describe the development build. Physical camera, gallery, and code recognition from real labels still require practical validation.
+
+## SmartScan 2.0 development preview
+
+On the development branch, open a garment editor and enter its name. Choose **AutoFill from text** to suggest properties locally. You can paste labeled specifications such as Material: Wool or Style number: 1411621. Use **Import product URL**, **Scan label or barcode**, or optional AI recognition for further suggestions. Review each property, select any changes to existing values explicitly and apply the selected values. Expand the relevant property group to edit values before saving. See [development status and limits](SMARTSCAN_2_DEVELOPMENT.md).

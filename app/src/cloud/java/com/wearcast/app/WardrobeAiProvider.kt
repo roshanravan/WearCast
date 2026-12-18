@@ -69,6 +69,10 @@ private val modelIdentifier = Regex("[A-Za-z0-9._:-]+(?:/[A-Za-z0-9._:-]+)*")
 internal fun isWardrobeModelId(value: String): Boolean = value.length in 1..160 && modelIdentifier.matches(value) &&
     value.split('/').none { it == "." || it == ".." }
 
+internal fun isPotentialGarmentModel(id: String): Boolean =
+    !Regex("(^|[-_/.])(embedding[s]?|tts|audio|whisper|imagen|imagegen|dall-e|moderation|transcribe|veo)([-_/.]|$)",
+        RegexOption.IGNORE_CASE).containsMatchIn(id)
+
 internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String,
                                     mode: WardrobeAiMode): List<String> {
     require(provider.available(mode) && provider.endpoint(endpoint.toString()) == endpoint)
@@ -87,7 +91,7 @@ internal fun discoverWardrobeModels(provider: WardrobeAiProvider, endpoint: Http
             entry.optJSONObject("capabilities")?.opt("vision") == false) return@mapNotNull null
         entry.optString(if (provider == WardrobeAiProvider.GEMINI) "name" else "id")
             .removePrefix(if (provider == WardrobeAiProvider.GEMINI) "models/" else "")
-            .takeIf { provider.acceptsModel(mode, it) }
+            .takeIf { provider.acceptsModel(mode, it) && isPotentialGarmentModel(it) }
     }.distinct().take(40)
 }
 
@@ -133,7 +137,7 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
             if (provider == WardrobeAiProvider.MISTRAL) {
                 put("response_format", JSONObject().put("type", "json_object"))
                 getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
-                    .put("text", "$GARMENT_PROMPT Return JSON in this shape: {\"garments\":[{\"name\":\"\",\"color\":\"\"}]}.")
+                    .put("text", "$GARMENT_PROMPT Return a JSON object containing garments with name, color, category_hint, subcategory, brand, pattern, sleeve, collar, closure and construction.")
             }
         }
     }
@@ -143,7 +147,10 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
         WardrobeAiProvider.GEMINI -> {
             val candidate = result.getJSONArray("candidates").getJSONObject(0)
             check(candidate.optString("finishReason") == "STOP") { "Gemini returned an incomplete result." }
-            candidate.getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text")
+            candidate.getJSONObject("content").getJSONArray("parts").let { parts ->
+                (0 until parts.length()).map { parts.getJSONObject(it) }
+                    .filter { !it.optBoolean("thought") && it.has("text") }.joinToString("") { it.getString("text") }
+            }
         }
         WardrobeAiProvider.CLAUDE -> {
             check(result.optString("stop_reason") == "end_turn") { "Claude returned an incomplete result." }
@@ -162,7 +169,7 @@ private fun claudeWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
         .put("data", Base64.getEncoder().encodeToString(jpeg))
     val parts = JSONArray().put(JSONObject().put("type", "image").put("source", source))
         .put(JSONObject().put("type", "text").put("text", GARMENT_PROMPT))
-    return JSONObject().put("model", model).put("max_tokens", 768)
+    return JSONObject().put("model", model).put("max_tokens", 2500)
         .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", parts)))
         .put("output_config", JSONObject().put("format", JSONObject().put("type", "json_schema").put("schema", garmentSchema())))
 }
@@ -173,7 +180,7 @@ private fun responsesWardrobePayload(model: String, jpeg: ByteArray): JSONObject
             .put("image_url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg)))
     val format = JSONObject().put("type", "json_schema").put("name", "wardrobe_candidates")
         .put("strict", true).put("schema", garmentSchema())
-    return JSONObject().put("model", model).put("store", false).put("max_output_tokens", 768)
+    return JSONObject().put("model", model).put("store", false).put("max_output_tokens", 3000)
         .put("input", JSONArray().put(JSONObject().put("role", "user").put("content", parts)))
         .put("text", JSONObject().put("format", format))
 }
@@ -196,6 +203,6 @@ internal fun geminiWardrobePayload(jpeg: ByteArray): JSONObject {
         .put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg")
             .put("data", Base64.getEncoder().encodeToString(jpeg))))
     return JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", parts)))
-        .put("generationConfig", JSONObject().put("maxOutputTokens", 768)
+        .put("generationConfig", JSONObject().put("maxOutputTokens", 4096)
             .put("responseMimeType", "application/json").put("responseJsonSchema", garmentSchema()))
 }

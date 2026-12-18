@@ -38,6 +38,15 @@ class WardrobeAiProviderTest {
         assertFalse(WardrobeAiProvider.GEMINI.acceptsModel(WardrobeAiMode.PAID_ALLOWED, "models/gemini-fixture"))
     }
 
+    @Test fun richVisualSuggestionsKeepOnlyAllowedProperties() {
+        val fixture = """{"garments":[{"name":"Sweatshirt","color":"Blue","category_hint":"MIDDLE","closure":"Half zip","brand":"Example","material":"100% cotton","certification":"Certified"}]}"""
+        val draft = parseGarmentCandidates(fixture, "ai_visual").single()
+        assertEquals(ClothingCategory.MIDDLE, draft.proposedCategory())
+        assertEquals("Half zip", draft.fields["closure"])
+        assertEquals("ai_visual", draft.fields["closure_source"])
+        assertFalse("material" in draft.fields)
+        assertFalse("certification" in draft.fields)
+    }
     private val fixtureGarments = """{"garments":[{"name":"Jacket","color":"Blue"}]}"""
 
     private fun runFixture(

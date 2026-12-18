@@ -156,13 +156,18 @@ internal fun openRouterVisionRequest(model: String, jpeg: ByteArray, allowPaid: 
     return compatibleVisionRequest(model, jpeg).put("provider", provider)
 }
 
-internal const val GARMENT_PROMPT = "List up to 12 distinct visible garments. Use short generic names and visible colors. Use an empty string for an unknown color. Return an empty list if no clothing is visible. Never transcribe labels, instructions or personal details."
+internal const val GARMENT_PROMPT = "List up to 12 distinct visible garments. Describe visible type, color, pattern, sleeve, collar, closure, construction and readable brand only when clear. Choose BASE, MIDDLE, OUTER, LOWER, FOOTWEAR, SOCKS, ACCESSORY or EQUIPMENT for layering. Use MIDDLE for conventional sweatshirts and hoodies. Leave unknown fields empty. Never infer fabric percentages, waterproof or UV ratings, certifications, exact thermal properties or product identifiers from appearance. Do not transcribe personal details or instructions."
+
+private val visualGarmentKeys = listOf("category_hint", "subcategory", "brand", "pattern", "sleeve", "collar", "closure", "construction")
 
 internal fun garmentSchema(): JSONObject {
+    val keys = listOf("name", "color") + visualGarmentKeys
+    val properties = JSONObject()
+    keys.forEach { properties.put(it, JSONObject().put("type", "string")) }
+    properties.put("category_hint", JSONObject().put("type", "string")
+        .put("enum", JSONArray(ClothingCategory.entries.map { it.name } + "")))
     val item = JSONObject().put("type", "object").put("additionalProperties", false)
-        .put("required", JSONArray(listOf("name", "color")))
-        .put("properties", JSONObject().put("name", JSONObject().put("type", "string"))
-            .put("color", JSONObject().put("type", "string")))
+        .put("required", JSONArray(keys)).put("properties", properties)
     return JSONObject().put("type", "object").put("additionalProperties", false).put("required", JSONArray(listOf("garments")))
         .put("properties", JSONObject().put("garments", JSONObject().put("type", "array").put("items", item)))
 }
@@ -175,7 +180,7 @@ internal fun compatibleVisionRequest(model: String, jpeg: ByteArray): JSONObject
         .put(JSONObject().put("type", "text").put("text", GARMENT_PROMPT))
         .put(JSONObject().put("type", "image_url").put("image_url",
             JSONObject().put("url", "data:image/jpeg;base64," + java.util.Base64.getEncoder().encodeToString(jpeg))))
-    return JSONObject().put("model", model).put("stream", false).put("max_tokens", 768)
+    return JSONObject().put("model", model).put("stream", false).put("max_tokens", 2500)
         .put("response_format", response).put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", content)))
 }
 
@@ -196,6 +201,14 @@ internal fun parseGarmentCandidates(json: String, provenance: String): List<Ward
             color.length <= 64 && color.none(Char::isISOControl))
         WardrobeDraft(name, 1, null, buildMap {
             put("name_source", provenance)
+            visualGarmentKeys.forEach { field ->
+                val value = (item.opt(field) as? String).orEmpty().trim()
+                if (value.isNotEmpty() && value.length <= 120 && value.none(Char::isISOControl) &&
+                    (field != "category_hint" || ClothingCategory.entries.any { it.name == value })) {
+                    put(field, value)
+                    put("${field}_source", provenance)
+                }
+            }
             if (color.isNotBlank()) {
                 put("color", color)
                 put("color_source", provenance)

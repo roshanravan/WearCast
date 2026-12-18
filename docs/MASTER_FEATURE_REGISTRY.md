@@ -105,3 +105,7 @@ The [GitHub release assessment](V1.5.1_GITHUB_RELEASE_READINESS.md) classifies r
 | `UX-161` | Home, setup, navigation, personalization and Notification Studio | v1.6.1 | Released | Automated checks passed, physical acceptance deferred | Release guide | [Acceptance](development/experience-personalization/ACCEPTANCE.md) |
 
 See [v1.6.2 settings and Locations evidence](V1.6.2_SETTINGS.md) for the saved-city redesign and settings export, including the AI credential boundary.
+
+## SmartScan 2.0 development
+
+The [SmartScan 2.0 tracker](SMARTSCAN_2_DEVELOPMENT.md) extends garment identification, AI schema, provenance and editor usability. Existing registry IDs and historical acceptance evidence remain applicable.

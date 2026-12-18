@@ -7,16 +7,12 @@ internal data class WardrobeDraft(
     val fields: Map<String, String> = mapOf("name_source" to "description"),
     val ambiguousFields: Set<String> = emptySet()
 ) {
-    fun proposedCategory(): ClothingCategory = template?.category ?: when {
-        Regex("""\b(socks?|chaussettes?|calcetines?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.SOCKS
-        Regex("""\b(boots?|shoes?|sneakers?|bottes?|chaussures?|botas?|zapatos?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.FOOTWEAR
-        Regex("""\b(jackets?|coats?|shells?|vestes?|manteaux?|chaquetas?|abrigos?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.OUTER
-        Regex("""\b(sweaters?|fleeces?|hoodies?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.MIDDLE
-        Regex("""\b(pants|trousers|jeans|shorts|skirts|leggings|pantalons?|jupes?|pantalones?|faldas?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.LOWER
-        Regex("""\b(helmets?|goggles)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.EQUIPMENT
-        Regex("""\b(gloves|hats?|caps?|gants?|guantes?)\b""", RegexOption.IGNORE_CASE).containsMatchIn(name) -> ClothingCategory.ACCESSORY
-        else -> ClothingCategory.BASE
-    }
+    fun proposedCategory(): ClothingCategory = identifiedCategory() ?: ClothingCategory.BASE
+
+    fun identifiedCategory(): ClothingCategory? = template?.category
+        ?: classifyGarmentName(name)
+        ?: fields["category_hint"]?.let { hint -> ClothingCategory.entries.firstOrNull { it.name == hint } }
+
 }
 
 private val reviewAttributes = listOf("brand", "model", "size", "material", "color", "care")
@@ -56,6 +52,7 @@ internal fun wardrobeDrafts(description: String, catalog: ClothingCatalog): List
         val name = raw.removePrefix(prefix?.value.orEmpty()).trim().take(120)
         if (name.isEmpty()) null
         else WardrobeDraft(name.replaceFirstChar { it.titlecase(Locale.ROOT) }, quantity,
-            templates.firstOrNull { it.name.equals(name, ignoreCase = true) })
+            templates.firstOrNull { it.name.equals(name, ignoreCase = true) },
+            describeGarment(name, "") + ("name_source" to "description"))
     }
 }

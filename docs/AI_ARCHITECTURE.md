@@ -49,3 +49,7 @@ Use one typed adapter contract with vendor-specific normalization, narrow task c
 | Local server or on-device models | Can keep data local and avoid metered inference. | LAN exposure, memory, battery, model-license and unsupported hardware require separate acceptance. |
 
 Keep usage estimates specific to the chosen task, model, route and currency. When input/output units and rates are known, sum those charges and disclose any request, image, tool or regional fees. If the service provides billed usage, distinguish it from the estimate. A per-device cap limits requests issued on that device and cannot cap usage by other clients on the same account.
+
+## SmartScan 2.0 development
+
+See the [provider audit and implementation tracker](SMARTSCAN_2_DEVELOPMENT.md) for the shared visual inference schema, conservative parsing and updated image payload handling. Discovery is distinct from authenticated vision testing.

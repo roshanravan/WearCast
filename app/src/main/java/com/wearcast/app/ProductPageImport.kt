@@ -152,12 +152,34 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
         fields["barcode_source"] = "product_page"
     }
     for ((key, value) in mapOf(
-        "brand" to product.opt("brand"), "model" to (product.opt("model") ?: product.opt("mpn")),
+        "brand" to product.opt("brand"), "model" to (product.opt("model") ?: product.opt("mpn")), "style_number" to product.opt("mpn"),
+        "sku" to product.opt("sku"),
         "material" to product.opt("material"), "size" to product.opt("size"), "color" to product.opt("color")
     )) {
         val detail = text(value) ?: continue
         fields[key] = detail
         fields["${key}_source"] = "product_page"
+    }
+    val extras = product.opt("additionalProperty")
+    val properties = when (extras) {
+        is JSONArray -> (0 until extras.length().coerceAtMost(50)).mapNotNull(extras::optJSONObject)
+        is JSONObject -> listOf(extras)
+        else -> emptyList()
+    }
+    val labels = mapOf("fit" to "fit", "fabric weight" to "fabric_weight", "fabric" to "construction",
+        "warmth" to "warmth", "warmth level" to "warmth", "style number" to "style_number",
+        "sleeve length" to "sleeve", "collar" to "collar", "closure" to "closure")
+    val structured = properties.mapNotNull { property ->
+        val key = labels[property.optString("name").trim().lowercase(java.util.Locale.ROOT)] ?: return@mapNotNull null
+        val value = text(property.opt("value")) ?: return@mapNotNull null
+        key to value
+    }.groupBy({ it.first }, { it.second })
+    for ((key, values) in structured) {
+        val value = values.distinct().singleOrNull() ?: continue
+        if (key !in fields) {
+            fields[key] = value
+            fields["${key}_source"] = "product_page"
+        }
     }
     return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, fields)
 }
