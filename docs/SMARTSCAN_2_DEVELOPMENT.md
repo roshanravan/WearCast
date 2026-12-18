@@ -42,7 +42,7 @@ Track local implementation and synthetic fixture results separately from live pr
 | Product URL | Existing HTTPS structured product import, extended identifiers and explicit additional properties | Synthetic structured metadata fixtures; sites without permitted structured metadata still require manual specifications |
 | Visual recognition | Expanded shared schema and provenance, model filtering, revised token budgets and bounded JPEG compression | Synthetic adapter contracts; live vision results remain unverified for every account/model pair |
 | Garment editor | Full-screen layout, collapsible property groups, category-aware display, selection review and explicit category confirmation | Compilation and lint; on-device responsive, keyboard and accessibility walkthrough pending |
-| Multi-image processing | Existing offline OCR batch; optional cloud recognition remains one selected photo per request | Multi-view cloud fusion and combined context request remain open |
+| Multi-image processing | Existing offline OCR batch; optional cloud recognition accepts one selected photo and optional text per request | Combined photo plus optional product description now implemented across adapters; multi-view cloud fusion remains open |
 | Product provenance | Existing wardrobe field source, URL and date persisted; explicit pasted specifications and visual suggestions distinguished | Persistent shared product lookup cache and field-level confidence remain open |
 | Recommendation safety | Identified category feeds existing matching; inferred fields retain their source | Existing deterministic safety rules remain authoritative; additional verified-property matching rules remain open |
 | Diagnostics | Existing sanitized provider outcomes and HTTP error categories; clarified model-discovery boundary | Stage-specific redacted diagnostic export and authenticated account diagnostics remain open |
@@ -56,3 +56,4 @@ Live image and model tests need the owner's chosen account, a nonprivate test im
 
 GitHub release unit tests: 98 passed, zero failures or skips. FOSS debug unit tests: 78 passed, zero failures or skips. GitHub release unsigned assembly, FOSS debug assembly and GitHub release lint succeeded. Documentation reference checker verified 1,195 local links and the creator story. Runtime and authenticated service tests are still pending.
 
+Combined photo and product description consent is bound to the selected route, model, photo and exact text. Changing any of these requires fresh consent. Description text is transient and excluded from request history. The deterministic parser continues rejecting technical specifications proposed solely by visual AI.

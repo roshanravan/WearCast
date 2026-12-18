@@ -62,7 +62,8 @@ internal data class WardrobePhotoRoute(
     val provider: WardrobeAiProvider,
     val endpoint: HttpUrl,
     val model: String,
-    val photo: String
+    val photo: String,
+    val description: String = ""
 )
 
 private val modelIdentifier = Regex("[A-Za-z0-9._:-]+(?:/[A-Za-z0-9._:-]+)*")
@@ -114,6 +115,7 @@ private fun WardrobeAiProvider.request(endpoint: HttpUrl, key: String, vararg pa
 internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: HttpUrl, key: String,
                                        model: String, jpeg: ByteArray, mode: WardrobeAiMode,
                                        acceptsPossibleCharges: Boolean,
+                                       description: String = "",
                                        exchange: (Request, Long, Boolean) -> JSONObject = { request, maximum, local ->
                                            requestJson(request, maximum, provider.label, local)
                                        }): List<WardrobeDraft> {
@@ -121,23 +123,23 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
     require(mode != WardrobeAiMode.PAID_ALLOWED || acceptsPossibleCharges && key.isNotBlank())
     require(provider.acceptsModel(mode, model) && jpeg.size in 1..1_000_000)
     if (provider == WardrobeAiProvider.OPENROUTER) {
-        return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED) { request, maximum ->
+        return recognizeCloudGarments(key, model, jpeg, mode == WardrobeAiMode.PAID_ALLOWED, description) { request, maximum ->
             exchange(request, maximum, false)
         }
     }
     val (base, body) = when (provider) {
         WardrobeAiProvider.GEMINI -> {
             require('/' !in model)
-            provider.request(endpoint, key, "models", "$model:generateContent") to geminiWardrobePayload(jpeg)
+            provider.request(endpoint, key, "models", "$model:generateContent") to geminiWardrobePayload(jpeg, description)
         }
-        WardrobeAiProvider.CLAUDE -> provider.request(endpoint, key, "messages") to claudeWardrobePayload(model, jpeg)
+        WardrobeAiProvider.CLAUDE -> provider.request(endpoint, key, "messages") to claudeWardrobePayload(model, jpeg, description)
         WardrobeAiProvider.GROK, WardrobeAiProvider.OPENAI ->
-            provider.request(endpoint, key, "responses") to responsesWardrobePayload(model, jpeg)
-        else -> provider.request(endpoint, key, "chat", "completions") to compatibleVisionRequest(model, jpeg).apply {
+            provider.request(endpoint, key, "responses") to responsesWardrobePayload(model, jpeg, description)
+        else -> provider.request(endpoint, key, "chat", "completions") to compatibleVisionRequest(model, jpeg, description).apply {
             if (provider == WardrobeAiProvider.MISTRAL) {
                 put("response_format", JSONObject().put("type", "json_object"))
                 getJSONArray("messages").getJSONObject(0).getJSONArray("content").getJSONObject(0)
-                    .put("text", "$GARMENT_PROMPT Return a JSON object containing garments with name, color, category_hint, subcategory, brand, pattern, sleeve, collar, closure and construction.")
+                    .put("text", "${garmentPrompt(description)} Return a JSON object containing garments with name, color, category_hint, subcategory, brand, pattern, sleeve, collar, closure and construction.")
             }
         }
     }
@@ -164,18 +166,18 @@ internal fun requestWardrobeRecognition(provider: WardrobeAiProvider, endpoint: 
     return parseGarmentCandidates(text, "ai_visual")
 }
 
-private fun claudeWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
+private fun claudeWardrobePayload(model: String, jpeg: ByteArray, description: String): JSONObject {
     val source = JSONObject().put("type", "base64").put("media_type", "image/jpeg")
         .put("data", Base64.getEncoder().encodeToString(jpeg))
     val parts = JSONArray().put(JSONObject().put("type", "image").put("source", source))
-        .put(JSONObject().put("type", "text").put("text", GARMENT_PROMPT))
+        .put(JSONObject().put("type", "text").put("text", garmentPrompt(description)))
     return JSONObject().put("model", model).put("max_tokens", 2500)
         .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", parts)))
         .put("output_config", JSONObject().put("format", JSONObject().put("type", "json_schema").put("schema", garmentSchema())))
 }
 
-private fun responsesWardrobePayload(model: String, jpeg: ByteArray): JSONObject {
-    val parts = JSONArray().put(JSONObject().put("type", "input_text").put("text", GARMENT_PROMPT))
+private fun responsesWardrobePayload(model: String, jpeg: ByteArray, description: String): JSONObject {
+    val parts = JSONArray().put(JSONObject().put("type", "input_text").put("text", garmentPrompt(description)))
         .put(JSONObject().put("type", "input_image")
             .put("image_url", "data:image/jpeg;base64," + Base64.getEncoder().encodeToString(jpeg)))
     val format = JSONObject().put("type", "json_schema").put("name", "wardrobe_candidates")
@@ -197,9 +199,9 @@ private fun readWardrobeResponseText(result: JSONObject, provider: String): Stri
     return part.getString("text")
 }
 
-internal fun geminiWardrobePayload(jpeg: ByteArray): JSONObject {
+internal fun geminiWardrobePayload(jpeg: ByteArray, description: String = ""): JSONObject {
     require(jpeg.size in 1..1_000_000)
-    val parts = JSONArray().put(JSONObject().put("text", GARMENT_PROMPT))
+    val parts = JSONArray().put(JSONObject().put("text", garmentPrompt(description)))
         .put(JSONObject().put("inlineData", JSONObject().put("mimeType", "image/jpeg")
             .put("data", Base64.getEncoder().encodeToString(jpeg))))
     return JSONObject().put("contents", JSONArray().put(JSONObject().put("parts", parts)))

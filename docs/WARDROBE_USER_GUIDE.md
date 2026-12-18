@@ -32,3 +32,5 @@ These instructions describe the development build. Physical camera, gallery, and
 ## SmartScan 2.0 development preview
 
 On the development branch, open a garment editor and enter its name. Choose **AutoFill from text** to suggest properties locally. You can paste labeled specifications such as Material: Wool or Style number: 1411621. Use **Import product URL**, **Scan label or barcode**, or optional AI recognition for further suggestions. Review each property, select any changes to existing values explicitly and apply the selected values. Expand the relevant property group to edit values before saving. See [development status and limits](SMARTSCAN_2_DEVELOPMENT.md).
+
+For optional cloud recognition, choose a garment-only photo and optionally enter a product name or description. Review the consent for the destination and entered information before sending. Changes to the description require fresh consent.

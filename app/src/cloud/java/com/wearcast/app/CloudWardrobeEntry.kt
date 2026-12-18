@@ -68,11 +68,12 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
         mutableStateOf(credentialScope?.let { prefs.getString("model.$it", null) }.orEmpty())
     }
     var image by remember(mode, provider, endpoint) { mutableStateOf<Uri?>(null) }
-    var allowedRoute by remember(mode, provider, endpoint, image, model, keyEntry, enabled) {
+    var garmentDescription by remember { mutableStateOf("") }
+    var allowedRoute by remember(mode, provider, endpoint, image, model, keyEntry, enabled, garmentDescription) {
         mutableStateOf<WardrobePhotoRoute?>(null)
     }
     val currentRoute = endpoint?.let { url ->
-        image?.let { photo -> WardrobePhotoRoute(mode, provider, url, model, photo.toString()) }
+        image?.let { photo -> WardrobePhotoRoute(mode, provider, url, model, photo.toString(), garmentDescription) }
     }
     val consent = currentRoute != null && allowedRoute == currentRoute
     var busy by remember { mutableStateOf(false) }
@@ -219,10 +220,12 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     Button(enabled = !busy, onClick = { pick.launch("image/*") }) {
                         Text(if (image == null) "Choose garment photo" else "Choose another photo")
                     }
+                    OutlinedTextField(garmentDescription, { garmentDescription = it.take(1000) },
+                        label = { Text("Product name or description (optional)") }, enabled = !busy, maxLines = 3)
                     if (image != null && endpoint != null) FilterChip(consent, {
                         allowedRoute = if (consent) null else currentRoute
                     }, {
-                        Text("Allow this photo to go to ${endpoint.host}" + if (mayCharge) " and accept possible charges" else "")
+                        Text("Allow this photo and entered product description to go to ${endpoint.host}" + if (mayCharge) " and accept possible charges" else "")
                     }, enabled = !busy)
                     Text("Use a garment-only photo. Offline SmartScan remains available for receipts and labels.")
                 }
@@ -234,6 +237,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             provider.acceptsModel(mode, model) && keyEntry.isBlank() && (!requiresKey || savedKey) && limit != null && attempts < limit, onClick = {
             val photo = requireNotNull(image)
             val url = requireNotNull(endpoint)
+            val description = garmentDescription
             val acceptsPossibleCharges = mayCharge && consent
             allowedRoute = null
             operation {
@@ -247,7 +251,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     val time = System.currentTimeMillis()
                     var outcome = WardrobeAiOutcome.FAILED
                     try {
-                        requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges).also {
+                        requestWardrobeRecognition(provider, url, key, model, jpeg, mode, acceptsPossibleCharges, description).also {
                             outcome = if (it.isEmpty()) WardrobeAiOutcome.EMPTY else WardrobeAiOutcome.SUGGESTIONS
                         }
                     } catch (cancelled: CancellationException) {

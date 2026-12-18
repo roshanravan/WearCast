@@ -30,6 +30,7 @@ class WardrobeAiProviderTest {
         val free = WardrobePhotoRoute(WardrobeAiMode.FREE_ONLY, router, endpoint, "fixture/vision:free", "content://photo/1")
         assertNotEquals(free, free.copy(mode = WardrobeAiMode.PAID_ALLOWED))
         assertNotEquals(free, free.copy(photo = "content://photo/2"))
+        assertNotEquals(free, free.copy(description = "A different garment"))
         assertNotEquals(free, free.copy(model = "fixture/other:free"))
         assertNotEquals(free, free.copy(endpoint = endpoint.newBuilder().addPathSegment("different").build()))
         assertTrue(router.acceptsModel(free.mode, free.model))
@@ -57,11 +58,14 @@ class WardrobeAiProviderTest {
         val endpoint = requireNotNull(provider.endpoint("https://127.0.0.1:8443/v1"))
         val local = provider == WardrobeAiProvider.LOCAL
         return requestWardrobeRecognition(provider, endpoint, if (local) "" else "fixture", "fixture-model",
-            byteArrayOf(1, 2, 3), if (local) WardrobeAiMode.LOCAL_ONLY else WardrobeAiMode.PAID_ALLOWED, !local
+            byteArrayOf(1, 2, 3), if (local) WardrobeAiMode.LOCAL_ONLY else WardrobeAiMode.PAID_ALLOWED, !local,
+            description = "Synthetic half-zip garment"
         ) { request, maximum, restrictedTransport ->
             assertEquals(128_000L, maximum)
             val body = Buffer().also { requireNotNull(request.body).writeTo(it) }
-            inspect(request, JSONObject(body.readUtf8()), restrictedTransport)
+            val payload = JSONObject(body.readUtf8())
+            assertTrue(payload.toString().contains("Synthetic half-zip garment"))
+            inspect(request, payload, restrictedTransport)
             response
         }
     }
