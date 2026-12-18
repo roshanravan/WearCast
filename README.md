@@ -29,6 +29,17 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
 
+## Advanced Weather Intelligence screenshots
+
+Genuine captures from the v1.6.6 frozen app on an isolated Android emulator with synthetic demonstration data. Click to view the original.
+
+<table><tr>
+<td align="center"><a href="docs/screenshots/v1.6.6/weather-snapshot.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-snapshot.webp" width="154" alt="Optional weather snapshot below clothing recommendations"></a><br><strong>Weather Snapshot</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.6/weather-details.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-details.webp" width="154" alt="Weather Details and optional advanced data controls"></a><br><strong>Weather Details</strong></td>
+</tr></table>
+
+[Capture provenance](docs/screenshots/v1.6.6/README.md) · [Advanced Weather guide](docs/ADVANCED_WEATHER.md)
+
 ## New in v1.6.2
 
 <table>

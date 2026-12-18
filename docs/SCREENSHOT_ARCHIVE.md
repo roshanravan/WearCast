@@ -60,3 +60,7 @@ Actual WearCast v1.0.0 screenshots on Android.
 ## Version 1.6.2
 
 [Official APK captures](screenshots/v1.6.2/public-apk/README.md) show Locations, Settings export, the three navigation styles and Plan Your Day. [Interactive showcase](https://roshanravan.omg.lol/WearCast/#gallery).
+
+## Version 1.6.6
+
+[Targeted Advanced Weather screenshots](screenshots/v1.6.6/README.md) show the new Weather Snapshot and Weather Details, using a frozen emulator build and synthetic demo data. All earlier screenshots and their ordering remain preserved.

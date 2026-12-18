@@ -67,6 +67,11 @@ def build(destination):
         original = f"docs/screenshots/v1.6.5/{key}.png"
         add(original, original, title, "v1.6.5 · API 36 emulator · GitHub debug", "Settings")
 
+    for key, title in [("weather-snapshot", "Optional Weather Snapshot"), ("weather-details", "Advanced Weather Details")]:
+        original = f"docs/screenshots/v1.6.6/{key}.png"
+        preview = f"docs/screenshots/v1.6.6/readme-previews/{key}.webp"
+        if (ROOT / original).is_file() and (ROOT / preview).is_file():
+            add(original, preview, title, "v1.6.6 · API 36 emulator · frozen GitHub debug", "Weather")
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
