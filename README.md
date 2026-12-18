@@ -13,7 +13,9 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.6 — Advanced Weather Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.6) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.6/WearCast-v1.6.6.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.6/SHA256SUMS.txt)
+> **WearCast v1.6.7 — Personal Clothing & Style Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.7) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.7/WearCast-v1.6.7.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.7/SHA256SUMS.txt)
+
+**New in v1.6.7** · Discover 101 descriptive clothing families across all 797 existing catalog types, 30 offline fabric references, Flexible/Strict matching, Today’s Vibe with 31 aesthetics and 16 moods, seven palettes, confirmed wardrobe convenience preferences, and qualitative outfit priorities. [Personal Clothing & Style guide](docs/PERSONAL_CLOTHING_INTELLIGENCE.md) · [Release notes](docs/RELEASE_NOTES_1.6.7.md) · [Acceptance](docs/V1.6.7_DEVELOPMENT.md)
 
 **New in v1.6.5** · Choose styles for each profile, set coverage by body area and try an occasion without changing your defaults. Browse 797 offline clothing and equipment types. [Personal comfort tutorial](docs/PERSONAL_STYLE.md) · [Release notes](docs/RELEASE_NOTES_1.6.5.md) · [Test evidence](docs/V1.6.5_DEVELOPMENT.md)
 
@@ -28,6 +30,18 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 **Secure Backup & Restore (v1.6.4)** adds optional password-encrypted settings migration including API keys, alongside standard export and selective restore. [Backup guide](docs/SECURE_SETTINGS_BACKUP.md) · [Release notes](docs/RELEASE_NOTES_1.6.4.md).
 
 [**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
+
+## Personal Clothing & Style Intelligence screenshots
+
+Three genuine captures from the frozen v1.6.7 GitHub debug app on an isolated Android 16 emulator. Click to view the originals.
+
+<table><tr>
+<td align="center"><a href="docs/screenshots/v1.6.7/v167-matching.png"><img src="docs/screenshots/v1.6.7/readme-previews/v167-matching.webp" width="154" alt="Strict and flexible presentation matching"></a><br><strong>Personal comfort</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.7/v167-style.png"><img src="docs/screenshots/v1.6.7/readme-previews/v167-style.webp" width="154" alt="Aesthetic search and color palette preferences"></a><br><strong>Style intelligence</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.7/v167-vibe.png"><img src="docs/screenshots/v1.6.7/readme-previews/v167-vibe.webp" width="154" alt="Today’s Vibe mood and expression selector"></a><br><strong>Today’s Vibe</strong></td>
+</tr></table>
+
+[Capture provenance](docs/screenshots/v1.6.7/README.md) · [Style intelligence guide](docs/PERSONAL_CLOTHING_INTELLIGENCE.md)
 
 ## Advanced Weather Intelligence screenshots
 

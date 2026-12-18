@@ -2033,7 +2033,7 @@
       "physicalAcceptance": "Unverified; automated/emulator evidence and any physical acceptance reported separately.",
       "distributionImplications": "No publication or distribution authorized; later stable GitHub and store decisions separate.",
       "acceptanceCriteria": "Reviewed stable-ID catalog and provenance report; alias ambiguity, season, context, layer and metadata checks; no invented properties or count quota.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md",
         "development/clothing-catalog-refinement/STATIC_AUDIT.md",
@@ -2059,7 +2059,7 @@
       "physicalAcceptance": "Unverified; automated/emulator evidence and any physical acceptance reported separately.",
       "distributionImplications": "No publication or distribution authorized; later stable GitHub and store decisions separate.",
       "acceptanceCriteria": "Verify explicit matching and layer roles, coverage and cold-weather fallback while preserving protective gear, user overrides and existing flexible defaults.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md",
         "development/clothing-catalog-refinement/STATIC_AUDIT.md",
@@ -2086,7 +2086,7 @@
       "physicalAcceptance": "Unverified; automated/emulator evidence and any physical acceptance reported separately.",
       "distributionImplications": "No publication or distribution authorized; later stable GitHub and store decisions separate.",
       "acceptanceCriteria": "Pass authorized automated acceptance, preserve catalog/wardrobe/profile data, weather protection and widget/KWGT compatibility; separate physical/store status.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md",
         "development/clothing-catalog-refinement/STATIC_AUDIT.md",
@@ -2112,7 +2112,7 @@
       "physicalAcceptance": "Unverified; no device required for planning",
       "distributionImplications": "No publication authorized; separate stable GitHub and external-store decisions.",
       "acceptanceCriteria": "Validated aesthetic/mood option disposition, neutral baseline, independent intensity, weather/essential protection, strict coverage/presentation, profile and day-scoped temporary state, no mandatory AI/cloud or unrequested sharing.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md",
         "development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv",
@@ -2136,7 +2136,7 @@
       "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
       "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
       "acceptanceCriteria": "Audit 797 baseline IDs, validate family relationships, material reference nature, preserve 17 caution notes and all legacy IDs; no unsupported performance claims.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
         "development/clothing-catalog-refinement/research-pack/README.md",
@@ -2160,7 +2160,7 @@
       "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
       "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
       "acceptanceCriteria": "Verify compatible layers including thermal, one-piece, shell and gear, all-activity essential preservation; no false confidence; role and reasons consistent.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
         "development/clothing-catalog-refinement/research-pack/README.md",
@@ -2185,7 +2185,7 @@
       "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
       "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
       "acceptanceCriteria": "Unknown properties neutral, constraints and protection preserved, actual color and care provenance, optional settings migration and reset.",
-      "remainingBlockers": "Frozen automated, emulator, migration and candidate UI acceptance passed. Production signing and publication await separate owner authorization; physical and external-store evidence remains separate.",
+      "remainingBlockers": "Frozen automated, emulator, UI, private production signing and thirteen official signed upgrades passed. Public artifact verification follows stable publication; physical and external-store evidence remains separate.",
       "evidence": [
         "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
         "development/clothing-catalog-refinement/research-pack/README.md",

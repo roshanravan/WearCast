@@ -1,6 +1,6 @@
 # WearCast v1.6.7 targeted candidate evidence
 
-Original screenshots from frozen GitHub debug application `6d2f01663197af57e797b2c8ea6941abe0b315d6`, isolated Android 16 x86-64 16 KiB Pixel 6 emulator, synthetic demonstration New York/Oslo and wardrobe fixture, December 18 2026. Captured after disposable debug-signed upgrade from v1.6.6 source through the [acceptance workflow](https://github.com/roshanravan/WearCast/actions/runs/50343481443), artifact 17247916902. No personal data. These are candidate verification captures pending publication authorization. The existing public README and website galleries remain untouched.
+Original screenshots from frozen GitHub debug application `6d2f01663197af57e797b2c8ea6941abe0b315d6`, isolated Android 16 x86-64 16 KiB Pixel 6 emulator, synthetic demonstration New York/Oslo and wardrobe fixture, December 18 2026. Captured after disposable debug-signed upgrade from v1.6.6 source through the [acceptance workflow](https://github.com/roshanravan/WearCast/actions/runs/50343481443), artifact 17247916902. No personal data. These are the selected, genuine verification captures for the materially changed v1.6.7 screens. Earlier public galleries and historical captures are retained.
 
 | Capture | SHA-256 |
 | --- | --- |

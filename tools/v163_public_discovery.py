@@ -17,6 +17,7 @@ PACKAGE = "com.wearcast.app"
 OBTAINIUM = "dev.imranr.obtainium"
 TARGET = os.environ.get("WEARCAST_DISCOVERY_VERSION", "1.6.5")
 BASELINES = {
+    "1.6.7": ("1.6.6", "837b199f29147363a768286b74f7998e18460a01be2cb93d0e9296f41f611ee0"),
     "1.6.3": ("1.6.2", "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"),
     "1.6.4": ("1.6.3", "da4d5e65b56366646d7626a2fe49a198ead41f93fcc3e0da2a24c6f00af7ac0e"),
     "1.6.6": ("1.6.5", "502707a92bd6db1b5c6ffd7bf88eb212a4853aa629845e2e37eb8b07b3aafbac"),
@@ -83,7 +84,7 @@ def await_labels(package, predicate):
             return observed
         adb("shell", "input", "swipe", w // 2, h * 3 // 4, w // 2, h // 3, 500)
         time.sleep(2)
-    safe_status = sorted(t for t in observed if re.search(r"GitHub|[Uu]pdate|[Ll]atest|1\.6\.[23456]|[Cc]onnection|[Nn]etwork|[Ee]rror|[Ff]ailed", t) and len(t) < 200)
+    safe_status = sorted(t for t in observed if re.search(r"GitHub|[Uu]pdate|[Ll]atest|1\.6\.[234567]|[Cc]onnection|[Nn]etwork|[Ee]rror|[Ff]ailed", t) and len(t) < 200)
     raise RuntimeError(f"Expected {package} update discovery unavailable; observed {safe_status}")
 
 

@@ -1,15 +1,12 @@
 name: Verify public WearCast stable update discovery
 on:
-  push:
-    branches: [main]
-    paths: [tools/v163_public_discovery.py, .github/workflows/public-v163-discovery.yml]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   discovery:
     env:
-      WEARCAST_DISCOVERY_VERSION: "1.6.5"
+      WEARCAST_DISCOVERY_VERSION: "1.6.7"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

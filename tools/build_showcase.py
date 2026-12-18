@@ -72,6 +72,10 @@ def build(destination):
         preview = f"docs/screenshots/v1.6.6/readme-previews/{key}.webp"
         if (ROOT / original).is_file() and (ROOT / preview).is_file():
             add(original, preview, title, "v1.6.6 · API 36 emulator · frozen GitHub debug", "Widgets and notifications" if "kwgt" in key else "Weather")
+    for key, title in [("v167-matching", "Strict clothing matching"), ("v167-style", "Aesthetics and color preferences"), ("v167-vibe", "Today’s Vibe")]:
+        original = f"docs/screenshots/v1.6.7/{key}.png"
+        preview = f"docs/screenshots/v1.6.7/readme-previews/{key}.webp"
+        add(original, preview, title, "v1.6.7 · API 36 emulator · frozen GitHub debug", "Settings" if key != "v167-vibe" else "Today")
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
@@ -126,7 +130,7 @@ def build(destination):
     content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
-                      ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
+                      ("Personal Clothing & Style Intelligence", "PERSONAL_CLOTHING_INTELLIGENCE.md"), ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
                       ("Advanced Weather Intelligence", "ADVANCED_WEATHER.md"), ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
                       ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),
                       ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),

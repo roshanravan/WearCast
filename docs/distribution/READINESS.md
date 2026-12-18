@@ -1,6 +1,6 @@
 # Distribution audit
 
-v1.6.6 (18) targets GitHub and Obtainium. Store publication, physical acceptance and store-specific compatibility remain separate. [Build evidence](../V1.6.6_DEVELOPMENT.md).
+v1.6.7 (19) targets GitHub and Obtainium. Store publication, physical acceptance and store-specific compatibility remain separate. [Build evidence](../V1.6.7_DEVELOPMENT.md).
 
 See the [account status and submission packages](../../DISTRIBUTION_READINESS.md). Policies reviewed December 10, 2026. Verify dashboard-only terms and regional availability at submission.
 

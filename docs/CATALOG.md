@@ -1,8 +1,8 @@
 # WearCast clothing and equipment catalog
 
-## v1.6.7 candidate audit
+## v1.6.7 catalog audit
 
-The candidate preserves all 797 identifiers and legacy functional properties. Its 101 descriptive family groupings support browsing, not weather-equivalence claims. It adds explicit display slots, 59 records with positive generic coverage metadata and 560 reviewed visual associations. The 17 caution notes remain separate from possible materials. See the [candidate audit](V1.6.7_CATALOG_AUDIT.json), [catalog dispositions](V1.6.7_CATALOG_DISPOSITION.csv) and [candidate guide](PERSONAL_CLOTHING_INTELLIGENCE.md). The public release remains v1.6.6.
+Version 1.6.7 preserves all 797 identifiers and legacy functional properties. Its 101 descriptive family groupings support browsing, not weather-equivalence claims. It adds explicit display slots, 59 records with positive generic coverage metadata and 560 reviewed visual associations. The 17 caution notes remain separate from possible materials. See the [candidate audit](V1.6.7_CATALOG_AUDIT.json), [catalog dispositions](V1.6.7_CATALOG_DISPOSITION.csv) and [candidate guide](PERSONAL_CLOTHING_INTELLIGENCE.md).
 
 ## v1.6.5 audit
 

@@ -1,6 +1,6 @@
 # Website 2.0 feature coverage
 
-Public claims use the official **v1.6.6 GitHub build (18)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.6.md) for Advanced Weather Intelligence, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
+Public claims use the official **v1.6.7 GitHub build (19)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.7.md) for Personal Clothing & Style Intelligence, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
 
 The v1.6.3 SmartScan 2.0 release adds a substantially enhanced editor, research routing and text/multiple-photo recognition. The [SmartScan guide](SMARTSCAN_2_USER_GUIDE.md) and [release notes](RELEASE_NOTES_1.6.3.md) document these changes. Existing gallery ordering and assets remain intact. The website discovers the official APK and release notes from GitHub's latest stable release and uses the [accepted APK checksum](V1.6.3_ACCEPTED_APK_SHA256.txt).
 
@@ -12,7 +12,7 @@ The v1.6.3 SmartScan 2.0 release adds a substantially enhanced editor, research 
 | Activities and travel | All 13 registered profiles and variants, activity windows, vehicle setup and multi-stop packing. Route weather is future scope. | [Activities](activities/README.md) · [Travel](SCENARIOS.md) |
 | Personalization and notifications | Home layout, three navigation styles, setup, appearance, typography, Live, Notification Studio, quiet hours and weather-change alerts. Delivery depends on Android. | [Experience release](RELEASE_NOTES_1.6.1.md) · [Settings](SETTINGS.md) |
 | Widgets and KWGT | 18 native layouts including nine weather-only choices. Three KWGT city slots, 392 variable definitions, 31 editor templates and cached opt-in sync. KWGT is a separate receiver. Portfolio mockups are not launcher verification. | [Widget guide](WIDGET_GUIDE.md) · [KWGT guide](KUSTOM_INTEGRATION_GUIDE.md) |
-| Personal comfort | Profile preferences, advanced coverage, practical examples and settings captures | [Tutorial](PERSONAL_STYLE.md) |
+| Personal comfort | Profile preferences, advanced coverage, strict matching, clothing families, Today’s Vibe, aesthetics, moods, fabric reference, color palettes and confirmed convenience preferences | [Personal Clothing & Style Intelligence](PERSONAL_CLOTHING_INTELLIGENCE.md) · [Tutorial](PERSONAL_STYLE.md) |
 | Security and downloads | Account-free core, private credentials, voluntary support, official GitHub signature, verified updater, Obtainium and separate wardrobe backup. Standard settings JSON excludes keys. v1.6.4 adds authenticated encrypted export including API credentials and selective restore. [Secure backup guide](SECURE_SETTINGS_BACKUP.md). | [Privacy](../PRIVACY.md) · [Release verification](V1.6.2_SETTINGS.md) |
 | Gallery and community | Versioned originals, fixture provenance, creator story and Sia attribution. Form-factor images retain their original evidence labels. | [Screenshot archive](SCREENSHOT_ARCHIVE.md) · [Creator story](../README.md#why-i-created-wearcast) |
 
@@ -29,3 +29,5 @@ The [Website 2.0 deployment](https://github.com/roshanravan/WearCast/actions/run
 All 34 deployed previews returned successfully, along with the social image, robots file and sitemap. The initial first-party HTML, CSS, JavaScript, manifest, icon and hero image total about 81 KiB before compression. Deferred gallery thumbnails total about 1.06 MiB. Stable release discovery continues to show v1.6.2.
 
 New [Advanced Weather guide](ADVANCED_WEATHER.md), [all 121 field records](V1.6.6_FIELD_DISPOSITION.csv), [provider audit](V1.6.6_PROVIDER_CAPABILITIES.csv), [formula reference](V1.6.6_KWGT_REFERENCE.md) and [targeted captures](screenshots/v1.6.6/README.md) support the current website. The gallery retains all prior captures in order, with new weather screenshots appended.
+
+The v1.6.7 showcase adds only three materially changed [style and comfort captures](screenshots/v1.6.7/README.md); the 40 earlier entries and their ordering are preserved. The guide covers all seven approved proposals and retains the weather and KWGT registry.

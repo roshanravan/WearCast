@@ -127,7 +127,7 @@ The [SmartScan 2.0 tracker](SMARTSCAN_2_DEVELOPMENT.md) extends garment identifi
 | `REC-MATCH-167` | Strict/flexible presentation, weather-equivalent ranking and layer-specific terminology | v1.6.7 | Implemented | Verified | Implemented | [Development plan](development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) |
 | `QA-CATALOG-167` | Catalog and engine regression, profile/wardrobe migration, output consistency | v1.6.7 | Implemented | Verified | Implemented | [Acceptance gates](development/clothing-catalog-refinement/ACCEPTANCE.md) |
 
-Owner authorized execution. [Candidate acceptance evidence](V1.6.7_DEVELOPMENT.md) tracks verification separately; publication requires separate authorization and v1.6.6 remains public stable.
+Owner authorized implementation and official stable publication after mandatory signed acceptance. [Acceptance evidence](V1.6.7_DEVELOPMENT.md) tracks verification separately.
 
 ### v1.6.7 Style & Mood Intelligence
 
@@ -145,4 +145,4 @@ The [candidate vocabulary](development/clothing-catalog-refinement/STYLE_MOOD_VO
 | `REC-COMPAT-167` | Layer compatibility, weather-equivalent matching, qualitative priority/confidence | v1.6.7 | Implemented | Verified | Implemented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
 | `REC-COLOR-CONVENIENCE-167` | Basic palette and convenience preferences | v1.6.7 | Implemented | Verified | Implemented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
 
-Existing REC-VIBE-167 and CAT-REFINE-167 remain within this maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the brainstorm are authorized for implementation; other proposals await future decisions. Publication remains separately authorized.
+Existing REC-VIBE-167 and CAT-REFINE-167 remain within this maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the brainstorm are authorized for implementation; other proposals await future decisions. The owner separately authorized v1.6.7 publication after signed validation.

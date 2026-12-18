@@ -1,6 +1,6 @@
 # WearCast v1.6.7 — Personal Clothing & Style Intelligence
 
-**Unreleased candidate · Build 19 · Android 10+ · GitHub edition**
+**Build 19 · Android 10+ · GitHub edition**
 
 - Preserve all 797 clothing and equipment identifiers while organizing the catalog into 101 descriptive families, clarifying semantic layers, keeping 17 caution notes and adding targeted recognition aliases.
 - Add Flexible/Strict presentation matching with existing coverage, occasion and safety controls. Thermal underlayers are named by their purpose.
@@ -12,4 +12,10 @@
 
 [User guide](PERSONAL_CLOTHING_INTELLIGENCE.md) · [Catalog audit](V1.6.7_CATALOG_AUDIT.json) · [Acceptance evidence](V1.6.7_DEVELOPMENT.md)
 
-Publication remains pending the owner’s separate authorization. Cold or hazard contexts retain the conservative baseline where equivalent clothing properties are unavailable. Actual taste, product protection and fiber performance are not inferred from generic wording.
+Cold or hazard contexts retain the conservative baseline where equivalent clothing properties are unavailable. Actual taste, product protection and fiber performance are not inferred from generic wording.
+
+The current visual choices are optional and constrained by the weather and the available garment metadata. Two candidate aesthetics remain deferred for insufficient distinct supported types. Today’s Vibe remains in the running application and is cleared on restart or local-date change. The measured equivalent debug emulator startup median was 2,398 ms for v1.6.6 and 2,558 ms for v1.6.7; preference storage was unchanged. See the acceptance report for test conditions and raw results.
+
+## Release verification
+
+The frozen candidate passed 137 unit tests (two opt-in skips), release lint, the four Android emulator runtime profiles, encrypted backup migration, and all thirteen historical production-signed upgrades. The same permanent APK signature and catalog IDs were retained.
