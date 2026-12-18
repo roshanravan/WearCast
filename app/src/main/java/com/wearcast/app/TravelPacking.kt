@@ -103,7 +103,7 @@ internal fun generatePackingList(
                 }
                 val clothing = guidance.items.filter { it.category !in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) }
                 if (clothing.isNotEmpty()) combinations += "$label · ${stop.place.name} · ${request.profile.label}: " +
-                    clothing.joinToString(" + ") { it.clothingLabel() }
+                    clothing.joinToString(" + ") { guidance.label(it) }
                 guidance.items
             }.flatten()
         }.distinctBy(CatalogItem::id)
@@ -115,7 +115,7 @@ internal fun generatePackingList(
             }
             val ready = traveler.items.filter { it.catalogId == item.id && it.category == item.category && it.availability == GarmentAvailability.READY }
                 .sumOf(WardrobeItem::quantity)
-            PackingRow(label, item.category, item.clothingLabel(), quantity.coerceAtMost(99), ready)
+            PackingRow(label, item.category, item.clothingLabel(traveler.style.clothingPresentation()), quantity.coerceAtMost(99), ready)
         }.sortedBy { it.category }
     }
     return PackingList(name, notes, rows, combinations.toList())

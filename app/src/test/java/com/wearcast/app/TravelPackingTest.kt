@@ -48,6 +48,17 @@ class TravelPackingTest {
         assertEquals(plan, PackingList.read(plan.json()))
     }
 
+    @Test fun winterTravelKeepsProfileSpecificThermalNames() {
+        val cold = hour.copy(apparent=-5.0,temperature=-5.0)
+        val forecast = HourlyForecast(zone,listOf(cold),now,null)
+        val travelers = listOf(PackingTraveler(WardrobeProfile(WardrobeStore.DEFAULT_PROFILE,"Men"),0,emptyList(),setOf("men","strict_matching")),
+            PackingTraveler(WardrobeProfile("fixture-women","Women"),0,emptyList(),setOf("women","strict_matching")))
+        val plan = generatePackingList("Winter",listOf(stop),emptyList(),travelers,false,mapOf(city.id to forecast),catalog,now)
+        assertTrue(plan.rows.any { it.traveler=="Men" && "Long johns" in it.name })
+        assertTrue(plan.rows.any { it.traveler=="Women" && "Thermal base-layer leggings" in it.name })
+        assertTrue("Thermal leggings" !in plan.shareText())
+    }
+
     @Test fun destinationSpecificActivityAndIdenticalTravelerNicknamesStaySeparate() {
         val other = stop.copy(place = Place("Oslo", 59.9, 10.8))
         val travelers = List(2) { index ->

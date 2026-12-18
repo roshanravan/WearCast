@@ -89,7 +89,7 @@ private fun CatalogItem.covered(p: Set<String>): Set<String> = buildSet {
     if ("unknown-legs-$id" in p) removeAll(legs)
 }
 
-internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest, comfort: Double?, unsafe: Boolean): Outfit {
+internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest, comfort: Double?, unsafe: Boolean, coldContext: Boolean = false): Outfit {
     val p = request.style
     val transientFlags = setOf("aesthetic", "mood", "intensity", "prefercolor", "avoidcolor", "palette", "convenience",
         "actualcolor", "actualfeature", "ready", "favorite", "known", "confirmed", "unknown")
@@ -113,13 +113,19 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
         else -> torso
     }
     val prefer = (preset.filterNot { "expose-$it" in p } + regions.filter { "prefer-$it" in p }).toSet()
+    fun preferenceAdvice(): List<String> = buildList {
+        if ("fewer" in p) add("Keep required layers. Choose a single removable warm layer where practical.")
+        if ("vegan" in p || "natural" in p) add("Verify fiber content and trims before use.")
+        if ("ac" in p || "layers" in p) add("Carry a removable light layer for cool interiors.")
+        if ("rain_ready" in p) add("Pack a rain shell for changing conditions.")
+    }
     fun fallback(reason: String): Outfit {
         val warning = if (strict.isEmpty()) reason else
             "$reason Coverage unconfirmed. Keep protective layers and check cuts and overlaps before dressing."
-        return base.copy(advice = base.advice + warning + listOfNotNull(base.items.fitCompatibilityAdvice(p)))
+        return base.copy(advice = base.advice + warning + preferenceAdvice() + listOfNotNull(base.items.fitCompatibilityAdvice(p)))
     }
     if ((request.profile != ActivityProfile.EVERYDAY && request.profile != ActivityProfile.LEISURE &&
-            !(request.profile == ActivityProfile.WALKING && request.variant == "Casual")) || unsafe || comfort == null || comfort < 15)
+            !(request.profile == ActivityProfile.WALKING && request.variant == "Casual")) || unsafe || comfort == null)
         return fallback("Weather and activity requirements take priority over style.")
     val hot = comfort >= 26
     val office = "occasion-office" in p || p.none { it.startsWith("occasion-") } && "style_business_casual" in p
@@ -127,7 +133,8 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
     val minimal = "minimal" in p
     val light = "light" in p
     val override = occasions.entries.firstOrNull { "occasion-${it.key}" in p }?.value
-    val choices = items.filter { item ->
+    val cold = coldContext || comfort < 15
+    val choices = if (cold) emptyList() else items.filter { item ->
         val s = item.style ?: return@filter false
         (item.id.startsWith("style-") || item.id in setOf("shorts","everyday-trousers","long-sleeve-shirt","breathable-everyday-shirt")) &&
             (minimal || "include-${item.id}" in p || listOf("micro","mini-","crop-","short-shorts","bandeau","bustier").none { it in item.id }) &&
@@ -140,7 +147,7 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
             (comfort >= 21 || listOf("mini","shorts","crop","tank","sleeveless","strapless","sandal","halter","romper").none { it in item.id })
     }
     val attributes = p.filter { it.substringBefore('-') in setOf("fit","fabric","skip","shoe") }
-    val scores = choices.associateWith { item ->
+    fun score(item: CatalogItem): Int {
         val s = item.style!!
         val id = item.id
         val coverage = item.covered(p)
@@ -171,12 +178,37 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
             val word = tag.substringAfter('-')
             val known = "known-$word-$id" in p
             if (tag.startsWith("fit-") && (known || word in item.name.lowercase())) score += 9
-            if (tag.startsWith("fabric-") && (known || word in id)) score += 10
-            if (tag.startsWith("skip-") && (known || word in id)) score -= 90
-            if (tag.startsWith("shoe-") && word in id) score += 24
+            if (tag.startsWith("fabric-") && known) score += 10
+            if (tag.startsWith("skip-") && known) score -= 90
+            if (tag.startsWith("shoe-") && item.matchesShoePreference(word)) score += 24
         }
-        score + item.styleBonus(p, styleReference)
+        return score + item.styleBonus(p, styleReference)
     }
+    if (cold) {
+        // Required insulation, shells, thermal underwear and activity equipment remain unchanged.
+        // Only reviewed ordinary full-coverage counterparts may compete for the primary slot.
+        val selected = base.items.map { required ->
+            val alternatives = items.filter { candidate ->
+                candidate.isOrdinaryColdEquivalent(required, p) && candidate.presentationEligible(p) &&
+                    "avoid-${candidate.id}" !in p && !candidate.confirmedPreferenceConflict(p)
+            }
+            if (alternatives.isEmpty()) required else {
+                val eligible = alternatives + listOf(required).filter { "avoid-${it.id}" !in p &&
+                    it.presentationEligible(p) && !it.confirmedPreferenceConflict(p) }
+                eligible.sortedWith(compareByDescending<CatalogItem> { score(it) }.thenBy { if (it.id == required.id) 0 else 1 }.thenBy { it.id }).firstOrNull() ?: required
+            }
+        }
+        val changed = selected.map { it.id } != base.items.map { it.id }
+        val coverage = selected.flatMap { it.covered(p) }.toSet()
+        return base.copy(items = selected, advice = base.advice + buildList {
+            add(if (changed) "Personalized ordinary clothing within reviewed seasonal cuts. Required insulation and weather protection retained. Check actual garment warmth and fit."
+                else "Weather and activity requirements take priority over style. No preferred verified equivalent selected.")
+            if (!coverage.containsAll(strict)) add("Coverage unconfirmed. Keep protective layers and check cuts and overlaps before dressing.")
+            addAll(preferenceAdvice())
+            selected.fitCompatibilityAdvice(p)?.let(::add)
+        })
+    }
+    val scores = choices.associateWith(::score)
     fun best(slots: Set<String>) = choices.filter { it.style!!.slots == slots }
         .sortedWith(compareByDescending<CatalogItem> { scores.getValue(it) }.thenBy { it.id }).firstOrNull()
     val top = best(setOf("upper_primary")) ?: return fallback("No eligible matching top. Weather-safe baseline retained.")
@@ -209,14 +241,34 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
         })
         selected.fitCompatibilityAdvice(p)?.let(::add)
         if (supplementary.any { it.id == "style-headscarf" }) add("Check hair coverage and secure loose ends.")
-        if ("fewer" in p) add("Keep required layers. Choose a single removable warm layer where practical.")
-        if ("vegan" in p || "natural" in p) add("Verify fiber content and trims before use.")
-        if ("ac" in p || "layers" in p) add("Carry a removable light layer for cool interiors.")
-        if ("rain_ready" in p) add("Pack a rain shell for changing conditions.")
+        addAll(preferenceAdvice())
         val aesthetic = p.filter { it.startsWith("aesthetic-") }.map { it.substringAfter('-') }.toSet()
         if (aesthetic.isNotEmpty() && "intensity-zero" !in p && selected.none { it.refinement.aesthetics.any(aesthetic::contains) })
             add("No confirmed eligible aesthetic match. Weather-appropriate clothing retained.")
         if (p.any { it.startsWith("prefercolor-") || it.startsWith("palette-") || it.startsWith("convenience-") })
             add("Color and convenience preferences use documented owned garment details where available.")
     })
+}
+
+
+private fun CatalogItem.isOrdinaryColdEquivalent(required: CatalogItem, p: Set<String>): Boolean {
+    val original = required.style ?: return false
+    val candidate = style ?: return false
+    if (required.id !in refinement.ordinaryColdEquivalents || required.role != EquipmentRole.COMFORT || role != EquipmentRole.COMFORT ||
+        category != required.category || uses.isNotEmpty() || original.context != "everyday" || candidate.context != "everyday" ||
+        candidate.slots != original.slots || candidate.slots !in setOf(setOf("upper_primary"), setOf("lower_primary")) ||
+        candidate.weight != original.weight || !candidate.seasons.containsAll(original.seasons)) return false
+    // Layering is already checked via semantic slots. All other functional properties
+    // must match and neither garment may claim insulation/protection/weather performance.
+    val functional = required.properties.filterKeys { it != "layering" }
+    if (functional.values.any { it != null } || properties.filterKeys { it != "layering" } != functional) return false
+    val requiredCoverage = if (category == ClothingCategory.BASE) torso + arms else legs
+    return covered(p).containsAll(requiredCoverage) && covered(p).containsAll(required.covered(p))
+}
+
+private fun CatalogItem.matchesShoePreference(preference: String): Boolean = when (preference) {
+    "closed" -> listOf("sneakers", "oxford-shoes", "derby-shoes", "loafers", "closed-toe", "boots").any(id::contains)
+    "dress" -> listOf("dress-flats", "oxford-shoes", "derby-shoes", "loafers").any(id::contains)
+    "flats" -> "flats" in id || "flat-sandals" in id
+    else -> preference in id
 }

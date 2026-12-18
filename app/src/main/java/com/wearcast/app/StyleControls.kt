@@ -68,10 +68,10 @@ internal fun StyleControls(p: Set<String>, catalog: ClothingCatalog, brief: Bool
         var query by remember { mutableStateOf("") }
         OutlinedTextField(query, { query = it }, label = { Text("Find a clothing type") })
         catalog.items.filter { it.style != null && (if (query.isBlank()) "include-${it.id}" in p || "avoid-${it.id}" in p
-            else it.name.contains(query,true)) }.take(12).forEach { item ->
+            else it.name.contains(query,true) || it.clothingLabel(p.clothingPresentation()).contains(query,true) || it.style?.aliases?.any { alias -> alias.contains(query,true) } == true) }.take(12).forEach { item ->
             val yes = "include-${item.id}"
             val no = "avoid-${item.id}"
-            Choice(item.name, listOf("automatic","include","avoid"), when {
+            Choice(item.clothingLabel(p.clothingPresentation()), listOf("automatic","include","avoid"), when {
                 yes in p -> "include"
                 no in p -> "avoid"
                 else -> null

@@ -24,7 +24,7 @@
         "weight": "light_medium",
         "context": "everyday",
         "slots": [
-          "upper_primary"
+          "upper_underlayer"
         ],
         "styles": [
           "athletic",
@@ -32,6 +32,8 @@
         ],
         "aliases": [
           "Women's thermal base-layer top",
+          "mens thermal base-layer top",
+          "men’s thermal base-layer top",
           "thermal base-layer top",
           "thermal underwear top"
         ],
@@ -52,7 +54,12 @@
         "slots": [
           "upper_underlayer"
         ],
-        "aesthetics": []
+        "aesthetics": [],
+        "display_names": {
+          "neutral": "Thermal base-layer top",
+          "men": "Men’s thermal base-layer top",
+          "women": "Women’s thermal base-layer top"
+        }
       }
     },
     {
@@ -475,14 +482,18 @@
         "weight": "medium",
         "context": "everyday",
         "slots": [
-          "lower_primary"
+          "lower_underlayer"
         ],
         "styles": [
           "athletic",
           "outdoor"
         ],
         "aliases": [
+          "long johns",
+          "mens thermal bottoms",
+          "men’s thermal bottoms",
           "thermal base-layer bottoms",
+          "thermal base-layer leggings",
           "thermal long johns"
         ],
         "season": [
@@ -502,7 +513,12 @@
         "slots": [
           "lower_underlayer"
         ],
-        "aesthetics": []
+        "aesthetics": [],
+        "display_names": {
+          "neutral": "Thermal base-layer bottoms",
+          "men": "Long johns (men’s thermal bottoms)",
+          "women": "Thermal base-layer leggings"
+        }
       }
     },
     {
@@ -1061,7 +1077,14 @@
         "slots": [
           "lower_primary"
         ],
-        "aesthetics": []
+        "aesthetics": [],
+        "covered_regions": [
+          "calves",
+          "knees",
+          "lower_thighs",
+          "pelvis",
+          "upper_thighs"
+        ]
       }
     },
     {
@@ -3386,7 +3409,14 @@
         "slots": [
           "lower_primary"
         ],
-        "aesthetics": []
+        "aesthetics": [],
+        "covered_regions": [
+          "calves",
+          "knees",
+          "lower_thighs",
+          "pelvis",
+          "upper_thighs"
+        ]
       }
     },
     {
@@ -3913,7 +3943,12 @@
         "slots": [
           "lower_underlayer"
         ],
-        "aesthetics": []
+        "aesthetics": [],
+        "display_names": {
+          "neutral": "Thermal riding base-layer bottoms",
+          "men": "Men’s thermal riding bottoms",
+          "women": "Women’s thermal riding leggings"
+        }
       }
     },
     {
@@ -7269,6 +7304,10 @@
           "lower_thighs",
           "pelvis",
           "upper_thighs"
+        ],
+        "ordinary_cold_equivalents": [
+          "everyday-trousers",
+          "casual-trousers"
         ]
       }
     },
@@ -7316,6 +7355,17 @@
           "dark_academia",
           "k_fashion",
           "nerd_geek"
+        ],
+        "ordinary_cold_equivalents": [
+          "everyday-trousers",
+          "casual-trousers"
+        ],
+        "covered_regions": [
+          "calves",
+          "knees",
+          "lower_thighs",
+          "pelvis",
+          "upper_thighs"
         ]
       }
     },
@@ -7358,6 +7408,17 @@
         ],
         "aesthetics": [
           "business_casual"
+        ],
+        "ordinary_cold_equivalents": [
+          "everyday-trousers",
+          "casual-trousers"
+        ],
+        "covered_regions": [
+          "calves",
+          "knees",
+          "lower_thighs",
+          "pelvis",
+          "upper_thighs"
         ]
       }
     },
@@ -7707,6 +7768,17 @@
           "hip_hop",
           "military_inspired",
           "techwear"
+        ],
+        "ordinary_cold_equivalents": [
+          "everyday-trousers",
+          "casual-trousers"
+        ],
+        "covered_regions": [
+          "calves",
+          "knees",
+          "lower_thighs",
+          "pelvis",
+          "upper_thighs"
         ]
       }
     },
@@ -20860,6 +20932,9 @@
           "shoulders",
           "upper_arms",
           "upper_back"
+        ],
+        "ordinary_cold_equivalents": [
+          "long-sleeve-shirt"
         ]
       }
     },
@@ -20960,6 +21035,9 @@
           "shoulders",
           "upper_arms",
           "upper_back"
+        ],
+        "ordinary_cold_equivalents": [
+          "long-sleeve-shirt"
         ]
       }
     },
@@ -21105,6 +21183,17 @@
         ],
         "aesthetics": [
           "business_formal"
+        ],
+        "ordinary_cold_equivalents": [
+          "long-sleeve-shirt"
+        ],
+        "covered_regions": [
+          "forearms",
+          "lower_back",
+          "midriff",
+          "shoulders",
+          "upper_arms",
+          "upper_back"
         ]
       }
     },
@@ -21472,6 +21561,9 @@
           "shoulders",
           "upper_arms",
           "upper_back"
+        ],
+        "ordinary_cold_equivalents": [
+          "long-sleeve-shirt"
         ]
       }
     },
@@ -21752,6 +21844,9 @@
           "shoulders",
           "upper_arms",
           "upper_back"
+        ],
+        "ordinary_cold_equivalents": [
+          "long-sleeve-shirt"
         ]
       }
     },

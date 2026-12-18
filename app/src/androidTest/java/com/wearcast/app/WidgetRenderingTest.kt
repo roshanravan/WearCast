@@ -133,6 +133,36 @@ class WidgetRenderingTest {
     }
 
     @Test
+    fun thermalTerminologyMatchesActualNativeWidgetAndKustomExports() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val store = PlaceStore(context)
+        val prefKey = "style1.${WardrobeStore.DEFAULT_PROFILE}"
+        val previous = store.prefs.getString(prefKey, null)
+        val now = Instant.now()
+        val start = now.truncatedTo(ChronoUnit.HOURS).epochSecond
+        val cache = CachedWeather("""{"timezone":"UTC","current":{"epoch_time":$start,"temperature_2m":-4,"apparent_temperature":-6,"weather_code":0},"hourly":{"time":["${Instant.ofEpochSecond(start)}","${Instant.ofEpochSecond(start+3600)}"],"epoch_time":[$start,${start+3600}],"temperature_2m":[-4,-4],"apparent_temperature":[-6,-6],"weather_code":[0,0]}}""",-1,now.toEpochMilli())
+        val place = Place("Fixture city",40.7,-74.0)
+        val config = WidgetConfig.read(store.prefs,-100).copy(layout=WidgetLayout.DASHBOARD,detail=DisplayMode.DETAILED,adviceMode=RecommendationMode.CURRENT_NOW)
+        try {
+            for ((presentation, label) in listOf("men" to "Long johns", "women" to "Thermal base-layer leggings", "unisex" to "Thermal base-layer bottoms")) {
+                store.prefs.edit().putString(prefKey,"$presentation,strict_matching").commit()
+                val request = ActivityRequest(config.activity,style=store.prefs.personalStyle())
+                val bridge = kustomValues(place,cache,{ MasterCatalog.get(context) },request,true,true,now,config.adviceMode)
+                assertTrue(bridge["lower"].orEmpty(),label in bridge["lower"].orEmpty())
+                val views = WearWidget.views(context,store,22099,config,place,cache)
+                instrumentation.runOnMainSync {
+                    val text = views.apply(context,FrameLayout(context)).findViewById<TextView>(R.id.widget_text).text.toString()
+                    assertTrue(text,label in text)
+                    assertTrue(text,"Thermal leggings" !in text)
+                }
+            }
+        } finally {
+            store.prefs.edit().also { if (previous==null) it.remove(prefKey) else it.putString(prefKey,previous) }.commit()
+        }
+    }
+
+    @Test
     fun staleActivityWidgetRequestsRefreshBeforeShowingClothingAdvice() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext

@@ -1,0 +1,66 @@
+{
+  "records": 797,
+  "families": 101,
+  "changed_records": [
+    "thermal-top",
+    "thermal-leggings",
+    "everyday-trousers",
+    "casual-trousers",
+    "moto-thermal-riding-leggings",
+    "style-dress-trousers",
+    "style-pleated-trousers",
+    "style-flat-front-trousers",
+    "style-cargo-trousers",
+    "style-long-sleeve-t-shirt",
+    "style-long-sleeve-polo",
+    "style-french-cuff-dress-shirt",
+    "style-long-sleeve-blouse",
+    "style-lightweight-turtleneck"
+  ],
+  "reviewed_ordinary_pairs": 13,
+  "positive_generic_coverage_records": 65,
+  "affinities": {
+    "all": 365,
+    "unknown": 289,
+    "women": 117,
+    "men": 26
+  },
+  "categories": {
+    "BASE": 196,
+    "MIDDLE": 52,
+    "OUTER": 93,
+    "LOWER": 146,
+    "FOOTWEAR": 85,
+    "SOCKS": 26,
+    "ACCESSORY": 99,
+    "EQUIPMENT": 100
+  },
+  "roles": {
+    "COMFORT": 591,
+    "CONDITIONAL": 133,
+    "ESSENTIAL": 73
+  },
+  "name_collisions": {
+    "balaclava": [
+      "moto-balaclava",
+      "style-balaclava"
+    ],
+    "headlamp": [
+      "headlamp",
+      "moto-headlamp"
+    ],
+    "insulated winter boots": [
+      "insulated-winter-boots",
+      "moto-insulated-winter-boots"
+    ],
+    "reflective vest": [
+      "moto-reflective-vest",
+      "reflective-vest"
+    ],
+    "spare dry clothing": [
+      "moto-spare-dry-clothing",
+      "spare-dry-clothing"
+    ]
+  },
+  "all_functional_properties_preserved": true
+}

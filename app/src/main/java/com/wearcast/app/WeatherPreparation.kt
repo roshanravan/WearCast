@@ -126,3 +126,13 @@ internal fun freshUsAqi(value: Int, updatedMillis: Long, now: Instant): Int? {
     val age = now.toEpochMilli() - updatedMillis
     return value.takeIf { it in 0..500 && updatedMillis > 0 && age in 0..WeatherService.STALE_MILLIS }
 }
+
+
+/** Keep timeline additions and removals in the same presentation terminology as the complete outfit. */
+internal fun layerChanges(previous: Outfit, current: Outfit): Pair<String, String> {
+    val priorIds = previous.items.mapTo(mutableSetOf()) { it.id }
+    val currentIds = current.items.mapTo(mutableSetOf()) { it.id }
+    val additions = current.items.filter { it.id !in priorIds }.joinToString { current.label(it) }
+    val removals = previous.items.filter { it.id !in currentIds }.joinToString { previous.label(it) }
+    return additions to removals
+}

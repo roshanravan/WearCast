@@ -69,7 +69,8 @@ object MasterCatalog {
     }
 }
 
-data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
+data class Outfit(val items: List<CatalogItem>, val advice: List<String>, val presentation: ClothingPresentation = ClothingPresentation.NEUTRAL) {
+    fun label(item: CatalogItem): String = item.clothingLabel(presentation)
     fun rows(): List<Pair<ClothingCategory, String>> = items.groupBy { it.category }.entries.sortedBy { it.key.ordinal }.map { (category, matches) ->
         val label = when (category) {
             ClothingCategory.BASE -> "Base"
@@ -81,7 +82,7 @@ data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
             ClothingCategory.ACCESSORY -> "Accessories"
             ClothingCategory.EQUIPMENT -> "Equipment"
         }
-        category to ("$label · " + matches.joinToString(", ") { it.clothingLabel() + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" })
+        category to ("$label · " + matches.joinToString(", ") { this.label(it) + if (it.role == EquipmentRole.ESSENTIAL) " (essential)" else "" })
     }
 
     fun lines() = rows().map { it.second }
@@ -99,7 +100,7 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
         val key = request.copy(style=request.style.toSet()) to hours.toList()
         recent[key]?.let { return it }
         if (recent.size >= 48) recent.remove(recent.keys.first())
-        return compute(request, hours).also { recent[key] = it }
+        return compute(request, hours).copy(presentation = request.style.clothingPresentation()).also { recent[key] = it }
     }
 
     private fun compute(request: ActivityRequest, hours: List<ForecastHour>): Outfit {
@@ -243,6 +244,6 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
             if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")
         }
-        return catalog.personalize(Outfit(items, advice), request, comfort, rain || snow || wind || thunderstorm || freezingRain || poorVisibility || temperatures.size != hours.size || cold == null || cold < 15)
+        return catalog.personalize(Outfit(items, advice), request, comfort, rain || snow || wind || thunderstorm || freezingRain || poorVisibility || temperatures.size != hours.size || cold == null, cold != null && cold < 15)
     }
 }

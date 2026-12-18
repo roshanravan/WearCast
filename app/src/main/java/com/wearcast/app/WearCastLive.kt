@@ -120,8 +120,8 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             val fields = mutableMapOf<String,String>()
             outfit.items.groupBy { it.category }.forEach { (category, items) ->
                 fields[garmentFields[category.ordinal]] = items.joinToString { item ->
-                    if (owned.isEmpty()) item.clothingLabel() else wardrobeMatch(item,owned,catalog)
-                        ?.takeIf { it.exact }?.garment?.name ?: item.clothingLabel()
+                    if (owned.isEmpty()) outfit.label(item) else wardrobeMatch(item,owned,catalog)
+                        ?.takeIf { it.exact }?.garment?.name ?: outfit.label(item)
                 }
             }
             fields["Location"] = city

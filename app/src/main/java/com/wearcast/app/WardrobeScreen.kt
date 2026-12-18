@@ -508,11 +508,11 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
                 val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) || it.refinement.family.replace('_', ' ').replace(':', ' ').contains(templateSearch.trim(), true) || it.style?.aliases?.any { alias -> alias.contains(templateSearch.trim(), true) } == true }
                 results.take(5).forEach { template ->
                     TextButton(onClick = {
-                        draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.name,
+                        draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.clothingLabel(prefs.personalStyle(profileId).clothingPresentation()),
                             category = template.category, fields = mapOf("name_source" to "catalog", "category_source" to "catalog"))
                         addingTemplate = false
                         duplicateAccepted = false
-                    }) { Text(template.clothingLabel()) }
+                    }) { Text(template.clothingLabel(prefs.personalStyle(profileId).clothingPresentation())) }
                 }
                 if (results.isEmpty()) Text("No matching templates.")
                 if (results.size > 5) Text("Refine your search to see more results.")

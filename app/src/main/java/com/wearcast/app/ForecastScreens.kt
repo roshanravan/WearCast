@@ -76,12 +76,12 @@ private fun OutfitRows(outfit: Outfit, catalog: ClothingCatalog, limit: Int = In
                     matched != null && item.role == EquipmentRole.ESSENTIAL -> "${matched.garment.name} (essential · catalog link)"
                     matched != null && matched.exact -> "${matched.garment.name} (owned · catalog match)"
                     matched != null && matched.garment.catalogId == null ->
-                        "${item.name} · possible owned option: ${matched.garment.name} (your subtype and insulation)"
-                    matched != null -> "${item.name} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
-                    owned != null && item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential · matching owned item needed)"
-                    item.role == EquipmentRole.ESSENTIAL -> "${item.name} (essential)"
-                    owned != null && item.properties["uv"] != null -> "${item.name} · check the UV rating on your label"
-                    else -> item.clothingLabel()
+                        "${outfit.label(item)} · possible owned option: ${matched.garment.name} (your subtype and insulation)"
+                    matched != null -> "${outfit.label(item)} · owned alternative: ${matched.garment.name} (same catalog layer properties)"
+                    owned != null && item.role == EquipmentRole.ESSENTIAL -> "${outfit.label(item)} (essential · matching owned item needed)"
+                    item.role == EquipmentRole.ESSENTIAL -> "${outfit.label(item)} (essential)"
+                    owned != null && item.properties["uv"] != null -> "${outfit.label(item)} · check the UV rating on your label"
+                    else -> outfit.label(item)
                 }
                 Column {
                     Text(label, style = MaterialTheme.typography.bodyMedium)
@@ -210,7 +210,7 @@ internal fun TodayForecast(
                     nowOutfit.items.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (LocalIllustrations.current) WearIcon(item.icon(), size = 22, tint = foreground)
-                            Text(if (item.role == EquipmentRole.ESSENTIAL) "${item.name} (essential)" else item.clothingLabel(), Modifier.padding(start = 6.dp))
+                            Text(if (item.role == EquipmentRole.ESSENTIAL) "${nowOutfit.label(item)} (essential)" else nowOutfit.label(item), Modifier.padding(start = 6.dp))
                         }
                     }
                 }
@@ -283,10 +283,7 @@ internal fun TodayForecast(
                 var show by rememberSaveable(entry.start.epochSecond) { mutableStateOf(false) }
                 val previous = timeline.getOrNull(index - 1)?.outfit ?: nowOutfit.takeUnless { showEarlier }
                 if (previous != null) {
-                    val priorLayers = previous.items.toSet()
-                    val nextLayers = entry.outfit.items.toSet()
-                    val additions = (nextLayers - priorLayers).joinToString { it.name }
-                    val removals = (priorLayers - nextLayers).joinToString { it.name }
+                    val (additions, removals) = layerChanges(previous, entry.outfit)
                     when {
                         additions.isNotEmpty() && removals.isNotEmpty() -> Text("Consider replacing $removals with $additions.")
                         additions.isNotEmpty() -> Text("Consider adding $additions.")

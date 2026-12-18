@@ -6,7 +6,8 @@ import java.util.Locale
 
 /** Catalog reference metadata is descriptive. It never establishes weather equivalence. */
 data class ClothingRefinement(val family: String = "", val slots: Set<String> = emptySet(),
-    val aesthetics: Set<String> = emptySet(), val guidance: List<String> = emptyList(), val coveredRegions: Set<String> = emptySet())
+    val aesthetics: Set<String> = emptySet(), val guidance: List<String> = emptyList(), val coveredRegions: Set<String> = emptySet(),
+    val displayNames: Map<String, String> = emptyMap(), val ordinaryColdEquivalents: Set<String> = emptySet())
 
 data class StyleConcept(val id: String, val label: String, val aliases: String = "")
 data class FabricReference(val label: String, val kind: String, val tendency: String, val limit: String)
@@ -20,7 +21,9 @@ private fun JSONObject.objects(key: String): List<JSONObject> = optJSONArray(key
     (0 until array.length()).map(array::getJSONObject)
 }.orEmpty()
 internal fun JSONObject.clothingRefinement() = ClothingRefinement(optString("family"), strings("slots").toSet(),
-    strings("aesthetics").toSet(), strings("guidance"), strings("covered_regions").toSet())
+    strings("aesthetics").toSet(), strings("guidance"), strings("covered_regions").toSet(),
+    optJSONObject("display_names")?.let { names -> names.keys().asSequence().associateWith(names::getString) }.orEmpty(),
+    strings("ordinary_cold_equivalents").toSet())
 internal fun JSONObject.styleReference() = StyleReference(
     objects("aesthetics").map { StyleConcept(it.getString("id"), it.getString("label"), it.optString("aliases")) },
     objects("colors").associate { it.getString("id") to it.getString("aliases").split(';').map(String::trim).toSet() },
@@ -96,16 +99,27 @@ internal fun CatalogItem.styleBonus(p: Set<String>, reference: StyleReference): 
     return a + m + c + convenience
 }
 
-internal fun CatalogItem.clothingLabel(): String = when (id) {
-    "thermal-top" -> "Thermal base-layer top"
-    "thermal-leggings" -> "Thermal base-layer bottoms (Long Johns)"
-    "moto-thermal-riding-leggings" -> "Thermal riding base-layer bottoms"
-    else -> name
+enum class ClothingPresentation(val key: String) { NEUTRAL("neutral"), MEN("men"), WOMEN("women") }
+
+internal fun Set<String>.clothingPresentation() = when {
+    "men" in this && "women" !in this -> ClothingPresentation.MEN
+    "women" in this && "men" !in this -> ClothingPresentation.WOMEN
+    else -> ClothingPresentation.NEUTRAL
 }
+
+internal fun CatalogItem.clothingLabel(presentation: ClothingPresentation = ClothingPresentation.NEUTRAL): String =
+    refinement.displayNames[presentation.key] ?: refinement.displayNames["neutral"] ?: name
 
 internal fun CatalogItem.priorityLabel(): String = when {
     role == EquipmentRole.ESSENTIAL -> "Essential · activity equipment"
-    role == EquipmentRole.CONDITIONAL -> "Conditional · selected for current conditions"
+    role == EquipmentRole.CONDITIONAL -> when (properties["weather"]) {
+        "cold" -> "Conditional · cold conditions"
+        "wet" -> "Conditional · precipitation"
+        "sun" -> "Conditional · sun exposure"
+        "dark" -> "Conditional · low light"
+        "insects" -> "Conditional · warm extended outing"
+        else -> "Conditional · activity or forecast"
+    }
     category in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) -> "Optional · comfort or convenience"
     else -> "Recommended · selected layer"
 }

@@ -210,7 +210,7 @@ class WearWidget : AppWidgetProvider() {
                     "US AQI · ${cache?.aqi?.takeIf { it >= 0 } ?: "Unavailable"}") + layers
                 WidgetLayout.CYCLING, WidgetLayout.HIKING -> {
                     val window = ActivityPlanner.assess(forecast, request, now, now)
-                    val gear = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }.take(2).joinToString(" · ") { it.name }
+                    val gear = outfit.items.filter { it.role == EquipmentRole.ESSENTIAL }.take(2).joinToString(" · ") { outfit.label(it) }
                     val cue = if (config.detail == DisplayMode.DETAILED)
                         window?.concerns?.firstOrNull() ?: window?.reasons?.firstOrNull() else null
                     val middle = (listOfNotNull(adviceLabel, gear.takeIf(String::isNotBlank), cue) +
