@@ -4,7 +4,7 @@ Open **Settings → Personal comfort**. Flexible matching is the existing defaul
 
 ## Today's Vibe
 
-From Home, tap **Today’s Vibe**. Search a fashion aesthetic and choose an optional mood and expression intensity. Clear today to return to your profile defaults. The temporary selection applies to the current Home view, profile and local date. It is not written to durable settings or sent to background widgets, Live or KWGT. Settings → Personal comfort → Style and mood intelligence provides durable aesthetic and expression preferences. Automatic or zero expression gives no visual-style bonus.
+From Home, tap **Today’s Vibe**. Search a fashion aesthetic and choose an optional mood and expression intensity. Clear today to return to your profile defaults. The temporary selection applies to the Home view, selected profile and local date, and survives navigation within the running app. It resets when the app restarts. It is not written to durable settings or sent to background widgets, Live or KWGT. Settings → Personal comfort → Style and mood intelligence provides durable aesthetic and expression preferences. Automatic or zero expression gives no visual-style bonus.
 
 Try Nerd / Geek for a mild office day, Goth-inspired details within your preferred body coverage, or Gorpcore for a casual walk. A cold, wet or hazardous forecast keeps the protective clothing requirements. The list is an offline set of editorial associations and does not infer identity, personal appearance, mood or actual garment color.
 

@@ -595,9 +595,9 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(name, { name = it.take(120); acceptedNameSource = "user" }, modifier = Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
             item.catalogId?.let { id -> runCatching { catalog.item(id) }.getOrNull() }?.let { template ->
-                if (template.refinement.family.isNotBlank()) Text("Catalog family · ${template.refinement.family.replace(':', ' ').replace('_', ' ')}", style = MaterialTheme.typography.bodySmall)
+                if (template.refinement.family.isNotBlank()) Text("Catalog family Â· ${template.refinement.family.replace(':', ' ').replace('_', ' ')}", style = MaterialTheme.typography.bodySmall)
                 template.refinement.guidance.forEach { Text(it.trim(), style = MaterialTheme.typography.bodySmall) }
-                template.style?.possibleMaterials?.takeIf { it.isNotEmpty() }?.let { Text("Possible materials · ${it.joinToString()}. Check the actual label.", style = MaterialTheme.typography.bodySmall) }
+                template.style?.possibleMaterials?.takeIf { it.isNotEmpty() }?.let { Text("Possible materials Â· ${it.joinToString()}. Check the actual label.", style = MaterialTheme.typography.bodySmall) }
             }
             item.fields["source_url"]?.let { source ->
                 Text("Published source Â· ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)

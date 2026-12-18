@@ -155,6 +155,8 @@ internal fun TodayForecast(
     activity: ActivityProfile,
     onActivity: (ActivityProfile) -> Unit,
     style: Set<String> = emptySet(),
+    profileId: String,
+    profileVibes: MutableMap<String, DatedVibe>,
     onWeatherDetails: () -> Unit = {},
     onShare: (String) -> Unit
 ) {
@@ -168,7 +170,11 @@ internal fun TodayForecast(
     val today = now.atZone(forecast.zone).toLocalDate()
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
-    val request = ActivityRequest(activity, sensitivity = sensitivity, style = (TodaysVibe(catalog.styleReference, today, style) + OccasionPicker()).withWardrobe(owned, catalog.styleReference))
+    val selection = profileVibes[profileId]?.forDate(today) ?: VibeSelection()
+    TodaysVibe(catalog.styleReference, today, selection) { next ->
+        if (next.active) profileVibes[profileId] = DatedVibe(today, next) else profileVibes.remove(profileId)
+    }
+    val request = ActivityRequest(activity, sensitivity = sensitivity, style = (selection.applyTo(style) + OccasionPicker()).withWardrobe(owned, catalog.styleReference))
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
     val nowOutfit = remember(engine, request, nowWeather) {
         nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }

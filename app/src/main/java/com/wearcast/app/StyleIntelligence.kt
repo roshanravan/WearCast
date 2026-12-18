@@ -117,3 +117,19 @@ internal fun List<CatalogItem>.fitCompatibilityAdvice(p: Set<String>): String? {
     val closeOuter = any { it.category == ClothingCategory.OUTER && "actualfeature-close_fit-${it.id}" in p }
     return if (bulkyMiddle && closeOuter) "Check that the confirmed close-fitting outer layer fits over the bulky inner layer and closes comfortably. Keep required weather protection." else null
 }
+
+
+internal data class VibeSelection(val aesthetic: String = "", val mood: String = "automatic", val intensity: String = "profile") {
+    val active get() = this != VibeSelection()
+    fun applyTo(durable: Set<String>): Set<String> {
+        var result = durable
+        if (aesthetic.isNotEmpty()) result = result.filterNot { it.startsWith("aesthetic-") }.toSet() + "aesthetic-$aesthetic"
+        if (mood != "automatic") result = result + "mood-$mood"
+        if (intensity != "profile") result = result.filterNot { it.startsWith("intensity-") }.toSet() + "intensity-$intensity"
+        return result
+    }
+}
+
+internal data class DatedVibe(val date: java.time.LocalDate, val selection: VibeSelection) {
+    fun forDate(today: java.time.LocalDate) = if (date == today) selection else VibeSelection()
+}

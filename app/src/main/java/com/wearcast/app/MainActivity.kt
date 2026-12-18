@@ -336,6 +336,7 @@ class MainActivity : ComponentActivity() {
      onDispose { wardrobeStore.close() }
  }
  var kustomOpen by remember { mutableStateOf(false) }
+ val profileVibes = remember { mutableStateMapOf<String, DatedVibe>() }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
  val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
  val plannerPreferences = remember(wardrobeProfile) { PlannerPreferences(applicationContext, wardrobeProfile) }
@@ -511,7 +512,7 @@ class MainActivity : ComponentActivity() {
      Text("Current preview", style = MaterialTheme.typography.titleMedium)
      Text(if (reading == null || reading.stale) "A fresh cached forecast is needed."
           else RecommendationEngine(catalog).recommend(ActivityRequest(sensitivity=sensitivity,
-              style=style.withWardrobe(owned, catalog.styleReference)),listOf(reading.hour)).summary())
+              style=style.withWardrobe(owned.takeIf { personalize }, catalog.styleReference)),listOf(reading.hour)).summary())
  }
  }
  val NotificationControls: @Composable () -> Unit = {
@@ -810,6 +811,7 @@ class MainActivity : ComponentActivity() {
                          prefs.edit().putString("wardrobeProfile", profile).apply()
                      },
                      onProfileDeleted = { profile ->
+                         profileVibes.remove(profile)
                          ComfortHistory(applicationContext, profile).removeProfile()
                          PlannerPreferences(applicationContext, profile).clear()
                          prefs.edit()
@@ -847,7 +849,7 @@ class MainActivity : ComponentActivity() {
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
-     }, style, onWeatherDetails = { page = "Weather details" }) { summary ->
+     }, style, wardrobeProfile, profileVibes, onWeatherDetails = { page = "Weather details" }) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }

@@ -116,6 +116,17 @@ class StyleIntelligenceTest {
         assertEquals(4,oxford.styleBonus(setOf("aesthetic-nerd_geek","aesthetic-goth","intensity-expressive"),reference))
     }
 
+    @Test fun temporaryVibeIsIndependentOfDurablePreferencesAndDate() {
+        val today = java.time.LocalDate.of(2026, 12, 18)
+        val durable = setOf("men", "full", "aesthetic-classic", "intensity-subtle")
+        val choices = mapOf("family" to DatedVibe(today, VibeSelection("goth", "dark", "expressive")))
+        val active = choices.getValue("family").forDate(today).applyTo(durable)
+        assertEquals(setOf("men","full","aesthetic-goth","mood-dark","intensity-expressive"),active)
+        assertEquals(durable,choices.getValue("family").forDate(today.plusDays(1)).applyTo(durable))
+        assertEquals(durable,(choices["default"]?.forDate(today) ?: VibeSelection()).applyTo(durable))
+        assertEquals(durable,VibeSelection().applyTo(durable))
+    }
+
     @Test fun actualWeatherExercisesEverySelectableLookAndMood() {
         val scenarios = listOf("balanced", "minimal", "light", "full").flatMap { coverage ->
             listOf(17.0,22.0,30.0).map { coverage to it }

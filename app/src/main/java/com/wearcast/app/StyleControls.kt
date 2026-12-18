@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.dp
-import androidx.compose.runtime.saveable.rememberSaveable
 import java.time.LocalDate
 
 private fun String.label() = when (this) {
@@ -168,35 +167,26 @@ private fun PersonalIntelligenceControls(p: Set<String>, reference: StyleReferen
         var search by remember { mutableStateOf("") }
         OutlinedTextField(search, { search = it }, label = { Text("Find a material") }, modifier = Modifier.fillMaxWidth())
         reference.fabrics.filter { search.isBlank() || it.label.contains(search,true) || it.kind.contains(search,true) }.forEach { fabric ->
-            Text("${fabric.label} · ${fabric.kind}", style = MaterialTheme.typography.titleSmall)
+            Text("${fabric.label} Â· ${fabric.kind}", style = MaterialTheme.typography.titleSmall)
             Text(fabric.tendency)
             Text(fabric.limit, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
-/** Home-only ephemeral state. Keyed by local date and profile by the calling screen. */
+/** Home-only control; selection is kept in the active profile's in-memory state. */
 @Composable
-internal fun TodaysVibe(reference: StyleReference, date: LocalDate, durable: Set<String>): Set<String> {
-    var expanded by rememberSaveable(date.toString()) { mutableStateOf(false) }
-    var aesthetic by rememberSaveable(date.toString()) { mutableStateOf("") }
-    var mood by rememberSaveable(date.toString()) { mutableStateOf("automatic") }
-    var intensity by rememberSaveable(date.toString()) { mutableStateOf("profile") }
-    val active = aesthetic.isNotEmpty() || mood != "automatic" || intensity != "profile"
-    TextButton({ expanded = !expanded }) { Text(if (active) "Today’s Vibe · active" else "Today’s Vibe") }
-    if (expanded) AlertDialog(onDismissRequest = { expanded = false }, title = { Text("Today’s Vibe") }, text = {
+internal fun TodaysVibe(reference: StyleReference, date: LocalDate, selection: VibeSelection, change: (VibeSelection) -> Unit) {
+    var expanded by remember(date) { mutableStateOf(false) }
+    TextButton({ expanded = !expanded }) { Text(if (selection.active) "Todayâ€™s Vibe Â· active" else "Todayâ€™s Vibe") }
+    if (expanded) AlertDialog(onDismissRequest = { expanded = false }, title = { Text("Todayâ€™s Vibe") }, text = {
         Column(Modifier.heightIn(max = 450.dp).verticalScroll(rememberScrollState())) {
             Text("Only this profile today. Temporary choices are not saved to settings or shared with widgets.", style = MaterialTheme.typography.bodySmall)
-            Choice("Mood", listOf("automatic") + moodLooks.keys, mood) { mood = it }
-            Choice("Expression", listOf("profile", "zero", "subtle", "balanced", "expressive"), intensity) { intensity = it }
-            AestheticSearch(reference, setOf(aesthetic)) { aesthetic = if (aesthetic == it) "" else it }
+            Choice("Mood", listOf("automatic") + moodLooks.keys, selection.mood) { change(selection.copy(mood = it)) }
+            Choice("Expression", listOf("profile", "zero", "subtle", "balanced", "expressive"), selection.intensity) { change(selection.copy(intensity = it)) }
+            AestheticSearch(reference, setOf(selection.aesthetic)) { change(selection.copy(aesthetic = if (selection.aesthetic == it) "" else it)) }
         }
     }, confirmButton = { TextButton({ expanded = false }) { Text("Done") } }, dismissButton = {
-        TextButton({ aesthetic = ""; mood = "automatic"; intensity = "profile"; expanded = false }) { Text("Clear today") }
+        TextButton({ change(VibeSelection()); expanded = false }) { Text("Clear today") }
     })
-    var result = durable
-    if (aesthetic.isNotEmpty()) result = result.filterNot { it.startsWith("aesthetic-") }.toSet() + "aesthetic-$aesthetic"
-    if (mood != "automatic") result = result + "mood-$mood"
-    if (intensity != "profile") result = result.filterNot { it.startsWith("intensity-") }.toSet() + "intensity-$intensity"
-    return result
 }
