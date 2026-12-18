@@ -98,6 +98,8 @@ class StyleIntelligenceTest {
 
     @Test fun neutralAndBoundedVisualScores() {
         assertEquals(ids(emptySet()),ids(setOf("aesthetic-goth","mood-dark","intensity-zero")))
+        assertEquals(ids(emptySet()),ids(setOf("prefercolor-navy","palette-classic_neutral","convenience-machine_washable")))
+        assertEquals(ids(emptySet()),ids(setOf("intensity-expressive")))
         val reference = catalog.styleReference
         val counts = reference.aesthetics.associate { concept -> concept.id to catalog.items.count { concept.id in it.refinement.aesthetics } }
         assertTrue(counts.values.all { it > 0 })
@@ -112,6 +114,29 @@ class StyleIntelligenceTest {
         }
         val oxford = catalog.item("style-oxford-button-down")
         assertEquals(4,oxford.styleBonus(setOf("aesthetic-nerd_geek","aesthetic-goth","intensity-expressive"),reference))
+    }
+
+    @Test fun actualWeatherExercisesEverySelectableLookAndMood() {
+        val scenarios = listOf("balanced", "minimal", "light", "full").flatMap { coverage ->
+            listOf(17.0,22.0,30.0).map { coverage to it }
+        }
+        val lookHits = catalog.styleReference.aesthetics.associate { concept ->
+            val hits = scenarios.count { (coverage, temp) ->
+                val request = ActivityRequest(style=setOf("any_clothing",coverage,"aesthetic-${concept.id}","intensity-expressive"))
+                engine.recommend(request,listOf(hour(temp))).items.any { concept.id in it.refinement.aesthetics }
+            }
+            concept.id to hits
+        }
+        val moodHits = moodLooks.mapValues { (mood, looks) ->
+            scenarios.count { (coverage, temp) ->
+                val request = ActivityRequest(style=setOf("any_clothing",coverage,"mood-$mood","intensity-expressive"))
+                engine.recommend(request,listOf(hour(temp))).items.any { it.refinement.aesthetics.any(looks::contains) }
+            }
+        }
+        println("Real forecast aesthetic scenario hits: $lookHits")
+        println("Real forecast mood scenario hits: $moodHits")
+        assertTrue("No eligible outfit found for: ${lookHits.filterValues { it == 0 }}",lookHits.values.all { it > 0 })
+        assertTrue("No eligible mood outfit found for: ${moodHits.filterValues { it == 0 }}",moodHits.values.all { it > 0 })
     }
 
     @Test fun confirmedWardrobePropertiesAndColorsOnly() {

@@ -33,5 +33,5 @@ def measure(label, apk, tests):
 
 base=Path(os.environ['WEARCAST_BASELINE_APKS']); new=Path(os.environ['WEARCAST_CANDIDATE_APKS'])
 adb('shell','am','start','-W','-a','android.settings.SETTINGS'); adb('shell','uiautomator','dump','/data/local/tmp/health.xml')
-result=[measure('v1.6.5',base/'app-github-debug.apk',base/'app-github-debug-androidTest.apk'),measure('v1.6.6',new/'app-github-debug.apk',new/'app-github-debug-androidTest.apk')]
+result=[measure(os.environ.get('WEARCAST_BASELINE_LABEL','v1.6.5'),base/'app-github-debug.apk',base/'app-github-debug-androidTest.apk'),measure(os.environ.get('WEARCAST_CANDIDATE_LABEL','v1.6.6'),new/'app-github-debug.apk',new/'app-github-debug-androidTest.apk')]
 (TEMP/'weather-performance.json').write_text(json.dumps(result,indent=2),encoding='utf-8')

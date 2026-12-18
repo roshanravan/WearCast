@@ -91,7 +91,20 @@ private fun CatalogItem.covered(p: Set<String>): Set<String> = buildSet {
 
 internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest, comfort: Double?, unsafe: Boolean): Outfit {
     val p = request.style
-    if (p.isEmpty() || p.all { it == "intensity-zero" || it.startsWith("aesthetic-") || it.startsWith("mood-") } && "intensity-zero" in p) return base
+    val transientFlags = setOf("aesthetic", "mood", "intensity", "prefercolor", "avoidcolor", "palette", "convenience",
+        "actualcolor", "actualfeature", "ready", "favorite", "known", "confirmed", "unknown")
+    val hasLegacyOrStrictPreference = p.any { it.substringBefore('-') !in transientFlags }
+    val hasVisualPreference = "intensity-zero" !in p && p.any { it.startsWith("aesthetic-") || it.startsWith("mood-") }
+    val hasConfirmedPreference = p.any { tag ->
+        val value = tag.substringAfter('-')
+        when (tag.substringBefore('-')) {
+            "prefercolor", "avoidcolor" -> p.any { it.startsWith("actualcolor-$value-") }
+            "palette" -> styleReference.palettes[value].orEmpty().any { color -> p.any { it.startsWith("actualcolor-$color-") } }
+            "convenience" -> p.any { it.startsWith("actualfeature-${value.removePrefix("avoid_")}-") }
+            else -> false
+        }
+    }
+    if (!hasLegacyOrStrictPreference && !hasVisualPreference && !hasConfirmedPreference) return base
     val strict = regions.filter { "keep-$it" in p }.toSet()
     val preset = when {
         "full" in p -> full

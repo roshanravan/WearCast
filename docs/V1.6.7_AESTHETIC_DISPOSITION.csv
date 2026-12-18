@@ -1,0 +1,34 @@
+id,candidate_label,mapped_items,disposition
+goth,Goth / Gothic,7,available visual association
+nerd_geek,Nerd / Geek,12,available visual association
+glam,Glam / Glamorous,7,available visual association
+punk,Punk,5,available visual association
+grunge,Grunge,6,available visual association
+techwear,Techwear,6,available visual association
+old_money,Old Money,11,available visual association
+bohemian,Bohemian,12,available visual association
+rocker_metalhead,Rocker / Metalhead,4,available visual association
+minimalist,Minimalist,6,available visual association
+retro_vintage,Retro / Vintage,11,available visual association
+gorpcore,Gorpcore,11,available visual association
+cyberpunk,Cyberpunk,0,deferred: insufficient distinct reviewed garment mappings
+hip_hop,Hip-Hop,11,available visual association
+cottagecore,Cottagecore,7,available visual association
+dark_academia,Dark Academia,11,available visual association
+k_fashion,K-fashion,6,available visual association
+preppy,Preppy,12,available visual association
+military_inspired,Military-inspired,5,available visual association
+luxury_casual,Luxury Casual,0,deferred: insufficient distinct reviewed garment mappings
+y2k,Y2K,9,available visual association
+western,Western,3,available visual association
+biker,Biker-inspired,3,available visual association
+steampunk,Steampunk,7,available visual association
+streetwear,Streetwear,47,available visual association
+classic,Classic,117,available visual association
+athleisure,Athleisure,9,available visual association
+resort,Resort Wear,72,available visual association
+business_formal,Business Formal,10,available visual association
+traditional,Traditional,24,available visual association
+business_casual,Business Casual,91,available visual association
+sporty,Sporty,11,available visual association
+romantic_aesthetic,Romantic,7,available visual association

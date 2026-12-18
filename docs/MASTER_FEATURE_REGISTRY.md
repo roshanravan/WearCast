@@ -119,30 +119,30 @@ See [v1.6.2 settings and Locations evidence](V1.6.2_SETTINGS.md) for the saved-c
 
 The [SmartScan 2.0 tracker](SMARTSCAN_2_DEVELOPMENT.md) extends garment identification, AI schema, provenance and editor usability. Existing registry IDs and historical acceptance evidence remain applicable.
 
-## Proposed v1.6.7 clothing catalog refinement (planning only)
+## v1.6.7 clothing catalog refinement (development)
 
 | ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `CAT-REFINE-167` | Stable-ID audit, families, metadata, coverage, layering and aliases | v1.6.7 | Planned | Planned | Plan documented | [Catalog/engine specification](development/clothing-catalog-refinement/CATALOG_AND_ENGINE_SPEC.md) |
-| `REC-MATCH-167` | Strict/flexible presentation, weather-equivalent ranking and layer-specific terminology | v1.6.7 | Planned | Planned | Plan documented | [Development plan](development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) |
-| `QA-CATALOG-167` | Catalog and engine regression, profile/wardrobe migration, output consistency | v1.6.7 | Planned | Planned | Plan documented | [Acceptance gates](development/clothing-catalog-refinement/ACCEPTANCE.md) |
+| `CAT-REFINE-167` | Stable-ID audit, families, metadata, coverage, layering and aliases | v1.6.7 | Implemented | Testing | Implemented | [Catalog/engine specification](development/clothing-catalog-refinement/CATALOG_AND_ENGINE_SPEC.md) |
+| `REC-MATCH-167` | Strict/flexible presentation, weather-equivalent ranking and layer-specific terminology | v1.6.7 | Implemented | Testing | Implemented | [Development plan](development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) |
+| `QA-CATALOG-167` | Catalog and engine regression, profile/wardrobe migration, output consistency | v1.6.7 | Implemented | Testing | Implemented | [Acceptance gates](development/clothing-catalog-refinement/ACCEPTANCE.md) |
 
-Documentation only. Separate owner authorization is required for execution and publication; public v1.6.6 and later roadmap scope remain unchanged.
+Owner authorized execution. [Candidate acceptance evidence](V1.6.7_DEVELOPMENT.md) tracks verification separately; publication requires separate authorization and v1.6.6 remains public stable.
 
-### v1.6.7 Style & Mood Intelligence addendum (planning only)
+### v1.6.7 Style & Mood Intelligence
 
 | ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `REC-VIBE-167` | Optional Today’s Vibe, reviewed fashion aesthetics and temporary mood/intensity selection, bounded deterministic matching with safety and preferences preserved | v1.6.7 | Planned | Planned | Plan documented | [Research/specification](development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md) |
+| `REC-VIBE-167` | Optional Today’s Vibe, reviewed fashion aesthetics and temporary mood/intensity selection, bounded deterministic matching with safety and preferences preserved | v1.6.7 | Implemented | Testing | Implemented | [Research/specification](development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md) |
 
 The [candidate vocabulary](development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv) is not a shipped registry. The [open brainstorm register](development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md) records other ideas as awaiting owner decisions; do not schedule or implement them by implication.
 
-### v1.6.7 — owner-selected seven proposals (documentation only)
+### v1.6.7 — owner-selected seven proposals
 
 | ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `CAT-FABRIC-FAMILY-167` | Garment families, fabric reference and evidence/provenance cleanup | v1.6.7 | Planned | Planned | Research documented | [Research pack](development/clothing-catalog-refinement/research-pack/README.md) |
-| `REC-COMPAT-167` | Layer compatibility, weather-equivalent matching, qualitative priority/confidence | v1.6.7 | Planned | Planned | Research documented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
-| `REC-COLOR-CONVENIENCE-167` | Basic palette and convenience preferences | v1.6.7 | Planned | Planned | Research documented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
+| `CAT-FABRIC-FAMILY-167` | Garment families, fabric reference and evidence/provenance cleanup | v1.6.7 | Implemented | Testing | Implemented | [Research pack](development/clothing-catalog-refinement/research-pack/README.md) |
+| `REC-COMPAT-167` | Layer compatibility, weather-equivalent matching, qualitative priority/confidence | v1.6.7 | Implemented | Testing | Implemented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
+| `REC-COLOR-CONVENIENCE-167` | Basic palette and convenience preferences | v1.6.7 | Implemented | Testing | Implemented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
 
-Existing REC-VIBE-167 and CAT-REFINE-167 remain part of this proposed maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the 13-item brainstorm were selected; remaining work awaits future owner decisions and no runtime execution/publication has been authorized.
+Existing REC-VIBE-167 and CAT-REFINE-167 remain within this maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the brainstorm are authorized for implementation; other proposals await future decisions. Publication remains separately authorized.

@@ -1,0 +1,21 @@
+candidate,nearby_ids,decision,reason
+Merino short-sleeve T-shirt,style-performance-t-shirt|style-merino-sweater,retain existing type; optional actual garment detail,variant or documented composition option; distinguish from merino sweater
+Merino long-sleeve base-layer top,thermal-top,retain existing type; optional actual garment detail,family variant or recognition alias; preserve style slots and actual weight unknown
+Merino thermal base-layer bottoms,thermal-leggings|style-long-underwear-bottoms,retain existing type; optional actual garment detail,variant only if actual use differs; do not create gender duplicates
+Silk base-layer top,thermal-top|style-thermal-undershirt,retain existing type; optional actual garment detail,actual thermal properties unknown; manual variant
+Lightweight zip-front cardigan,style-cardigan|style-fleece-full-zip,retain existing type; optional actual garment detail,distinct opening if supported; otherwise tag actual closure
+Fleece-lined shirt jacket,style-shirt-jacket|style-quilted-winter-jacket,retain existing type; optional actual garment detail,variant; do not assume weather protection
+Unlined denim shirt jacket,style-denim-jacket|style-shirt-jacket,retain existing type; optional actual garment detail,existing family; actual lining confirmation required
+Packable hooded wind shell,wind-resistant-shell|style-windbreaker,retain existing type; optional actual garment detail,"variant conditional; verify wind spec/packability, not ordinary shell substitution"
+Lightweight merino dress socks,style-dress-socks|warm-socks,retain existing type; optional actual garment detail,variant if needed; no warmth/comfort score from name
+Open-front linen blend cardigan,style-cardigan|style-longline-cardigan,retain existing type; optional actual garment detail,"candidate for warm indoor layers, exact garment unknown"
+Side-zip adaptive shorts,style-adaptive-side-opening-trousers|style-bermuda-shorts,retain existing type; optional actual garment detail,distinct accessible garment candidate; no ergonomic certification
+Adaptive magnetic-closure cardigan,style-adaptive-magnetic-closure-shirt|style-cardigan,retain existing type; optional actual garment detail,confirm closure and product safety; not a protection requirement
+Hidden-zip travel trousers,style-travel-trousers|style-cargo-trousers,retain existing type; optional actual garment detail,prefer actual confirmed pocket feature rather than redundant type
+Buttoned wool overshirt,style-shirt-jacket|style-wool-winter-suit-jacket,retain existing type; optional actual garment detail,existing families; verify source and not assume coat-equivalent warmth
+Short-sleeve mock-neck knit top,style-mock-neck-base-top|style-sleeveless-high-neck-top,retain existing type; optional actual garment detail,may add if needed for covered warm-weather options
+Long-sleeve peplum blouse,style-peplum-blouse|style-long-sleeve-blouse,retain existing type; optional actual garment detail,distinct coverage variant if verified
+Long-sleeve shirt dress,style-shirt-dress|style-long-sleeve-midi-dress,retain existing type; optional actual garment detail,actual hem and sleeve evidence required
+Full-length wide-leg wool trousers,style-wool-trousers|style-wide-leg-tailored-trousers,retain existing type; optional actual garment detail,family variant only if practical need exists
+Water-resistant dress shoe,style-dress-loafers|waterproof-walking-shoes,retain existing type; optional actual garment detail,manual variant unless verified actual protection; never substitute waterproof walking footwear by name
+Linen-blend waistcoat,style-tailored-waistcoat|style-wool-waistcoat,retain existing type; optional actual garment detail,variant if verified; no weather performance assumption
