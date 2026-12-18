@@ -27,14 +27,16 @@ SDK = Path(os.environ["ANDROID_HOME"])
 TOOLS = SDK / "build-tools/35.0.0"
 CANDIDATE_VERSION = os.environ.get("WEARCAST_CANDIDATE_VERSION", "1.6.2")
 CANDIDATE_CODE = int(os.environ.get("WEARCAST_CANDIDATE_CODE", "14"))
-if (CANDIDATE_VERSION, CANDIDATE_CODE) in (("1.6.3", 15), ("1.6.4", 16), ("1.6.5", 17), ("1.6.6", 18)):
+if (CANDIDATE_VERSION, CANDIDATE_CODE) in (("1.6.3", 15), ("1.6.4", 16), ("1.6.5", 17), ("1.6.6", 18), ("1.6.7", 19)):
     BASELINES["1.6.2"] = "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"
-    if CANDIDATE_VERSION in ("1.6.4","1.6.5","1.6.6"):
+    if CANDIDATE_VERSION in ("1.6.4","1.6.5","1.6.6","1.6.7"):
         BASELINES["1.6.3"] = "da4d5e65b56366646d7626a2fe49a198ead41f93fcc3e0da2a24c6f00af7ac0e"
-    if CANDIDATE_VERSION in ("1.6.5", "1.6.6"):
+    if CANDIDATE_VERSION in ("1.6.5", "1.6.6", "1.6.7"):
         BASELINES["1.6.4"] = "b31d45a64be3d5b899354b9cb7fa42e04330c6dfb374cda6b26dbb7b6086d8b7"
-    if CANDIDATE_VERSION == "1.6.6":
+    if CANDIDATE_VERSION in ("1.6.6", "1.6.7"):
         BASELINES["1.6.5"] = "502707a92bd6db1b5c6ffd7bf88eb212a4853aa629845e2e37eb8b07b3aafbac"
+    if CANDIDATE_VERSION == "1.6.7":
+        BASELINES["1.6.6"] = "837b199f29147363a768286b74f7998e18460a01be2cb93d0e9296f41f611ee0"
 elif (CANDIDATE_VERSION, CANDIDATE_CODE) != ("1.6.2", 14):
     raise RuntimeError("Unknown acceptance candidate")
 ONLY_BASELINE = os.environ.get("WEARCAST_ONLY_BASELINE")
@@ -134,9 +136,13 @@ def seed_preferences(version=None):
     }.items():
         ET.SubElement(fixture, "string", name=key).text = value
     ET.SubElement(fixture, "boolean", name="fahrenheit", value="false")
-    if version == "1.6.5":
+    if version in ("1.6.5", "1.6.6"):
         for key, value in {"style1.default": "full,women,style_evening", "theme": "amoled", "home.mode": "Custom", "widget:123:layout": "HIKING", "widget:123:location": "599139:107522"}.items():
             ET.SubElement(fixture, "string", name=key).text = value
+    if version == "1.6.6":
+        ET.SubElement(fixture, "boolean", name="home.weatherSnapshot", value="true")
+        ET.SubElement(fixture, "boolean", name="weatherAdvanced:599139:107522", value="true")
+        ET.SubElement(fixture, "string", name="home.weatherFields").text = "wind_kmh|uv"
     plant(PREFS, ET.tostring(fixture, encoding="utf-8", xml_declaration=True))
 
 
@@ -147,10 +153,13 @@ def verify_preferences(version=None):
         raise RuntimeError("Synthetic cities or Celsius preference did not survive upgrade")
     if any(prefs[key].text != "599139:107522" for key in ("activePlace", "defaultPlace")):
         raise RuntimeError("Synthetic active/default city did not survive upgrade")
-    if version == "1.6.5":
+    if version in ("1.6.5", "1.6.6"):
         expected = {"style1.default": "full,women,style_evening", "theme": "amoled", "home.mode": "Custom", "widget:123:layout": "HIKING", "widget:123:location": "599139:107522"}
         if any(prefs.get(key) is None or prefs[key].text != value for key, value in expected.items()):
-            raise RuntimeError("Style, appearance or widget preferences changed after v1.6.5 upgrade")
+            raise RuntimeError("Style, appearance or widget preferences changed after upgrade")
+    if version == "1.6.6":
+        if prefs["home.weatherSnapshot"].get("value") != "true" or prefs["weatherAdvanced:599139:107522"].get("value") != "true" or prefs["home.weatherFields"].text != "wind_kmh|uv":
+            raise RuntimeError("Advanced weather settings changed after v1.6.6 upgrade")
 
 
 def seed_wardrobe():
@@ -222,7 +231,7 @@ def test():
         adb("shell", "am", "force-stop", PACKAGE)
         seed_preferences(version)
         before = None
-        if version in ("1.5.0", "1.6.0", "1.6.1", "1.6.2", "1.6.3", "1.6.4", "1.6.5"):
+        if version in ("1.5.0", "1.6.0", "1.6.1", "1.6.2", "1.6.3", "1.6.4", "1.6.5", "1.6.6"):
             seed_wardrobe()
             before = wardrobe()
         adb("install", "-r", APK)

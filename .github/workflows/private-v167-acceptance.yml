@@ -1,0 +1,86 @@
+name: Verify private v1.6.7 candidate
+on:
+  push:
+    branches: [codex/wearcast-1.6.7]
+    paths: ['app/**', '.github/workflows/private-v167-acceptance.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: github.repository == 'roshanravan/WearCast' && github.ref == 'refs/heads/codex/wearcast-1.6.7'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      FROZEN_REVISION: 6d2f01663197af57e797b2c8ea6941abe0b315d6
+      WEARCAST_CANDIDATE_VERSION: '1.6.7'
+      WEARCAST_CANDIDATE_CODE: '19'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6d2f01663197af57e797b2c8ea6941abe0b315d6
+          path: frozen
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Build, lint and test frozen GitHub candidate
+        run: |
+          test "$(git -C frozen rev-parse HEAD)" = "$FROZEN_REVISION"
+          git diff --exit-code "$FROZEN_REVISION" HEAD -- app gradle gradle.properties build.gradle.kts settings.gradle.kts gradlew gradlew.bat
+          cd frozen
+          bash ./gradlew :app:assembleGithubRelease :app:testGithubReleaseUnitTest :app:lintGithubRelease --stacktrace
+      - name: Sign with existing production identity
+        env:
+          KEYSTORE_BASE64: ${{ secrets.WEARCAST_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.WEARCAST_STORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD"
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$key"
+          tools="$ANDROID_HOME/build-tools/35.0.0"
+          unsigned=frozen/app/build/outputs/apk/github/release/app-github-release-unsigned.apk
+          "$tools/zipalign" -c -P 16 4 "$unsigned"
+          "$tools/apksigner" sign --alignment-preserved --v1-signing-enabled false --v2-signing-enabled true \
+            --v3-signing-enabled false --v4-signing-enabled false --ks "$key" \
+            --ks-key-alias wearcast --ks-pass env:STORE_PASSWORD --key-pass env:STORE_PASSWORD \
+            --out "$RUNNER_TEMP/WearCast-v1.6.7.apk" "$unsigned"
+      - name: Verify candidate and thirteen official baselines
+        run: python3 tools/v162_hosted_upgrades.py prepare
+      - name: Enable KVM
+        run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test signed candidate and synthetic upgrade data
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: python3 tools/v162_hosted_upgrades.py test
+      - uses: actions/upload-artifact@v4
+        if: always() && !cancelled()
+        with:
+          name: v167-acceptance-report
+          path: ${{ runner.temp }}/v167-verification.txt
+          if-no-files-found: error
+      - name: Remove private signed APK
+        if: always()
+        run: rm -f "$RUNNER_TEMP/WearCast-v1.6.7.apk"
