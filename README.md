@@ -13,7 +13,9 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.7 — Personal Clothing & Style Intelligence** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.7) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.7/WearCast-v1.6.7.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.7/SHA256SUMS.txt)
+> **WearCast v1.6.8 — Clothing Intelligence & Personalization Refinement** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.8) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/WearCast-v1.6.8.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/SHA256SUMS.txt)
+
+**New in v1.6.8** · Preference-aware thermal clothing names, reviewed cold-weather ordinary alternatives and an audit of all 797 types and 101 families. [Practical examples](docs/V1.6.8_PERSONALIZATION_EXAMPLES.md) · [Audit](docs/V1.6.8_PERSONALIZATION_AUDIT.md) · [Release notes](docs/RELEASE_NOTES_1.6.8.md)
 
 **New in v1.6.7** · Discover 101 descriptive clothing families across all 797 existing catalog types, 30 offline fabric references, Flexible/Strict matching, Today’s Vibe with 31 aesthetics and 16 moods, seven palettes, confirmed wardrobe convenience preferences, and qualitative outfit priorities. [Personal Clothing & Style guide](docs/PERSONAL_CLOTHING_INTELLIGENCE.md) · [Release notes](docs/RELEASE_NOTES_1.6.7.md) · [Acceptance](docs/V1.6.7_DEVELOPMENT.md)
 

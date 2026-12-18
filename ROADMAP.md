@@ -70,3 +70,7 @@ Owner requested incorporating this idea into the planning scope on 2026-12-18, w
 ### Owner-selected seven-proposal scope (v1.6.7 plan)
 
 On 2026-12-18 owner selected the seven fully recommended improvements, not the partially recommended or deferred proposals. Title: **Personal Clothing & Style Intelligence**. [Consolidated Codex implementation guide](docs/development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) · [Precomputed R&D package](docs/development/clothing-catalog-refinement/research-pack/README.md). Research artifacts are static review and synthetic reference computations (not runtime acceptance). Existing release channels, v1.7+ scope, and owner authorization boundary remain unchanged.
+
+## v1.6.8 refinement
+
+Owner-approved catalog audit, unified naming and seasonal matching implemented. [Acceptance tracker](docs/V1.6.8_DEVELOPMENT.md). Existing future roadmap retained.

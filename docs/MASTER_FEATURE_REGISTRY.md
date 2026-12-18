@@ -146,3 +146,9 @@ The [candidate vocabulary](development/clothing-catalog-refinement/STYLE_MOOD_VO
 | `REC-COLOR-CONVENIENCE-167` | Basic palette and convenience preferences | v1.6.7 | Released | Verified | Implemented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
 
 Existing REC-VIBE-167 and CAT-REFINE-167 remain within this maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the brainstorm are authorized for implementation; other proposals await future decisions. The owner separately authorized v1.6.7 publication after signed validation.
+
+## v1.6.8 clothing personalization refinement
+
+| ID | Feature | Target | Implementation | Testing | Documentation | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `REC-PERSONALIZATION-168` | Shared terminology, reviewed cold ordinary alternatives, full catalog and option audit | v1.6.8 | Implemented | Local verified; hosted acceptance pending | Implemented | [Audit](V1.6.8_PERSONALIZATION_AUDIT.md) · [Acceptance](V1.6.8_DEVELOPMENT.md) |

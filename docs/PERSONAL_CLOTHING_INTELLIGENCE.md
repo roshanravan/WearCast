@@ -1,4 +1,4 @@
-# Personal Clothing & Style Intelligence (v1.6.7)
+# Personal Clothing & Style Intelligence (v1.6.8)
 
 Open **Settings → Personal comfort**. Flexible matching is the existing default. Strict matching limits eligible ordinary clothes to the selected presentation or reviewed shared garments. Custom include can permit a specific presentation; explicit avoid, coverage, weather and activity requirements still apply. If no eligible equivalent is confirmed, WearCast keeps the baseline protective recommendations and explains the limitation.
 
@@ -17,3 +17,7 @@ Use **Offline fabric and construction reference** to explore fiber, fill, constr
 Thermal base-layer bottoms are underlayers worn with ordinary trousers where indicated. An insulated or weatherproof shell and insulation can both be necessary. A confirmed close-fitting outer over bulky inner clothing prompts a fit check. Expanded outfit rows explain the recommendation priority independently from owned garment availability.
 
 See the [acceptance tracker](V1.6.7_DEVELOPMENT.md) and [approved scope](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md). See the [official release notes](RELEASE_NOTES_1.6.7.md).
+
+## Year-round personalization and terminology
+
+Dry, calm cold conditions permit reviewed full-coverage ordinary counterparts with matching nominal seasonal and functional constraints. Required thermal layers and weather protection remain. Men's presentation uses **Long johns (men’s thermal bottoms)**, women's uses **Thermal base-layer leggings**, and neutral uses **Thermal base-layer bottoms**. Saved garment names remain yours. The deterministic offline recommendation engine requires no AI key. See [18 practical examples](V1.6.8_PERSONALIZATION_EXAMPLES.md) and [the audit](V1.6.8_PERSONALIZATION_AUDIT.md).

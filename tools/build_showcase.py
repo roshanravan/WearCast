@@ -130,7 +130,7 @@ def build(destination):
     content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
-                      ("Personal Clothing & Style Intelligence", "PERSONAL_CLOTHING_INTELLIGENCE.md"), ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
+                      ("Personal Clothing & Style Intelligence", "PERSONAL_CLOTHING_INTELLIGENCE.md"), ("Practical clothing personalization examples", "V1.6.8_PERSONALIZATION_EXAMPLES.md"), ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
                       ("Advanced Weather Intelligence", "ADVANCED_WEATHER.md"), ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
                       ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),
                       ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),

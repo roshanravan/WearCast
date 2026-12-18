@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.8 — Clothing Intelligence & Personalization Refinement (code 20)
+
+- Centralize personalized thermal labels and layer-change names.
+- Audit 797 catalog types and 101 families; review ordinary cold-weather alternatives with required protection retained.
+- Improve confirmed fabric, footwear and convenience matching.
+
+[Release notes](docs/RELEASE_NOTES_1.6.8.md)
+
 ## 1.6.7 — Personal Clothing & Style Intelligence (code 19)
 
 - Preserve all 797 catalog IDs and add reviewed family, layer, coverage and aesthetic metadata.

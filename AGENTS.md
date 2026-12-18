@@ -51,3 +51,7 @@ The owner authorized implementation and stable GitHub publication after automate
 ## v1.6.7 Personal Clothing & Style Intelligence
 
 Implement only the seven owner-approved proposals and existing catalog / Style & Mood scope in [the controlling guide](docs/development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md). Reuse the precomputed research, preserve all stable catalog IDs and weather-first safeguards, and maintain [candidate acceptance](docs/V1.6.7_DEVELOPMENT.md). The owner separately authorized v1.6.7 stable GitHub publication using the existing production workflow after signed acceptance. No personal-device testing, paid API calls or deferred feature scope.
+
+## v1.6.8 clothing personalization refinement
+
+Maintain centralized presentation-aware recommendation labels, unchanged saved garment names and reviewed ordinary weather-compatible alternatives. Preserve original catalog IDs and functional properties. See [catalog and option audit](docs/V1.6.8_PERSONALIZATION_AUDIT.md) and [acceptance](docs/V1.6.8_DEVELOPMENT.md). Stable GitHub publication is authorized after mandatory automated and signed emulator acceptance; physical-device testing and live AI requests are excluded. Retain the existing screenshot gallery.

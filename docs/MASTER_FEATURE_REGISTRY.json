@@ -2191,6 +2191,31 @@
         "development/clothing-catalog-refinement/research-pack/README.md",
         "development/clothing-catalog-refinement/ACCEPTANCE.md"
       ]
+    },
+    {
+      "id": "REC-PERSONALIZATION-168",
+      "category": "Personal preferences",
+      "description": "Centralized presentation-aware labels, reviewed ordinary cold counterparts and complete catalog and option audit",
+      "originalAuthorization": "Owner-approved v1.6.8 Clothing Intelligence & Personalization Refinement",
+      "targetRelease": "v1.6.8",
+      "priority": "High",
+      "dependencies": [
+        "CAT-REFINE-167",
+        "REC-MATCH-167",
+        "REC-VIBE-167"
+      ],
+      "implementation": "Implemented",
+      "testing": "Local verified; hosted acceptance pending",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Excluded by owner for v1.6.8",
+      "distributionImplications": "GitHub stable release authorized after mandatory gates",
+      "acceptanceCriteria": "Preserve catalog identity, protection, user data, widget/KWGT contracts; complete emulator and production-signed upgrade checks",
+      "remainingBlockers": "Hosted acceptance and publication verification pending",
+      "evidence": [
+        "V1.6.8_DEVELOPMENT.md",
+        "V1.6.8_PERSONALIZATION_AUDIT.md",
+        "V1.6.8_PERSONALIZATION_EXAMPLES.md"
+      ]
     }
   ]
 }
