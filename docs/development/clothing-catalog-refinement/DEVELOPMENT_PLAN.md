@@ -1,4 +1,4 @@
-# WearCast v1.6.7 — Clothing Catalog & Recommendation Refinement
+# WearCast v1.6.7 — Clothing Catalog, Recommendation & Style/Mood Refinement
 
 **Status:** owner requested documentation and planning on 2026-12-18. **Implementation, version bump, signing, publication, release automation and store submission are not authorized by this document.** Await the owner's separate Codex instruction. Proposed target: the next incremental maintenance release, v1.6.7, if still available. Latest public baseline when prepared: v1.6.6 (build 18). Keep this focused on catalog quality and recommendation correctness, not a major UI or architecture rewrite. v1.7+ scope and distribution decisions are unchanged.
 
@@ -22,6 +22,7 @@
 | C167-07 | Keep outputs consistent across Home, Plan Your Day, forecasts, Activities, Travel, wardrobe, widgets, Live/alerts and KWGT; use compact existing UI | Required |
 | C167-08 | Test schema compatibility, upgrades/backups, all activities and weather ranges, strict/flexible selection, accessibility and regressions | Required |
 | C167-09 | Prepare actual catalog statistics, release evidence and documentation/website updates only for changes that ship | Required if later release authorized |
+| C167-10 | Optional Style & Mood Intelligence: Today's Vibe, reviewed fashion aesthetic/mood vocabulary, independent intensity and deterministic safe ranking | Owner requested planning; execution pending, bounded by validated evidence |
 
 The long-term 1,200–1,500 meaningful types/variants suggestion is **not a quota or acceptance gate**. A smaller, coherent, fully audited increment is preferable. Do not force a new catalog ID for every gender label, synonym, season, brand, color or material. Put unvalidated or large follow-ups in the deferred register with reasons. Do not silently expand this patch into v1.7 route/travel research or a store publishing project.
 
@@ -44,3 +45,7 @@ The long-term 1,200–1,500 meaningful types/variants suggestion is **not a quot
 5. For an authorized stable release, keep the permanent signing identity, channel policy, versioned release notes and verified artifacts. Update GitHub README, changelog, catalog and user guide, website and formula documentation where affected. Use genuine captures of materially changed Personal comfort or outfit screens only; preserve unrelated screenshot gallery, history and creator story. Do not label the proposed scope as shipped.
 
 No beta/test release, store submission or live website change follows merely from this planning commit.
+
+## 5. Added planning scope: Style & Mood Intelligence
+
+On 2026-12-18 the owner requested adding this idea to the proposed v1.6.7 plan, with further brainstorming still under review. Read [Style & Mood research and technical specification](STYLE_MOOD_RESEARCH_AND_SPEC.md) and [candidate vocabulary](STYLE_MOOD_VOCABULARY.csv). Keep the existing catalog work and incremental release boundary. Record other ideas in the [open brainstorming review register](BRAINSTORM_REVIEW.md); no other ideas are authorized by this addition. Do not start implementation or publishing until the owner provides the separate instruction.

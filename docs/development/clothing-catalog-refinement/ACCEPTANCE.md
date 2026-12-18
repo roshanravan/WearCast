@@ -18,3 +18,15 @@ All checks are pending. This document describes gates after a separate owner aut
 | Release gate | No release, signing, tag or store submission during this documentation-only scope. Later full stable GitHub release requires owner's separate authorization, mandatory checks green, production signing verification, version/tag/asset/checksum verification and website/changelog consistency. F-Droid, Play and other stores remain separately decided. |
 
 Minimum test matrix covers presentation × matching mode × coverage preset × representative weather/activity contexts. Use pairwise/targeted scenarios for the extended dimensions plus exhaustive all-activity protection regressions. Do not claim laboratory validation of physiological comfort or protective equipment. Failure must prevent the affected feature from shipping or be explicitly deferred with a safe default and evidence.
+
+## Style & Mood Intelligence addendum — pending tests
+
+| Gate | Required result after separate execution authorization |
+| --- | --- |
+| Vocabulary | Validate exactly one canonical concept ID per registry entry, aliases/related mappings, no broken links to the 16 legacy style IDs, and explicit reviewed/deferred status; no inert selectable concepts. All candidate suggestions retained in research docs, not necessarily shipped. |
+| Neutral baseline | With feature absent/automatic and intensity zero, reproduce baseline recommendation behavior, saved profile settings and existing protective equipment. No added prompts or mandatory aesthetic on upgrade. |
+| Ranking | Exercise every shipped aesthetic/mood in representative dry mild/hot conditions; meaningful changes where validated garment alternatives exist, deterministic ties, bounded weighting, multiple-style normalization and honest no-match fallback. |
+| Protection and preference | Test all 13 profiles/50 activity variants, cold/heat, rain/snow, high UV, missing and stale weather; no style override to required protection, apparent temperature or sensitivity. Strict presentation and coverage preserved even with Sexy/Bold or high intensity. Unknown garment color/material/coverage not promoted as fact. |
+| State and privacy | Current/temporary vs default profile, local-date reset, explicit clearing, backup/migration only of durable choices, no unrequested mood broadcasting, lock screen/notifications or KWGT export, no AI/cloud calls, no profile emotion inference. |
+| UI and interactions | Small optional Today's Vibe control, searchable labels, available/unsupported choice feedback, accessibility, theme and adaptive layout; existing Home, Occasion and Personal comfort preserved. |
+| Documentation and scope | Actual implementation/disposition report and changed-screen-only captures if later published; broader brainstorm remains under review and unimplemented without separate decision. |

@@ -128,3 +128,11 @@ The [SmartScan 2.0 tracker](SMARTSCAN_2_DEVELOPMENT.md) extends garment identifi
 | `QA-CATALOG-167` | Catalog and engine regression, profile/wardrobe migration, output consistency | v1.6.7 | Planned | Planned | Plan documented | [Acceptance gates](development/clothing-catalog-refinement/ACCEPTANCE.md) |
 
 Documentation only. Separate owner authorization is required for execution and publication; public v1.6.6 and later roadmap scope remain unchanged.
+
+### v1.6.7 Style & Mood Intelligence addendum (planning only)
+
+| ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `REC-VIBE-167` | Optional Today’s Vibe, reviewed fashion aesthetics and temporary mood/intensity selection, bounded deterministic matching with safety and preferences preserved | v1.6.7 | Planned | Planned | Plan documented | [Research/specification](development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md) |
+
+The [candidate vocabulary](development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv) is not a shipped registry. The [open brainstorm register](development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md) records other ideas as awaiting owner decisions; do not schedule or implement them by implication.

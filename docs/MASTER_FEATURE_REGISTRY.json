@@ -2093,6 +2093,32 @@
         "development/clothing-catalog-refinement/CATALOG_AND_ENGINE_SPEC.md",
         "development/clothing-catalog-refinement/ACCEPTANCE.md"
       ]
+    },
+    {
+      "id": "REC-VIBE-167",
+      "category": "Personal style",
+      "description": "Optional Today's Vibe, reviewed fashion aesthetics and self-selected mood/intensity, separate from legacy styles, weather, presentation and coverage; deterministic bounded outfit ranking",
+      "originalAuthorization": "Owner requested addition to proposed v1.6.7 planning scope on 2026-12-18; separate execution and publication authorization required; other brainstorming ideas under owner review.",
+      "targetRelease": "v1.6.7 (proposed next available patch)",
+      "priority": "High",
+      "dependencies": [
+        "REC-MATCH-167",
+        "CAT-REFINE-167",
+        "WD-PROFILE"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Unverified; no device required for planning",
+      "distributionImplications": "No publication authorized; separate stable GitHub and external-store decisions.",
+      "acceptanceCriteria": "Validated aesthetic/mood option disposition, neutral baseline, independent intensity, weather/essential protection, strict coverage/presentation, profile and day-scoped temporary state, no mandatory AI/cloud or unrequested sharing.",
+      "remainingBlockers": "Await owner execution authorization; vocabulary review, actual mapping/implementation and automated acceptance pending; broader brainstorm stays open.",
+      "evidence": [
+        "development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md",
+        "development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv",
+        "development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md",
+        "development/clothing-catalog-refinement/ACCEPTANCE.md"
+      ]
     }
   ]
 }

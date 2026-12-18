@@ -13,7 +13,7 @@
 | --- | --- |
 | [v1.5.1](docs/roadmap/V1.5.1.md) | Optional multi-provider AI, SmartScan refinement, application-wide UI modernization, independent Wardrobe and Travel screens, searchable Settings, KWGT Studio and widget portability, compatibility and distribution gates. [GitHub release readiness](docs/V1.5.1_GITHUB_RELEASE_READINESS.md) · [Comprehensive scorecard](docs/V1.5.1_SCORECARD.md). |
 | [v1.6.0](docs/roadmap/V1.6.0.md) | Weather-adaptive clothing and equipment, current and daily context, WearCast Live, widgets and typography. [GitHub acceptance and deferred distribution](docs/V1.6.0_DEVELOPMENT.md). |
-| [v1.6.7](docs/development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) | Incremental clothing catalog, garment naming/layering, presentation matching and recommendation quality; documentation only, execution and publication pending separate authorization. |
+| [v1.6.7](docs/development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) | Incremental clothing catalog, garment naming/layering, presentation matching, recommendation quality and optional Style & Mood Intelligence (Today’s Vibe); documentation only, execution and publication pending separate authorization. |
 | [v1.7.0](docs/roadmap/V1.7.0.md) | GPX route weather, motorcycle exposure and luggage, richer travel packing and optional calendar research. |
 | [v1.8.0](docs/roadmap/V1.8.0.md) | Tasker, shortcuts, reminders, Kustom integrations and privacy-scoped connectivity. |
 | [v2.0.0 and beyond](docs/roadmap/V2.0.0.md) | Wear OS, optional encrypted synchronization, iOS and desktop/web feasibility. |
@@ -62,3 +62,7 @@ Owner approved all 15 design/feature decisions on 2026-12-18. Keep clothing-firs
 Owner-requested planning documentation, 2026-12-18. Audit/enrich existing 797 stable IDs, family and presentation metadata, strict/flexible preferences, clear layering, all-season coverage and conservative weather-equivalent personalization. Keep v1.6.6 stable; this documentation commit does not authorize any implementation, build or release. No v1.7+ scope or store submission change.
 
 [Development plan](docs/development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) · [Static audit](docs/development/clothing-catalog-refinement/STATIC_AUDIT.md) · [Catalog/engine specification](docs/development/clothing-catalog-refinement/CATALOG_AND_ENGINE_SPEC.md) · [Acceptance gates](docs/development/clothing-catalog-refinement/ACCEPTANCE.md).
+
+### Style & Mood Intelligence (proposed v1.6.7 addendum)
+
+Owner requested incorporating this idea into the planning scope on 2026-12-18, while continuing to review the other brainstorm proposals. Keep the clothing-first experience, existing occasion/style settings, offline deterministic engine, safety, coverage and preferences. Research distinct fashion aesthetics and self-selected moods, intensity and bounded garment-affinity ranking; only validated options should ship. [Research/specification](docs/development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md) · [Candidate vocabulary](docs/development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv) · [Open owner review register](docs/development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md). No code or publication authorization and no changes to v1.7+ or store decisions.
