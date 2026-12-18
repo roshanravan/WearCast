@@ -1,0 +1,1035 @@
+{
+  "status": "synthetic reference cases; not Android tests",
+  "important": "weatherEligible/sameFunction/coverageEligible/contextEligible are validated inputs, not derived from catalog names; no claimed physical weather/thermal model. Actual Android engine must test real forecast cases and preserve pre-existing behavior when all new options absent.",
+  "fixtures": [
+    {
+      "id": "strict-men-excludes-other",
+      "meaning": "men strict",
+      "profile": {
+        "matching": "strict",
+        "presentation": "men",
+        "aestheticIds": [
+          "goth"
+        ],
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 500,
+          "aesthetics": [
+            "goth"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-men-s-pleated-high-rise-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "men",
+          "existingScore": 1,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-men-s-pleated-high-rise-trousers",
+        "style-chinos"
+      ]
+    },
+    {
+      "id": "strict-unisex-excludes-unknown",
+      "meaning": "unisex strict",
+      "profile": {
+        "matching": "strict",
+        "presentation": "unisex"
+      },
+      "candidates": [
+        {
+          "id": "everyday-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-travel-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "UNKNOWN",
+          "existingScore": 500,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "everyday-trousers"
+      ]
+    },
+    {
+      "id": "strict-women-shared",
+      "meaning": "women strict",
+      "profile": {
+        "matching": "strict",
+        "presentation": "women"
+      },
+      "candidates": [
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 2,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-men-s-pleated-high-rise-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "men",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-midi-skirt",
+        "style-chinos"
+      ]
+    },
+    {
+      "id": "flexible-retains-candidates",
+      "meaning": "flexible preserves eligible opposite affinity",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "men"
+      },
+      "candidates": [
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 2,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-midi-skirt",
+        "style-chinos"
+      ]
+    },
+    {
+      "id": "strict-all-not-restricted",
+      "meaning": "all clothing",
+      "profile": {
+        "matching": "strict",
+        "presentation": "all"
+      },
+      "candidates": [
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-chinos",
+        "style-midi-skirt"
+      ]
+    },
+    {
+      "id": "explicit-custom-include",
+      "meaning": "explicit custom include never overrides safety",
+      "profile": {
+        "matching": "strict",
+        "presentation": "men",
+        "customIncludeIds": [
+          "style-midi-skirt"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": false,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 100,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-chinos"
+      ]
+    },
+    {
+      "id": "explicit-avoid",
+      "meaning": "avoid even with high score",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "all",
+        "customAvoidIds": [
+          "style-cargo-trousers"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-cargo-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-chinos"
+      ]
+    },
+    {
+      "id": "wrong-layer",
+      "meaning": "ordinary footwear not same function as protected footwear",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "all",
+        "aestheticIds": [
+          "goth"
+        ],
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "style-lace-up-casual-boots",
+          "weatherEligible": true,
+          "sameFunction": false,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [
+            "goth"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "insulated-winter-boots",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "insulated-winter-boots"
+      ]
+    },
+    {
+      "id": "full-coverage-bold",
+      "meaning": "strict body coverage must beat mood",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "all",
+        "moodId": "sexy_bold",
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "style-crop-top",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": false,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 500,
+          "aesthetics": [],
+          "moods": [
+            "sexy_bold"
+          ],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "long-sleeve-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "long-sleeve-shirt"
+      ]
+    },
+    {
+      "id": "incorrect-context",
+      "meaning": "swim or underlayer not ordinary primary",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "all"
+      },
+      "candidates": [
+        {
+          "id": "style-bikini",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": false,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-crew-neck-t-shirt"
+      ]
+    },
+    {
+      "id": "unknown-weather",
+      "meaning": "unverified weather alternative not eligible",
+      "profile": {
+        "matching": "flexible",
+        "presentation": "all"
+      },
+      "candidates": [
+        {
+          "id": "style-softshell-jacket",
+          "weatherEligible": false,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "waterproof-shell",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "waterproof-shell"
+      ]
+    },
+    {
+      "id": "preserve-ppe",
+      "meaning": "required baseline cannot be displaced",
+      "profile": {
+        "requiredRole": true,
+        "aestheticIds": [
+          "biker"
+        ],
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "moto-full-face-motorcycle-helmet",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": [],
+          "requiredBaseline": true
+        },
+        {
+          "id": "style-heavy-leather-fashion-jacket",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [
+            "biker"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "moto-full-face-motorcycle-helmet"
+      ]
+    },
+    {
+      "id": "aesthetic-neutral-zero",
+      "meaning": "zero intensity preserves pre-existing score",
+      "profile": {
+        "aestheticIds": [
+          "goth"
+        ],
+        "moodId": "dark",
+        "intensity": 0
+      },
+      "candidates": [
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 1,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-denim-cutoff-shorts",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [
+            "goth"
+          ],
+          "moods": [
+            "dark"
+          ],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-chinos",
+        "style-denim-cutoff-shorts"
+      ]
+    },
+    {
+      "id": "aesthetic-ranked",
+      "meaning": "equal eligible choices with opt-in aesthetic",
+      "profile": {
+        "aestheticIds": [
+          "nerd_geek"
+        ],
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [
+            "nerd_geek"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-oxford-button-down",
+        "style-crew-neck-t-shirt"
+      ]
+    },
+    {
+      "id": "multi-look-bounded",
+      "meaning": "normalize multi-style score",
+      "profile": {
+        "aestheticIds": [
+          "nerd_geek",
+          "classic"
+        ],
+        "intensity": 100
+      },
+      "candidates": [
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [
+            "nerd_geek",
+            "classic"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [
+            "classic"
+          ],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-oxford-button-down",
+        "style-crew-neck-t-shirt"
+      ]
+    },
+    {
+      "id": "unknown-color-neutral",
+      "meaning": "unconfirmed color gets no bonus",
+      "profile": {
+        "preferredColors": [
+          "black"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [
+            "black"
+          ],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": true,
+          "colors": [
+            "black"
+          ],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-oxford-button-down",
+        "style-crew-neck-t-shirt"
+      ]
+    },
+    {
+      "id": "avoid-confirmed-color",
+      "meaning": "only actual documented avoid colors affect choice",
+      "profile": {
+        "avoidedColors": [
+          "black"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": true,
+          "colors": [
+            "black"
+          ],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [
+            "black"
+          ],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-oxford-button-down"
+      ]
+    },
+    {
+      "id": "known-convenience",
+      "meaning": "confirmed machine wash option outranks unknown equal",
+      "profile": {
+        "convenienceKeys": [
+          "prefer_machine_washable"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": [
+            "prefer_machine_washable"
+          ]
+        }
+      ],
+      "expectedOrder": [
+        "style-oxford-button-down",
+        "style-crew-neck-t-shirt"
+      ]
+    },
+    {
+      "id": "confirmed-care-avoid",
+      "meaning": "confirmed avoid wins",
+      "profile": {
+        "convenienceKeys": [
+          "avoid_dry_clean_only"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-silk-blouse",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": [],
+          "confirmedAvoidedProperty": true
+        },
+        {
+          "id": "style-short-sleeve-blouse",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-short-sleeve-blouse"
+      ]
+    },
+    {
+      "id": "unavailable",
+      "meaning": "laundry or unavailable not recommended as ready",
+      "profile": {
+        "preferredColors": [
+          "black"
+        ]
+      },
+      "candidates": [
+        {
+          "id": "style-chinos",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": false,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 999,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "everyday-trousers",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "everyday-trousers"
+      ]
+    },
+    {
+      "id": "no-valid-alternative",
+      "meaning": "empty indicates baseline fallback, not unsafe choice",
+      "profile": {
+        "presentation": "men",
+        "matching": "strict"
+      },
+      "candidates": [
+        {
+          "id": "style-midi-skirt",
+          "weatherEligible": false,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "women",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": []
+    },
+    {
+      "id": "tie-stable",
+      "meaning": "stable canonical ID tie-break",
+      "profile": {},
+      "candidates": [
+        {
+          "id": "style-oxford-button-down",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        },
+        {
+          "id": "style-crew-neck-t-shirt",
+          "weatherEligible": true,
+          "sameFunction": true,
+          "contextEligible": true,
+          "coverageEligible": true,
+          "available": true,
+          "colorsConfirmed": false,
+          "colors": [],
+          "affinity": "all",
+          "existingScore": 0,
+          "aesthetics": [],
+          "moods": [],
+          "confirmedConvenience": []
+        }
+      ],
+      "expectedOrder": [
+        "style-crew-neck-t-shirt",
+        "style-oxford-button-down"
+      ]
+    }
+  ]
+}

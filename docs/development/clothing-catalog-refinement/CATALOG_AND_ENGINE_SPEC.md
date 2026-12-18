@@ -42,3 +42,7 @@ Use compact existing Personal comfort UI for Flexible/Strict preference, per pro
 ## Additive aesthetic/vibe metadata
 
 The owner requested planning for independent fashion aesthetics and temporary moods; see [Style & Mood research/specification](STYLE_MOOD_RESEARCH_AND_SPEC.md) and [candidate vocabulary](STYLE_MOOD_VOCABULARY.csv). Add optional reviewed visual-affinity descriptors linked to stable garment IDs, independent of existing style/occasion, physical attributes, gender-associated preference and body coverage. No generic attribute may imply actual owned garment color, material or protection. Only validated mood/aesthetic options and bounded ranking with baseline preservation may ship after authorization. Broader brainstorming remains [open for review](BRAINSTORM_REVIEW.md).
+
+## Approved complementary features — integrated contract
+
+See [consolidated implementation guide](CODEX_IMPLEMENTATION_GUIDE.md) and [research pack](research-pack/README.md) for owner-approved clothing families, educational fabrics, style/mood, compatible outfit layers, opt-in convenience, coarse color coordination and qualitative recommendation priority. Keep actual garment facts separate from generic references; never use candidate family, material or color as evidence of protection. Preserve every public catalog ID and enforce weather/coverage eligibility before rank. The other partial/deferred brainstorm proposals are not authorized.

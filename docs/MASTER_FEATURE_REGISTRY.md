@@ -136,3 +136,13 @@ Documentation only. Separate owner authorization is required for execution and p
 | `REC-VIBE-167` | Optional Today’s Vibe, reviewed fashion aesthetics and temporary mood/intensity selection, bounded deterministic matching with safety and preferences preserved | v1.6.7 | Planned | Planned | Plan documented | [Research/specification](development/clothing-catalog-refinement/STYLE_MOOD_RESEARCH_AND_SPEC.md) |
 
 The [candidate vocabulary](development/clothing-catalog-refinement/STYLE_MOOD_VOCABULARY.csv) is not a shipped registry. The [open brainstorm register](development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md) records other ideas as awaiting owner decisions; do not schedule or implement them by implication.
+
+### v1.6.7 — owner-selected seven proposals (documentation only)
+
+| ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CAT-FABRIC-FAMILY-167` | Garment families, fabric reference and evidence/provenance cleanup | v1.6.7 | Planned | Planned | Research documented | [Research pack](development/clothing-catalog-refinement/research-pack/README.md) |
+| `REC-COMPAT-167` | Layer compatibility, weather-equivalent matching, qualitative priority/confidence | v1.6.7 | Planned | Planned | Research documented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
+| `REC-COLOR-CONVENIENCE-167` | Basic palette and convenience preferences | v1.6.7 | Planned | Planned | Research documented | [Implementation guide](development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md) |
+
+Existing REC-VIBE-167 and CAT-REFINE-167 remain part of this proposed maintenance update. Exactly 1, 2, 4, 7, 8, 9, 11 from the 13-item brainstorm were selected; remaining work awaits future owner decisions and no runtime execution/publication has been authorized.

@@ -2119,6 +2119,78 @@
         "development/clothing-catalog-refinement/BRAINSTORM_REVIEW.md",
         "development/clothing-catalog-refinement/ACCEPTANCE.md"
       ]
+    },
+    {
+      "id": "CAT-FABRIC-FAMILY-167",
+      "category": "Catalog",
+      "description": "Approved scope: garment families, optional fabric/fill/construction reference, alias and property-provenance cleanup",
+      "originalAuthorization": "Owner selected seven fully recommended proposals on 2026-12-18; plans/research only until separate Codex execution authorization.",
+      "targetRelease": "v1.6.7 (proposed next available patch)",
+      "priority": "High",
+      "dependencies": [
+        "CAT-REFINE-167"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
+      "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
+      "acceptanceCriteria": "Audit 797 baseline IDs, validate family relationships, material reference nature, preserve 17 caution notes and all legacy IDs; no unsupported performance claims.",
+      "remainingBlockers": "Owner execution authorization, review candidate seed data, actual native implementation and automated acceptance.",
+      "evidence": [
+        "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
+        "development/clothing-catalog-refinement/research-pack/README.md",
+        "development/clothing-catalog-refinement/ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "REC-COMPAT-167",
+      "category": "Recommendations",
+      "description": "Approved scope: semantic layer and garment compatibility, weather-eligible equivalence, qualitative priority/confidence",
+      "originalAuthorization": "Owner selected seven fully recommended proposals on 2026-12-18; plans/research only until separate Codex execution authorization.",
+      "targetRelease": "v1.6.7 (proposed next available patch)",
+      "priority": "High",
+      "dependencies": [
+        "REC-MATCH-167",
+        "CAT-FABRIC-FAMILY-167"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
+      "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
+      "acceptanceCriteria": "Verify compatible layers including thermal, one-piece, shell and gear, all-activity essential preservation; no false confidence; role and reasons consistent.",
+      "remainingBlockers": "Owner execution authorization, review candidate seed data, actual native implementation and automated acceptance.",
+      "evidence": [
+        "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
+        "development/clothing-catalog-refinement/research-pack/README.md",
+        "development/clothing-catalog-refinement/ACCEPTANCE.md"
+      ]
+    },
+    {
+      "id": "REC-COLOR-CONVENIENCE-167",
+      "category": "Personal preferences",
+      "description": "Approved scope: opt-in convenience and basic color palette coordination grounded in confirmed garment properties",
+      "originalAuthorization": "Owner selected seven fully recommended proposals on 2026-12-18; plans/research only until separate Codex execution authorization.",
+      "targetRelease": "v1.6.7 (proposed next available patch)",
+      "priority": "High",
+      "dependencies": [
+        "REC-MATCH-167",
+        "REC-VIBE-167",
+        "WD-PROFILE"
+      ],
+      "implementation": "Planned",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Unverified; reference computation is not Android runtime verification",
+      "distributionImplications": "No publication/store authorization; stable release requires later owner authorization.",
+      "acceptanceCriteria": "Unknown properties neutral, constraints and protection preserved, actual color and care provenance, optional settings migration and reset.",
+      "remainingBlockers": "Owner execution authorization, review candidate seed data, actual native implementation and automated acceptance.",
+      "evidence": [
+        "development/clothing-catalog-refinement/CODEX_IMPLEMENTATION_GUIDE.md",
+        "development/clothing-catalog-refinement/research-pack/README.md",
+        "development/clothing-catalog-refinement/ACCEPTANCE.md"
+      ]
     }
   ]
 }

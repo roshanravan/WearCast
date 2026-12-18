@@ -1,4 +1,4 @@
-# WearCast v1.6.7 — Clothing Catalog, Recommendation & Style/Mood Refinement
+# WearCast v1.6.7 — Personal Clothing & Style Intelligence
 
 **Status:** owner requested documentation and planning on 2026-12-18. **Implementation, version bump, signing, publication, release automation and store submission are not authorized by this document.** Await the owner's separate Codex instruction. Proposed target: the next incremental maintenance release, v1.6.7, if still available. Latest public baseline when prepared: v1.6.6 (build 18). Keep this focused on catalog quality and recommendation correctness, not a major UI or architecture rewrite. v1.7+ scope and distribution decisions are unchanged.
 
@@ -49,3 +49,7 @@ No beta/test release, store submission or live website change follows merely fro
 ## 5. Added planning scope: Style & Mood Intelligence
 
 On 2026-12-18 the owner requested adding this idea to the proposed v1.6.7 plan, with further brainstorming still under review. Read [Style & Mood research and technical specification](STYLE_MOOD_RESEARCH_AND_SPEC.md) and [candidate vocabulary](STYLE_MOOD_VOCABULARY.csv). Keep the existing catalog work and incremental release boundary. Record other ideas in the [open brainstorming review register](BRAINSTORM_REVIEW.md); no other ideas are authorized by this addition. Do not start implementation or publishing until the owner provides the separate instruction.
+
+## 6. Seven approved proposals and reusable R&D (2026-12-18)
+
+The owner approved inclusion of the seven fully recommended proposals (#1 clothing families, #2 fabric intelligence, #4 expanded styles, #7 compatibility, #8 convenience, #9 color coordination, #11 confidence/priority). [Codex implementation guide](CODEX_IMPLEMENTATION_GUIDE.md) is the controlling consolidated instruction for later implementation. [Research pack](research-pack/README.md) contains 797 review rows, 347 aesthetic candidates, computed gap/attribute audit, seed dictionaries, compatibility rules and 22 verified synthetic reference checks. Use the reusable data rather than duplicating R&D. The three partially recommended proposals #3, #5 and #12 and the three deferred #6, #10 and #13 remain outside this patch. The existing Style & Mood planning remains in scope. No execution/publication or broader future/store decision is authorized by this documentation update.

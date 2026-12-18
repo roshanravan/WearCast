@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "status": "proposed",
+  "normalization": "Use explicit user-confirmed single or multi color values; ambiguous or missing = unknown. Swatches are illustrative only. Palettes opt-in; color cannot override weather, coverage, presentation restrictions or protective equipment.",
+  "palettes": [
+    {
+      "id": "classic_neutral",
+      "member_ids": [
+        "navy",
+        "cream",
+        "beige",
+        "charcoal",
+        "white",
+        "black"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "earth_tones",
+      "member_ids": [
+        "olive",
+        "cream",
+        "brown",
+        "beige",
+        "orange"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "smart_casual",
+      "member_ids": [
+        "navy",
+        "light_blue",
+        "brown",
+        "cream",
+        "gray"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "monochrome",
+      "member_ids": [
+        "black",
+        "charcoal",
+        "gray",
+        "white"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "summer_pastel",
+      "member_ids": [
+        "light_blue",
+        "pink",
+        "lavender",
+        "cream",
+        "white"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "dark_contrast",
+      "member_ids": [
+        "black",
+        "charcoal",
+        "burgundy",
+        "purple",
+        "white"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    },
+    {
+      "id": "bold_accent",
+      "member_ids": [
+        "black",
+        "navy",
+        "white",
+        "red",
+        "teal",
+        "yellow"
+      ],
+      "optional": true,
+      "meaning": "editorial suggestion; no objective aesthetic or safety claim"
+    }
+  ]
+}

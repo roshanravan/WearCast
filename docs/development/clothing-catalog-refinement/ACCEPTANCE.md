@@ -30,3 +30,16 @@ Minimum test matrix covers presentation × matching mode × coverage preset × r
 | State and privacy | Current/temporary vs default profile, local-date reset, explicit clearing, backup/migration only of durable choices, no unrequested mood broadcasting, lock screen/notifications or KWGT export, no AI/cloud calls, no profile emotion inference. |
 | UI and interactions | Small optional Today's Vibe control, searchable labels, available/unsupported choice feedback, accessibility, theme and adaptive layout; existing Home, Occasion and Personal comfort preserved. |
 | Documentation and scope | Actual implementation/disposition report and changed-screen-only captures if later published; broader brainstorm remains under review and unimplemented without separate decision. |
+
+## Seven selected proposals: additional gates
+
+| Gate | Required result after separate owner execution authorization |
+| --- | --- |
+| Computed seed review | Match baseline 797 IDs or reconcile any source change; use candidate table + review dispositions (including 17 non-material notes/16 records, five collisions, 20 possible gaps); no guessed property values or false family equivalence. All new metadata optional and backward-compatible. |
+| Fabric | Reference includes distinctions between fiber, fill, construction, finish and visual descriptor; actual care/composition not derived from hints; label evidence retained. No cloud or embedded third-party dataset. |
+| Convenience | Controls work only on known eligible properties/roles; unknown neutral, confirmed conflict handled without weakening required equipment, existing fewer-layers/fit/care and availability preserved. No new rule editor. |
+| Color | Normalize explicit aliases, distinguish generic/confirmed/unreported colors, known palettes optional and preference only; unknown does not earn color matches and no outfit becomes inappropriate due to color. Color text accessible with no reliance on swatch alone. |
+| Compatibility | Port 20 proposed rules as relevant; validate upper/lower primary, thermals, overlays, one-piece, shell/insulation, footwear and essential/protective equipment through real app tests. |
+| Priority & confidence | Original essential/conditional semantics preserved; recommended/optional label and compact reason correct; uncertain weather or evidence not translated to false probability or safety assertion. |
+| Ranking reference | 22 pure synthetic cases passed the pre-development reference JS, NOT Kotlin/runtime. Port equivalent behavior to actual source, expand to all shipped options and weather/activities, assert installed build outputs and regression. |
+| Scope | No new alternative-outfit generator, environment model, expanded gap system, body-zone comfort, lifecycle history or rules editor. Existing behavior preserved. |
