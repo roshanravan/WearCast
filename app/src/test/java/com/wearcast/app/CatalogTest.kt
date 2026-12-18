@@ -8,6 +8,63 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CatalogTest {
+    @Test fun styleCatalogAndStableRecognition() {
+        assertEquals(797, catalog.items.size)
+        assertEquals(508, catalog.items.count { it.style != null })
+        assertEquals("style-crewneck-sweatshirt", catalog.identify("Tommy Hilfiger Mens Midweight Crewneck Sweatshirt")?.id)
+        assertEquals("style-half-zip-pullover-sweatshirt", catalog.identify("Columbia Hart Mountain II Half-Zip pullover sweatshirt")?.id)
+        assertNull(catalog.identify("Black biker fashion jacket")?.id?.takeIf { it.startsWith("moto-") })
+        assertTrue(catalog.items.filter { it.id.startsWith("style-") }.all { it.uses.isEmpty() && it.properties.values.all { v -> v == null } })
+    }
+
+    @Test fun presetsAndPresentationAreDeterministic() {
+        for (coverage in listOf("minimal","light","balanced","modest","full")) {
+            for (affinity in listOf("unisex","men","women","any_clothing","custom")) {
+                val request = ActivityRequest(style=setOf(coverage,affinity,"style_casual","style_smart_casual"))
+                val hours = listOf(hour(31.0, uv=6.0))
+                val result = engine.recommend(request,hours)
+                assertEquals(result, engine.recommend(request,hours))
+                assertTrue(result.items.any { it.id == "sunscreen" })
+                for (slot in listOf("upper_primary","lower_primary"))
+                    assertEquals(1,result.items.count { it.style?.slots?.contains(slot) == true })
+                assertFalse(result.items.any { it.style?.context?.let { c -> c != "everyday" } == true })
+            }
+        }
+    }
+
+    @Test fun officeEveningAndStrictFallback() {
+        fun suggest(vararg tags: String) = engine.recommend(ActivityRequest(style=tags.toSet()),listOf(hour(19.0)))
+        val evening = suggest("women","occasion-evening")
+        assertTrue(evening.items.any { it.style?.slots?.size == 2 })
+        assertFalse(evening.items.any { it.category == ClothingCategory.LOWER })
+        assertTrue(suggest("men","occasion-office").items.any { "chinos" in it.id })
+        assertTrue(suggest("keep-head_hair").advice.any { "Coverage unconfirmed" in it })
+        val full = engine.recommend(ActivityRequest(style=setOf("full")),listOf(hour(32.0)))
+        assertTrue(full.advice.any { "Long sleeves" in it })
+        assertFalse(full.items.any { it.category == ClothingCategory.MIDDLE })
+    }
+
+    @Test fun specializedAndHazardRequirementsArePreserved() {
+        for (profile in ActivityProfile.entries) for (variant in profile.variants) {
+            val request = ActivityRequest(profile,variant)
+            for (hours in listOf(emptyList(),listOf(hour(-10.0)),listOf(hour(23.0,90.0)),listOf(hour(28.0)))) {
+                val baseline = engine.recommend(request,hours)
+                val styled = engine.recommend(request.copy(style=setOf("minimal","women","occasion-beach")),hours)
+                assertTrue(styled.items.containsAll(baseline.items.filter { it.role == EquipmentRole.ESSENTIAL }))
+                assertTrue(styled.advice.containsAll(baseline.advice))
+                if (profile !in setOf(ActivityProfile.EVERYDAY,ActivityProfile.LEISURE,ActivityProfile.WALKING) ||
+                    hours.firstOrNull()?.temperature != 28.0) assertEquals(baseline.items,styled.items)
+            }
+        }
+    }
+
+    @Test fun profileSettingsRoundTripAndLegacyDefaults() {
+        val legacy = WardrobeProfileSettings(-1,true,null)
+        assertEquals(legacy,WardrobeProfileSettings.decode(legacy.encode()))
+        val current = legacy.copy(style="full,women,style_evening")
+        assertEquals(current,WardrobeProfileSettings.decode(current.encode()))
+        assertTrue(isExportableGeneralSetting("style1.profile1"))
+    }
     private val catalog by lazy {
         val file = listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json")).first { it.isFile }
         MasterCatalog.read(file.readText())

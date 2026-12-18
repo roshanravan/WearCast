@@ -110,10 +110,10 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
         val city = place?.name?.substringBefore(",").orEmpty()
         val text = if (reading != null && !reading.stale && forecast != null) {
             val catalog = MasterCatalog.get(context)
-            val outfit = RecommendationEngine(catalog).recommend(request, listOf(reading.hour))
             val owned = if (studio.mode == "Custom" && studio.owned) runCatching {
                 WardrobeStore(context).use { it.items(profile) }
             }.getOrDefault(emptyList()) else emptyList()
+            val outfit = RecommendationEngine(catalog).recommend(request.copy(style=request.style.withWardrobe(owned)), listOf(reading.hour))
             val aqi = freshUsAqi(cached?.aqi ?: -1, root?.optLong("wc_aqi_updated", 0) ?: 0, now)
             val h = reading.hour
             val preparation = prepareForLater(forecast, h, now, request, aqi)

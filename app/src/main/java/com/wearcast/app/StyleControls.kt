@@ -5,7 +5,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.fillMaxWidth
 
-private fun String.label() = replace('_',' ').replaceFirstChar { it.uppercase() }
+private fun String.label() = when (this) {
+    "unisex" -> "Universal / unisex"
+    "any_clothing" -> "All clothing styles"
+    "men" -> "Men’s clothing"
+    "women" -> "Women’s clothing"
+    "head_hair" -> "Head / hair"
+    else -> replace('_',' ').replaceFirstChar { it.uppercase() }
+}
 
 @Composable
 private fun Choice(title: String, options: List<String>, selected: String?, change: (String) -> Unit) {
@@ -44,7 +51,7 @@ internal fun StyleControls(p: Set<String>, catalog: ClothingCatalog, brief: Bool
     }
     Text("Personal style", style = MaterialTheme.typography.titleMedium)
     Text("Optional. Preferences guide clothing choices without changing temperature sensitivity.")
-    group("Clothing", listOf("unisex","men","women","any","custom"))
+    group("Clothing", listOf("unisex","men","women","any_clothing","custom"))
     if ("custom" in p) {
         var query by remember { mutableStateOf("") }
         OutlinedTextField(query, { query = it }, label = { Text("Find a clothing type") })
@@ -82,6 +89,8 @@ internal fun StyleControls(p: Set<String>, catalog: ClothingCatalog, brief: Bool
             toggle("Welcome extra layers","layers")
             toggle("Indoor or AC layer","ac")
             toggle("Rain-friendly options","rain_ready")
+            toggle("Prefer documented natural fibers","natural")
+            toggle("Prefer documented vegan options","vegan")
             Text("Fabric preferences are suggestions. Check labels for composition.")
             listOf("wool","merino","cotton","linen","blend","synthetic","silk","leather").forEach { material ->
                 val yes = "fabric-$material"

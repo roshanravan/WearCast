@@ -19,6 +19,7 @@ TARGET = os.environ.get("WEARCAST_DISCOVERY_VERSION", "1.6.3")
 BASELINES = {
     "1.6.3": ("1.6.2", "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"),
     "1.6.4": ("1.6.3", "da4d5e65b56366646d7626a2fe49a198ead41f93fcc3e0da2a24c6f00af7ac0e"),
+    "1.6.5": ("1.6.4", "b31d45a64be3d5b899354b9cb7fa42e04330c6dfb374cda6b26dbb7b6086d8b7"),
 }
 
 

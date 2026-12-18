@@ -98,6 +98,9 @@ internal fun generatePackingList(
         val suggestions = weatherByStop.flatMap { (stop, hours, requests) ->
             requests.map { request ->
                 val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity, style = traveler.style.withWardrobe(traveler.items)), hours)
+                guidance.advice.filter { "Coverage unconfirmed" in it }.forEach {
+                    if ("$label · $it" !in notes) notes += "$label · $it"
+                }
                 val clothing = guidance.items.filter { it.category !in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) }
                 if (clothing.isNotEmpty()) combinations += "$label · ${stop.place.name} · ${request.profile.label}: " +
                     clothing.joinToString(" + ") { it.name }
