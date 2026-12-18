@@ -6,7 +6,7 @@ The released app’s data handling is documented in the [privacy policy](../PRIV
 
 | Data | Handling |
 | --- | --- |
-| Credentials | Encrypt with Android Keystore-backed keys, exclude from Android backup and WearCast import/export, redact before logging, never include in diagnostics, screenshots, commits or crash reports. Re-authenticate when keys become unavailable. |
+| Credentials | Encrypt with Android Keystore-backed keys; exclude from Android backup and standard WearCast exports. The optional complete settings export in v1.6.4 encrypts credentials with a user-defined password and restores them into the destination vault after authentication and explicit selection. Never include keys in diagnostics, screenshots, commits or crash reports. [Secure backup](SECURE_SETTINGS_BACKUP.md) |
 | Garment images | Select explicitly, preview recipient and task, strip metadata and minimize size. Ask for authorization before external transmission. Avoid background uploads, broad storage access and unapproved fallback. |
 | Wardrobe, family and location | Prefer derived weather windows and the selected profile’s relevant garments. Keep names, precise coordinates and other household data out unless essential and separately approved. |
 | Results | Label provider suggestions and provenance. Preserve original user-confirmed fields until reviewed. Use local storage for reviewed data and allow deletion of local AI usage history. |

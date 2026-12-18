@@ -1,0 +1,95 @@
+name: Verify portable secure settings backup
+on:
+  push:
+    branches: [codex/wearcast-1.6.4]
+    paths: ['app/**', '.github/workflows/secure-backup-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - run: bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest :app:testFossDebugUnitTest :app:testGithubReleaseUnitTest
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-test-apks
+          path: |
+            app/build/outputs/apk/github/debug/app-github-debug.apk
+            app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
+  export:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: backup-test-apks
+          path: test-apks
+      - run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis_playstore
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: |
+            adb install test-apks/github/debug/app-github-debug.apk
+            adb install test-apks/androidTest/github/debug/app-github-debug-androidTest.apk
+            adb shell am instrument -w -e backupPhase export -e class com.wearcast.app.SettingsBackupDeviceTest#exportSyntheticPortableBackup com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/backup-export.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/backup-export.log"
+            adb exec-out run-as com.wearcast.app cat files/synthetic-settings-backup.json > "$RUNNER_TEMP/synthetic-settings-backup.json"
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["format"]=="wearcast-settings-encrypted" and "ciphertext" in d and "credentials" not in d and "synthetic-api-key-only" not in str(d)' "$RUNNER_TEMP/synthetic-settings-backup.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-encrypted-backup
+          path: ${{ runner.temp }}/synthetic-settings-backup.json
+          if-no-files-found: error
+  import:
+    needs: [build, export]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: backup-test-apks
+          path: test-apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: synthetic-encrypted-backup
+          path: transferable-backup
+      - run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: |
+            adb install test-apks/github/debug/app-github-debug.apk
+            adb install test-apks/androidTest/github/debug/app-github-debug-androidTest.apk
+            adb shell run-as com.wearcast.app mkdir -p files
+            adb shell -T 'run-as com.wearcast.app sh -c "cat > files/synthetic-settings-backup.json"' < transferable-backup/synthetic-settings-backup.json
+            adb shell am instrument -w -e backupPhase import -e class com.wearcast.app.SettingsBackupDeviceTest#importOnIndependentInstallation com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/backup-import.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/backup-import.log"

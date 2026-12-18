@@ -30,7 +30,7 @@ internal enum class SettingsArea(val label: String, val summary: String, val ico
     WIDGETS("Widgets and KWGT", "Native widget setup and optional data bridge", R.drawable.wc_gear),
     NOTIFICATIONS("Notifications", "Daily clothing advice and WearCast Live", R.drawable.wc_clock, "studio smart alerts reminder morning interval"),
     PRIVACY("Privacy and data", "Data use, licenses and privacy policy", R.drawable.wc_protection),
-    BACKUP("Backup and restore", "Export settings JSON or manage wardrobe files and photos", R.drawable.wc_share),
+    BACKUP("Backup and restore", "Export JSON or restore settings and encrypted credentials, or manage wardrobe files and photos", R.drawable.wc_share),
     SUPPORT("Help & Support", "Tutorials, feedback and developer contact", R.drawable.wc_info),
     ABOUT("About and updates", "Version, credits and distribution channel", R.drawable.wc_refresh, "app installer APK")
 }

@@ -39,3 +39,7 @@ Keep the [website feature coverage matrix](docs/WEBSITE_FEATURE_COVERAGE.md) ali
 
 ## Permanent release screenshot policy
 Follow [the permanent screenshot and website maintenance policy](docs/DOCUMENTATION_POLICY.md#permanent-screenshot-and-website-maintenance-policy) for this and every future release. Keep the existing galleries, order, website design, interactive showcase and animations. Routine changes use existing genuine captures. Update only affected screenshots for major new features, substantial redesigns or materially misleading or obsolete images. Internal acceptance captures are private development evidence unless explicitly selected for publication. Update release metadata, notes, changelog, downloads, affected documentation, roadmap and tracker without regenerating the gallery. Prioritize functionality, stability and release readiness.
+
+## v1.6.4 Secure Backup & Restore
+
+The owner authorized stable GitHub publication after mandatory automated and emulator acceptance. Physical owner-device testing is excluded for this release. Use only synthetic credentials, no live AI requests, and the permanent GitHub Actions signing secrets. Preserve standard export credential exclusion and destination Keystore protection. See [secure backup documentation](docs/SECURE_SETTINGS_BACKUP.md) and [acceptance tracker](docs/V1.6.4_DEVELOPMENT.md).

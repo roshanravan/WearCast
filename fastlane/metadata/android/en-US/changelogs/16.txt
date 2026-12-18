@@ -1,0 +1,1 @@
+Secure Backup & Restore: export settings without credentials or create a password-encrypted portable backup including AI credentials. Select settings to restore and choose whether to replace saved keys. Previous standard exports remain compatible.

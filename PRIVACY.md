@@ -10,6 +10,10 @@ Disable permissions in Android Settings, disable notifications in WearCast, or c
 
 WearCast is developed by Farshid Roshanravan (`roshanravan`). For support or privacy requests, contact [roshanravan@omg.lol](mailto:roshanravan@omg.lol). Use private email for questions involving personal data. The [public issue tracker](https://github.com/roshanravan/WearCast/issues) is available for general bugs and feature requests.
 
+## Secure settings backup and restore (v1.6.4)
+
+Standard settings exports exclude API credentials. At your request, complete encrypted settings backups include configured API keys and preferences protected locally using AES-256-GCM and a password derived through PBKDF2-HMAC-SHA256. WearCast does not store or recover the password, upload the backup, or send API requests during export or restore. Choose your own file destination and protect the backup and password. Imported credentials are encrypted using the destination Android Keystore; existing credentials are replaced only with explicit approval. A standard or encrypted file may contain private configuration and location information, and files saved outside WearCast remain under the destination's own privacy and retention policy. [Secure backup guide](docs/SECURE_SETTINGS_BACKUP.md)
+
 ## Optional weather sources in v1.4
 
 When used, Open-Meteo and NOAA/NWS receive coordinates or derived regional grid identifiers, plus standard connection metadata. NOAA/NWS weather and warning requests are based on eligibility and app settings. Forecast preferences and caches remain on the device. No personal provider keys or paid backends are included.

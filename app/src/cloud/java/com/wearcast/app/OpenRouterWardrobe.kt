@@ -1,19 +1,10 @@
 package com.wearcast.app
 
-import android.content.Context
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
-import android.util.Base64
-import java.security.KeyStore
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
-import javax.crypto.Cipher
-import javax.crypto.KeyGenerator
-import javax.crypto.SecretKey
-import javax.crypto.spec.GCMParameterSpec
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Call
@@ -25,46 +16,6 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import okio.Buffer
 import org.json.JSONArray
 import org.json.JSONObject
-
-internal class WardrobeCloudKey(context: Context, private val scope: String = "openrouter") {
-    private val preferences = context.getSharedPreferences(
-        if (scope == "openrouter") "wardrobeCloudCredential" else "wardrobeCloudCredential.$scope", Context.MODE_PRIVATE
-    )
-    private val alias = "wearcast.$scope.wardrobe"
-
-    private fun store() = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-    private fun secret(): SecretKey {
-        val existing = store().getKey(alias, null) as? SecretKey
-        return existing ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
-            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build())
-            generateKey()
-        }
-    }
-
-    fun save(key: String) {
-        require(key.length in 8..512 && key.all { it.code in 33..126 })
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, secret())
-        val encrypted = Base64.encodeToString(cipher.doFinal(key.toByteArray(Charsets.UTF_8)), Base64.NO_WRAP)
-        val nonce = Base64.encodeToString(cipher.iv, Base64.NO_WRAP)
-        check(preferences.edit().putString("cipher", encrypted).putString("iv", nonce).commit())
-    }
-
-    fun read(): String? = runCatching {
-        val encrypted = preferences.getString("cipher", null) ?: return null
-        val nonce = preferences.getString("iv", null) ?: return null
-        val key = store().getKey(alias, null) as? SecretKey ?: return null
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, Base64.decode(nonce, Base64.NO_WRAP)))
-        cipher.doFinal(Base64.decode(encrypted, Base64.NO_WRAP)).toString(Charsets.UTF_8)
-    }.getOrNull()
-
-    fun delete() {
-        store().deleteEntry(alias)
-        check(preferences.edit().clear().commit())
-    }
-}
 
 private const val OPENROUTER_API = "https://openrouter.ai/api/v1"
 private val modelId = Regex("[a-z0-9._-]+/[a-z0-9._-]+:free")

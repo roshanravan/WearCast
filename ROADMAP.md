@@ -37,3 +37,7 @@ Deferred for separate authorization. Potential work includes organized device, t
 ## SmartScan 2.0 (v1.6.3)
 
 [SmartScan 2.0 audit and implementation tracker](docs/SMARTSCAN_2_DEVELOPMENT.md) records the owner-approved garment recognition and editor improvements, with independent verification and external dependencies. [Release notes](docs/RELEASE_NOTES_1.6.3.md) and [usage guide](docs/SMARTSCAN_2_USER_GUIDE.md) describe the new workflow. Gemini grounding is an optional integration subject to provider account eligibility and rate/quota limits.
+
+## Secure Backup & Restore (v1.6.4)
+
+Owner-authorized incremental GitHub release. [Secure backup guide](docs/SECURE_SETTINGS_BACKUP.md) · [Acceptance tracker](docs/V1.6.4_DEVELOPMENT.md). Standard exports remain available and complete encrypted backups enable selective migration of configuration and credentials. No new gallery screenshots are needed.

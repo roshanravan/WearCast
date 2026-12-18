@@ -101,6 +101,7 @@ def build(destination):
                       ("Travel and examples", "SCENARIOS.md"), ("Clothing and notifications", "V1.6.0_USER_GUIDE.md"),
                       ("Native widgets", "WIDGET_GUIDE.md"), ("KWGT setup and formulas", "KUSTOM_INTEGRATION_GUIDE.md"),
                       ("Settings export and Locations", "V1.6.2_SETTINGS.md"), ("FAQ and troubleshooting", "FAQ.md"),
+                      ("Secure settings backup and restore", "SECURE_SETTINGS_BACKUP.md"),
                       ("Feature coverage and evidence", "WEBSITE_FEATURE_COVERAGE.md")])
     (destination / "showcase.json").write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     print(f"Built {len(shots)} verified asset paths and {len(formulas)} registry-backed formulas")

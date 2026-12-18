@@ -42,4 +42,4 @@ Open **Settings** from the top navigation. Changes affect the app unless the row
 
 ## Export settings
 
-In **Settings → Backup and restore → Export settings**, choose a destination for the JSON. WearCast includes saved cities, appearance, Home layout, navigation, weather, widgets, notification settings and AI provider configuration. Saved API keys stay in the device credential store. Use **Open inventory files** separately for wardrobe backups. [Detailed settings export guide](V1.6.2_SETTINGS.md)
+In **Settings → Backup and restore**, choose standard JSON export or the complete password-encrypted export in v1.6.4. WearCast includes saved cities, appearance, Home layout, navigation, weather, widgets, notification settings and AI provider configuration. Only the encrypted backup includes API credentials. Choose **Import and restore settings** to restore selected groups and explicitly approve credential replacement. Use **Open inventory files** separately for wardrobe backups. [Secure backup and restore guide](SECURE_SETTINGS_BACKUP.md)
