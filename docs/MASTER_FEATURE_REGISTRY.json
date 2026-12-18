@@ -2204,13 +2204,13 @@
         "REC-MATCH-167",
         "REC-VIBE-167"
       ],
-      "implementation": "Implemented",
-      "testing": "Verified: local, four emulator profiles, encrypted backup, fourteen signed upgrades",
+      "implementation": "Released",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Excluded by owner for v1.6.8",
       "distributionImplications": "GitHub stable release authorized after mandatory gates",
       "acceptanceCriteria": "Preserve catalog identity, protection, user data, widget/KWGT contracts; complete emulator and production-signed upgrade checks",
-      "remainingBlockers": "Public release and discovery verification pending",
+      "remainingBlockers": "None for authorized GitHub release; physical device and alternative stores excluded.",
       "evidence": [
         "V1.6.8_DEVELOPMENT.md",
         "V1.6.8_PERSONALIZATION_AUDIT.md",

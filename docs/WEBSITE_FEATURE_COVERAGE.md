@@ -35,3 +35,5 @@ The v1.6.7 showcase adds only three materially changed [style and comfort captur
 The [v1.6.7 deployment](https://github.com/roshanravan/WearCast/actions/runs/50348624261) and live browser checks at 390 and 1440 pixels passed. All 43 previews returned HTTP 200, the live latest stable links point to v1.6.7, and the displayed SHA-256 matches the verified production APK.
 
 The v1.6.8 clothing audit adds text-based examples and an updated style article. All 43 existing gallery entries, captures, order, animations and formula contracts are retained. [Examples](V1.6.8_PERSONALIZATION_EXAMPLES.md).
+
+The [v1.6.8 deployment](https://github.com/roshanravan/WearCast/actions/runs/50357848014) passed; live 390 and 1440 px browser checks confirmed stable v1.6.8 download, checksum and formula copying. All 43 previews returned HTTP 200.

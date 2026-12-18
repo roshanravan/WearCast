@@ -73,4 +73,4 @@ On 2026-12-18 owner selected the seven fully recommended improvements, not the p
 
 ## v1.6.8 refinement
 
-Owner-approved catalog audit, unified naming and seasonal matching implemented. [Acceptance tracker](docs/V1.6.8_DEVELOPMENT.md). Existing future roadmap retained.
+Owner-approved catalog audit, unified naming and seasonal matching released and verified. [Acceptance tracker](docs/V1.6.8_DEVELOPMENT.md). Existing future roadmap retained.
