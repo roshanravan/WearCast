@@ -47,3 +47,9 @@ Owner-authorized incremental GitHub release. [Secure backup guide](docs/SECURE_S
 Profile preferences, occasion selection, coverage and catalog expansion. [User guide](docs/PERSONAL_STYLE.md) · [Approved plan](docs/development/personal-style-comfort/DEVELOPMENT_PLAN.md) · [Catalog mapping](docs/STYLE_MAPPING.csv) · [Release evidence](docs/V1.6.5_DEVELOPMENT.md)
 
 Travel and Outdoor Intelligence remains scheduled for v1.7.0. Later milestones retain their existing scope.
+
+## Next release — Advanced Weather Intelligence (proposed v1.6.6)
+
+Owner approved all 15 design/feature decisions on 2026-12-18. Keep clothing-first Home and existing sources; add optional customizable Weather Snapshot and Weather Details, advanced wind/atmospheric/precipitation measurements, air quality and regional pollen, validated offline Sun & Moon calculations, dashboard and native weather widget customization, weather-only KWGT sharing and additive variables/templates, parity with the online KWGT formula builder, opt-in data groups and cache optimization. Existing preferences/wardrobe data/formulas/widgets, free-service policy, model IDs and permanent signer remain intact. No new weather provider. Implementation/publication initiated separately through Codex; only materially changed screens get new screenshots. This planning package is not release evidence and does not displace v1.7+.
+
+[Development plan](docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md) · [Data/API matrix](docs/development/advanced-weather-intelligence/DATA_FIELD_MATRIX.csv) · [API/data architecture](docs/development/advanced-weather-intelligence/API_AND_DATA_ARCHITECTURE.md) · [UI/widgets](docs/development/advanced-weather-intelligence/UI_WIDGET_SPEC.md) · [KWGT contract](docs/development/advanced-weather-intelligence/KWGT_STUDIO_CONTRACT.md) · [Acceptance gates](docs/development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md).

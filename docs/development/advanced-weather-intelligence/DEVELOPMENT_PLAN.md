@@ -1,0 +1,53 @@
+# WearCast v1.6.6 — Advanced Weather Intelligence
+**Owner-approved development scope | 2026-12-18 (New York) | Documentation handoff, not implemented**
+
+## Start here
+The stable baseline at drafting is [v1.6.5](https://github.com/roshanravan/WearCast/releases/tag/v1.6.5), main `e8c5762a7211ea9ec79c897acdb370295cc9391e`. Pull latest main and inspect actual release/branch state before development. Proposed tag v1.6.6; if occupied choose next compatible unused tag without retagging or changing the existing v1.7 Travel and Outdoor Intelligence / v1.8 connectivity / v2 roadmap. This package records owner approval of all 15 proposals below; implementation/release must be initiated by owner in Codex. Do not claim app features are implemented just because this plan is merged.
+
+Read every file in this folder:
+- [Data field matrix](DATA_FIELD_MATRIX.csv) — 121 capability records, API mapping, provenance, time semantics, units and proposed KWGT keys; includes baseline fields, new candidates and calculated values. The matrix is a development floor, not a verified live provider catalogue.
+- [API and data engineering](API_AND_DATA_ARCHITECTURE.md) — normalized contracts, provider audit, computations, caching and quotas.
+- [UI and native widgets](UI_WIDGET_SPEC.md) — clothing-first UX, optional cards/settings, visual hierarchy, adaptive layout and per-widget configuration.
+- [KWGT Studio contract](KWGT_STUDIO_CONTRACT.md) and [machine-readable proposal](KWGT_REGISTRY_PROPOSAL.json) — additive variable groups, names, templates, forecast fields, compatibility and website parity.
+- [Acceptance and release gates](ACCEPTANCE_RELEASE.md) — checkpoints, evidence and user-authorized execution workflow.
+
+Related source/docs: [roadmap](../../../ROADMAP.md), [weather intelligence](../../WEATHER_INTELLIGENCE.md), [KWGT reference](../../KUSTOM_VARIABLE_REFERENCE.md), [KWGT guide](../../KUSTOM_INTEGRATION_GUIDE.md), [widget guide](../../WIDGET_GUIDE.md), [personal style](../../PERSONAL_STYLE.md), [secure backup](../../SECURE_SETTINGS_BACKUP.md), [release strategy](../../RELEASE_STRATEGY.md).
+
+## Owner-approved decisions
+- [x] No new weather sources.
+- [x] Preserve clothing-first Home.
+- [x] Optional customizable Weather Snapshot.
+- [x] Dedicated professional Weather Details screen.
+- [x] All advanced weather and wind measurements.
+- [x] Advanced air quality and pollen information.
+- [x] Sun and Moon Intelligence.
+- [x] Extend existing dashboard modes.
+- [x] New customizable native weather widgets.
+- [x] Expanded KWGT variables, formula builder and templates.
+- [x] Weather-only KWGT sharing.
+- [x] Update online KWGT formula builder.
+- [x] Optional advanced data groups and optimized caching.
+- [x] Preserve existing preferences, formulas and widgets.
+- [x] Update only screenshots of substantially changed screens.
+
+## Product principles and hard boundaries
+1. WearCast's primary purpose remains **What to Wear Now**. Existing Home arrangement, current outfit, Plan Your Day, Tomorrow onward forecast, activity and travel advice stay intact. New details are progressive disclosure, not mandatory weather clutter or a redesigned app. Minimal/Balanced/Comprehensive existing dashboard preferences, section reorder/hide, and all three navigation styles remain. Use existing terminology in source (Simple/Balanced/Detailed if applicable) and migrate aliases, do not create redundant global mode controls.
+2. Keep exactly the existing Open-Meteo and NOAA/NWS forecast services and all ten existing selectable choices (Best Match, direct NWS, ECMWF IFS, NOAA GFS, NOAA HRRR, DWD ICON Global, Canadian GEM Global, JMA GSM, Météo-France ARPEGE, UK Met Office Global); keep existing Open-Meteo/CAMS air-quality and NWS official alerts. New fields/endpoints within these existing providers allowed, no MET Norway, OpenWeatherMap, WAQI, Weatherbit, paid fallback, provider keys or additional cloud infrastructure. Astronomy is local and independently validated, no new astronomy API runtime. Never silently change selected provider or merge different sources.
+3. Existing clothing engine remains deterministic and authoritative; no AI required or used for weather, no account, ads, fees or subscriptions. No developer-funded API. Weather/comfort thresholds, essential PPE, severe-weather warnings, wardrobe style/coverage and private user data must not regress. A technical field (e.g. CAPE) is not in itself a safety alert. Never apply heat index/wind chill a second time to apparent temperature or assume a model field implies measured station observation. Existing optional AI wardrobe unaffected.
+4. Existing basic weather acquisition remains default. Users may opt into independent data groups based on a selected screen, widget or KWGT need; show scope and approximate request cost, retain per-city overrides and cache. Existing widgets and KWGT sharing must not start polling more frequently after upgrade. No unnecessary background requests for hidden/disabled groups or unused forecast slots. No fake zeros, unverified source attribution, fabricated values, or replacement of unavailable forecasts by invented calculations.
+5. All newly available fields, including weather details, charts, appropriate widget fields and KWGT, use one shared versioned registry and normalized repository. Build dynamic UI from descriptors, not duplicated code and inconsistent keys. Codex may refine key naming for *new* fields, add genuinely useful model-supported metrics, fix bugs and improve accessibility without asking again; existing public keys, provider IDs, formulas, package identity and signer must remain intact. Matrix rows marked conditional need auditable feasibility decisions, not silent omission or exaggerated claims.
+6. Accessibility/theme: light/dark/system/AMOLED/dynamic modes, existing typography settings and units, large font, screen readers, Fold/tablet landscape, navigation restore, keyboard, low contrast and touch-target tests. Use native Compose/RemoteViews patterns; offline chart rendering and no tracking. Favor practical concise labels, meaning-bearing icons, plain-unit formatting, and progressive detail; never depend only on color.
+7. Documentation includes concrete user guides and accurate provider/model limitations, including air-quality modeled not station measurements, pollen regional coverage, NWS US eligibility, uncertainty, astronomical horizon/polar caveats, units and missing-value meaning. Keep source credits (Open-Meteo and underlying models/CAMS, NOAA/NWS, any compatible astronomy library/formula) and current free-use restrictions. User-facing promise: core works with existing providers, not "every measurement everywhere."
+
+## Baseline implementation audit
+`WeatherProviders.kt` already requests temperature/apparent, weather code, is_day, 10 m wind, precipitation at current; hourly temperature, apparent, humidity, precipitation probability/amount, code, 10 m wind, UV, gust, direction, visibility, dew point, snow depth, freezing altitude, is_day; daily sunrise/sunset. Data availability depends on selected model. Normalizer explicitly shifts period-ending precipitation/probability/gusts to shared hour-start convention; audit any additional interval metric rather than blanket-shifting. `NwsProvider.kt` currently reads point, hourly, daily and optional latest station observations; it validates observation time and uses limited fields. Additional observation properties and optional raw forecastGridData need explicit parsing, unit and validTime handling. NWS wind speed range is upper bound of sustained value, not gust. `WeatherIntelligence.kt` air-quality provider requests only current US AQI. `WeatherRepository.kt` isolates place/source caches and has optional independent fallback; retain it and enrich without dropping basic data.
+`KustomBridge.kt` broadcasts package-targeted arrays to org.kustom.widget under wearcast1..3, separate wardrobe favorites namespace and connection test, blank means missing or revoked, revision dedupe and boot/reception support. It exposes temperature, daily high/low, weather code/icon/condition, wind/gust, humidity/rain probability, UV/AQI, provider/time/freshness and clothing/timeline/activity. It does not expose many currently collected fields. `KustomFormulaStudio.kt` has Variables/Builder/Templates (16 existing templates) and copyable text; preserve existing. Portable .kwgt export has historic unverified state. Use real Kustom receiver evidence before promising portable imports.
+`ForecastData.kt`, `ForecastScreens.kt`, `MainActivity.kt`, `WeatherIntelligenceUi.kt`, `SettingsDirectory.kt`, `WearWidget.kt`, `WidgetConfiguration.kt`, `WidgetRefresh.kt`, `WearCastLive.kt`, `NotificationStudio.kt`, `SettingsExport.kt`, `SettingsBackupRestore.kt`/crypto and personal style/profile code are primary audit touchpoints, not an exhaustive file list. Do not hardcode source paths if repo evolves. Existing test suites, product flavors and release workflows must remain green.
+
+## Implementation sequence
+A. Audit source and enumerate real provider/model capabilities (documented vs observed; sample payloads across models and regions, honor limits). Build typed field descriptors and normalized value/provenance/interval model, backwards-compatible migration; preserve core cache/fallback.
+B. Expose already-collected weather fields; add direct weather fields, daily/interval stats, NWS raw optional enrichments, optional here-and-now/forecast CAMS fields. Add validated derived calculations and offline astronomy. Keep network optional by group.
+C. Add collapsible Weather Details screen, charting, configurable Weather Snapshot and dashboard integration, Settings and search, adaptive UI. Add native weather-only and custom widgets (per-widget storage, preview and cache).
+D. Expand package-targeted KWGT variable registry, builder/formula library/templates, weather-only sharing, source/freshness and bounded forecast; validate all old and new formulas. Keep web builder in sync from versioned public registry without private data.
+E. Automated audit/regression/backup and compatibility, source-by-field evidence and compilation/signing gates. Add genuine targeted screenshot captures only for substantial new/changed screens. Update release docs and website on owner-authorized stable publication. 
+No owner device required for this plan's requested implementation; use local emulator/CI synthetic data and available remote tests; report physical/store/receiver gaps truthfully. Publication is not performed by this docs commit. See acceptance gate and send owner-authorized execution command to Codex.

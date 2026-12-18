@@ -1886,6 +1886,129 @@
         "V1.6.5_DEVELOPMENT.md",
         "CATALOG.md"
       ]
+    },
+    {
+      "id": "WX-ADVANCED",
+      "category": "Weather",
+      "description": "Existing-source advanced weather measurements, optional data groups and normalized provenance, caching and derived weather calculations",
+      "originalAuthorization": "Owner-approved 15 proposals 2026-12-18; development package in docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md; execution/publication initiated separately in Codex",
+      "targetRelease": "v1.6.6 (proposed)",
+      "priority": "High",
+      "dependencies": [
+        "WX-NOW",
+        "WX-SOURCE",
+        "WX-COMPARE"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
+      "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
+      "acceptanceCriteria": "Verify per-model field availability, time/units/source and missing data, preserve legacy core/fallback and budget; no new weather providers.",
+      "remainingBlockers": "Implementation, field/model audit, test/receiver/website evidence and release authorization pending",
+      "evidence": [
+        "development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md",
+        "development/advanced-weather-intelligence/API_AND_DATA_ARCHITECTURE.md",
+        "development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md"
+      ]
+    },
+    {
+      "id": "WX-AIR-ASTRO",
+      "category": "Weather",
+      "description": "Advanced CAMS air quality and regional pollen, offline validated solar/lunar calculations",
+      "originalAuthorization": "Owner-approved 15 proposals 2026-12-18; development package in docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md; execution/publication initiated separately in Codex",
+      "targetRelease": "v1.6.6 (proposed)",
+      "priority": "High",
+      "dependencies": [
+        "WX-ADVANCED"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
+      "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
+      "acceptanceCriteria": "Preserve US AQI, label standards/model limitations and regional missing data, validate reference astronomy and polar/no-event logic without new runtime APIs.",
+      "remainingBlockers": "Implementation, field/model audit, test/receiver/website evidence and release authorization pending",
+      "evidence": [
+        "development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md",
+        "development/advanced-weather-intelligence/DATA_FIELD_MATRIX.csv",
+        "development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md"
+      ]
+    },
+    {
+      "id": "UX-WX-DETAIL",
+      "category": "Experience",
+      "description": "Clothing-first Home with optional configurable Weather Snapshot, professional Weather Details and existing dashboard settings",
+      "originalAuthorization": "Owner-approved 15 proposals 2026-12-18; development package in docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md; execution/publication initiated separately in Codex",
+      "targetRelease": "v1.6.6 (proposed)",
+      "priority": "High",
+      "dependencies": [
+        "UX-161",
+        "WX-ADVANCED",
+        "WX-AIR-ASTRO"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
+      "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
+      "acceptanceCriteria": "Legacy Home/settings unchanged by default; progressive disclosure, adaptive themes/large text, current source and freshness.",
+      "remainingBlockers": "Implementation, field/model audit, test/receiver/website evidence and release authorization pending",
+      "evidence": [
+        "development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md",
+        "development/advanced-weather-intelligence/UI_WIDGET_SPEC.md",
+        "development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md"
+      ]
+    },
+    {
+      "id": "WGT-WX-CUSTOM",
+      "category": "Widgets",
+      "description": "Native weather-only, weather intelligence and custom weather widget layouts with independent config",
+      "originalAuthorization": "Owner-approved 15 proposals 2026-12-18; development package in docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md; execution/publication initiated separately in Codex",
+      "targetRelease": "v1.6.6 (proposed)",
+      "priority": "High",
+      "dependencies": [
+        "WGT-CORE",
+        "WX-ADVANCED",
+        "UX-WX-DETAIL"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
+      "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
+      "acceptanceCriteria": "Preserve all existing widget providers/config; cached multi-city optional data, sizing and accessibility, accurate preview.",
+      "remainingBlockers": "Implementation, field/model audit, test/receiver/website evidence and release authorization pending",
+      "evidence": [
+        "development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md",
+        "development/advanced-weather-intelligence/UI_WIDGET_SPEC.md",
+        "development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md"
+      ]
+    },
+    {
+      "id": "KWGT-WX-EXPAND",
+      "category": "Integration",
+      "description": "Additive KWGT weather-only variables, bounded forecast, Studio/templates, online formula builder parity",
+      "originalAuthorization": "Owner-approved 15 proposals 2026-12-18; development package in docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md; execution/publication initiated separately in Codex",
+      "targetRelease": "v1.6.6 (proposed)",
+      "priority": "High",
+      "dependencies": [
+        "WGT-KWGT",
+        "WX-ADVANCED",
+        "WX-AIR-ASTRO"
+      ],
+      "implementation": "Approved",
+      "testing": "Planned",
+      "documentation": "Implemented",
+      "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
+      "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
+      "acceptanceCriteria": "Preserve all 45 named legacy keys, 16 existing templates and 3 slots; verified cache-only dispatch and stale clearing, parity and honest receiver limitations.",
+      "remainingBlockers": "Implementation, field/model audit, test/receiver/website evidence and release authorization pending",
+      "evidence": [
+        "development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md",
+        "development/advanced-weather-intelligence/KWGT_STUDIO_CONTRACT.md",
+        "development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md"
+      ]
     }
   ]
 }

@@ -1,0 +1,2542 @@
+{
+  "status": "proposed_not_implemented",
+  "schemaVersion": 1,
+  "baseline": "v1.6.5",
+  "target": "v1.6.6",
+  "legacySlotNamespaces": [
+    "wearcast1",
+    "wearcast2",
+    "wearcast3"
+  ],
+  "legacyWardrobeNamespace": "wearcast_wardrobe",
+  "legacyConnectionNamespace": "wearcast_test",
+  "existingProtocolVersion": "1 (unchanged; additive weather_detail_schema)",
+  "legacyKeys": [
+    "version",
+    "city",
+    "temp_c",
+    "feels_c",
+    "high_c",
+    "low_c",
+    "weather_code",
+    "wind_kmh",
+    "gust_kmh",
+    "rain_chance",
+    "humidity",
+    "uv",
+    "aqi",
+    "provider",
+    "updated_epoch",
+    "freshness",
+    "units",
+    "base",
+    "middle",
+    "outer",
+    "lower",
+    "footwear",
+    "socks",
+    "accessories",
+    "weather_protection",
+    "outfit",
+    "activity",
+    "duration_minutes",
+    "equipment",
+    "precautions",
+    "temp_f",
+    "feels_f",
+    "high_f",
+    "low_f",
+    "wind_mph",
+    "gust_mph",
+    "advice_mode",
+    "weather_condition",
+    "weather_icon",
+    "advice_epoch",
+    "carry",
+    "weather_precautions",
+    "clothing_timeline",
+    "rain_protection",
+    "uv_protection"
+  ],
+  "proposedVariables": [
+    {
+      "key": "temp_c",
+      "field": "air_temperature",
+      "group": "temperature",
+      "label": "Air temperature",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "temp_f",
+      "field": "air_temperature",
+      "group": "temperature",
+      "label": "Air temperature",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "feels_c",
+      "field": "apparent_temperature",
+      "group": "temperature",
+      "label": "Apparent temperature",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "feels_f",
+      "field": "apparent_temperature",
+      "group": "temperature",
+      "label": "Apparent temperature",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "high_c",
+      "field": "daily_high",
+      "group": "temperature",
+      "label": "Daily high",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "high_f",
+      "field": "daily_high",
+      "group": "temperature",
+      "label": "Daily high",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "low_c",
+      "field": "daily_low",
+      "group": "temperature",
+      "label": "Daily low",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "low_f",
+      "field": "daily_low",
+      "group": "temperature",
+      "label": "Daily low",
+      "canonicalUnit": "°C",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "mean_c",
+      "field": "daily_mean",
+      "group": "temperature",
+      "label": "Daily mean temperature",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "mean_f",
+      "field": "daily_mean",
+      "group": "temperature",
+      "label": "Daily mean temperature",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "feels_high_c",
+      "field": "apparent_high",
+      "group": "temperature",
+      "label": "Daily apparent high",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "feels_high_f",
+      "field": "apparent_high",
+      "group": "temperature",
+      "label": "Daily apparent high",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "feels_low_c",
+      "field": "apparent_low",
+      "group": "temperature",
+      "label": "Daily apparent low",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "feels_low_f",
+      "field": "apparent_low",
+      "group": "temperature",
+      "label": "Daily apparent low",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "dewpoint_c",
+      "field": "dewpoint",
+      "group": "temperature",
+      "label": "Dew point",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "dewpoint_f",
+      "field": "dewpoint",
+      "group": "temperature",
+      "label": "Dew point",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_chill_c",
+      "field": "wind_chill",
+      "group": "temperature",
+      "label": "Wind chill",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_chill_f",
+      "field": "wind_chill",
+      "group": "temperature",
+      "label": "Wind chill",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "heat_index_c",
+      "field": "heat_index",
+      "group": "temperature",
+      "label": "Heat index",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "heat_index_f",
+      "field": "heat_index",
+      "group": "temperature",
+      "label": "Heat index",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "frost_point_c",
+      "field": "frost_point",
+      "group": "temperature",
+      "label": "Frost point over ice",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "frost_point_f",
+      "field": "frost_point",
+      "group": "temperature",
+      "label": "Frost point over ice",
+      "canonicalUnit": "°C",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "temp_change_3h_c",
+      "field": "temp_change_3h",
+      "group": "temperature",
+      "label": "Temperature change over 3h",
+      "canonicalUnit": "°C difference",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "temp_change_3h_f",
+      "field": "temp_change_3h",
+      "group": "temperature",
+      "label": "Temperature change over 3h",
+      "canonicalUnit": "°C difference",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_kmh",
+      "field": "wind_speed",
+      "group": "wind",
+      "label": "Wind speed at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "wind_mph",
+      "field": "wind_speed",
+      "group": "wind",
+      "label": "Wind speed at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "wind_ms",
+      "field": "wind_speed",
+      "group": "wind",
+      "label": "Wind speed at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_knots",
+      "field": "wind_speed",
+      "group": "wind",
+      "label": "Wind speed at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "gust_kmh",
+      "field": "wind_gust",
+      "group": "wind",
+      "label": "Wind gust at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "gust_mph",
+      "field": "wind_gust",
+      "group": "wind",
+      "label": "Wind gust at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "gust_ms",
+      "field": "wind_gust",
+      "group": "wind",
+      "label": "Wind gust at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "gust_knots",
+      "field": "wind_gust",
+      "group": "wind",
+      "label": "Wind gust at 10 m",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_dir_deg",
+      "field": "wind_direction",
+      "group": "wind",
+      "label": "Wind from direction",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_dir_cardinal",
+      "field": "wind_direction",
+      "group": "wind",
+      "label": "Wind from direction",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "beaufort",
+      "field": "beaufort",
+      "group": "wind",
+      "label": "Beaufort scale",
+      "canonicalUnit": "0–12",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "beaufort_label",
+      "field": "beaufort",
+      "group": "wind",
+      "label": "Beaufort scale",
+      "canonicalUnit": "0–12",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_max_kmh",
+      "field": "daily_wind_max",
+      "group": "wind",
+      "label": "Daily max wind",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_max_mph",
+      "field": "daily_wind_max",
+      "group": "wind",
+      "label": "Daily max wind",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "gust_max_kmh",
+      "field": "daily_gust_max",
+      "group": "wind",
+      "label": "Daily max gust",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "gust_max_mph",
+      "field": "daily_gust_max",
+      "group": "wind",
+      "label": "Daily max gust",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_dominant_deg",
+      "field": "dominant_wind_dir",
+      "group": "wind",
+      "label": "Dominant wind direction",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_dominant_cardinal",
+      "field": "dominant_wind_dir",
+      "group": "wind",
+      "label": "Dominant wind direction",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_80m_kmh",
+      "field": "wind_speed_80m",
+      "group": "wind",
+      "label": "Wind speed at 80 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_80m_mph",
+      "field": "wind_speed_80m",
+      "group": "wind",
+      "label": "Wind speed at 80 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_80m_dir_deg",
+      "field": "wind_dir_80m",
+      "group": "wind",
+      "label": "Wind direction at 80 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_80m_dir_cardinal",
+      "field": "wind_dir_80m",
+      "group": "wind",
+      "label": "Wind direction at 80 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_120m_kmh",
+      "field": "wind_speed_120m",
+      "group": "wind",
+      "label": "Wind speed at 120 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_120m_mph",
+      "field": "wind_speed_120m",
+      "group": "wind",
+      "label": "Wind speed at 120 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_120m_dir_deg",
+      "field": "wind_dir_120m",
+      "group": "wind",
+      "label": "Wind direction at 120 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_120m_dir_cardinal",
+      "field": "wind_dir_120m",
+      "group": "wind",
+      "label": "Wind direction at 120 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_180m_kmh",
+      "field": "wind_speed_180m",
+      "group": "wind",
+      "label": "Wind speed at 180 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_180m_mph",
+      "field": "wind_speed_180m",
+      "group": "wind",
+      "label": "Wind speed at 180 m above ground",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_180m_dir_deg",
+      "field": "wind_dir_180m",
+      "group": "wind",
+      "label": "Wind direction at 180 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_180m_dir_cardinal",
+      "field": "wind_dir_180m",
+      "group": "wind",
+      "label": "Wind direction at 180 m",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "headwind_kmh",
+      "field": "headwind",
+      "group": "wind",
+      "label": "Headwind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "headwind_mph",
+      "field": "headwind",
+      "group": "wind",
+      "label": "Headwind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "tailwind_kmh",
+      "field": "tailwind",
+      "group": "wind",
+      "label": "Tailwind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "tailwind_mph",
+      "field": "tailwind",
+      "group": "wind",
+      "label": "Tailwind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "crosswind_kmh",
+      "field": "crosswind",
+      "group": "wind",
+      "label": "Crosswind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "crosswind_mph",
+      "field": "crosswind",
+      "group": "wind",
+      "label": "Crosswind component",
+      "canonicalUnit": "km/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "rain_chance",
+      "field": "rain_probability",
+      "group": "precipitation",
+      "label": "Precipitation probability",
+      "canonicalUnit": "%",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "precip_mm",
+      "field": "precipitation_total",
+      "group": "precipitation",
+      "label": "Total precipitation water equivalent",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "precip_in",
+      "field": "precipitation_total",
+      "group": "precipitation",
+      "label": "Total precipitation water equivalent",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "rain_mm",
+      "field": "rain_amount",
+      "group": "precipitation",
+      "label": "Rainfall amount",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "rain_in",
+      "field": "rain_amount",
+      "group": "precipitation",
+      "label": "Rainfall amount",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "showers_mm",
+      "field": "showers_amount",
+      "group": "precipitation",
+      "label": "Showers amount",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "showers_in",
+      "field": "showers_amount",
+      "group": "precipitation",
+      "label": "Showers amount",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snowfall_cm",
+      "field": "snowfall",
+      "group": "precipitation",
+      "label": "Snowfall amount",
+      "canonicalUnit": "cm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snowfall_in",
+      "field": "snowfall",
+      "group": "precipitation",
+      "label": "Snowfall amount",
+      "canonicalUnit": "cm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snow_depth_cm",
+      "field": "snow_depth",
+      "group": "precipitation",
+      "label": "Snow depth",
+      "canonicalUnit": "m",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snow_depth_in",
+      "field": "snow_depth",
+      "group": "precipitation",
+      "label": "Snow depth",
+      "canonicalUnit": "m",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "freezing_level_m",
+      "field": "freezing_level",
+      "group": "precipitation",
+      "label": "Freezing level altitude",
+      "canonicalUnit": "m above sea level",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "freezing_level_ft",
+      "field": "freezing_level",
+      "group": "precipitation",
+      "label": "Freezing level altitude",
+      "canonicalUnit": "m above sea level",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snow_level_m",
+      "field": "snow_level",
+      "group": "precipitation",
+      "label": "Snow level",
+      "canonicalUnit": "m above sea level",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "snow_level_ft",
+      "field": "snow_level",
+      "group": "precipitation",
+      "label": "Snow level",
+      "canonicalUnit": "m above sea level",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "ice_accum_mm",
+      "field": "ice_accumulation",
+      "group": "precipitation",
+      "label": "Ice accumulation",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "ice_accum_in",
+      "field": "ice_accumulation",
+      "group": "precipitation",
+      "label": "Ice accumulation",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "precip_rate_mm_h",
+      "field": "rain_rate",
+      "group": "precipitation",
+      "label": "Precipitation rate",
+      "canonicalUnit": "mm/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "precip_rate_in_h",
+      "field": "rain_rate",
+      "group": "precipitation",
+      "label": "Precipitation rate",
+      "canonicalUnit": "mm/h",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_precip_mm",
+      "field": "day_precip",
+      "group": "precipitation",
+      "label": "Daily total precipitation",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_precip_in",
+      "field": "day_precip",
+      "group": "precipitation",
+      "label": "Daily total precipitation",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_rain_mm",
+      "field": "day_rain",
+      "group": "precipitation",
+      "label": "Daily rain",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_rain_in",
+      "field": "day_rain",
+      "group": "precipitation",
+      "label": "Daily rain",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_showers_mm",
+      "field": "day_showers",
+      "group": "precipitation",
+      "label": "Daily showers",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_showers_in",
+      "field": "day_showers",
+      "group": "precipitation",
+      "label": "Daily showers",
+      "canonicalUnit": "mm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_snowfall_cm",
+      "field": "day_snowfall",
+      "group": "precipitation",
+      "label": "Daily snowfall",
+      "canonicalUnit": "cm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_snowfall_in",
+      "field": "day_snowfall",
+      "group": "precipitation",
+      "label": "Daily snowfall",
+      "canonicalUnit": "cm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "precip_hours",
+      "field": "precip_hours",
+      "group": "precipitation",
+      "label": "Daily precipitation hours",
+      "canonicalUnit": "hours",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "day_rain_chance_max",
+      "field": "day_rain_prob_max",
+      "group": "precipitation",
+      "label": "Daily max precip probability",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_precip_start_epoch",
+      "field": "next_precip_window",
+      "group": "precipitation",
+      "label": "Upcoming precipitation window",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_precip_end_epoch",
+      "field": "next_precip_window",
+      "group": "precipitation",
+      "label": "Upcoming precipitation window",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "humidity",
+      "field": "humidity",
+      "group": "atmosphere",
+      "label": "Relative humidity",
+      "canonicalUnit": "%",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "visibility_m",
+      "field": "visibility",
+      "group": "atmosphere",
+      "label": "Visibility",
+      "canonicalUnit": "m",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "visibility_km",
+      "field": "visibility",
+      "group": "atmosphere",
+      "label": "Visibility",
+      "canonicalUnit": "m",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "visibility_mi",
+      "field": "visibility",
+      "group": "atmosphere",
+      "label": "Visibility",
+      "canonicalUnit": "m",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_msl_hpa",
+      "field": "sea_level_pressure",
+      "group": "atmosphere",
+      "label": "Mean sea-level pressure",
+      "canonicalUnit": "hPa",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_msl_inhg",
+      "field": "sea_level_pressure",
+      "group": "atmosphere",
+      "label": "Mean sea-level pressure",
+      "canonicalUnit": "hPa",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_surface_hpa",
+      "field": "surface_pressure",
+      "group": "atmosphere",
+      "label": "Surface/station pressure",
+      "canonicalUnit": "hPa",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_surface_inhg",
+      "field": "surface_pressure",
+      "group": "atmosphere",
+      "label": "Surface/station pressure",
+      "canonicalUnit": "hPa",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_change_3h_hpa",
+      "field": "pressure_change",
+      "group": "atmosphere",
+      "label": "Pressure change over 3h",
+      "canonicalUnit": "hPa delta",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pressure_trend",
+      "field": "pressure_change",
+      "group": "atmosphere",
+      "label": "Pressure change over 3h",
+      "canonicalUnit": "hPa delta",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "cloud_cover_pct",
+      "field": "cloud_cover",
+      "group": "atmosphere",
+      "label": "Total cloud cover",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "cloud_low_pct",
+      "field": "cloud_low",
+      "group": "atmosphere",
+      "label": "Low cloud cover",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "cloud_mid_pct",
+      "field": "cloud_mid",
+      "group": "atmosphere",
+      "label": "Middle cloud cover",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "cloud_high_pct",
+      "field": "cloud_high",
+      "group": "atmosphere",
+      "label": "High cloud cover",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "ceiling_m",
+      "field": "cloud_ceiling",
+      "group": "atmosphere",
+      "label": "Cloud ceiling height",
+      "canonicalUnit": "m above ground",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "ceiling_ft",
+      "field": "cloud_ceiling",
+      "group": "atmosphere",
+      "label": "Cloud ceiling height",
+      "canonicalUnit": "m above ground",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "cape_j_kg",
+      "field": "cape",
+      "group": "atmosphere",
+      "label": "Convective available potential energy",
+      "canonicalUnit": "J/kg",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "lightning_potential",
+      "field": "lightning_potential",
+      "group": "atmosphere",
+      "label": "Lightning potential",
+      "canonicalUnit": "provider unit",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "weather_code",
+      "field": "weather_condition",
+      "group": "atmosphere",
+      "label": "Weather condition",
+      "canonicalUnit": "WMO code / stable text",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "weather_condition",
+      "field": "weather_condition",
+      "group": "atmosphere",
+      "label": "Weather condition",
+      "canonicalUnit": "WMO code / stable text",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "weather_icon",
+      "field": "weather_condition",
+      "group": "atmosphere",
+      "label": "Weather condition",
+      "canonicalUnit": "WMO code / stable text",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "aqi",
+      "field": "us_aqi",
+      "group": "air_quality",
+      "label": "US air quality index",
+      "canonicalUnit": "index",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "aqi_us",
+      "field": "us_aqi",
+      "group": "air_quality",
+      "label": "US air quality index",
+      "canonicalUnit": "index",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aqi_eu",
+      "field": "eu_aqi",
+      "group": "air_quality",
+      "label": "European air quality index",
+      "canonicalUnit": "index",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_pm2_5",
+      "field": "pm2_5",
+      "group": "air_quality",
+      "label": "PM2.5",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_pm10",
+      "field": "pm10",
+      "group": "air_quality",
+      "label": "PM10",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_carbon_monoxide",
+      "field": "carbon_monoxide",
+      "group": "air_quality",
+      "label": "CO",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_nitrogen_dioxide",
+      "field": "nitrogen_dioxide",
+      "group": "air_quality",
+      "label": "NO₂",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_sulphur_dioxide",
+      "field": "sulphur_dioxide",
+      "group": "air_quality",
+      "label": "SO₂",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_ozone",
+      "field": "ozone",
+      "group": "air_quality",
+      "label": "O₃",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_carbon_dioxide",
+      "field": "carbon_dioxide",
+      "group": "air_quality",
+      "label": "CO₂",
+      "canonicalUnit": "ppm",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_methane",
+      "field": "methane",
+      "group": "air_quality",
+      "label": "CH₄",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_dust",
+      "field": "dust",
+      "group": "air_quality",
+      "label": "Dust",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_aerosol_optical_depth",
+      "field": "aerosol_optical_depth",
+      "group": "air_quality",
+      "label": "Aerosol optical depth",
+      "canonicalUnit": "dimensionless",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_ammonia",
+      "field": "ammonia",
+      "group": "air_quality",
+      "label": "NH₃",
+      "canonicalUnit": "µg/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_alder",
+      "field": "alder_pollen",
+      "group": "air_quality",
+      "label": "Alder pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_birch",
+      "field": "birch_pollen",
+      "group": "air_quality",
+      "label": "Birch pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_grass",
+      "field": "grass_pollen",
+      "group": "air_quality",
+      "label": "Grass pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_mugwort",
+      "field": "mugwort_pollen",
+      "group": "air_quality",
+      "label": "Mugwort pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_olive",
+      "field": "olive_pollen",
+      "group": "air_quality",
+      "label": "Olive pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_ragweed",
+      "field": "ragweed_pollen",
+      "group": "air_quality",
+      "label": "Ragweed pollen",
+      "canonicalUnit": "grains/m³",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "uv",
+      "field": "uv",
+      "group": "solar",
+      "label": "UV index",
+      "canonicalUnit": "index",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "uv_clear",
+      "field": "uv_clear",
+      "group": "solar",
+      "label": "Clear-sky UV index",
+      "canonicalUnit": "index",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "uv_max",
+      "field": "uv_max",
+      "group": "solar",
+      "label": "Daily max UV index",
+      "canonicalUnit": "index",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "uv_clear_max",
+      "field": "uv_clear_max",
+      "group": "solar",
+      "label": "Daily max clear-sky UV index",
+      "canonicalUnit": "index",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sunrise_epoch",
+      "field": "sunrise",
+      "group": "solar",
+      "label": "Sunrise",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sunrise_local",
+      "field": "sunrise",
+      "group": "solar",
+      "label": "Sunrise",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sunset_epoch",
+      "field": "sunset",
+      "group": "solar",
+      "label": "Sunset",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sunset_local",
+      "field": "sunset",
+      "group": "solar",
+      "label": "Sunset",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "daylight_seconds",
+      "field": "daylight_duration",
+      "group": "solar",
+      "label": "Daylight duration",
+      "canonicalUnit": "seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sunshine_seconds",
+      "field": "sunshine_duration",
+      "group": "solar",
+      "label": "Bright sunshine duration",
+      "canonicalUnit": "seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "solar_w_m2",
+      "field": "solar_radiation",
+      "group": "solar",
+      "label": "Shortwave solar radiation",
+      "canonicalUnit": "W/m²",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "solar_direct_w_m2",
+      "field": "direct_radiation",
+      "group": "solar",
+      "label": "Direct solar radiation",
+      "canonicalUnit": "W/m²",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "solar_diffuse_w_m2",
+      "field": "diffuse_radiation",
+      "group": "solar",
+      "label": "Diffuse solar radiation",
+      "canonicalUnit": "W/m²",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "solar_daily_mj_m2",
+      "field": "daily_radiation",
+      "group": "solar",
+      "label": "Daily shortwave radiation",
+      "canonicalUnit": "MJ/m²",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "civil_dawn_epoch",
+      "field": "civil_dawn",
+      "group": "solar",
+      "label": "Civil dawn",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "civil_dusk_epoch",
+      "field": "civil_dusk",
+      "group": "solar",
+      "label": "Civil dusk",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "nautical_dawn_epoch",
+      "field": "nautical_dawn",
+      "group": "solar",
+      "label": "Nautical dawn",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "nautical_dusk_epoch",
+      "field": "nautical_dusk",
+      "group": "solar",
+      "label": "Nautical dusk",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "astro_dawn_epoch",
+      "field": "astro_dawn",
+      "group": "solar",
+      "label": "Astronomical dawn",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "astro_dusk_epoch",
+      "field": "astro_dusk",
+      "group": "solar",
+      "label": "Astronomical dusk",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "solar_noon_epoch",
+      "field": "solar_noon",
+      "group": "solar",
+      "label": "Solar noon",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sun_elevation_deg",
+      "field": "sun_elevation",
+      "group": "solar",
+      "label": "Sun elevation",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sun_azimuth_deg",
+      "field": "sun_azimuth",
+      "group": "solar",
+      "label": "Sun azimuth true north",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "daylight_remaining_s",
+      "field": "daylight_remaining",
+      "group": "solar",
+      "label": "Remaining daylight",
+      "canonicalUnit": "seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_sunrise_epoch",
+      "field": "next_sunrise",
+      "group": "solar",
+      "label": "Next sunrise",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_sunset_epoch",
+      "field": "next_sunset",
+      "group": "solar",
+      "label": "Next sunset",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "golden_am_start_epoch",
+      "field": "golden_am",
+      "group": "solar",
+      "label": "Morning golden hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "golden_am_end_epoch",
+      "field": "golden_am",
+      "group": "solar",
+      "label": "Morning golden hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "golden_pm_start_epoch",
+      "field": "golden_pm",
+      "group": "solar",
+      "label": "Evening golden hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "golden_pm_end_epoch",
+      "field": "golden_pm",
+      "group": "solar",
+      "label": "Evening golden hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "blue_am_start_epoch",
+      "field": "blue_am",
+      "group": "solar",
+      "label": "Morning blue hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "blue_am_end_epoch",
+      "field": "blue_am",
+      "group": "solar",
+      "label": "Morning blue hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "blue_pm_start_epoch",
+      "field": "blue_pm",
+      "group": "solar",
+      "label": "Evening blue hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "blue_pm_end_epoch",
+      "field": "blue_pm",
+      "group": "solar",
+      "label": "Evening blue hour",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_phase",
+      "field": "moon_phase",
+      "group": "lunar",
+      "label": "Moon phase",
+      "canonicalUnit": "stable label/code",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_phase_code",
+      "field": "moon_phase",
+      "group": "lunar",
+      "label": "Moon phase",
+      "canonicalUnit": "stable label/code",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_age_days",
+      "field": "moon_age",
+      "group": "lunar",
+      "label": "Moon age",
+      "canonicalUnit": "days",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_illumination_pct",
+      "field": "moon_illumination",
+      "group": "lunar",
+      "label": "Illuminated fraction",
+      "canonicalUnit": "%",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moonrise_epoch",
+      "field": "moonrise",
+      "group": "lunar",
+      "label": "Moonrise",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moonrise_local",
+      "field": "moonrise",
+      "group": "lunar",
+      "label": "Moonrise",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moonset_epoch",
+      "field": "moonset",
+      "group": "lunar",
+      "label": "Moonset",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moonset_local",
+      "field": "moonset",
+      "group": "lunar",
+      "label": "Moonset",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_elevation_deg",
+      "field": "moon_elevation",
+      "group": "lunar",
+      "label": "Moon elevation",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_azimuth_deg",
+      "field": "moon_azimuth",
+      "group": "lunar",
+      "label": "Moon azimuth true north",
+      "canonicalUnit": "degrees",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_new_moon_epoch",
+      "field": "next_new_moon",
+      "group": "lunar",
+      "label": "Next new moon",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_first_quarter_epoch",
+      "field": "next_first_quarter",
+      "group": "lunar",
+      "label": "Next first quarter",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_full_moon_epoch",
+      "field": "next_full_moon",
+      "group": "lunar",
+      "label": "Next full moon",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "next_last_quarter_epoch",
+      "field": "next_last_quarter",
+      "group": "lunar",
+      "label": "Next last quarter",
+      "canonicalUnit": "epoch seconds",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_status",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_count",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_title",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_severity",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_expires_epoch",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_url",
+      "field": "official_alerts",
+      "group": "alerts",
+      "label": "Official active alert summary",
+      "canonicalUnit": "text/count/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "provider",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "updated_epoch",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "freshness",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": true,
+      "proposal": true
+    },
+    {
+      "key": "requested_provider",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "actual_provider",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "fallback_active",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_issued_epoch",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "weather_valid_epoch",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "weather_kind",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "timezone",
+      "field": "weather_source",
+      "group": "source",
+      "label": "Source, model and data age",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_provider",
+      "field": "air_meta",
+      "group": "source",
+      "label": "Air quality source and valid time",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_updated_epoch",
+      "field": "air_meta",
+      "group": "source",
+      "label": "Air quality source and valid time",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_valid_epoch",
+      "field": "air_meta",
+      "group": "source",
+      "label": "Air quality source and valid time",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "aq_freshness",
+      "field": "air_meta",
+      "group": "source",
+      "label": "Air quality source and valid time",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "station_id",
+      "field": "station_meta",
+      "group": "source",
+      "label": "Station ID/time/distance",
+      "canonicalUnit": "text/epoch/km",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "station_observed_epoch",
+      "field": "station_meta",
+      "group": "source",
+      "label": "Station ID/time/distance",
+      "canonicalUnit": "text/epoch/km",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "station_distance_km",
+      "field": "station_meta",
+      "group": "source",
+      "label": "Station ID/time/distance",
+      "canonicalUnit": "text/epoch/km",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "astro_source",
+      "field": "astro_meta",
+      "group": "source",
+      "label": "Astronomy calculation provenance",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "astro_epoch",
+      "field": "astro_meta",
+      "group": "source",
+      "label": "Astronomy calculation provenance",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "astro_timezone",
+      "field": "astro_meta",
+      "group": "source",
+      "label": "Astronomy calculation provenance",
+      "canonicalUnit": "text/epoch",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "version",
+      "field": "version",
+      "group": "source",
+      "label": "version",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "city",
+      "field": "city",
+      "group": "source",
+      "label": "city",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "units",
+      "field": "units",
+      "group": "source",
+      "label": "units",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "base",
+      "field": "base",
+      "group": "legacy_clothing",
+      "label": "base",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "middle",
+      "field": "middle",
+      "group": "legacy_clothing",
+      "label": "middle",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "outer",
+      "field": "outer",
+      "group": "legacy_clothing",
+      "label": "outer",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "lower",
+      "field": "lower",
+      "group": "legacy_clothing",
+      "label": "lower",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "footwear",
+      "field": "footwear",
+      "group": "legacy_clothing",
+      "label": "footwear",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "socks",
+      "field": "socks",
+      "group": "legacy_clothing",
+      "label": "socks",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "accessories",
+      "field": "accessories",
+      "group": "legacy_clothing",
+      "label": "accessories",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "weather_protection",
+      "field": "weather_protection",
+      "group": "legacy_clothing",
+      "label": "weather_protection",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "outfit",
+      "field": "outfit",
+      "group": "legacy_clothing",
+      "label": "outfit",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "activity",
+      "field": "activity",
+      "group": "legacy_clothing",
+      "label": "activity",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "duration_minutes",
+      "field": "duration_minutes",
+      "group": "legacy_clothing",
+      "label": "duration_minutes",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "equipment",
+      "field": "equipment",
+      "group": "legacy_clothing",
+      "label": "equipment",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "precautions",
+      "field": "precautions",
+      "group": "legacy_clothing",
+      "label": "precautions",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "advice_mode",
+      "field": "advice_mode",
+      "group": "legacy_clothing",
+      "label": "advice_mode",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "advice_epoch",
+      "field": "advice_epoch",
+      "group": "legacy_clothing",
+      "label": "advice_epoch",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "carry",
+      "field": "carry",
+      "group": "legacy_clothing",
+      "label": "carry",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "weather_precautions",
+      "field": "weather_precautions",
+      "group": "legacy_clothing",
+      "label": "weather_precautions",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "clothing_timeline",
+      "field": "clothing_timeline",
+      "group": "legacy_clothing",
+      "label": "clothing_timeline",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "rain_protection",
+      "field": "rain_protection",
+      "group": "legacy_clothing",
+      "label": "rain_protection",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "uv_protection",
+      "field": "uv_protection",
+      "group": "legacy_clothing",
+      "label": "uv_protection",
+      "legacy": true,
+      "proposal": false
+    },
+    {
+      "key": "hourly_summary",
+      "field": "hourly_summary",
+      "group": "forecast",
+      "label": "Compact hourly forecast summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "daily_summary",
+      "field": "daily_summary",
+      "group": "forecast",
+      "label": "Compact local-day forecast summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_hours_available",
+      "field": "forecast_hours_available",
+      "group": "forecast",
+      "label": "Number of upcoming covered hourly slots",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_days_available",
+      "field": "forecast_days_available",
+      "group": "forecast",
+      "label": "Number of covered local calendar dates",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_window_start_epoch",
+      "field": "forecast_window_start_epoch",
+      "group": "forecast",
+      "label": "First expected hourly interval start",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_window_end_epoch",
+      "field": "forecast_window_end_epoch",
+      "group": "forecast",
+      "label": "End expected horizon",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_export_hours",
+      "field": "forecast_export_hours",
+      "group": "forecast",
+      "label": "Selected export horizon",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "forecast_export_fields",
+      "field": "forecast_export_fields",
+      "group": "forecast",
+      "label": "Selected indexed fields",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "weather_detail_schema",
+      "field": "weather_detail_schema",
+      "group": "source",
+      "label": "New optional schema version",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "shared_weather_groups",
+      "field": "shared_weather_groups",
+      "group": "source",
+      "label": "Enabled sharing groups for slot",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "data_availability_summary",
+      "field": "data_availability_summary",
+      "group": "source",
+      "label": "Short unavailable-group summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "air_quality_summary",
+      "field": "air_quality_summary",
+      "group": "air_quality",
+      "label": "Compact current modeled AQ summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "pollen_summary",
+      "field": "pollen_summary",
+      "group": "air_quality",
+      "label": "Compact regional pollen summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_summary",
+      "field": "wind_summary",
+      "group": "wind",
+      "label": "Compact current wind summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "wind_heading_deg",
+      "field": "wind_heading_deg",
+      "group": "wind",
+      "label": "Explicit true-north heading for components",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "crosswind_side",
+      "field": "crosswind_side",
+      "group": "wind",
+      "label": "Left/right wind side with documented convention",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "sun_summary",
+      "field": "sun_summary",
+      "group": "solar",
+      "label": "Sunrise/sunset and daylight summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "moon_summary",
+      "field": "moon_summary",
+      "group": "lunar",
+      "label": "Phase and illumination summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "alert_summary",
+      "field": "alert_summary",
+      "group": "alerts",
+      "label": "Compact valid official alert summary",
+      "legacy": false,
+      "proposal": true
+    },
+    {
+      "key": "is_day",
+      "field": "is_day",
+      "group": "source",
+      "label": "Daylight flag when known",
+      "legacy": false,
+      "proposal": true
+    }
+  ],
+  "forecastPatterns": {
+    "hourly": {
+      "prefix": "h",
+      "indexStart": 1,
+      "indexEnd": 24,
+      "pattern": "hNN_<field>",
+      "fields": [
+        "start_epoch",
+        "end_epoch",
+        "temp_c",
+        "temp_f",
+        "feels_c",
+        "feels_f",
+        "weather_code",
+        "weather_condition",
+        "weather_icon",
+        "rain_chance",
+        "precip_mm",
+        "precip_in",
+        "wind_kmh",
+        "wind_mph",
+        "gust_kmh",
+        "gust_mph",
+        "wind_dir_deg",
+        "humidity",
+        "uv",
+        "pressure_msl_hpa",
+        "cloud_cover_pct",
+        "visibility_km",
+        "snowfall_cm",
+        "aqi_us",
+        "valid"
+      ],
+      "semantics": "h01 first full forecast interval starting at/after request snapshot; fixed expected chronology, preserve gaps; subsequent intervals relative to label. Export optional horizons 6/12/24; selected fields only."
+    },
+    "daily": {
+      "prefix": "d",
+      "indexStart": 0,
+      "indexEnd": 6,
+      "pattern": "dNN_<field>",
+      "fields": [
+        "date",
+        "high_c",
+        "high_f",
+        "low_c",
+        "low_f",
+        "mean_c",
+        "mean_f",
+        "weather_code",
+        "weather_condition",
+        "weather_icon",
+        "rain_chance_max",
+        "precip_mm",
+        "precip_in",
+        "snowfall_cm",
+        "wind_max_kmh",
+        "wind_max_mph",
+        "gust_max_kmh",
+        "gust_max_mph",
+        "uv_max",
+        "sunrise_epoch",
+        "sunset_epoch",
+        "valid"
+      ],
+      "semantics": "d00 local today, d01 tomorrow, dates in slot city's timezone; fixed local dates including unavailable days."
+    }
+  },
+  "templates": [
+    {
+      "name": "Minimal Weather",
+      "size": "2x1",
+      "keys": [
+        "city",
+        "temp_c",
+        "weather_condition"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Wind Intelligence",
+      "size": "3x2",
+      "keys": [
+        "city",
+        "wind_kmh",
+        "gust_kmh",
+        "wind_dir_cardinal",
+        "beaufort_label"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Atmospheric Conditions",
+      "size": "4x2",
+      "keys": [
+        "city",
+        "pressure_msl_hpa",
+        "pressure_trend",
+        "humidity",
+        "dewpoint_c",
+        "cloud_cover_pct",
+        "visibility_km"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Rain & Snow",
+      "size": "4x2",
+      "keys": [
+        "city",
+        "rain_chance",
+        "precip_mm",
+        "day_rain_mm",
+        "day_snowfall_cm",
+        "snow_depth_cm",
+        "next_precip_start_epoch"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Air Quality",
+      "size": "4x2",
+      "keys": [
+        "city",
+        "aqi",
+        "aq_pm2_5",
+        "aq_pm10",
+        "aq_provider",
+        "aq_freshness"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Sunrise & Sunset",
+      "size": "3x2",
+      "keys": [
+        "city",
+        "sunrise_local",
+        "sunset_local",
+        "daylight_seconds"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Moon Intelligence",
+      "size": "3x2",
+      "keys": [
+        "city",
+        "moon_phase",
+        "moon_illumination_pct",
+        "moonrise_local",
+        "moonset_local"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Sun & Moon Dashboard",
+      "size": "4x3",
+      "keys": [
+        "city",
+        "sun_summary",
+        "moon_summary",
+        "uv_max",
+        "civil_dusk_epoch"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Hourly Weather Forecast",
+      "size": "4x3",
+      "keys": [
+        "city",
+        "hourly_summary",
+        "provider",
+        "freshness"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Seven-Day Weather Forecast",
+      "size": "4x3",
+      "keys": [
+        "city",
+        "daily_summary",
+        "provider",
+        "freshness"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Outdoor Weather",
+      "size": "4x3",
+      "keys": [
+        "city",
+        "temp_c",
+        "feels_c",
+        "wind_kmh",
+        "gust_kmh",
+        "rain_chance",
+        "visibility_km",
+        "uv",
+        "alert_summary"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Professional Weather Dashboard",
+      "size": "4x4",
+      "keys": [
+        "city",
+        "temp_c",
+        "feels_c",
+        "high_c",
+        "low_c",
+        "weather_condition",
+        "wind_summary",
+        "rain_chance",
+        "humidity",
+        "pressure_msl_hpa",
+        "cloud_cover_pct",
+        "visibility_km",
+        "aqi",
+        "uv",
+        "provider",
+        "freshness"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Comprehensive Weather & Clothing",
+      "size": "4x4",
+      "keys": [
+        "city",
+        "temp_c",
+        "feels_c",
+        "wind_summary",
+        "rain_chance",
+        "aqi",
+        "uv",
+        "outfit",
+        "carry",
+        "weather_precautions",
+        "provider",
+        "freshness"
+      ],
+      "weatherOnly": false
+    },
+    {
+      "name": "Air Quality & Pollen",
+      "size": "4x3",
+      "keys": [
+        "city",
+        "aqi",
+        "aqi_eu",
+        "air_quality_summary",
+        "pollen_summary",
+        "aq_provider",
+        "aq_freshness"
+      ],
+      "weatherOnly": true
+    },
+    {
+      "name": "Weather Source & Warnings",
+      "size": "4x2",
+      "keys": [
+        "city",
+        "requested_provider",
+        "actual_provider",
+        "fallback_active",
+        "weather_valid_epoch",
+        "alert_status",
+        "alert_summary"
+      ],
+      "weatherOnly": true
+    }
+  ],
+  "privacy": {
+    "default": "existing sharing off or current preferences unchanged, new groups disabled until consent",
+    "weatherOnly": "no clothing, equipment, wardrobe favorites or profile data",
+    "missing": "empty; true zero remains 0; no secrets and no exact coordinates"
+  },
+  "proposalNotes": "All new names require implementation and provider validation. Existing variable keys unchanged. Metadata, formula formatting, per-key unit/precision, version and source parity must be generated from canonical runtime registry; explicit new unit variants validated. Forecast keys are a bounded selectable grammar, not broadcast every combination. See markdown contract."
+}
