@@ -109,3 +109,8 @@ Open-Meteoâ€™s model list identifies the ECMWF IFS choice used here as the 0.25Â
 WearCast treats direct NWS and regional HRRR forecasts as fresh for roughly one hour after a fetch, and its other forecast choices for roughly three hours. That is a cache age policy. It does not imply that a model issues a new run at that interval. Current and apparent temperature, wind, gusts, precipitation probability, humidity, visibility, UV, snow and daylight information depend on the selected source and location. AQI and active alerts come from separate feeds. When comparison coverage is incomplete, act on the available context and review the limitations of each source.
 
 In the [v1.6.0 development build](V1.6.0_USER_GUIDE.md#read-official-warnings), the NWS card distinguishes a successful empty result from a feed outage or unreadable cache. It labels advisories, watches and warnings. The card can show an unexpired cached alert with an outage notice. [NWS product definitions](https://www.weather.gov/dtx/wwa_defs)
+
+
+## Advanced Weather details
+
+The [v1.6.6 Advanced Weather guide](ADVANCED_WEATHER.md) documents the optional data groups, field availability, source semantics, local astronomy, Weather Snapshot, charts and widget sharing.

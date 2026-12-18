@@ -114,3 +114,8 @@ With general clothing sharing enabled, select **Activity window**, **What to Wea
 Search for **Normalized weather icon** in the Formula library. The cached preview shows a value such as `overcast`. Copy the formula into a KWGT Text item to check the key, or use the key in a KWGT formula to select your artwork. [Genuine formula library capture](screenshots/v1.6.0/development/raw-screenshots/kwgt-normalized-weather-formula.png) · [Variable reference and timeline examples](KUSTOM_VARIABLE_REFERENCE.md)
 
 Current-mode weather formulas use the temperature, wind and condition code from the same sample used for current outfit advice. General outfit advice uses the default profile’s comfort preference. [Development evidence](V1.6.0_DEVELOPMENT.md)
+
+
+## Advanced Weather sharing
+
+The [Advanced Weather guide](ADVANCED_WEATHER.md#kwgt-studio) and [full formula reference](V1.6.6_KWGT_REFERENCE.md) explain opt-in scalar sharing, weather-only mode, indexed forecast horizons, unit selection and weather templates. The online builder uses the same registry.

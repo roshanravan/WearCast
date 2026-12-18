@@ -51,3 +51,8 @@ The screenshots show the v1.3.1 visual design inherited by v1.4. The illustrated
 Outfit-capable native widget layouts can display current, full-day, or activity-window advice. Open the widget settings, choose the city and activity, and use the same inputs as Today when comparing recommendations. Fresh current conditions can use a covering hourly estimate. The existing activity-window setting remains the default. Compact weather-only layouts and Planner keep their established purpose.
 
 [Development walkthrough](V1.6.0_USER_GUIDE.md)
+
+
+## v1.6.6 native weather widgets
+
+The [Advanced Weather guide](ADVANCED_WEATHER.md#native-weather-widgets) describes nine additional cached weather-only layouts and independent custom field configuration, retaining the original nine layouts.

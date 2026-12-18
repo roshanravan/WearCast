@@ -116,7 +116,7 @@ def build(destination):
     ai_block = ai_source.split("internal enum class WardrobeAiProvider", 1)[1].split("fun available", 1)[0]
     providers = re.findall(r'^    [A-Z]+\("([^"]+)",', ai_block, re.M)
     layout = (base / "WidgetConfiguration.kt").read_text(encoding="utf-8").split("enum class WidgetLayout",1)[1].split("data class",1)[0]
-    widgets = re.findall(r'\b[A-Z]+\("([^"]+)", "([^"]+)"\)', layout)
+    widgets = re.findall(r'\b[A-Z_]+\("([^"]+)", "([^"]+)"\)', layout)
     assert len(weather) == 10 and len(activities) == 13 and len(providers) == 10 and len(widgets) >= 9
     content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,

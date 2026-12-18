@@ -14,3 +14,8 @@ To restore on another device, copy the encrypted backup through your chosen trus
 - Passwords are transient, excluded from Android saved state, and never written to disk. Secret byte buffers are cleared when possible. The credential vault stores only encrypted values. Standard and encrypted exports can contain personal preferences and custom endpoints, so choose trusted storage. The file is limited to 4 MiB and decrypted payload to 2 MiB.
 
 The implementation follows [Android cryptography guidance](https://developer.android.com/privacy-and-security/cryptography) and the [OWASP PBKDF2 work factor](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2). WearCast makes no AI request to back up or restore settings. No cloud backup service is provided. See [privacy policy](../PRIVACY.md) and [AI privacy requirements](PRIVACY_AND_AI.md).
+
+
+## Advanced Weather preferences
+
+Starting with v1.6.6, weather snapshot field order, per-location advanced groups and heading, custom native widget fields and KWGT forecast settings are included in the appropriate settings backup groups. The existing credential boundary and separate wardrobe backup remain in place.

@@ -46,3 +46,8 @@ Local wardrobe, SmartScan, packing, forecast sources and core recommendations wo
 ## Can I upgrade from an older GitHub APK?
 
 Install the signed v1.5 APK over the official app to retain settings and locations. Direct upgrades from all five previous releases passed on the acceptance emulator. [Upgrade evidence](distribution/OFFICIAL_UPGRADE_MATRIX.md) · [Installer troubleshooting](INSTALL_COMPATIBILITY_V1.4.0.md).
+
+
+## Advanced Weather availability
+
+Some measurements depend on model, cache interval, region or season. An unavailable measurement is represented by a blank or Unavailable label, not a fabricated zero. See [Advanced Weather Intelligence](ADVANCED_WEATHER.md).

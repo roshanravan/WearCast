@@ -70,7 +70,7 @@ function group(field) {
 function renderFormulas(data) {
   const term = get("search").value.trim().toLowerCase();
   const slot = get("slot").value;
-  get("formulas").replaceChildren(...data.filter(field => (field.name + " " + field.label).toLowerCase().includes(term) && (!get("formula-category").value || group(field.name) === get("formula-category").value)).map(field => {
+  get("formulas").replaceChildren(...data.filter(field => (field.name + " " + field.label).toLowerCase().includes(term) && (!get("formula-category").value || (field.category || group(field.name)) === get("formula-category").value)).map(field => {
     const li = document.createElement("li"), code = document.createElement("code"), copy = document.createElement("button");
     code.textContent = '$br(wearcast' + slot + ',' + field.name + ')$';
     copy.textContent = "Copy"; copy.setAttribute("aria-label", "Copy " + field.label);
@@ -80,7 +80,7 @@ function renderFormulas(data) {
     };
     const caption = document.createElement("span");
     const example = formulaExamples[field.name];
-    caption.append(field.label, document.createElement("br"), code);
+    caption.append(field.label + (field.unit ? " · " + field.unit : ""), document.createElement("br"), code);
     if (example) {
       const sample = document.createElement("small");
       sample.className = "formula-example";
@@ -102,6 +102,11 @@ showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activi
     get("filters").append(button);
   }
   renderGallery(shots, "All");
+  const categorySelect = get("formula-category");
+  const categoryNames = [...new Set(formulas.map(field => field.category || group(field.name)))];
+  for (const name of categoryNames) if (![...categorySelect.options].some(option => option.value === name)) {
+    const option = document.createElement("option"); option.textContent = name; categorySelect.append(option);
+  }
   get("search").oninput = () => renderFormulas(formulas);
   get("formula-category").onchange = () => renderFormulas(formulas);
   get("slot").onchange = () => { renderFormulas(formulas); updateBuilder(); };
@@ -211,9 +216,14 @@ function setupBuilder(formulas, templates, unitPairs) {
     input.type = "checkbox";
     input.value = field.name;
     input.checked = builderPresets.weather.includes(field.name);
-    label.append(input, field.label);
+    label.dataset.search = (field.name + " " + field.label + " " + (field.category || group(field.name))).toLowerCase();
+    label.append(input, field.label + (field.unit ? " (" + field.unit + ")" : ""));
     get("builder-fields").append(label);
   }
+  get("builder-search").oninput = () => {
+    const term = get("builder-search").value.trim().toLowerCase();
+    for (const label of get("builder-fields").querySelectorAll("label")) label.hidden = !label.dataset.search.includes(term);
+  };
   get("builder-fields").onchange = () => { get("formula-template").value = "custom"; updateBuilder(); };
   get("formula-unit").onchange = updateBuilder;
   get("formula-template").onchange = () => {

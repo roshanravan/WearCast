@@ -1,0 +1,1 @@
+Advanced Weather Intelligence: optional Weather Snapshot, Weather Details, advanced forecast and CAMS measurements, offline Sun and Moon calculations, nine new weather-only widget layouts, and expanded cache-only KWGT variables and templates. Existing clothing-first dashboard, data, and source choices preserved. GitHub edition release preparation only.

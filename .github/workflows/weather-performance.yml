@@ -1,0 +1,58 @@
+name: Compare advanced weather startup and memory
+on:
+  push:
+    branches: [codex/wearcast-1.6.6]
+    paths: ['.github/workflows/weather-performance.yml', 'tools/weather_performance.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6066e08f2a19ec7c6af6436cf31ae56241873abf
+          path: baseline
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 6b94af63ec7df4ce3e9ce1ec87c86363aa1c86e2
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build equivalent debug APKs
+        run: |
+          for variant in baseline candidate; do
+            (cd "$variant" && bash ./gradlew :app:assembleGithubDebug :app:assembleGithubDebugAndroidTest)
+            mkdir -p "$RUNNER_TEMP/$variant"
+            cp "$variant/app/build/outputs/apk/github/debug/app-github-debug.apk" "$RUNNER_TEMP/$variant/"
+            cp "$variant/app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk" "$RUNNER_TEMP/$variant/"
+          done
+      - run: |
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis_ps16k
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: WEARCAST_BASELINE_APKS="$RUNNER_TEMP/baseline" WEARCAST_CANDIDATE_APKS="$RUNNER_TEMP/candidate" python3 tools/weather_performance.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weather-performance-evidence
+          path: ${{ runner.temp }}/weather-performance.json
