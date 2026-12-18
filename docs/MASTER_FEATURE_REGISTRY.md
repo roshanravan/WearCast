@@ -118,3 +118,13 @@ See [v1.6.2 settings and Locations evidence](V1.6.2_SETTINGS.md) for the saved-c
 ## SmartScan 2.0 development
 
 The [SmartScan 2.0 tracker](SMARTSCAN_2_DEVELOPMENT.md) extends garment identification, AI schema, provenance and editor usability. Existing registry IDs and historical acceptance evidence remain applicable.
+
+## Proposed v1.6.7 clothing catalog refinement (planning only)
+
+| ID | Scope | Target | Implementation | Verification | Documentation | Evidence |
+| --- | --- | --- | --- | --- | --- | --- |
+| `CAT-REFINE-167` | Stable-ID audit, families, metadata, coverage, layering and aliases | v1.6.7 | Planned | Planned | Plan documented | [Catalog/engine specification](development/clothing-catalog-refinement/CATALOG_AND_ENGINE_SPEC.md) |
+| `REC-MATCH-167` | Strict/flexible presentation, weather-equivalent ranking and layer-specific terminology | v1.6.7 | Planned | Planned | Plan documented | [Development plan](development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) |
+| `QA-CATALOG-167` | Catalog and engine regression, profile/wardrobe migration, output consistency | v1.6.7 | Planned | Planned | Plan documented | [Acceptance gates](development/clothing-catalog-refinement/ACCEPTANCE.md) |
+
+Documentation only. Separate owner authorization is required for execution and publication; public v1.6.6 and later roadmap scope remain unchanged.
