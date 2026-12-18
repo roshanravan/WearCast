@@ -1,0 +1,1029 @@
+[
+  {
+    "case": "New York",
+    "date": "2026-12-18",
+    "zone": "America/New_York",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-18&coords=40.71%2C-74.01&tz=-5",
+    "reference": {
+      "closestphase": {
+        "day": 17,
+        "month": 12,
+        "phase": "First Quarter",
+        "time": "00:42",
+        "year": 2026
+      },
+      "curphase": "Waxing Gibbous",
+      "day": 18,
+      "day_of_week": "Friday",
+      "fracillum": "65%",
+      "isdst": false,
+      "label": null,
+      "month": 12,
+      "moondata": [
+        {
+          "phen": "Set",
+          "time": "00:56"
+        },
+        {
+          "phen": "Rise",
+          "time": "12:22"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "19:07"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "06:44"
+        },
+        {
+          "phen": "Rise",
+          "time": "07:15"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "11:53"
+        },
+        {
+          "phen": "Set",
+          "time": "16:31"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "17:01"
+        }
+      ],
+      "tz": -5.0,
+      "year": 2026
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1797596093",
+      "astro_sunset_epoch": "1797629430",
+      "moonrise_epoch": "1797614502",
+      "moonrise_local": "12:21",
+      "moonset_epoch": "1797573341",
+      "moonset_local": "00:55",
+      "solar_noon_epoch": "1797612763",
+      "civil_dawn_epoch": "1797594235",
+      "civil_dusk_epoch": "1797631288",
+      "nautical_dawn_epoch": "1797592166",
+      "nautical_dusk_epoch": "1797633357",
+      "astro_dawn_epoch": "1797590165",
+      "astro_dusk_epoch": "1797635358",
+      "golden_am_start_epoch": "1797594945",
+      "golden_am_end_epoch": "1797598719",
+      "golden_pm_start_epoch": "1797626804",
+      "golden_pm_end_epoch": "1797630578",
+      "blue_am_start_epoch": "1797594235",
+      "blue_am_end_epoch": "1797594945",
+      "blue_pm_start_epoch": "1797630578",
+      "blue_pm_end_epoch": "1797631288",
+      "sun_elevation_deg": "25.8669488928971",
+      "sun_azimuth_deg": "181.85484955556274",
+      "moon_elevation_deg": "-4.748872217576192",
+      "moon_azimuth_deg": "74.14647155791069",
+      "moon_phase": "Waxing Gibbous",
+      "moon_phase_code": "3",
+      "moon_illumination_pct": "65.20884850717133",
+      "moon_age_days": "9.671860136373652",
+      "next_full_moon_epoch": "1798075725",
+      "next_last_quarter_epoch": "1798657207",
+      "next_new_moon_epoch": "1799353505",
+      "next_first_quarter_epoch": "1800045305",
+      "next_sunrise_epoch": "1797682528",
+      "next_sunset_epoch": "1797629430",
+      "daylight_remaining_s": "16230",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1797613200",
+      "astro_timezone": "America/New_York",
+      "elapsed_ms": "83.8009"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "06:44",
+        "expected_epoch": 1797594240,
+        "wearcast_epoch": "1797594235",
+        "difference_minutes": 0.08333333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "07:15",
+        "expected_epoch": 1797596100,
+        "wearcast_epoch": "1797596093",
+        "difference_minutes": 0.11666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "11:53",
+        "expected_epoch": 1797612780,
+        "wearcast_epoch": "1797612763",
+        "difference_minutes": 0.2833333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "16:31",
+        "expected_epoch": 1797629460,
+        "wearcast_epoch": "1797629430",
+        "difference_minutes": 0.5,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "17:01",
+        "expected_epoch": 1797631260,
+        "wearcast_epoch": "1797631288",
+        "difference_minutes": 0.4666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "00:56",
+        "expected_epoch": 1797573360,
+        "wearcast_epoch": "1797573341",
+        "difference_minutes": 0.31666666666666665,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonrise_epoch",
+        "usno_local": "12:22",
+        "expected_epoch": 1797614520,
+        "wearcast_epoch": "1797614502",
+        "difference_minutes": 0.3,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "Sydney",
+    "date": "2026-06-21",
+    "zone": "Australia/Sydney",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-06-21&coords=-33.87%2C151.21&tz=10",
+    "reference": {
+      "closestphase": {
+        "day": 22,
+        "month": 6,
+        "phase": "First Quarter",
+        "time": "07:55",
+        "year": 2026
+      },
+      "curphase": "Waxing Crescent",
+      "day": 21,
+      "day_of_week": "Sunday",
+      "fracillum": "41%",
+      "isdst": false,
+      "label": null,
+      "month": 6,
+      "moondata": [
+        {
+          "phen": "Rise",
+          "time": "11:25"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "17:28"
+        },
+        {
+          "phen": "Set",
+          "time": "23:39"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "06:32"
+        },
+        {
+          "phen": "Rise",
+          "time": "07:00"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "11:57"
+        },
+        {
+          "phen": "Set",
+          "time": "16:54"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "17:22"
+        }
+      ],
+      "tz": 10.0,
+      "year": 2026
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1781989198",
+      "astro_sunset_epoch": "1782024826",
+      "moonrise_epoch": "1782005098",
+      "moonrise_local": "11:24",
+      "moonset_epoch": "1782049133",
+      "moonset_local": "23:38",
+      "solar_noon_epoch": "1782007013",
+      "civil_dawn_epoch": "1781987533",
+      "civil_dusk_epoch": "1782026492",
+      "nautical_dawn_epoch": "1781985658",
+      "nautical_dusk_epoch": "1782028367",
+      "astro_dawn_epoch": "1781983829",
+      "astro_dusk_epoch": "1782030195",
+      "golden_am_start_epoch": "1781988171",
+      "golden_am_end_epoch": "1781991496",
+      "golden_pm_start_epoch": "1782022529",
+      "golden_pm_end_epoch": "1782025854",
+      "blue_am_start_epoch": "1781987533",
+      "blue_am_end_epoch": "1781988171",
+      "blue_pm_start_epoch": "1782025854",
+      "blue_pm_end_epoch": "1782026492",
+      "sun_elevation_deg": "32.6854185961547",
+      "sun_azimuth_deg": "359.1508897271947",
+      "moon_elevation_deg": "6.281912086337684",
+      "moon_azimuth_deg": "81.94034951982205",
+      "moon_phase": "Waxing Crescent",
+      "moon_phase_code": "1",
+      "moon_illumination_pct": "41.47823760543002",
+      "moon_age_days": "5.962048526405852",
+      "next_first_quarter_epoch": "1782078957",
+      "next_full_moon_epoch": "1782777437",
+      "next_last_quarter_epoch": "1783452568",
+      "next_new_moon_epoch": "1784022244",
+      "next_sunrise_epoch": "1782075612",
+      "next_sunset_epoch": "1782024826",
+      "daylight_remaining_s": "17626",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1782007200",
+      "astro_timezone": "Australia/Sydney",
+      "elapsed_ms": "91.6517"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "06:32",
+        "expected_epoch": 1781987520,
+        "wearcast_epoch": "1781987533",
+        "difference_minutes": 0.21666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "07:00",
+        "expected_epoch": 1781989200,
+        "wearcast_epoch": "1781989198",
+        "difference_minutes": 0.03333333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "11:57",
+        "expected_epoch": 1782007020,
+        "wearcast_epoch": "1782007013",
+        "difference_minutes": 0.11666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "16:54",
+        "expected_epoch": 1782024840,
+        "wearcast_epoch": "1782024826",
+        "difference_minutes": 0.23333333333333334,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "17:22",
+        "expected_epoch": 1782026520,
+        "wearcast_epoch": "1782026492",
+        "difference_minutes": 0.4666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonrise_epoch",
+        "usno_local": "11:25",
+        "expected_epoch": 1782005100,
+        "wearcast_epoch": "1782005098",
+        "difference_minutes": 0.03333333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "23:39",
+        "expected_epoch": 1782049140,
+        "wearcast_epoch": "1782049133",
+        "difference_minutes": 0.11666666666666667,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "Quito",
+    "date": "2026-03-20",
+    "zone": "America/Guayaquil",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-03-20&coords=-0.18%2C-78.47&tz=-5",
+    "reference": {
+      "closestphase": {
+        "day": 18,
+        "month": 3,
+        "phase": "New Moon",
+        "time": "20:23",
+        "year": 2026
+      },
+      "curphase": "Waxing Crescent",
+      "day": 20,
+      "day_of_week": "Friday",
+      "fracillum": "4%",
+      "isdst": false,
+      "label": null,
+      "month": 3,
+      "moondata": [
+        {
+          "phen": "Rise",
+          "time": "07:28"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "13:40"
+        },
+        {
+          "phen": "Set",
+          "time": "19:52"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "05:57"
+        },
+        {
+          "phen": "Rise",
+          "time": "06:18"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "12:21"
+        },
+        {
+          "phen": "Set",
+          "time": "18:25"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "18:45"
+        }
+      ],
+      "tz": -5.0,
+      "year": 2026
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1774005479",
+      "astro_sunset_epoch": "1774049070",
+      "moonrise_epoch": "1774009671",
+      "moonrise_local": "07:27",
+      "moonset_epoch": "1774054295",
+      "moonset_local": "19:51",
+      "solar_noon_epoch": "1774027275",
+      "civil_dawn_epoch": "1774004240",
+      "civil_dusk_epoch": "1774050309",
+      "nautical_dawn_epoch": "1774002800",
+      "nautical_dusk_epoch": "1774051749",
+      "astro_dawn_epoch": "1774001360",
+      "astro_dusk_epoch": "1774053189",
+      "golden_am_start_epoch": "1774004720",
+      "golden_am_end_epoch": "1774007119",
+      "golden_pm_start_epoch": "1774047430",
+      "golden_pm_end_epoch": "1774049829",
+      "blue_am_start_epoch": "1774004240",
+      "blue_am_end_epoch": "1774004720",
+      "blue_pm_start_epoch": "1774049829",
+      "blue_pm_end_epoch": "1774050309",
+      "sun_elevation_deg": "84.68136872184463",
+      "sun_azimuth_deg": "87.66688331605775",
+      "moon_elevation_deg": "62.804929492997076",
+      "moon_azimuth_deg": "62.50271270119987",
+      "moon_phase": "Waxing Crescent",
+      "moon_phase_code": "1",
+      "moon_illumination_pct": "3.6682359371210227",
+      "moon_age_days": "1.649931347626989",
+      "next_first_quarter_epoch": "1774466296",
+      "next_full_moon_epoch": "1775095956",
+      "next_last_quarter_epoch": "1775796738",
+      "next_new_moon_epoch": "1776426741",
+      "next_sunrise_epoch": "1774091862",
+      "next_sunset_epoch": "1774049070",
+      "daylight_remaining_s": "23070",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1774026000",
+      "astro_timezone": "America/Guayaquil",
+      "elapsed_ms": "85.6614"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "05:57",
+        "expected_epoch": 1774004220,
+        "wearcast_epoch": "1774004240",
+        "difference_minutes": 0.3333333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "06:18",
+        "expected_epoch": 1774005480,
+        "wearcast_epoch": "1774005479",
+        "difference_minutes": 0.016666666666666666,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "12:21",
+        "expected_epoch": 1774027260,
+        "wearcast_epoch": "1774027275",
+        "difference_minutes": 0.25,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "18:25",
+        "expected_epoch": 1774049100,
+        "wearcast_epoch": "1774049070",
+        "difference_minutes": 0.5,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "18:45",
+        "expected_epoch": 1774050300,
+        "wearcast_epoch": "1774050309",
+        "difference_minutes": 0.15,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonrise_epoch",
+        "usno_local": "07:28",
+        "expected_epoch": 1774009680,
+        "wearcast_epoch": "1774009671",
+        "difference_minutes": 0.15,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "19:52",
+        "expected_epoch": 1774054320,
+        "wearcast_epoch": "1774054295",
+        "difference_minutes": 0.4166666666666667,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "Longyearbyen",
+    "date": "2026-12-18",
+    "zone": "Arctic/Longyearbyen",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-12-18&coords=78.22%2C15.65&tz=1",
+    "reference": {
+      "closestphase": {
+        "day": 17,
+        "month": 12,
+        "phase": "First Quarter",
+        "time": "06:42",
+        "year": 2026
+      },
+      "curphase": "Waxing Gibbous",
+      "day": 18,
+      "day_of_week": "Friday",
+      "fracillum": "63%",
+      "isdst": false,
+      "label": null,
+      "month": 12,
+      "moondata": [
+        {
+          "phen": "Set",
+          "time": "02:14"
+        },
+        {
+          "phen": "Rise",
+          "time": "10:08"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "18:57"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Object continuously below the Horizon",
+          "time": null
+        },
+        {
+          "phen": "Object continuously below the Twilight Limit",
+          "time": null
+        }
+      ],
+      "tz": 1.0,
+      "year": 2026
+    },
+    "computed": {
+      "moonrise_epoch": "1797584856",
+      "moonrise_local": "10:07",
+      "moonset_epoch": "1797556436",
+      "moonset_local": "02:13",
+      "solar_noon_epoch": "1797591237",
+      "nautical_dawn_epoch": "1797587573",
+      "nautical_dusk_epoch": "1797594890",
+      "astro_dawn_epoch": "1797575665",
+      "astro_dusk_epoch": "1797606796",
+      "sun_elevation_deg": "-11.618310001968126",
+      "sun_azimuth_deg": "181.41411823916437",
+      "moon_elevation_deg": "4.603134625100097",
+      "moon_azimuth_deg": "77.69134590751725",
+      "moon_phase": "Waxing Gibbous",
+      "moon_phase_code": "3",
+      "moon_illumination_pct": "62.653589746334994",
+      "moon_age_days": "9.421860136371834",
+      "next_full_moon_epoch": "1798075725",
+      "next_last_quarter_epoch": "1798657207",
+      "next_new_moon_epoch": "1799353505",
+      "next_first_quarter_epoch": "1800045305",
+      "next_sunrise_epoch": "1802773250",
+      "next_sunset_epoch": "1802779457",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1797591600",
+      "astro_timezone": "Arctic/Longyearbyen",
+      "elapsed_ms": "85.4259"
+    },
+    "comparisons": [
+      {
+        "field": "moonset_epoch",
+        "usno_local": "02:14",
+        "expected_epoch": 1797556440,
+        "wearcast_epoch": "1797556436",
+        "difference_minutes": 0.06666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonrise_epoch",
+        "usno_local": "10:08",
+        "expected_epoch": 1797584880,
+        "wearcast_epoch": "1797584856",
+        "difference_minutes": 0.4,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "New York DST start",
+    "date": "2026-03-08",
+    "zone": "America/New_York",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-03-08&coords=40.71%2C-74.01&tz=-4",
+    "reference": {
+      "closestphase": {
+        "day": 11,
+        "month": 3,
+        "phase": "Last Quarter",
+        "time": "05:38",
+        "year": 2026
+      },
+      "curphase": "Waning Gibbous",
+      "day": 8,
+      "day_of_week": "Sunday",
+      "fracillum": "75%",
+      "isdst": false,
+      "label": null,
+      "month": 3,
+      "moondata": [
+        {
+          "phen": "Upper Transit",
+          "time": "04:34"
+        },
+        {
+          "phen": "Set",
+          "time": "09:23"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "06:52"
+        },
+        {
+          "phen": "Rise",
+          "time": "07:19"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "13:07"
+        },
+        {
+          "phen": "Set",
+          "time": "18:55"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "19:23"
+        }
+      ],
+      "tz": -4.0,
+      "year": 2026
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1772968733",
+      "astro_sunset_epoch": "1773010512",
+      "moonset_epoch": "1772976161",
+      "moonset_local": "09:22",
+      "solar_noon_epoch": "1772989602",
+      "civil_dawn_epoch": "1772967096",
+      "civil_dusk_epoch": "1773012151",
+      "nautical_dawn_epoch": "1772965197",
+      "nautical_dusk_epoch": "1773014054",
+      "astro_dawn_epoch": "1772963286",
+      "astro_dusk_epoch": "1773015970",
+      "golden_am_start_epoch": "1772967729",
+      "golden_am_end_epoch": "1772970920",
+      "golden_pm_start_epoch": "1773008322",
+      "golden_pm_end_epoch": "1773011517",
+      "blue_am_start_epoch": "1772967096",
+      "blue_am_end_epoch": "1772967729",
+      "blue_pm_start_epoch": "1773011517",
+      "blue_pm_end_epoch": "1773012151",
+      "sun_elevation_deg": "42.073636187719906",
+      "sun_azimuth_deg": "157.32955497731055",
+      "moon_elevation_deg": "-28.330838715584903",
+      "moon_azimuth_deg": "263.77103505484934",
+      "moon_phase": "Waning Gibbous",
+      "moon_phase_code": "5",
+      "moon_illumination_pct": "74.9067120066879",
+      "moon_age_days": "19.16542444159859",
+      "next_last_quarter_epoch": "1773221947",
+      "next_new_moon_epoch": "1773883445",
+      "next_first_quarter_epoch": "1774466296",
+      "next_full_moon_epoch": "1775095956",
+      "next_sunrise_epoch": "1773055037",
+      "next_sunset_epoch": "1773010512",
+      "daylight_remaining_s": "24912",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1772985600",
+      "astro_timezone": "America/New_York",
+      "elapsed_ms": "98.7808"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "06:52",
+        "expected_epoch": 1772967120,
+        "wearcast_epoch": "1772967096",
+        "difference_minutes": 0.4,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "07:19",
+        "expected_epoch": 1772968740,
+        "wearcast_epoch": "1772968733",
+        "difference_minutes": 0.11666666666666667,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "13:07",
+        "expected_epoch": 1772989620,
+        "wearcast_epoch": "1772989602",
+        "difference_minutes": 0.3,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "18:55",
+        "expected_epoch": 1773010500,
+        "wearcast_epoch": "1773010512",
+        "difference_minutes": 0.2,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "19:23",
+        "expected_epoch": 1773012180,
+        "wearcast_epoch": "1773012151",
+        "difference_minutes": 0.48333333333333334,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "09:23",
+        "expected_epoch": 1772976180,
+        "wearcast_epoch": "1772976161",
+        "difference_minutes": 0.31666666666666665,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "New York DST end",
+    "date": "2026-11-01",
+    "zone": "America/New_York",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2026-11-01&coords=40.71%2C-74.01&tz=-5",
+    "reference": {
+      "closestphase": {
+        "day": 1,
+        "month": 11,
+        "phase": "Last Quarter",
+        "time": "15:28",
+        "year": 2026
+      },
+      "curphase": "Waning Gibbous",
+      "day": 1,
+      "day_of_week": "Sunday",
+      "fracillum": "52%",
+      "isdst": false,
+      "label": null,
+      "month": 11,
+      "moondata": [
+        {
+          "phen": "Upper Transit",
+          "time": "05:39"
+        },
+        {
+          "phen": "Set",
+          "time": "13:07"
+        },
+        {
+          "phen": "Rise",
+          "time": "23:14"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "05:58"
+        },
+        {
+          "phen": "Rise",
+          "time": "06:26"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "11:40"
+        },
+        {
+          "phen": "Set",
+          "time": "16:52"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "17:21"
+        }
+      ],
+      "tz": -5.0,
+      "year": 2026
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1793532387",
+      "astro_sunset_epoch": "1793569935",
+      "moonrise_epoch": "1793592840",
+      "moonrise_local": "23:14",
+      "moonset_epoch": "1793556422",
+      "moonset_local": "13:07",
+      "solar_noon_epoch": "1793551176",
+      "civil_dawn_epoch": "1793530681",
+      "civil_dusk_epoch": "1793571639",
+      "nautical_dawn_epoch": "1793528741",
+      "nautical_dusk_epoch": "1793573578",
+      "astro_dawn_epoch": "1793526827",
+      "astro_dusk_epoch": "1793575490",
+      "golden_am_start_epoch": "1793531337",
+      "golden_am_end_epoch": "1793534720",
+      "golden_pm_start_epoch": "1793567603",
+      "golden_pm_end_epoch": "1793570984",
+      "blue_am_start_epoch": "1793530681",
+      "blue_am_end_epoch": "1793531337",
+      "blue_pm_start_epoch": "1793570984",
+      "blue_pm_end_epoch": "1793571639",
+      "sun_elevation_deg": "34.499012935473125",
+      "sun_azimuth_deg": "185.98892579117907",
+      "moon_elevation_deg": "10.713941731317789",
+      "moon_azimuth_deg": "286.5060108918948",
+      "moon_phase": "Last Quarter",
+      "moon_phase_code": "6",
+      "moon_illumination_pct": "51.7611793144253",
+      "moon_age_days": "22.04818606291701",
+      "next_last_quarter_epoch": "1793564938",
+      "next_new_moon_epoch": "1794207762",
+      "next_first_quarter_epoch": "1794916107",
+      "next_full_moon_epoch": "1795532044",
+      "next_sunrise_epoch": "1793618856",
+      "next_sunset_epoch": "1793569935",
+      "daylight_remaining_s": "17535",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1793552400",
+      "astro_timezone": "America/New_York",
+      "elapsed_ms": "75.537"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "05:58",
+        "expected_epoch": 1793530680,
+        "wearcast_epoch": "1793530681",
+        "difference_minutes": 0.016666666666666666,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "06:26",
+        "expected_epoch": 1793532360,
+        "wearcast_epoch": "1793532387",
+        "difference_minutes": 0.45,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "11:40",
+        "expected_epoch": 1793551200,
+        "wearcast_epoch": "1793551176",
+        "difference_minutes": 0.4,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "16:52",
+        "expected_epoch": 1793569920,
+        "wearcast_epoch": "1793569935",
+        "difference_minutes": 0.25,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "17:21",
+        "expected_epoch": 1793571660,
+        "wearcast_epoch": "1793571639",
+        "difference_minutes": 0.35,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "13:07",
+        "expected_epoch": 1793556420,
+        "wearcast_epoch": "1793556422",
+        "difference_minutes": 0.03333333333333333,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonrise_epoch",
+        "usno_local": "23:14",
+        "expected_epoch": 1793592840,
+        "wearcast_epoch": "1793592840",
+        "difference_minutes": 0.0,
+        "within_tolerance": true
+      }
+    ]
+  },
+  {
+    "case": "Oslo leap day",
+    "date": "2024-02-29",
+    "zone": "Europe/Oslo",
+    "public_reference": "https://aa.usno.navy.mil/api/rstt/oneday?date=2024-02-29&coords=59.91%2C10.75&tz=1",
+    "reference": {
+      "closestphase": {
+        "day": 3,
+        "month": 3,
+        "phase": "Last Quarter",
+        "time": "16:23",
+        "year": 2024
+      },
+      "curphase": "Waning Gibbous",
+      "day": 29,
+      "day_of_week": "Thursday",
+      "fracillum": "80%",
+      "isdst": false,
+      "label": null,
+      "month": 2,
+      "moondata": [
+        {
+          "phen": "Upper Transit",
+          "time": "03:32"
+        },
+        {
+          "phen": "Set",
+          "time": "08:01"
+        }
+      ],
+      "sundata": [
+        {
+          "phen": "Begin Civil Twilight",
+          "time": "06:35"
+        },
+        {
+          "phen": "Rise",
+          "time": "07:17"
+        },
+        {
+          "phen": "Upper Transit",
+          "time": "12:29"
+        },
+        {
+          "phen": "Set",
+          "time": "17:43"
+        },
+        {
+          "phen": "End Civil Twilight",
+          "time": "18:25"
+        }
+      ],
+      "tz": 1.0,
+      "year": 2024
+    },
+    "computed": {
+      "astro_sunrise_epoch": "1709187419",
+      "astro_sunset_epoch": "1709224979",
+      "moonset_epoch": "1709190056",
+      "moonset_local": "08:00",
+      "solar_noon_epoch": "1709206163",
+      "civil_dawn_epoch": "1709184914",
+      "civil_dusk_epoch": "1709227491",
+      "nautical_dawn_epoch": "1709182043",
+      "nautical_dusk_epoch": "1709230372",
+      "astro_dawn_epoch": "1709179123",
+      "astro_dusk_epoch": "1709233308",
+      "golden_am_start_epoch": "1709185876",
+      "golden_am_end_epoch": "1709190911",
+      "golden_pm_start_epoch": "1709221480",
+      "golden_pm_end_epoch": "1709226525",
+      "blue_am_start_epoch": "1709184914",
+      "blue_am_end_epoch": "1709185876",
+      "blue_pm_start_epoch": "1709226525",
+      "blue_pm_end_epoch": "1709227491",
+      "sun_elevation_deg": "22.146572806697066",
+      "sun_azimuth_deg": "172.13189790508892",
+      "moon_elevation_deg": "-29.58105722964335",
+      "moon_azimuth_deg": "292.622695939207",
+      "moon_phase": "Waning Gibbous",
+      "moon_phase_code": "5",
+      "moon_illumination_pct": "79.76157094423488",
+      "moon_age_days": "19.500208310702874",
+      "next_last_quarter_epoch": "1709479448",
+      "next_new_moon_epoch": "1710061257",
+      "next_first_quarter_epoch": "1710648681",
+      "next_full_moon_epoch": "1711350062",
+      "next_sunrise_epoch": "1709273645",
+      "next_sunset_epoch": "1709224979",
+      "daylight_remaining_s": "20579",
+      "astro_source": "Astronomy Engine 2.1.19 \u00b7 local calculation",
+      "astro_epoch": "1709204400",
+      "astro_timezone": "Europe/Oslo",
+      "elapsed_ms": "72.373"
+    },
+    "comparisons": [
+      {
+        "field": "civil_dawn_epoch",
+        "usno_local": "06:35",
+        "expected_epoch": 1709184900,
+        "wearcast_epoch": "1709184914",
+        "difference_minutes": 0.23333333333333334,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunrise_epoch",
+        "usno_local": "07:17",
+        "expected_epoch": 1709187420,
+        "wearcast_epoch": "1709187419",
+        "difference_minutes": 0.016666666666666666,
+        "within_tolerance": true
+      },
+      {
+        "field": "solar_noon_epoch",
+        "usno_local": "12:29",
+        "expected_epoch": 1709206140,
+        "wearcast_epoch": "1709206163",
+        "difference_minutes": 0.38333333333333336,
+        "within_tolerance": true
+      },
+      {
+        "field": "astro_sunset_epoch",
+        "usno_local": "17:43",
+        "expected_epoch": 1709224980,
+        "wearcast_epoch": "1709224979",
+        "difference_minutes": 0.016666666666666666,
+        "within_tolerance": true
+      },
+      {
+        "field": "civil_dusk_epoch",
+        "usno_local": "18:25",
+        "expected_epoch": 1709227500,
+        "wearcast_epoch": "1709227491",
+        "difference_minutes": 0.15,
+        "within_tolerance": true
+      },
+      {
+        "field": "moonset_epoch",
+        "usno_local": "08:01",
+        "expected_epoch": 1709190060,
+        "wearcast_epoch": "1709190056",
+        "difference_minutes": 0.06666666666666667,
+        "within_tolerance": true
+      }
+    ]
+  }
+]

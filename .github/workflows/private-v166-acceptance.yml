@@ -2,7 +2,7 @@ name: Verify private v1.6.6 candidate
 on:
   push:
     branches: [codex/wearcast-1.6.6]
-    paths: ['app/**', 'tools/v162_hosted_upgrades.py', '.github/workflows/private-v166-acceptance.yml']
+    paths: ['app/**', '.github/workflows/private-v166-acceptance.yml']
   workflow_dispatch:
 
 permissions:

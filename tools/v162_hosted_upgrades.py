@@ -37,6 +37,9 @@ if (CANDIDATE_VERSION, CANDIDATE_CODE) in (("1.6.3", 15), ("1.6.4", 16), ("1.6.5
         BASELINES["1.6.5"] = "502707a92bd6db1b5c6ffd7bf88eb212a4853aa629845e2e37eb8b07b3aafbac"
 elif (CANDIDATE_VERSION, CANDIDATE_CODE) != ("1.6.2", 14):
     raise RuntimeError("Unknown acceptance candidate")
+ONLY_BASELINE = os.environ.get("WEARCAST_ONLY_BASELINE")
+if ONLY_BASELINE is not None and ONLY_BASELINE not in BASELINES:
+    raise RuntimeError("Unknown selected baseline")
 APK = TEMP / f"WearCast-v{CANDIDATE_VERSION}.apk"
 PREFS = "shared_prefs/MainActivity.xml"
 PRIVATE = f"/data/user/0/{PACKAGE}"
@@ -84,6 +87,8 @@ def prepare():
     output(TOOLS / "zipalign", "-c", "-P", "16", "4", APK)
     native = output(sys.executable, "tools/verify_native_alignment.py", APK).decode()
     for code, (version, expected) in enumerate(BASELINES.items(), start=5):
+        if ONLY_BASELINE and version != ONLY_BASELINE:
+            continue
         path = baseline(version)
         url = f"https://github.com/roshanravan/WearCast/releases/download/v{version}/{path.name}"
         output("curl", "--fail", "--silent", "--show-error", "--location", "--retry", "2", "--output", path, url)
@@ -94,7 +99,7 @@ def prepare():
         f"Frozen application revision {os.environ['FROZEN_REVISION']}\n"
         f"Signed APK SHA-256 {digest(APK)}\n"
         f"com.wearcast.app {CANDIDATE_VERSION} ({CANDIDATE_CODE})\n"
-        f"16 KiB ZIP alignment and {len(BASELINES)} public baseline identities verified.\n"
+        f"16 KiB ZIP alignment and {1 if ONLY_BASELINE else len(BASELINES)} public baseline identities verified.\n"
         f"{signature}\n{native}"
     )
     print(report, flush=True)
@@ -121,7 +126,7 @@ def plant(relative, contents):
     local.unlink()
 
 
-def seed_preferences():
+def seed_preferences(version=None):
     fixture = ET.Element("map")
     for key, value in {
         "places": json.dumps(CITIES), "mode": "city", "savedCity": "Oslo", "defaultCity": "Oslo",
@@ -129,16 +134,23 @@ def seed_preferences():
     }.items():
         ET.SubElement(fixture, "string", name=key).text = value
     ET.SubElement(fixture, "boolean", name="fahrenheit", value="false")
+    if version == "1.6.5":
+        for key, value in {"style1.default": "full,women,style_evening", "theme": "amoled", "home.mode": "Custom", "widget:123:layout": "HIKING", "widget:123:location": "599139:107522"}.items():
+            ET.SubElement(fixture, "string", name=key).text = value
     plant(PREFS, ET.tostring(fixture, encoding="utf-8", xml_declaration=True))
 
 
-def verify_preferences():
+def verify_preferences(version=None):
     prefs = {item.attrib["name"]: item for item in ET.fromstring(adb("exec-out", "cat", f"{PRIVATE}/{PREFS}"))}
     cities = json.loads(prefs["places"].text)
     if {city["name"] for city in cities} != {"Oslo", "New York"} or prefs["fahrenheit"].get("value") != "false":
         raise RuntimeError("Synthetic cities or Celsius preference did not survive upgrade")
     if any(prefs[key].text != "599139:107522" for key in ("activePlace", "defaultPlace")):
         raise RuntimeError("Synthetic active/default city did not survive upgrade")
+    if version == "1.6.5":
+        expected = {"style1.default": "full,women,style_evening", "theme": "amoled", "home.mode": "Custom", "widget:123:layout": "HIKING", "widget:123:location": "599139:107522"}
+        if any(prefs.get(key) is None or prefs[key].text != value for key, value in expected.items()):
+            raise RuntimeError("Style, appearance or widget preferences changed after v1.6.5 upgrade")
 
 
 def seed_wardrobe():
@@ -203,19 +215,21 @@ def test():
     print("Fresh signed install and launch: PASS", flush=True)
     adb("uninstall", PACKAGE)
     for version in BASELINES:
+        if ONLY_BASELINE and version != ONLY_BASELINE:
+            continue
         adb("install", baseline(version))
         first_install = launch(version)
         adb("shell", "am", "force-stop", PACKAGE)
-        seed_preferences()
+        seed_preferences(version)
         before = None
-        if version in ("1.5.0", "1.6.0", "1.6.1", "1.6.2", "1.6.3", "1.6.4"):
+        if version in ("1.5.0", "1.6.0", "1.6.1", "1.6.2", "1.6.3", "1.6.4", "1.6.5"):
             seed_wardrobe()
             before = wardrobe()
         adb("install", "-r", APK)
         if launch(CANDIDATE_VERSION) != first_install:
             raise RuntimeError(f"Install timestamp changed for upgrade from {version}")
         adb("shell", "am", "force-stop", PACKAGE)
-        verify_preferences()
+        verify_preferences(version)
         if before is not None and wardrobe() != before:
             raise RuntimeError("Synthetic wardrobe or outfit rows changed after the upgrade")
         if adb("shell", "pidof", "system_server").strip() != system:
