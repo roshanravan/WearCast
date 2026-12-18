@@ -47,4 +47,4 @@ Use two garment-only photographs of the same sweatshirt (front and back or detai
 
 ## Release decision
 
-Authenticated physical testing, production-signature continuity and physical data-preservation acceptance are outstanding. No public release or distribution submission is permitted by this procedure.
+The production signature, in-place physical upgrade and the eight authorized authenticated inference/search attempts are recorded in the [development tracker](SMARTSCAN_2_DEVELOPMENT.md). Physical owner confirmation of personal data preservation and successful Gemini text/search revalidation remain outstanding. No further billable requests or publication are authorized by this procedure.

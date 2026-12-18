@@ -260,7 +260,7 @@ private fun updateRecognitionParts(body: JSONObject, provider: WardrobeAiProvide
 }
 
 internal fun garmentModelGuidance(provider: WardrobeAiProvider): String = when (provider) {
-    WardrobeAiProvider.GEMINI -> "Try a discovered Gemini Hydrogen or Flash-family model documenting image input and structured output. Check actual account access."
+    WardrobeAiProvider.GEMINI -> "Choose a current Gemini model supporting image input and structured output, such as gemini-3.5-flash-lite. Older model IDs may remain listed after deprecation. Check your account access and provider pricing."
     WardrobeAiProvider.OPENAI -> "Choose an available Responses model documenting image input and structured output; current lower-latency GPT family models are candidates. Web search requires separate tool support."
     WardrobeAiProvider.CLAUDE -> "Choose a current Haiku or Sonnet model documenting image input and structured output."
     WardrobeAiProvider.OPENROUTER -> "Discovered models must advertise both image input and structured output. Free routing also requires zero prices."
