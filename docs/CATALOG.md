@@ -1,5 +1,9 @@
 # WearCast clothing and equipment catalog
 
+## v1.6.7 candidate audit
+
+The candidate preserves all 797 identifiers and legacy functional properties. Its 101 descriptive family groupings support browsing, not weather-equivalence claims. It adds explicit display slots, 59 records with positive generic coverage metadata and 560 reviewed visual associations. The 17 caution notes remain separate from possible materials. See the [candidate audit](V1.6.7_CATALOG_AUDIT.json), [catalog dispositions](V1.6.7_CATALOG_DISPOSITION.csv) and [candidate guide](PERSONAL_CLOTHING_INTELLIGENCE.md). The public release remains v1.6.6.
+
 ## v1.6.5 audit
 
 The 314 baseline IDs and all their recorded fields survive unchanged. The [mapping](STYLE_MAPPING.csv) accounts for 505 seed rows, including 25 enrichments, 476 new types and four merged names. Seven additional transitional, summer, monsoon and winter garments bring the increase to 483. Run `python3 tools/style_catalog.py` to reproduce the asset and mapping and `python3 tools/audit_style_catalog.py` with full history to verify it. The unchanged schema accepts optional style metadata. Absent properties decode as unknown. New entries never enter the legacy activity matching lists.

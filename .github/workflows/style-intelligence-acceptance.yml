@@ -58,13 +58,14 @@ jobs:
             adb install -r app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
             adb shell am instrument -w -e visualFixture verify-retention -e class com.wearcast.app.VisualFixtureProbe#verifiesExistingFixtureAfterInPlaceUpgrade com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/migration.log"
             grep -F 'OK (1 test)' "$RUNNER_TEMP/migration.log"
-            python3 tools/style_intelligence_ui.py
+            python3 tools/style_intelligence_ui.py || touch "$RUNNER_TEMP/ui.failed"
             adb uninstall com.wearcast.app.test
             adb uninstall com.wearcast.app
             mkdir -p "$RUNNER_TEMP/baseline" "$RUNNER_TEMP/candidate"
             cp baseline/app/build/outputs/apk/github/debug/app-github-debug.apk baseline/app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk "$RUNNER_TEMP/baseline/"
             cp app/build/outputs/apk/github/debug/app-github-debug.apk app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk "$RUNNER_TEMP/candidate/"
             WEARCAST_BASELINE_LABEL=v1.6.6 WEARCAST_CANDIDATE_LABEL=v1.6.7 WEARCAST_BASELINE_APKS="$RUNNER_TEMP/baseline" WEARCAST_CANDIDATE_APKS="$RUNNER_TEMP/candidate" python3 tools/weather_performance.py
+            test ! -f "$RUNNER_TEMP/ui.failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

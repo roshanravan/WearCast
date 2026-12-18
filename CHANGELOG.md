@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.7 — Personal Clothing & Style Intelligence (code 19, unreleased candidate)
+
+- Preserve all 797 catalog IDs and add reviewed family, layer, coverage and aesthetic metadata.
+- Add strict matching, optional Today’s Vibe, fabric reference, confirmed color and convenience preferences, and qualitative priority.
+- Retain baseline weather, activity protection, profile data and widget/KWGT contracts.
+
+[Draft release notes](docs/RELEASE_NOTES_1.6.7.md) · [Candidate guide](docs/PERSONAL_CLOTHING_INTELLIGENCE.md)
+
 ## 1.6.6 — Advanced Weather Intelligence (code 18)
 
 - Add an optional Weather Snapshot, dedicated Weather Details, optional per-city data groups and offline solar/lunar calculations.
