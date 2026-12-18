@@ -13,7 +13,7 @@
 | --- | --- |
 | [v1.5.1](docs/roadmap/V1.5.1.md) | Optional multi-provider AI, SmartScan refinement, application-wide UI modernization, independent Wardrobe and Travel screens, searchable Settings, KWGT Studio and widget portability, compatibility and distribution gates. [GitHub release readiness](docs/V1.5.1_GITHUB_RELEASE_READINESS.md) · [Comprehensive scorecard](docs/V1.5.1_SCORECARD.md). |
 | [v1.6.0](docs/roadmap/V1.6.0.md) | Weather-adaptive clothing and equipment, current and daily context, WearCast Live, widgets and typography. [GitHub acceptance and deferred distribution](docs/V1.6.0_DEVELOPMENT.md). |
-| [v1.6.7](docs/development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) | Personal Clothing & Style Intelligence: approved seven-proposal scope (catalog families, fabric reference, aesthetics/mood, outfit compatibility, convenience, color and recommendation priority); development implementation underway and publication pending separate authorization. |
+| [v1.6.7](docs/development/clothing-catalog-refinement/DEVELOPMENT_PLAN.md) | Personal Clothing & Style Intelligence: approved seven-proposal scope (catalog families, fabric reference, aesthetics/mood, outfit compatibility, convenience, color and recommendation priority); automated and emulator-verified release candidate, production signing and publication pending separate authorization. |
 | [v1.7.0](docs/roadmap/V1.7.0.md) | GPX route weather, motorcycle exposure and luggage, richer travel packing and optional calendar research. |
 | [v1.8.0](docs/roadmap/V1.8.0.md) | Tasker, shortcuts, reminders, Kustom integrations and privacy-scoped connectivity. |
 | [v2.0.0 and beyond](docs/roadmap/V2.0.0.md) | Wear OS, optional encrypted synchronization, iOS and desktop/web feasibility. |
