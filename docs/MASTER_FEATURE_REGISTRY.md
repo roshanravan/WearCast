@@ -24,9 +24,9 @@ Released means published in the stated scope. Verification applies to the refere
 | `SCAN-OCR` | Offline English labels, receipts and on-device batch review | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `SCAN-CODE` | Offline QR and EAN decoding | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
 | `SCAN-SPEECH` | Android on-device voice entry when supported | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
-| `SCAN-IMPORT` | Structured single-product HTTPS import and apparel receipt parsing | v1.5.1 / v1.6.3 candidate | Released | Testing | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
+| `SCAN-IMPORT` | Structured single-product HTTPS import and apparel receipt parsing | v1.5.1 / v1.6.3 | Released | Testing | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
 | `AI-ROUTER` | Opt-in OpenRouter experimental vision with free-route restrictions | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
-| `AI-GEMINI` | Gemini integration; SmartScan 2.0 recognition verified, grounding optional | v1.5.1 / v1.6.3 candidate | Implemented | Testing | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
+| `AI-GEMINI` | Gemini integration; SmartScan 2.0 recognition verified, grounding optional | v1.5.1 / v1.6.3 | Released | Testing | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
 | `AI-GROQ` | Groq integration | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `COMFORT-LOCAL` | Five-level resettable per-profile feedback and optional layer tips | v1.5.1 | Released | Testing | Implemented | [Record source](WARDROBE_USER_GUIDE.md) |
 | `TRIP-CORE` | Multi-stop packing, profiles, variants, laundry, quantities and editable export | v1.5.1 | Released | Testing | Implemented | [Record source](V1.5_FEATURE_IMPLEMENTATION_MATRIX.md) |
@@ -68,7 +68,7 @@ Released means published in the stated scope. Verification applies to the refere
 | `PLAN-WATCH` | Wear OS companion, weather, apparent temperature, clothing, preparation, alerts, complications, tiles and appearance | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
 | `PLAN-SYNC` | Optional encrypted wardrobe, settings and family sync, local transfer and backups | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
 | `PLAN-PORT` | iPhone/iPad, shared logic and data formats, desktop and web feasibility | v2.0.0 | Planned | Planned | Researching | [Record source](roadmap/V2.0.0.md) |
-| `AI-OPENAI` | OpenAI recognition and web research | v1.5.1 / v1.6.3 candidate | Implemented | Verified | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
+| `AI-OPENAI` | OpenAI recognition and web research | v1.5.1 / v1.6.3 | Released | Verified | Verified | [Physical evidence](SMARTSCAN_2_DEVELOPMENT.md) |
 | `AI-CLAUDE` | Anthropic Claude | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-GROK` | xAI Grok | v1.5.1 | Partially implemented | Testing | Implemented | [Record source](AI_PROVIDER_MATRIX.md) |
 | `AI-DEEPSEEK` | DeepSeek | v1.5.1 | Proposed | Planned | Researching | [Record source](AI_PROVIDER_MATRIX.md) |

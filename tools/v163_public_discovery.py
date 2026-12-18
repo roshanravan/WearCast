@@ -28,6 +28,7 @@ def download(url, path, expected):
 
 def nodes(package):
     path = "/data/local/tmp/wearcast-public-discovery.xml"
+    adb("shell", "rm", "-f", path)
     adb("shell", "uiautomator", "dump", path)
     return [n for n in ET.fromstring(adb("exec-out", "cat", path)).iter("node") if n.get("package") == package]
 
@@ -58,12 +59,19 @@ def click(package, label, scroll=False, partial=False, optional=False):
 
 
 def await_labels(package, predicate):
+    observed = set()
+    w, h = map(int, re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
     for _ in range(15):
-        visible = labels(package)
-        if predicate(visible):
-            return visible
+        try:
+            observed.update(labels(package))
+        except (subprocess.SubprocessError, ET.ParseError):
+            continue
+        if predicate(observed):
+            return observed
+        adb("shell", "input", "swipe", w // 2, h * 3 // 4, w // 2, h // 3, 500)
         time.sleep(2)
-    raise RuntimeError(f"Expected {package} update discovery unavailable")
+    safe_status = sorted(t for t in observed if re.search(r"GitHub|[Uu]pdate|[Ll]atest|1\.6\.[23]|[Cc]onnection|[Nn]etwork|[Ee]rror|[Ff]ailed", t) and len(t) < 200)
+    raise RuntimeError(f"Expected {package} update discovery unavailable; observed {safe_status}")
 
 
 def main():
@@ -82,8 +90,13 @@ def main():
     click(PACKAGE, "About and updates", scroll=True)
     click(PACKAGE, "App updates")
     click(PACKAGE, "Check for updates now")
-    await_labels(PACKAGE, lambda texts: "A stable update is available." in texts and any("1.6.3" in t for t in texts))
-    print("Official WearCast v1.6.2 discovered v1.6.3 in the app updater.", flush=True)
+    failures = []
+    try:
+        await_labels(PACKAGE, lambda texts: "A stable update is available." in texts and any("1.6.3" in t for t in texts))
+        print("Official WearCast v1.6.2 discovered v1.6.3 in the app updater.", flush=True)
+    except Exception as error:
+        failures.append(str(error))
+        print(f"WearCast discovery: {error}", flush=True)
     adb("install", obtainium)
     adb("shell", "am", "start", "-W", "-n", OBTAINIUM + "/.MainActivity")
     click(OBTAINIUM, "Okay", optional=True)
@@ -96,8 +109,14 @@ def main():
     click(OBTAINIUM, "Okay", optional=True)
     click(OBTAINIUM, "Add", scroll=True, optional=True)
     click(OBTAINIUM, "WearCast", partial=True)
-    await_labels(OBTAINIUM, lambda texts: any("v1.6.3" in t and ("Latest" in t or ".apk" in t) for t in texts) and any(PACKAGE in t for t in texts))
-    print("Obtainium detected the stable WearCast v1.6.3 asset for com.wearcast.app.", flush=True)
+    try:
+        await_labels(OBTAINIUM, lambda texts: any("v1.6.3" in t and ("Latest" in t or ".apk" in t) for t in texts) and any(PACKAGE in t for t in texts))
+        print("Obtainium detected the stable WearCast v1.6.3 asset for com.wearcast.app.", flush=True)
+    except Exception as error:
+        failures.append(str(error))
+        print(f"Obtainium discovery: {error}", flush=True)
+    if failures:
+        raise RuntimeError("; ".join(failures))
 
 
 if __name__ == "__main__":

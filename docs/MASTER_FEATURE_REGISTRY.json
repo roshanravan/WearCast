@@ -366,7 +366,7 @@
       "implementation": "Released",
       "testing": "Testing",
       "documentation": "Verified",
-      "physicalAcceptance": "Live Columbia canonical manufacturer style and editor population passed physical candidate; SmartScan 2.0 extension pending publication.",
+      "physicalAcceptance": "Live Columbia canonical manufacturer style and editor population passed physical candidate; SmartScan 2.0 extension released v1.6.3.",
       "distributionImplications": "Inherited per-channel acceptance; see release strategy",
       "acceptanceCriteria": "Test representative manufacturer and receipt formats",
       "remainingBlockers": "Manufacturer access, structured data and non-Columbia site/receipt coverage remain source-dependent.",
@@ -405,7 +405,7 @@
       "targetRelease": "v1.5.1",
       "priority": "Normal",
       "dependencies": [],
-      "implementation": "Implemented",
+      "implementation": "Released",
       "testing": "Testing",
       "documentation": "Verified",
       "physicalAcceptance": "Gemini 3.5 Flash-Lite text, image and multi-photo passed physical candidate. Google Search grounding HTTP 429; optional account eligibility gate.",
@@ -1250,7 +1250,7 @@
       "dependencies": [
         "PLAN-AI"
       ],
-      "implementation": "Implemented",
+      "implementation": "Released",
       "testing": "Verified",
       "documentation": "Verified",
       "physicalAcceptance": "OpenAI gpt-4o text, image, multi-photo and web search passed physical candidate.",
