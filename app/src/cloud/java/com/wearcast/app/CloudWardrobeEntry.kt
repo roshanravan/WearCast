@@ -34,20 +34,20 @@ import kotlinx.coroutines.withContext
 internal fun AiIntelligenceSettings() = WardrobeAiEntry(null)
 
 @Composable
-internal fun CloudWardrobeEntry(onDrafts: (List<WardrobeDraft>) -> Unit) = WardrobeAiEntry(onDrafts)
+internal fun CloudWardrobeEntry(initialDescription: String = "", onDrafts: (List<WardrobeDraft>) -> Unit) = WardrobeAiEntry(onDrafts, initialDescription)
 
 @Composable
-private fun WardrobeAiEntry(onDrafts: ((List<WardrobeDraft>) -> Unit)?) {
+private fun WardrobeAiEntry(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initialDescription: String = "") {
     var open by remember { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }) {
         Text(if (onDrafts == null) "AI Intelligence" else "Optional AI recognition")
     }
-    if (open) WardrobeAiDialog(onDrafts) { open = false }
+    if (open) WardrobeAiDialog(onDrafts, initialDescription) { open = false }
 }
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: () -> Unit) {
+private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initialDescription: String, close: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("wardrobeAi", 0) }
@@ -67,13 +67,13 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
     var model by remember(credentialScope) {
         mutableStateOf(credentialScope?.let { prefs.getString("model.$it", null) }.orEmpty())
     }
-    var image by remember(mode, provider, endpoint) { mutableStateOf<Uri?>(null) }
-    var garmentDescription by remember { mutableStateOf("") }
-    var allowedRoute by remember(mode, provider, endpoint, image, model, keyEntry, enabled, garmentDescription) {
+    var images by remember(mode, provider, endpoint) { mutableStateOf(emptyList<Uri>()) }
+    var garmentDescription by remember { mutableStateOf(initialDescription.take(1000)) }
+    var allowedRoute by remember(mode, provider, endpoint, images, model, keyEntry, enabled, garmentDescription) {
         mutableStateOf<WardrobePhotoRoute?>(null)
     }
     val currentRoute = endpoint?.let { url ->
-        image?.let { photo -> WardrobePhotoRoute(mode, provider, url, model, photo.toString(), garmentDescription) }
+        if (images.isNotEmpty() || garmentDescription.isNotBlank()) WardrobePhotoRoute(mode, provider, url, model, org.json.JSONArray(images.map { it.toString() }).toString(), garmentDescription) else null
     }
     val consent = currentRoute != null && allowedRoute == currentRoute
     var busy by remember { mutableStateOf(false) }
@@ -83,7 +83,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
     var history by remember { mutableStateOf(readWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null))) }
     var limitText by remember(provider) { mutableStateOf(prefs.getInt("limit.${provider.name}", 20).toString()) }
     val limit = limitText.toIntOrNull()?.takeIf { it in 1..999 }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { image = it; allowedRoute = null }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { images = it.take(3); allowedRoute = null }
     val requiresKey = provider != WardrobeAiProvider.LOCAL
     val mayCharge = mode == WardrobeAiMode.PAID_ALLOWED
 
@@ -166,7 +166,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     val current = requireNotNull(vault)
                     operation {
                         withContext(Dispatchers.IO) { current.delete() }
-                        savedKey = false; keyEntry = ""; models = emptyList(); image = null
+                        savedKey = false; keyEntry = ""; models = emptyList(); images = emptyList()
                         message = "Saved API key deleted."
                     }
                 }) { Text("Delete saved key") }
@@ -181,8 +181,9 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     }
                 }) { Text("Test connection and list models") }
                 OutlinedTextField(model, { model = it.take(160) },
-                    label = { Text("Vision model ID") }, enabled = !busy, singleLine = true,
+                    label = { Text("Garment model ID") }, enabled = !busy, singleLine = true,
                     isError = model.isNotBlank() && !provider.acceptsModel(mode, model))
+                Text(garmentModelGuidance(provider), style = MaterialTheme.typography.bodySmall)
                 if (mode == WardrobeAiMode.FREE_ONLY) Text("Select an eligible model ID ending in :free.",
                     style = MaterialTheme.typography.bodySmall)
                 if (models.size > 30) Text("Showing 30 discovered models. Enter an exact model ID to select another.")
@@ -220,16 +221,17 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 }
                 if (onDrafts != null) {
                     Button(enabled = !busy, onClick = { pick.launch("image/*") }) {
-                        Text(if (image == null) "Choose garment photo" else "Choose another photo")
+                        Text(if (images.isEmpty()) "Choose up to three garment photos" else "Change ${images.size} selected photos")
                     }
+                    if (images.isNotEmpty()) TextButton(onClick = { images = emptyList() }, enabled = !busy) { Text("Clear photos") }
                     OutlinedTextField(garmentDescription, { garmentDescription = it.take(1000) },
                         label = { Text("Product name or description (optional)") }, enabled = !busy, maxLines = 3)
-                    if (image != null && endpoint != null) FilterChip(consent, {
+                    if (currentRoute != null) FilterChip(consent, {
                         allowedRoute = if (consent) null else currentRoute
                     }, {
-                        Text("Allow this photo and entered product description to go to ${endpoint.host}" + if (mayCharge) " and accept possible charges" else "")
+                        Text("Allow selected photos and entered product description to go to ${endpoint.host}" + if (mayCharge) " and accept possible charges" else "")
                     }, enabled = !busy)
-                    Text("Use a garment-only photo. Offline SmartScan remains available for receipts and labels.")
+                    Text("Use up to three views of the same garment, or enter a description without photos. Offline SmartScan remains available for receipts and labels.")
                 }
             }
             if (message.isNotBlank()) Text(message)
@@ -237,7 +239,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
     }, confirmButton = {
         if (onDrafts != null) TextButton(enabled = enabled && !busy && consent &&
             provider.acceptsModel(mode, model) && keyEntry.isBlank() && (!requiresKey || savedKey) && limit != null && attempts < limit, onClick = {
-            val photo = requireNotNull(image)
+            val photos = images.toList()
             val url = requireNotNull(endpoint)
             val description = garmentDescription
             val acceptsPossibleCharges = mayCharge && consent
@@ -246,7 +248,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 val proposals = withContext(Dispatchers.IO) {
                     val key = vault?.read().orEmpty()
                     check(!requiresKey || key.isNotEmpty()) { "Save your own API key first." }
-                    val jpeg = normalizedWardrobePhoto(context, photo)
+                    val jpeg = photos.map { normalizedWardrobePhoto(context, it) }
                     val next = prefs.getInt("attempts.${provider.name}", 0) + 1
                     check(next <= requireNotNull(limit)) { "The local recognition request limit was reached." }
                     check(prefs.edit().putInt("attempts.${provider.name}", next).commit())
@@ -277,6 +279,6 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                 if (proposals.isEmpty()) message = "No garments proposed. Try offline SmartScan or choose another provider and review its photo consent."
                 else { onDrafts(proposals); close() }
             }
-        }) { Text(if (busy) "Working…" else "Review photo suggestions") }
+        }) { Text(if (busy) "Working…" else "Review AI suggestions") }
     }, dismissButton = { TextButton(enabled = !busy, onClick = close) { Text("Close") } })
 }

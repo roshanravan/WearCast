@@ -41,7 +41,7 @@ internal data class WardrobeItem(
     }
 
     private companion object {
-        val allowedFields = garmentPropertyKeys + garmentPropertyKeys.map { "${it}_source" } +
+        val allowedFields = garmentPropertyKeys + garmentPropertyKeys.flatMap { listOf("${it}_source", "${it}_source_url", "${it}_source_date") } +
             setOf("description", "description_source", "source_url", "source_date", "name_source", "category_source")
     }
 }
@@ -467,6 +467,24 @@ internal fun wardrobeMatch(item: CatalogItem, wardrobe: List<WardrobeItem>, cata
     return ready.firstOrNull {
         it.catalogId == null &&
             it.fields["subcategory"]?.trim()?.equals(item.subcategory, ignoreCase = true) == true &&
-            it.fields["insulation"]?.trim()?.equals(insulation, ignoreCase = true) == true
+            it.fields["insulation"]?.trim()?.equals(insulation, ignoreCase = true) == true ||
+        it.catalogId == null && publishedComfortMatches(it, item, insulation)
     }?.let { OwnedWardrobeMatch(it, false) }
+}
+
+/** Published claims may suggest an owned comfort layer, while the catalog advice stays visible. */
+private fun publishedComfortMatches(garment: WardrobeItem, item: CatalogItem, insulation: String): Boolean {
+    fun published(key: String): String? {
+        if (garment.fields["${key}_source"] != "product_page") return null
+        val source = garment.fields["${key}_source_url"] ?: garment.fields["source_url"] ?: return null
+        val date = garment.fields["${key}_source_date"] ?: garment.fields["source_date"] ?: return null
+        if (productPageUrl(source)?.toString() != source || runCatching { java.time.LocalDate.parse(date) }.isFailure) return null
+        return garment.fields[key]?.trim()?.lowercase(java.util.Locale.ROOT)
+    }
+    // Only equivalent stated warmth, no inferred GSM-to-temperature conversion.
+    val thermal = published("insulation") ?: published("warmth")
+    if (thermal != insulation.lowercase(java.util.Locale.ROOT)) return false
+    val subtype = published("subcategory")
+    return subtype == item.subcategory || (item.category == ClothingCategory.MIDDLE &&
+        item.subcategory == "middle" && published("construction") in setOf("fleece", "sueded fleece"))
 }

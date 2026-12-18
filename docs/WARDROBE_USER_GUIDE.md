@@ -36,3 +36,9 @@ On the development branch, open a garment editor and enter its name. Choose **Au
 For optional cloud recognition, choose a garment-only photo and optionally enter a product name or description. Review the consent for the destination and entered information before sending. Changes to the description require fresh consent.
 
 If a product URL is unknown, choose **Search product name externally** to hand only its entered name to an Android search app, then copy the manufacturer URL. When an imported page was retrieved in the last 14 days, its original specifications and date can be retrieved locally using **Use cached specifications**. Choose **Read product data** for a fresh import or **Clear product cache** to remove cached product lookups.
+
+### In-app product research and AI AutoFill (development)
+
+Open **Wardrobe → Import manufacturer page** or choose **Research product / import URL** within a garment editor. Enter the product name and an HTTPS SearXNG server's /search endpoint that enables JSON responses. Select **Search product name (send to server)**. Choose **Read** for the relevant manufacturer result; its structured product fields are retrieved and presented for review. A pasted direct URL still works. If a site supplies no unique structured product or blocks automated access, use the manual specification fields.
+
+With optional AI enabled, configure a supported model and personal API credential. In **Optional AI recognition**, enter a description alone, choose one photo, or select up to three views of the same garment. Authorize the exact input and review results before saving. In paid-allowed mode with a saved OpenAI model, **AI web search with OpenAI** offers a separate confirmation for possible charges. Only cited URLs are displayed; choose a source page for independent retrieval. Field source labels and qualitative evidence indicators distinguish user input, published product data and unverified AI or text interpretation.

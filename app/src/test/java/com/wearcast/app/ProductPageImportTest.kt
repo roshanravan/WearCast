@@ -46,6 +46,10 @@ class ProductPageImportTest {
             LocalDate.parse("2026-12-10"), catalog) { it }!!.fields)
         assertFalse("certification" in draft.fields)
         assertFalse("water" in draft.fields)
+        val differentVariant = fixture.replace("\"Wool\",", "\"Cotton\",")
+        assertNull(parsePublishedProduct(fixture + differentVariant, "https://example.org/product", LocalDate.parse("2026-12-10"), catalog) { it })
+        val numericWeight = fixture.replace("\"value\":\"280 gsm\"", "\"value\":280,\"unitText\":\"gsm\"")
+        assertEquals("280 gsm", parsePublishedProduct(numericWeight, "https://example.org/product", LocalDate.parse("2026-12-10"), catalog) { it }!!.fields["fabric_weight"])
     }
 
     @Test fun cachePreservesOriginalSourceAndRejectsStaleOrDifferentProducts() {

@@ -43,7 +43,7 @@ internal fun publicProductAddress(address: InetAddress): Boolean {
         !(a == 203 && b == 0 && c == 113)
 }
 
-private val productClient by lazy {
+internal val productClient by lazy {
     OkHttpClient.Builder().proxy(Proxy.NO_PROXY).followRedirects(false).followSslRedirects(false)
         .retryOnConnectionFailure(false).callTimeout(12, TimeUnit.SECONDS)
         .dns(object : Dns {
@@ -52,7 +52,7 @@ private val productClient by lazy {
         }).build()
 }
 
-private fun Response.boundedText(maximum: Long): String {
+internal fun Response.boundedText(maximum: Long): String {
     val body = requireNotNull(body)
     require(body.contentLength() <= maximum) { "Published page is too large." }
     val data = Buffer()
@@ -134,7 +134,7 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
             if (json.startsWith("[")) JSONArray(json) else JSONObject(json)
         }.getOrNull()
         elements(parsed, 0)
-    }.distinctBy { it.optString("name") to it.optString("sku") }.take(2).toList()
+    }.distinctBy { it.toString() }.take(2).toList()
     val product = products.singleOrNull() ?: return null
     fun text(value: Any?, limit: Int = 120): String? {
         val raw = (value as? String) ?: (value as? JSONObject)?.optString("name") ?: return null
@@ -167,11 +167,13 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
         else -> emptyList()
     }
     val labels = mapOf("fit" to "fit", "fabric weight" to "fabric_weight", "fabric" to "construction",
-        "warmth" to "warmth", "warmth level" to "warmth", "style number" to "style_number",
+        "warmth" to "warmth", "warmth level" to "warmth", "insulation" to "insulation", "garment type" to "subcategory", "subcategory" to "subcategory", "style number" to "style_number",
         "sleeve length" to "sleeve", "collar" to "collar", "closure" to "closure")
     val structured = properties.mapNotNull { property ->
         val key = labels[property.optString("name").trim().lowercase(java.util.Locale.ROOT)] ?: return@mapNotNull null
-        val value = text(property.opt("value")) ?: return@mapNotNull null
+        val raw = property.opt("value")
+        val numeric = (raw as? Number)?.let { number -> property.optString("unitText").takeIf { it.isNotBlank() }?.let { "$number $it" } }
+        val value = text(numeric ?: raw) ?: return@mapNotNull null
         key to value
     }.groupBy({ it.first }, { it.second })
     for ((key, values) in structured) {

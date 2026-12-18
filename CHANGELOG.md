@@ -2,6 +2,9 @@
 
 ## Unreleased — SmartScan 2.0 development
 
+- Research product names in-app using configured SearXNG or consent-bound OpenAI web search; retrieve selected structured product sources.
+- Support text-only AI suggestions and up to three photos of the same garment, with field-level provenance and conservative sourced comfort matching.
+
 - Expand conservative garment identification from names and pasted specifications, with source labels and review before applying individual fields.
 - Replace the garment details dialog with a full-screen editor and collapsible property groups, category-aware fields and explicit choices for unclassified suggestions.
 - Expand optional AI photo recognition to visible garment characteristics, filter obviously incompatible model IDs and adapt image compression to payload limits.

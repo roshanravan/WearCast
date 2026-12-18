@@ -53,3 +53,7 @@ Keep usage estimates specific to the chosen task, model, route and currency. Whe
 ## SmartScan 2.0 development
 
 See the [provider audit and implementation tracker](SMARTSCAN_2_DEVELOPMENT.md) for the shared visual inference schema, conservative parsing and updated image payload handling. Discovery is distinct from authenticated vision testing.
+
+### SmartScan research route (development)
+
+The [SmartScan acceptance tracker](SMARTSCAN_2_DEVELOPMENT.md) covers separate text-only and multi-image contracts, optional OpenAI web search, SearXNG public-product research and field attribution. The search adapter uses a separate explicit authorization and only returns source links for independent retrieval. Do not interpret model discovery or synthetic payload tests as live provider acceptance.

@@ -630,7 +630,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 val proposed = describeGarment(name, specs)
                 review = WardrobeDraft(name, 1, null, proposed)
             }) { Text("AutoFill from text") }
-            OutlinedButton(onClick = { imported = true }) { Text("Import product URL") }
+            OutlinedButton(onClick = { imported = true }) { Text("Research product / import URL") }
             OutlinedButton(enabled = name.isNotBlank(), onClick = {
                 val intent = android.content.Intent(android.content.Intent.ACTION_WEB_SEARCH)
                     .putExtra(android.app.SearchManager.QUERY, name.trim())
@@ -639,7 +639,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
             }) { Text("Search product name externally") }
             if (lookupMessage.isNotBlank()) Text(lookupMessage, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = { scanning = true }) { Text("Scan label or barcode") }
-            CloudWardrobeEntry { candidates -> suggestions = candidates }
+            CloudWardrobeEntry(initialDescription = name) { candidates -> suggestions = candidates }
             if (suggestions.isNotEmpty()) {
                 Text("Choose the intended garment", style = MaterialTheme.typography.titleMedium)
                 suggestions.forEach { candidate ->
@@ -677,10 +677,10 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                         val value = attributes[key].orEmpty()
                         val source = acceptedSources[key] ?: if (value.trim() != item.fields[key].orEmpty()) "user" else item.fields["${key}_source"]
                         OutlinedTextField(value, {
-                            attributes = attributes + (key to it.take(500))
-                            acceptedSources = acceptedSources - key
+                            attributes = (attributes - "${key}_source_url" - "${key}_source_date") + (key to it.take(500))
+                            acceptedSources = acceptedSources + (key to "user")
                         }, modifier = Modifier.fillMaxWidth(), label = { Text(labels[key] ?: key) },
-                            supportingText = if (value.isBlank()) null else ({ Text(garmentSourceLabel(source)) }))
+                            supportingText = if (value.isBlank()) null else ({ Text(garmentEvidenceLabel(source, attributes["${key}_source_url"] ?: attributes["source_url"], attributes["${key}_source_date"] ?: attributes["source_date"])) }))
                     }
             }
             attributes["source_url"]?.let { Text("Product source: $it", style = MaterialTheme.typography.bodySmall) }
@@ -696,10 +696,16 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                     value.isEmpty() -> {
                         fields.remove(key)
                         fields.remove("${key}_source")
+                        fields.remove("${key}_source_url")
+                        fields.remove("${key}_source_date")
                     }
-                    value != item.fields[key] -> {
+                    value != item.fields[key] || key in acceptedSources -> {
                         fields[key] = value
                         fields["${key}_source"] = acceptedSources[key] ?: "user"
+                        if (fields["${key}_source"] != "product_page") {
+                            fields.remove("${key}_source_url")
+                            fields.remove("${key}_source_date")
+                        }
                     }
                 }
             }
@@ -712,7 +718,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
       }
     }
 
-    if (imported) ProductImportDialog(catalog, onDraft = { review = it }, onClose = { imported = false })
+    if (imported) ProductImportDialog(catalog, onDraft = { review = it }, onClose = { imported = false }, initialName = name)
     if (scanning) SmartScanDialog(catalog, onDrafts = { candidates, _ -> suggestions = candidates }, onClose = { scanning = false })
     review?.let { proposal ->
         val proposedFields = proposal.fields.filterKeys { it in garmentPropertyKeys && it != "category_hint" }
@@ -730,14 +736,27 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 proposedFields.forEach { (key, value) ->
                     FilterChip(key in selected, { selected = if (key in selected) selected - key else selected + key },
                         { Text("${key.replace('_', ' ')}: $value") })
+                    Text(garmentEvidenceLabel(proposal.fields["${key}_source"], proposal.fields["source_url"], proposal.fields["source_date"]), style = MaterialTheme.typography.bodySmall)
                 }
                 TextButton(onClick = { selected = proposedFields.keys; useCategory = proposedCategory != null && item.catalogId == null }) { Text("Select all") }
             }
         }, confirmButton = {
             TextButton(onClick = {
+                // Preserve older field-specific source evidence before changing the shared legacy URL.
+                if (proposal.fields["source_url"] != null) {
+                    garmentPropertyKeys.filter { attributes["${it}_source"] == "product_page" }.forEach { key ->
+                        attributes["source_url"]?.let { if (attributes["${key}_source_url"] == null) attributes = attributes + ("${key}_source_url" to it) }
+                        attributes["source_date"]?.let { if (attributes["${key}_source_date"] == null) attributes = attributes + ("${key}_source_date" to it) }
+                    }
+                }
                 selected.forEach { key ->
                     attributes = attributes + (key to proposedFields.getValue(key))
                     acceptedSources = acceptedSources + (key to (proposal.fields["${key}_source"] ?: "description"))
+                    attributes = attributes - "${key}_source_url" - "${key}_source_date"
+                    if (proposal.fields["${key}_source"] == "product_page") {
+                        proposal.fields["source_url"]?.let { attributes = attributes + ("${key}_source_url" to it) }
+                        proposal.fields["source_date"]?.let { attributes = attributes + ("${key}_source_date" to it) }
+                    }
                 }
                 if (selected.isNotEmpty() && proposal.fields["source_url"] != null) {
                     attributes = attributes + proposal.fields.filterKeys { it in setOf("source_url", "source_date") }
@@ -756,6 +775,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
 private fun garmentSourceLabel(source: String?): String = when (source) {
     "user" -> "User entered"
     "description" -> "Text suggestion"
+    "ai_text" -> "AI text suggestion"
     "pasted_specification" -> "Pasted specification"
     "photo_barcode" -> "Scanned from photo"
     "label_ocr" -> "Clothing label OCR"
@@ -767,3 +787,16 @@ private fun garmentSourceLabel(source: String?): String = when (source) {
 }
 
 private fun ClothingCategory.displayName() = name.lowercase().replaceFirstChar(Char::uppercase)
+
+
+private fun garmentEvidenceLabel(source: String?, url: String?, date: String?): String {
+    val confidence = when (source) {
+        "product_page" -> "Published claim; confirm exact variant"
+        "user" -> "User confirmed"
+        "label_ocr", "photo_barcode", "pasted_specification" -> "Source supplied; review accuracy"
+        "ai_visual", "openrouter_visual", "ai_text", "description" -> "Interpretation; unverified"
+        else -> "Confidence unknown"
+    }
+    return listOfNotNull(garmentSourceLabel(source), confidence,
+        url?.takeIf { source == "product_page" }, date?.takeIf { source == "product_page" }).joinToString(" � ")
+}

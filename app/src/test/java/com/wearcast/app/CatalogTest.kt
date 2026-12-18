@@ -157,6 +157,19 @@ class CatalogTest {
         assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = garment.fields + ("insulation" to "light"))), catalog))
     }
 
+    @Test fun publishedComfortEvidenceMaySuggestAnOwnedFleeceWithoutSafetySubstitution() {
+        val layer = catalog.item("fleece-midlayer")
+        val fields = mapOf("warmth" to "warm", "warmth_source" to "product_page",
+            "construction" to "fleece", "construction_source" to "product_page",
+            "source_url" to "https://manufacturer.example/item", "source_date" to "2026-12-10")
+        val garment = WardrobeItem(profileId = WardrobeStore.DEFAULT_PROFILE, name = "Published fleece",
+            category = layer.category, fields = fields)
+        assertEquals(OwnedWardrobeMatch(garment, false), wardrobeMatch(layer, listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = fields + ("warmth_source" to "ai_text"))), catalog))
+        assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = fields + ("warmth" to "medium"))), catalog))
+        assertNull(wardrobeMatch(layer.copy(properties = layer.properties + ("water" to "waterproof")), listOf(garment), catalog))
+        assertNull(wardrobeMatch(layer, listOf(garment.copy(fields = fields - "source_url")), catalog))
+    }
     @Test fun ownedAlternateChecksOnlyLinkedCatalogItemsAndIgnoresStaleLinks() {
         val layer = catalog.item("fleece-midlayer")
         val alternate = layer.copy(id = "alternate-fleece", name = "Alternate fleece")
