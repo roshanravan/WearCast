@@ -31,3 +31,5 @@ All 34 deployed previews returned successfully, along with the social image, rob
 New [Advanced Weather guide](ADVANCED_WEATHER.md), [all 121 field records](V1.6.6_FIELD_DISPOSITION.csv), [provider audit](V1.6.6_PROVIDER_CAPABILITIES.csv), [formula reference](V1.6.6_KWGT_REFERENCE.md) and [targeted captures](screenshots/v1.6.6/README.md) support the current website. The gallery retains all prior captures in order, with new weather screenshots appended.
 
 The v1.6.7 showcase adds only three materially changed [style and comfort captures](screenshots/v1.6.7/README.md); the 40 earlier entries and their ordering are preserved. The guide covers all seven approved proposals and retains the weather and KWGT registry.
+
+The [v1.6.7 deployment](https://github.com/roshanravan/WearCast/actions/runs/50348624261) and live browser checks at 390 and 1440 pixels passed. All 43 previews returned HTTP 200, the live latest stable links point to v1.6.7, and the displayed SHA-256 matches the verified production APK.
