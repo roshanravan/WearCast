@@ -1,13 +1,13 @@
 # Changelog
 
-## 1.6.4 — Secure Backup & Restore (code 16, release candidate)
+## 1.6.4 — Secure Backup & Restore (code 16)
 
 - Preserve the standard JSON settings export and add portable password-encrypted export including AI credentials, provider models and product research settings.
 - Restore selected settings groups from encrypted and older standard backups. Require explicit credential replacement consent and preserve missing keys.
 - Authenticate encrypted backups using AES-256-GCM and PBKDF2-HMAC-SHA256 (600,000 iterations). Validate before mutation and restore credentials into the destination vault.
 - Preserve wardrobe backups, existing data and FOSS cloud restrictions.
 
-[Candidate release notes](docs/RELEASE_NOTES_1.6.4.md) · [Secure backup guide](docs/SECURE_SETTINGS_BACKUP.md)
+[Release notes](docs/RELEASE_NOTES_1.6.4.md) · [Secure backup guide](docs/SECURE_SETTINGS_BACKUP.md)
 
 ## 1.6.3 — SmartScan 2.0 (code 15)
 

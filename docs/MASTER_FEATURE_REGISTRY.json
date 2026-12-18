@@ -1771,7 +1771,7 @@
     {
       "id": "SET-EXPORT",
       "category": "Settings",
-      "description": "Settings JSON export including AI provider configuration and saved cities",
+      "description": "Standard settings export, encrypted portable backup including credentials, selective restore with explicit credential replacement",
       "originalAuthorization": "Owner approved v1.6.2 settings and Locations release",
       "targetRelease": "v1.6.2",
       "priority": "Normal",
@@ -1781,13 +1781,15 @@
       "implementation": "Released",
       "testing": "Verified",
       "documentation": "Verified",
-      "physicalAcceptance": "No physical-device check for this patch",
+      "physicalAcceptance": "Owner authorized emulator-only v1.6.4 release",
       "distributionImplications": "Official GitHub APK; Obtainium discovery verified",
-      "acceptanceCriteria": "Export stored preferences through Android Files and exclude saved API credentials",
-      "remainingBlockers": "Import is outside the shipped scope",
+      "acceptanceCriteria": "Standard backup excludes credentials. Encrypted backup authenticates before selected settings and destination-vault credentials are restored; old and missing keys preserved.",
+      "remainingBlockers": "No physical test required for authorized v1.6.4 scope; launcher-specific widget IDs and separate wardrobe backup remain documented.",
       "evidence": [
         "V1.6.2_SETTINGS.md",
-        "RELEASE_NOTES_1.6.2.md"
+        "RELEASE_NOTES_1.6.2.md",
+        "V1.6.4_DEVELOPMENT.md",
+        "SECURE_SETTINGS_BACKUP.md"
       ]
     }
   ]
