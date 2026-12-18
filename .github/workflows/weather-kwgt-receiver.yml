@@ -1,0 +1,61 @@
+name: Verify official free KWGT receiver dispatch
+on:
+  push:
+    branches: [codex/wearcast-1.6.6]
+    paths: ['.github/workflows/weather-kwgt-receiver.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  receiver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: wearcast-runtime-apks
+          run-id: 50307453726
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/weather-frozen
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Verify pinned public receiver and frozen artifacts
+        run: |
+          cd "$RUNNER_TEMP/weather-frozen"
+          sha256sum --check --strict SHA256SUMS
+          curl --fail --silent --show-error --location --retry 1 --max-time 60 'https://kustom.rocks/download/kwgt/383635110/aosp_release' -o "$RUNNER_TEMP/kwgt.apk"
+          echo '04d7403276c537a493960a762f914bc0089d4ee0ba7e3b65a063265f87990787  kwgt.apk' | (cd "$RUNNER_TEMP" && sha256sum -c -)
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/kwgt.apk" | grep -F "package: name='org.kustom.widget' versionCode='383635110' versionName='3.83b635110aosp'"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$RUNNER_TEMP/kwgt.apk" | grep -F '62beafc9b4eb12ac6b242b0420f11b4b3c3f7dd3c0eb732e5d791a66776cc274'
+          test -c /dev/kvm
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          ram-size: 4096M
+          disable-linux-hw-accel: false
+          script: |
+            adb install "$RUNNER_TEMP/kwgt.apk"
+            adb install "$RUNNER_TEMP/weather-frozen/app-github-debug.apk"
+            adb install "$RUNNER_TEMP/weather-frozen/app-github-debug-androidTest.apk"
+            adb shell am instrument -w -e visualFixture manual -e weatherUi true -e fixtureObservedAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" -e class com.wearcast.app.VisualFixtureProbe#seedEmptyDebugEmulator com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/fixture.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/fixture.log"
+            adb shell monkey -p org.kustom.widget -c android.intent.category.LAUNCHER 1
+            adb shell am instrument -w -e kustomSync fixture -e class com.wearcast.app.KustomReceptionProbe#cachedSynchronizationDispatchesChangesOnceAndRespectsOptOut com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee "$RUNNER_TEMP/receiver.log"
+            grep -F 'OK (1 test)' "$RUNNER_TEMP/receiver.log"
+            python3 tools/weather_capture_followup.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: weather-kwgt-receiver-evidence
+          path: ${{ runner.temp }}/receiver.log
