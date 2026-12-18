@@ -36,6 +36,9 @@ Genuine captures from the v1.6.6 frozen app on an isolated Android emulator with
 <table><tr>
 <td align="center"><a href="docs/screenshots/v1.6.6/weather-snapshot.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-snapshot.webp" width="154" alt="Optional weather snapshot below clothing recommendations"></a><br><strong>Weather Snapshot</strong></td>
 <td align="center"><a href="docs/screenshots/v1.6.6/weather-details.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-details.webp" width="154" alt="Weather Details and optional advanced data controls"></a><br><strong>Weather Details</strong></td>
+</tr><tr>
+<td align="center"><a href="docs/screenshots/v1.6.6/weather-wind-values.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-wind-values.webp" width="154" alt="Wind heading and cached wind measurements"></a><br><strong>Wind intelligence</strong></td>
+<td align="center"><a href="docs/screenshots/v1.6.6/weather-kwgt-advanced.png"><img src="docs/screenshots/v1.6.6/readme-previews/weather-kwgt-advanced.webp" width="154" alt="Search and copy advanced pressure formula with cached preview"></a><br><strong>Advanced KWGT formulas</strong></td>
 </tr></table>
 
 [Capture provenance](docs/screenshots/v1.6.6/README.md) · [Advanced Weather guide](docs/ADVANCED_WEATHER.md)
