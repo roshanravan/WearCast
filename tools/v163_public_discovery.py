@@ -3,6 +3,7 @@ import hashlib
 import os
 import re
 import subprocess
+import sys
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -46,7 +47,12 @@ def tap(n):
 def click(package, label, scroll=False, partial=False, optional=False):
     w, h = map(int, re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
     for _ in range(8 if scroll else 3):
-        for n in nodes(package):
+        try:
+            visible = nodes(package)
+        except (subprocess.SubprocessError, ET.ParseError):
+            time.sleep(1)
+            continue
+        for n in visible:
             if any((label.lower() in v.lower() if partial else label.lower() == v.lower()) for v in (n.get("text", ""), n.get("content-desc", ""))):
                 tap(n)
                 return True
@@ -84,32 +90,31 @@ def main():
     adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
     adb("shell", "uiautomator", "dump", "/data/local/tmp/wearcast-health.xml")
     adb("install", baseline)
-    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
-    click(PACKAGE, "Skip", optional=True)
-    click(PACKAGE, "Settings")
-    click(PACKAGE, "About and updates", scroll=True)
-    click(PACKAGE, "App updates")
-    click(PACKAGE, "Check for updates now")
     failures = []
-    try:
-        await_labels(PACKAGE, lambda texts: "A stable update is available." in texts and any("1.6.3" in t for t in texts))
-        print("Official WearCast v1.6.2 discovered v1.6.3 in the app updater.", flush=True)
-    except Exception as error:
-        failures.append(str(error))
-        print(f"WearCast discovery: {error}", flush=True)
+    if "--obtainium-only" not in sys.argv:
+        adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        click(PACKAGE, "Skip", optional=True)
+        click(PACKAGE, "Settings")
+        click(PACKAGE, "About and updates", scroll=True)
+        click(PACKAGE, "App updates")
+        click(PACKAGE, "Check for updates now")
+        try:
+            await_labels(PACKAGE, lambda texts: "A stable update is available." in texts and any("1.6.3" in t for t in texts))
+            print("Official WearCast v1.6.2 discovered v1.6.3 in the app updater.", flush=True)
+        except Exception as error:
+            failures.append(str(error))
+            print(f"WearCast discovery: {error}", flush=True)
     adb("install", obtainium)
-    adb("shell", "am", "start", "-W", "-n", OBTAINIUM + "/.MainActivity")
+    adb("shell", "am", "start", "-W", "-a", "android.intent.action.VIEW", "-d",
+        "obtainium://add/https://github.com/roshanravan/WearCast", "-p", OBTAINIUM)
+    time.sleep(8)
     click(OBTAINIUM, "Okay", optional=True)
-    click(OBTAINIUM, "Add App", partial=True)
-    entry = next(n for n in nodes(OBTAINIUM) if n.get("class") == "android.widget.EditText")
-    tap(entry)
-    adb("shell", "input", "text", "https://github.com/roshanravan/WearCast")
-    adb("shell", "input", "keyevent", "KEYCODE_BACK")
-    click(OBTAINIUM, "Add", scroll=True)
-    click(OBTAINIUM, "Okay", optional=True)
-    click(OBTAINIUM, "Add", scroll=True, optional=True)
-    click(OBTAINIUM, "WearCast", partial=True)
     try:
+        print("Obtainium initial controls:", labels(OBTAINIUM), flush=True)
+        click(OBTAINIUM, "Add", scroll=True, optional=True)
+        click(OBTAINIUM, "Okay", optional=True)
+        click(OBTAINIUM, "Add", scroll=True, optional=True)
+        click(OBTAINIUM, "WearCast", partial=True, optional=True)
         await_labels(OBTAINIUM, lambda texts: any("v1.6.3" in t and ("Latest" in t or ".apk" in t) for t in texts) and any(PACKAGE in t for t in texts))
         print("Obtainium detected the stable WearCast v1.6.3 asset for com.wearcast.app.", flush=True)
     except Exception as error:
