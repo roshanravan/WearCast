@@ -25,7 +25,7 @@ class DailyWorker(val ctx:Context,params:WorkerParameters):Worker(ctx,params){
          append(it.name + " · " + snapshot.choice.sourceLabel)
          if(forecast?.isStale(now)==true)append(" (stale forecast)")
          append("\n")
-         append(RecommendationEngine(MasterCatalog.get(ctx)).recommend(ActivityRequest(sensitivity=p.getInt("sensitivity",0)),hours).summary())
+         append(RecommendationEngine(MasterCatalog.get(ctx)).recommend(ActivityRequest(sensitivity=p.getInt("sensitivity",0), style=p.personalStyle()),hours).summary())
      }
  } ?: "Open WearCast to refresh today's clothing advice."
  val nm=ctx.getSystemService(NotificationManager::class.java)

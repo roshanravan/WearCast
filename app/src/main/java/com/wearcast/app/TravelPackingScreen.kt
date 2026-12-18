@@ -309,6 +309,7 @@ internal fun TravelPackingScreen(
                                 "${plan.stop?.place?.name ?: "All destinations"} · Remove")
                         }
                     }
+                    val occasion = OccasionPicker()
                     FilterChip(laundry, { laundry = !laundry }, { Text("Laundry available") })
                     Text("The checklist uses current cached forecasts where they cover your dates. Dates beyond that window use planning assumptions.")
                     if (stops.isEmpty()) Text("Add at least one destination to generate a checklist.",
@@ -332,7 +333,7 @@ internal fun TravelPackingScreen(
                                             runCatching { place.id to org.json.JSONObject(cached.json).hourlyForecast(cached.updated) }.getOrNull()
                                         }.toMap()
                                         val travelers = tripProfiles.map {
-                                            PackingTraveler(it, places.prefs.getInt(temperatureSensitivityKey(it.id), 0), wardrobe.items(it.id))
+                                            PackingTraveler(it, places.prefs.getInt(temperatureSensitivityKey(it.id), 0), wardrobe.items(it.id), places.prefs.personalStyle(it.id) + occasion)
                                         }
                                         generatePackingList(tripName, tripStops, tripActivities, travelers, hasLaundry,
                                             forecasts, MasterCatalog.get(context), Instant.now())

@@ -30,7 +30,8 @@ data class ActivityRequest(
     val exertion: Exertion = Exertion.LIGHT,
     val duration: Duration = Duration.ofHours(1),
     val sensitivity: Int = 0,
-    val motorcycle: MotorcycleSetup? = null
+    val motorcycle: MotorcycleSetup? = null,
+    val style: Set<String> = emptySet()
 ) {
     init {
         require(variant in profile.variants)

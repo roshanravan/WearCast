@@ -262,7 +262,7 @@ internal fun parsePublishedProduct(html: String, source: String, date: LocalDate
             }
         }
     }
-    return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, fields)
+    return WardrobeDraft(name, 1, catalog.identify(name), fields)
 }
 
 internal fun canonicalProductCode(raw: String): String? {

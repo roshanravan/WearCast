@@ -504,7 +504,7 @@ internal fun WardrobeScreen(store: WardrobeStore, catalog: ClothingCatalog, prof
         text = {
             Column {
                 OutlinedTextField(templateSearch, { templateSearch = it }, label = { Text("Search templates") })
-                val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) }
+                val results = catalog.items.filter { it.name.contains(templateSearch.trim(), ignoreCase = true) || it.style?.aliases?.any { alias -> alias.contains(templateSearch.trim(), true) } == true }
                 results.take(5).forEach { template ->
                     TextButton(onClick = {
                         draft = WardrobeItem(profileId = profileId, catalogId = template.id, name = template.name,

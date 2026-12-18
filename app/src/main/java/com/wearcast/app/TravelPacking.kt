@@ -9,7 +9,7 @@ import org.json.JSONObject
 
 internal data class PackingStop(val place: Place, val from: LocalDate, val through: LocalDate)
 internal data class PackingActivity(val request: ActivityRequest, val stop: PackingStop? = null)
-internal data class PackingTraveler(val profile: WardrobeProfile, val sensitivity: Int, val items: List<WardrobeItem>)
+internal data class PackingTraveler(val profile: WardrobeProfile, val sensitivity: Int, val items: List<WardrobeItem>, val style: Set<String> = emptySet())
 internal data class PackingRow(
     val traveler: String, val category: ClothingCategory, val name: String,
     val quantity: Int, val ready: Int, val packed: Boolean = false
@@ -97,7 +97,7 @@ internal fun generatePackingList(
             "$name (${travelerIndices.merge(name, 1, Int::plus)})"
         val suggestions = weatherByStop.flatMap { (stop, hours, requests) ->
             requests.map { request ->
-                val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity), hours)
+                val guidance = engine.recommend(request.copy(sensitivity = traveler.sensitivity, style = traveler.style.withWardrobe(traveler.items)), hours)
                 val clothing = guidance.items.filter { it.category !in setOf(ClothingCategory.ACCESSORY, ClothingCategory.EQUIPMENT) }
                 if (clothing.isNotEmpty()) combinations += "$label · ${stop.place.name} · ${request.profile.label}: " +
                     clothing.joinToString(" + ") { it.name }

@@ -105,7 +105,7 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
         val activity = ActivityProfile.entries.firstOrNull { it.name == settings.getString("activity", null) }
             ?: ActivityProfile.EVERYDAY
         val profile = store.prefs.getString("wardrobeProfile", WardrobeStore.DEFAULT_PROFILE) ?: WardrobeStore.DEFAULT_PROFILE
-        val request = ActivityRequest(activity, sensitivity = store.prefs.getInt(temperatureSensitivityKey(profile), 0))
+        val request = ActivityRequest(activity, sensitivity = store.prefs.getInt(temperatureSensitivityKey(profile), 0), style = store.prefs.personalStyle(profile))
         val studio = Studio.read(settings)
         val city = place?.name?.substringBefore(",").orEmpty()
         val text = if (reading != null && !reading.stale && forecast != null) {

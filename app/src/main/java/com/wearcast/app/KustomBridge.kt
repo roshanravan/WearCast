@@ -208,7 +208,7 @@ private fun kustomPayload(context: Context, prefs: android.content.SharedPrefere
         ?: ActivityProfile.EVERYDAY
     return runCatching {
         val sensitivity = if (clothing) PlaceStore(context).prefs.getInt(temperatureSensitivityKey(WardrobeStore.DEFAULT_PROFILE), 0) else 0
-        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity), weather, clothing, Instant.now(),
+        kustomValues(place, cache, { MasterCatalog.get(context) }, ActivityRequest(activity, sensitivity = sensitivity, style = if (clothing) PlaceStore(context).prefs.personalStyle() else emptySet()), weather, clothing, Instant.now(),
             RecommendationMode.from(prefs.getString("adviceMode", null)))
     }.getOrDefault(emptyMap())
 }

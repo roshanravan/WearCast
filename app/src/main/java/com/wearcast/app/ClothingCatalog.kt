@@ -13,7 +13,8 @@ data class CatalogItem(
     val subcategory: String,
     val role: EquipmentRole,
     val uses: Set<String>,
-    val properties: Map<String, String?>
+    val properties: Map<String, String?>,
+    val style: GarmentStyle? = null
 ) {
     fun matches(request: ActivityRequest) =
         request.profile.name in uses || "${request.profile.name}/${request.variant}" in uses
@@ -60,7 +61,7 @@ object MasterCatalog {
                 (0 until uses.length()).map(uses::getString).toSet(),
                 listOf("insulation", "breathability", "moisture", "wind", "water", "layering", "intensity", "exposure",
                     "weather", "uv", "upf", "quick_drying", "reflectivity", "traction")
-                    .associateWith { if (row.isNull(it)) null else row.getString(it) })
+                    .associateWith { if (row.isNull(it)) null else row.getString(it) }, row.optJSONObject("style")?.garmentStyle())
         })
     }
 }
@@ -227,6 +228,6 @@ class RecommendationEngine(private val catalog: ClothingCatalog) {
             if (warm != null && warm >= 35) add("Plan shade, water and breaks during high heat.")
             if (request.profile == ActivityProfile.OUTDOOR_WORK) add("Follow the protective equipment requirements for your task and worksite.")
         }
-        return Outfit(items, advice)
+        return catalog.personalize(Outfit(items, advice), request, comfort, rain || snow || wind || thunderstorm || freezingRain || poorVisibility || temperatures.size != hours.size || cold == null || cold < 15)
     }
 }

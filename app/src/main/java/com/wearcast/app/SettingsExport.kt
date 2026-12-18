@@ -37,7 +37,7 @@ private val widgetSetting = Regex("widget:[0-9]+:(location|activity|layout|f|det
 
 internal fun isExportableGeneralSetting(key: String): Boolean =
     key in mainSettings || widgetSetting.matches(key) || key.startsWith("personalizeWardrobe.") ||
-        key.startsWith("sensitivity.") || key.startsWith("weatherPreference:")
+        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:")
 
 internal fun isExportableAiSetting(key: String): Boolean =
     key == "enabled" || key == "mode" || key.startsWith("model.") || key.startsWith("provider.") ||

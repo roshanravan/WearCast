@@ -153,6 +153,7 @@ internal fun TodayForecast(
     owned: List<WardrobeItem>? = null,
     activity: ActivityProfile,
     onActivity: (ActivityProfile) -> Unit,
+    style: Set<String> = emptySet(),
     onShare: (String) -> Unit
 ) {
     val days = remember(forecast) { forecast.byLocalDay() }
@@ -165,7 +166,7 @@ internal fun TodayForecast(
     val today = now.atZone(forecast.zone).toLocalDate()
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
-    val request = remember(activity, sensitivity) { ActivityRequest(activity, sensitivity = sensitivity) }
+    val request = ActivityRequest(activity, sensitivity = sensitivity, style = (style + OccasionPicker()).withWardrobe(owned))
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
     val nowOutfit = remember(engine, request, nowWeather) {
         nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }
@@ -413,6 +414,7 @@ internal fun ActivityForecast(
     owned: List<WardrobeItem>? = null,
     comfortHistory: ComfortHistory? = null,
     plannerPreferences: PlannerPreferences? = null,
+    style: Set<String> = emptySet(),
     onCompare: (Instant, Duration) -> Unit
 ) {
     val defaults = remember(initial, plannerPreferences) {
@@ -429,7 +431,7 @@ internal fun ActivityForecast(
     var laterOffset by rememberSaveable(forecast.zone) { mutableStateOf(false) }
     var storedMotorcycle by remember(variant, context) { mutableStateOf(readMotorcycleSetup(context, variant)) }
     val motorcycle = storedMotorcycle.takeIf { profile == ActivityProfile.MOTORCYCLING }
-    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle)
+    val request = ActivityRequest(profile, variant, exertion, Duration.ofMinutes(minutes.toLong()), sensitivity, motorcycle, (style + OccasionPicker()).withWardrobe(owned))
     val offsets = forecast.zone.rules.getValidOffsets(start)
     val instant = offsets.getOrNull(if (laterOffset) 1 else 0)?.let(start::toInstant)
     val now = Instant.now()

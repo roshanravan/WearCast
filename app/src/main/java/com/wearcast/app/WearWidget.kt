@@ -158,7 +158,7 @@ class WearWidget : AppWidgetProvider() {
             if (stale && config.layout != WidgetLayout.PLANNER) {
                 return "$name · $temp\nFeels $feels · $stamp\nRefresh for clothing advice"
             }
-            val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0))
+            val request = ActivityRequest(config.activity, sensitivity = store.prefs.getInt("sensitivity", 0), style = store.prefs.personalStyle())
             val outfit by lazy(LazyThreadSafetyMode.NONE) {
                 val hours = adviceMode.hours(forecast, nowWeather, now, request)
                 if (hours.isEmpty() && adviceMode != RecommendationMode.ACTIVITY_WINDOW) Outfit(emptyList(), emptyList())

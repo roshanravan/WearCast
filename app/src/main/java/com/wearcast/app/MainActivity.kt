@@ -478,6 +478,8 @@ class MainActivity : ComponentActivity() {
  suggestions.forEach{p->TextButton(onClick={selectPlace(p);query=""}){Text(p.name)}}
  Button(onClick={search(query)}){Text("Search")}
  }
+ val catalog by remember { lazy { MasterCatalog.get(this@MainActivity) } }
+ var style by remember(wardrobeProfile) { mutableStateOf(prefs.personalStyle(wardrobeProfile)) }
  val ComfortControls: @Composable () -> Unit = {
  Text("Adjust clothing advice to your personal comfort. This does not change the weather forecast.",style=MaterialTheme.typography.bodySmall)
  Text("Applies to the selected wardrobe profile in Home and Activities. Widgets and reminders use the default profile.", style = MaterialTheme.typography.bodySmall)
@@ -491,6 +493,22 @@ class MainActivity : ComponentActivity() {
              syncKustomFromSavedCities(applicationContext)
          }
      }, label = { Text(when (value) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }) })
+ }
+ StyleControls(style, catalog, wizard) { next ->
+     style = next
+     prefs.edit().putString("style1.$wardrobeProfile", next.sorted().joinToString(",")).apply()
+     WearCastLiveWorker.refresh(this@MainActivity)
+     if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) lifecycleScope.launch(Dispatchers.IO) {
+         WearWidget.updateAll(this@MainActivity)
+         syncKustomFromSavedCities(applicationContext)
+     }
+ }
+ if (!wizard) {
+     val reading = forecast?.let { root?.weatherForNow(it, Instant.now()) }
+     Text("Current preview", style = MaterialTheme.typography.titleMedium)
+     Text(if (reading == null || reading.stale) "A fresh cached forecast is needed."
+          else RecommendationEngine(catalog).recommend(ActivityRequest(sensitivity=sensitivity,
+              style=style.withWardrobe(owned)),listOf(reading.hour)).summary())
  }
  }
  val NotificationControls: @Composable () -> Unit = {
@@ -632,7 +650,7 @@ class MainActivity : ComponentActivity() {
                  "amoled" -> "AMOLED black"
                  else -> "Follow system"
              }
-             SettingsArea.COMFORT -> when (sensitivity) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }
+             SettingsArea.COMFORT -> "Clothing, styles and coverage · " + when (sensitivity) { -1 -> "Feel cold"; 1 -> "Feel warm"; else -> "Normal" }
              SettingsArea.NOTIFICATIONS -> if (notify) "Daily advice on" else "Daily advice off"
              else -> null
          }
@@ -764,7 +782,7 @@ class MainActivity : ComponentActivity() {
          }
      }
  )
- val catalog by remember { lazy { MasterCatalog.get(this@MainActivity) } }
+
  if (destination == "Wardrobe") {
              Text("My Wardrobe", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
              SettingsSwitch("Use owned clothing in forecasts", personalize) {
@@ -793,6 +811,7 @@ class MainActivity : ComponentActivity() {
                      },
                      onChanged = {
                          clearKustomWardrobe(applicationContext)
+                         style = prefs.personalStyle(wardrobeProfile)
                          val restoredSensitivity = prefs.getInt(sensitivityKey, 0)
                          if (sensitivity != restoredSensitivity) {
                              sensitivity = restoredSensitivity
@@ -810,7 +829,7 @@ class MainActivity : ComponentActivity() {
  if(destination=="Activities"){
  key(wardrobeProfile) {
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences, style
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(root!=null && forecast!=null){
@@ -818,7 +837,7 @@ class MainActivity : ComponentActivity() {
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
-     }) { summary ->
+     }, style) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }

@@ -3,7 +3,7 @@ package com.wearcast.app
 internal enum class ScanKind(val label: String) { LABEL("Clothing labels"), RECEIPT("Receipts") }
 
 private val garmentWords = Regex(
-    """\b(shirts?|tees?|tops?|jackets?|coats?|shells?|fleeces?|sweaters?|hoodies?|pants|trousers|jeans|shorts|leggings|dresses|skirts|socks|boots|shoes|gloves|hats?|helmets?|vests?|vestes?|manteaux?|chemises?|pantalons?|robes?|jupes?|chaussettes?|chaussures?|bottes?|gants?|camisetas?|camisas?|chaquetas?|abrigos?|pantalones?|vestidos?|faldas?|calcetines?|botas?|zapatos?|guantes?)\b""",
+    """\b(sweatshirts?|blouses?|jumpsuits?|dress|skirt|shirts?|tees?|tops?|jackets?|coats?|shells?|fleeces?|sweaters?|hoodies?|pants|trousers|jeans|shorts|leggings|dresses|skirts|socks|boots|shoes|gloves|hats?|helmets?|vests?|vestes?|manteaux?|chemises?|pantalons?|robes?|jupes?|chaussettes?|chaussures?|bottes?|gants?|camisetas?|camisas?|chaquetas?|abrigos?|pantalones?|vestidos?|faldas?|calcetines?|botas?|zapatos?|guantes?)\b""",
     RegexOption.IGNORE_CASE
 )
 private val receiptSensitive = Regex(
@@ -61,6 +61,6 @@ internal fun scanTextDrafts(text: String, kind: ScanKind, catalog: ClothingCatal
     if (candidate == null && fields.size == 1 && ambiguous.isEmpty()) return emptyList()
     val name = candidate?.take(120) ?: listOfNotNull(fields["brand"], fields["model"]).joinToString(" ").take(120)
         .ifBlank { "Unidentified garment" }
-    val template = catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }
+    val template = catalog.identify(name)
     return listOf(WardrobeDraft(name, 1, template, fields, ambiguous))
 }

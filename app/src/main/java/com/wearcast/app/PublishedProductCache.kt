@@ -43,7 +43,7 @@ internal fun readPublishedProductCache(encoded: String?, url: String, today: Loc
                 values["${key}_source"] = source
             }
         }
-        return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, values)
+        return WardrobeDraft(name, 1, catalog.identify(name), values)
     }
     return null
 }
