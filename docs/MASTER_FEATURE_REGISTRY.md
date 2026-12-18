@@ -151,4 +151,4 @@ Existing REC-VIBE-167 and CAT-REFINE-167 remain within this maintenance update. 
 
 | ID | Feature | Target | Implementation | Testing | Documentation | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| `REC-PERSONALIZATION-168` | Shared terminology, reviewed cold ordinary alternatives, full catalog and option audit | v1.6.8 | Implemented | Local verified; hosted acceptance pending | Implemented | [Audit](V1.6.8_PERSONALIZATION_AUDIT.md) · [Acceptance](V1.6.8_DEVELOPMENT.md) |
+| `REC-PERSONALIZATION-168` | Shared terminology, reviewed cold ordinary alternatives, full catalog and option audit | v1.6.8 | Implemented | Verified (local, emulator and signed upgrades) | Implemented | [Audit](V1.6.8_PERSONALIZATION_AUDIT.md) · [Acceptance](V1.6.8_DEVELOPMENT.md) |

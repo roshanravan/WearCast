@@ -1,6 +1,6 @@
 # WearCast master roadmap
 
-[WearCast v1.6.7](https://github.com/roshanravan/WearCast/releases/tag/v1.6.7) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
+[WearCast v1.6.8](https://github.com/roshanravan/WearCast/releases/tag/v1.6.8) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
 ## Released baseline
 

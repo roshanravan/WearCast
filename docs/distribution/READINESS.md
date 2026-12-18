@@ -85,3 +85,7 @@ The signed stable APK installed and launched on Android 15 Pixel Tablet and Fold
 ## v1.6.1 development
 
 GitHub and Obtainium remain the active channels. [Open gates](../development/experience-personalization/ACCEPTANCE.md) include signed upgrades, runtime and physical acceptance. Store submissions and production signing are outside this authorization. Public metadata remains on the released version.
+
+## v1.6.8
+
+GitHub only. All fourteen official upgrades and fresh signed installation passed on a 16 KiB Android 16 emulator using the permanent certificate and preserved synthetic data. [Acceptance](../V1.6.8_DEVELOPMENT.md). Alternate store submissions remain deferred.
