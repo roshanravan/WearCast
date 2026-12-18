@@ -12,6 +12,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,7 +25,11 @@ internal fun ProductImportDialog(catalog: ClothingCatalog, onDraft: (WardrobeDra
     var loading by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val cache = remember(context) { context.getSharedPreferences("publishedProducts", 0) }
+    var cachedEntries by remember { mutableStateOf(cache.getString("entries", null)) }
     val url = productPageUrl(value)
+    val cached = remember(url, cachedEntries, catalog) { url?.let { readPublishedProductCache(cachedEntries, it.toString(), LocalDate.now(), catalog) } }
 
     AlertDialog(onDismissRequest = onClose, title = { Text("Import manufacturer page") },
         text = {
@@ -32,6 +38,12 @@ internal fun ProductImportDialog(catalog: ClothingCatalog, onDraft: (WardrobeDra
                 OutlinedTextField(value, { value = it.take(500); status = "" }, label = { Text("HTTPS product URL") },
                     enabled = !loading, singleLine = true, isError = value.isNotBlank() && url == null)
                 if (url != null) Text("Connects to ${url.host}. Query parameters and fragments are removed.")
+                if (cached != null) TextButton(enabled = !loading, onClick = { onDraft(cached); onClose() }) {
+                    Text("Use cached specifications (${cached.fields["source_date"]})")
+                }
+                if (cachedEntries != null) TextButton(enabled = !loading, onClick = {
+                    cache.edit().remove("entries").apply(); cachedEntries = null
+                }) { Text("Clear product cache") }
                 if (status.isNotBlank()) Text(status)
             }
         },
@@ -42,6 +54,9 @@ internal fun ProductImportDialog(catalog: ClothingCatalog, onDraft: (WardrobeDra
                 scope.launch {
                     try {
                         val draft = withContext(Dispatchers.IO) { importPublishedProduct(address, catalog) }
+                        val encoded = cachePublishedProduct(cachedEntries, draft)
+                        cache.edit().putString("entries", encoded).apply()
+                        cachedEntries = encoded
                         onDraft(draft)
                         onClose()
                     } catch (cancelled: CancellationException) {

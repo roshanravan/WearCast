@@ -114,14 +114,7 @@ internal fun openRouterVisionModels(body: JSONObject, allowPaid: Boolean): List<
 
 internal fun requestJson(request: Request, maximum: Long, provider: String = "OpenRouter", local: Boolean = false): JSONObject =
     (if (local) localClient else cloudClient).newCall(request).execute().use { response ->
-    check(response.isSuccessful) {
-        when (response.code) {
-            401, 403 -> "$provider rejected this key or its permissions."
-            402 -> "$provider declined the request under its billing limits."
-            429 -> "$provider reached a rate or quota limit. Wait or use offline SmartScan."
-            else -> "$provider did not return a compatible response. Try a supported model or offline SmartScan."
-        }
-    }
+    if (!response.isSuccessful) throw wardrobeHttpFailure(provider, response.code)
     val source = requireNotNull(response.body).source()
     val output = Buffer()
     while (true) {
@@ -129,7 +122,9 @@ internal fun requestJson(request: Request, maximum: Long, provider: String = "Op
         if (size < 0) break
         check(output.size <= maximum) { "$provider response exceeded the size limit." }
     }
-    JSONObject(output.readUtf8())
+    try { JSONObject(output.readUtf8()) } catch (_: org.json.JSONException) {
+        throw WardrobeAiRequestException(WardrobeAiOutcome.RESPONSE, "$provider returned malformed JSON.")
+    }
 }
 
 internal fun availableOpenRouterVisionModels(

@@ -38,14 +38,14 @@ Track local implementation and synthetic fixture results separately from live pr
 
 | Scope | Implementation | Evidence / remaining work |
 | --- | --- | --- |
-| Name, text, pasted specifications | Offline classification and conservative field suggestions | Columbia and Tommy Hilfiger fixture cases; no automatic internet search by name |
+| Name, text, pasted specifications | Offline classification and conservative field suggestions | Columbia and Tommy Hilfiger fixture cases; explicit external search handoff by name; no automatic internet search |
 | Product URL | Existing HTTPS structured product import, extended identifiers and explicit additional properties | Synthetic structured metadata fixtures; sites without permitted structured metadata still require manual specifications |
 | Visual recognition | Expanded shared schema and provenance, model filtering, revised token budgets and bounded JPEG compression | Synthetic adapter contracts; live vision results remain unverified for every account/model pair |
 | Garment editor | Full-screen layout, collapsible property groups, category-aware display, selection review and explicit category confirmation | Compilation, lint and Android 15 emulator accessibility-tree walkthrough passed for text review and save; broader physical and keyboard testing pending |
 | Multi-image processing | Existing offline OCR batch; optional cloud recognition accepts one selected photo and optional text per request | Combined photo plus optional product description now implemented across adapters; multi-view cloud fusion remains open |
-| Product provenance | Existing wardrobe field source, URL and date persisted; explicit pasted specifications and visual suggestions distinguished | Persistent shared product lookup cache and field-level confidence remain open |
+| Product provenance | Existing wardrobe field source, URL and date persisted; explicit pasted specifications and visual suggestions distinguished | Bounded local cache for 12 structured product entries with original source date, 14-day validity and explicit clear action; field-level confidence remains open |
 | Recommendation safety | Identified category feeds existing matching; inferred fields retain their source | Existing deterministic safety rules remain authoritative; additional verified-property matching rules remain open |
-| Diagnostics | Existing sanitized provider outcomes and HTTP error categories; clarified model-discovery boundary | Stage-specific redacted diagnostic export and authenticated account diagnostics remain open |
+| Diagnostics | Sanitized provider history distinguishes authentication, billing, quota, incompatible request, malformed response and network failures; clarified model-discovery boundary | Stage-specific export and authenticated account diagnostics remain open |
 | Model capabilities | Obvious audio, embedding and image-generation IDs filtered; OpenRouter free eligibility retained | Provider-specific documented capability metadata, verified recommendations, optional web retrieval and separate text tests remain open |
 
 ### Owner and external acceptance
@@ -54,10 +54,14 @@ Live image and model tests need the owner's chosen account, a nonprivate test im
 
 ## Local build verification
 
-GitHub release unit tests: 98 passed, zero failures or skips. FOSS debug unit tests: 78 passed, zero failures or skips. GitHub release unsigned assembly, FOSS debug assembly and GitHub release lint succeeded. Documentation reference checker verified 1,195 local links and the creator story. An Android 15 emulator walkthrough passed for the garment editor. Authenticated service tests remain pending.
+GitHub release unit tests: 100 passed, zero failures or skips. FOSS debug unit tests: 79 passed, zero failures or skips. GitHub release unsigned assembly, FOSS debug assembly and GitHub release lint succeeded. Documentation reference checker verified 1,195 local links and the creator story. An Android 15 emulator walkthrough passed for the garment editor. Authenticated service tests remain pending.
 
 Combined photo and product description consent is bound to the selected route, model, photo and exact text. Changing any of these requires fresh consent. Description text is transient and excluded from request history. The deterministic parser continues rejecting technical specifications proposed solely by visual AI.
 
 ### Android 15 editor walkthrough
 
 A read-only x86-64 Android 15 emulator (1080 × 2400, density 420) installed the FOSS debug candidate. The first run exposed a clipped Save button below the navigation bar. After bounding editor height to the available screen, the Save label was completely visible at y=2249–2302. The synthetic Columbia name produced the Middle category, half-zip subtype, partial closure, brand and model. Selecting all and applying the suggestions saved the garment successfully. This was a development emulator with synthetic data, not physical-device or production-signed acceptance.
+
+The optional external product-name search hands the entered name to the user's Android search application after a direct tap. WearCast does not obtain search results automatically. The product cache stores only the structured source and retrieved fields. Selecting the cached entry does not initiate network access and retains its original retrieval date. A new network import independently checks site access rules.
+
+A subsequent FOSS debug emulator walkthrough verified the ambiguous Tommy Hilfiger name. The review suggested Middle, sweatshirt, crew neck, described midweight and the explicitly entered brand, with no product style or material claim. The unchanged raw [development screenshot](screenshots/development/smartscan-2.0/text-autofill-review.png) uses synthetic input, Android 15 x86-64 at 1080 × 2400 and has SHA-256 2501713b143eb99b01696230368ed89af6bc24e55637b0fd9c0855e693c541ab. It records the offline review, without attempting live AI recognition.

@@ -4,7 +4,19 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal enum class WardrobeAiOutcome(val label: String) {
-    SUGGESTIONS("Suggestions returned"), EMPTY("No suggestions"), FAILED("Request failed"), INTERRUPTED("Interrupted")
+    SUGGESTIONS("Suggestions returned"), EMPTY("No suggestions"), FAILED("Request failed"), INTERRUPTED("Interrupted"),
+    AUTHENTICATION("Key or permission rejected"), BILLING("Billing limit"), RATE_LIMIT("Rate or quota limit"),
+    UNSUPPORTED("Request or model rejected"), RESPONSE("Invalid response"), NETWORK("Connection failed")
+}
+
+internal class WardrobeAiRequestException(val outcome: WardrobeAiOutcome, message: String) : IllegalStateException(message)
+
+internal fun wardrobeHttpFailure(provider: String, status: Int): WardrobeAiRequestException = when (status) {
+    401, 403 -> WardrobeAiRequestException(WardrobeAiOutcome.AUTHENTICATION, "$provider rejected this key or its permissions.")
+    402 -> WardrobeAiRequestException(WardrobeAiOutcome.BILLING, "$provider declined the request under its billing limits.")
+    429 -> WardrobeAiRequestException(WardrobeAiOutcome.RATE_LIMIT, "$provider reached a rate or quota limit. Wait or use offline SmartScan.")
+    400, 404, 415, 422 -> WardrobeAiRequestException(WardrobeAiOutcome.UNSUPPORTED, "$provider rejected the request format or model. Check image and structured output support.")
+    else -> WardrobeAiRequestException(WardrobeAiOutcome.FAILED, "$provider did not return a compatible response. Try a supported model or offline SmartScan.")
 }
 
 internal data class WardrobeAiUsage(

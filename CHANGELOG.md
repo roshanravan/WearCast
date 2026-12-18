@@ -5,6 +5,7 @@
 - Expand conservative garment identification from names and pasted specifications, with source labels and review before applying individual fields.
 - Replace the garment details dialog with a full-screen editor and collapsible property groups, category-aware fields and explicit choices for unclassified suggestions.
 - Expand optional AI photo recognition to visible garment characteristics, filter obviously incompatible model IDs and adapt image compression to payload limits.
+- Add consent-bound product description context, a bounded product specification cache, explicit external product search and redacted provider failure categories.
 
 [Development audit and acceptance tracker](docs/SMARTSCAN_2_DEVELOPMENT.md)
 

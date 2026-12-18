@@ -48,6 +48,24 @@ class ProductPageImportTest {
         assertFalse("water" in draft.fields)
     }
 
+    @Test fun cachePreservesOriginalSourceAndRejectsStaleOrDifferentProducts() {
+        val catalog = MasterCatalog.read(
+            listOf(File("src/main/assets/catalog.json"), File("app/src/main/assets/catalog.json"))
+                .first(File::isFile).readText()
+        )
+        val url = "https://example.org/product"
+        val date = LocalDate.parse("2026-12-10")
+        val draft = WardrobeDraft("Hiking socks", 1, null, mapOf("source_url" to url,
+            "source_date" to date.toString(), "name_source" to "product_page", "material" to "Wool",
+            "material_source" to "product_page"))
+        val encoded = cachePublishedProduct(null, draft)
+        assertEquals(draft.fields, readPublishedProductCache(encoded, url, date.plusDays(14), catalog)!!.fields)
+        assertNull(readPublishedProductCache(encoded, url, date.plusDays(15), catalog))
+        assertNull(readPublishedProductCache(encoded, "$url/other", date, catalog))
+        assertNull(readPublishedProductCache(encoded, url, date.minusDays(1), catalog))
+        assertNull(readPublishedProductCache("invalid", url, date, catalog))
+        assertEquals(1, org.json.JSONArray(cachePublishedProduct(encoded, draft)).length())
+    }
     @Test fun productCodesCompareAcrossEquivalentGtinWidths() {
         assertEquals("36000291452", canonicalProductCode("036000291452"))
         assertEquals(canonicalProductCode("036000291452"), canonicalProductCode("00036000291452"))

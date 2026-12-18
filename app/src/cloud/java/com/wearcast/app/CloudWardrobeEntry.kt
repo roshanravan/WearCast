@@ -94,6 +94,8 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
             try { action() }
             catch (cancelled: CancellationException) { throw cancelled }
             catch (failure: IllegalStateException) { message = failure.message ?: "AI operation failed." }
+            catch (_: java.io.IOException) { message = "Could not connect to the selected AI provider. Check your connection." }
+            catch (_: org.json.JSONException) { message = "The AI provider returned an invalid garment response. Try another compatible model." }
             catch (_: Exception) { message = "AI operation failed. Check the connection, key and model, or use offline SmartScan." }
             finally {
                 attempts = prefs.getInt("attempts.${provider.name}", 0)
@@ -257,6 +259,15 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, close: 
                     } catch (cancelled: CancellationException) {
                         outcome = WardrobeAiOutcome.INTERRUPTED
                         throw cancelled
+                    } catch (failure: WardrobeAiRequestException) {
+                        outcome = failure.outcome
+                        throw failure
+                    } catch (failure: java.io.IOException) {
+                        outcome = WardrobeAiOutcome.NETWORK
+                        throw failure
+                    } catch (failure: org.json.JSONException) {
+                        outcome = WardrobeAiOutcome.RESPONSE
+                        throw failure
                     } finally {
                         val entry = WardrobeAiUsage(time, provider, mode, outcome)
                         val updated = appendWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null), entry)

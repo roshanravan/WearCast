@@ -24,6 +24,20 @@ class WardrobeAiProviderTest {
         assertTrue(readWardrobeAiUsage("[{\"provider\":\"invalid\"}]").isEmpty())
     }
 
+    @Test fun diagnosticsClassifyHttpFailureWithoutIncludingRawResponse() {
+        val cases = mapOf(401 to WardrobeAiOutcome.AUTHENTICATION, 402 to WardrobeAiOutcome.BILLING,
+            403 to WardrobeAiOutcome.AUTHENTICATION, 429 to WardrobeAiOutcome.RATE_LIMIT,
+            400 to WardrobeAiOutcome.UNSUPPORTED, 404 to WardrobeAiOutcome.UNSUPPORTED,
+            500 to WardrobeAiOutcome.FAILED)
+        cases.forEach { (status, expected) ->
+            val failure = wardrobeHttpFailure("Fixture", status)
+            assertEquals(expected, failure.outcome)
+            val history = appendWardrobeAiUsage(null, WardrobeAiUsage(1L, WardrobeAiProvider.GEMINI,
+                WardrobeAiMode.PAID_ALLOWED, failure.outcome))
+            assertEquals(expected, readWardrobeAiUsage(history).single().outcome)
+            assertFalse(history.contains("Fixture"))
+        }
+    }
     @Test fun photoAuthorizationIsSpecificToCostModeEndpointAndSelectedImage() {
         val router = WardrobeAiProvider.OPENROUTER
         val endpoint = requireNotNull(router.endpoint(""))

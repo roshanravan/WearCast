@@ -571,6 +571,8 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
     var categoryMenu by remember { mutableStateOf(false) }
     var availabilityMenu by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(setOf<String>()) }
+    val context = LocalContext.current
+    var lookupMessage by remember { mutableStateOf("") }
     var specs by remember { mutableStateOf("") }
     var suggestions by remember { mutableStateOf(emptyList<WardrobeDraft>()) }
     var review by remember { mutableStateOf<WardrobeDraft?>(null) }
@@ -629,6 +631,13 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 review = WardrobeDraft(name, 1, null, proposed)
             }) { Text("AutoFill from text") }
             OutlinedButton(onClick = { imported = true }) { Text("Import product URL") }
+            OutlinedButton(enabled = name.isNotBlank(), onClick = {
+                val intent = android.content.Intent(android.content.Intent.ACTION_WEB_SEARCH)
+                    .putExtra(android.app.SearchManager.QUERY, name.trim())
+                lookupMessage = if (runCatching { context.startActivity(intent) }.isSuccess) ""
+                    else "No web search app is available. Search in your browser and paste the product URL."
+            }) { Text("Search product name externally") }
+            if (lookupMessage.isNotBlank()) Text(lookupMessage, style = MaterialTheme.typography.bodySmall)
             OutlinedButton(onClick = { scanning = true }) { Text("Scan label or barcode") }
             CloudWardrobeEntry { candidates -> suggestions = candidates }
             if (suggestions.isNotEmpty()) {
