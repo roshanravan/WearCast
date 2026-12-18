@@ -1,6 +1,6 @@
 # WearCast master roadmap
 
-[WearCast v1.6.2](https://github.com/roshanravan/WearCast/releases/tag/v1.6.2) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
+[WearCast v1.6.3](https://github.com/roshanravan/WearCast/releases/tag/v1.6.3) is the stable public GitHub baseline. The milestones below are approved for planning and research. Implementation, paid infrastructure, ports and publication require separate authorization.
 
 ## Released baseline
 
@@ -34,6 +34,6 @@ The GitHub patch adds settings JSON export and redesigned saved-city controls. T
 
 Deferred for separate authorization. Potential work includes organized device, theme and navigation galleries, a carousel, a dedicated GitHub Pages showcase, demonstrations, animated previews, videos and improved visual tutorials. Keep historical galleries intact.
 
-## SmartScan 2.0 (v1.6.3 release candidate)
+## SmartScan 2.0 (v1.6.3)
 
-[SmartScan 2.0 audit and implementation tracker](docs/SMARTSCAN_2_DEVELOPMENT.md) records the owner-approved garment recognition and editor improvements, with independent verification and external dependencies. [Candidate release notes](docs/RELEASE_NOTES_1.6.3.md) and [usage guide](docs/SMARTSCAN_2_USER_GUIDE.md) describe the new workflow. Gemini grounding is an optional integration subject to provider account eligibility and rate/quota limits.
+[SmartScan 2.0 audit and implementation tracker](docs/SMARTSCAN_2_DEVELOPMENT.md) records the owner-approved garment recognition and editor improvements, with independent verification and external dependencies. [Release notes](docs/RELEASE_NOTES_1.6.3.md) and [usage guide](docs/SMARTSCAN_2_USER_GUIDE.md) describe the new workflow. Gemini grounding is an optional integration subject to provider account eligibility and rate/quota limits.

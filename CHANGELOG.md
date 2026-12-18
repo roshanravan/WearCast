@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.3 — SmartScan 2.0 (code 15, release candidate)
+## 1.6.3 — SmartScan 2.0 (code 15)
 
 - Add independent product research selection, Gemini grounded display, explicitly consented fallback and recognition diagnostics.
 - Support canonical product groups with shared style properties, bounded larger manufacturer pages, corrected robots matching and preservation of researched names and source evidence.
@@ -15,7 +15,7 @@
 - Distinguish HTTP authentication, model availability, invalid request, billing, explicit rate limit and quota errors. Keep the combined rate-or-quota category when the provider does not supply enough information.
 - Verify OpenAI text, one-photo, multiple-photo and web research and Gemini 3.5 Flash-Lite text and photo recognition on a production-signed physical Android device. Gemini grounding remains account-dependent and returned HTTP 429 in live testing.
 
-[Candidate release notes](docs/RELEASE_NOTES_1.6.3.md) · [Development audit and acceptance tracker](docs/SMARTSCAN_2_DEVELOPMENT.md)
+[Release notes](docs/RELEASE_NOTES_1.6.3.md) · [Development audit and acceptance tracker](docs/SMARTSCAN_2_DEVELOPMENT.md)
 
 ## 1.6.2 — Settings Export and Saved Locations (code 14)
 

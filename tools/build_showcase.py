@@ -96,7 +96,7 @@ def build(destination):
                    guides=[
                       ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
                       ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
-                      ("SmartScan 2.0 candidate guide", "SMARTSCAN_2_USER_GUIDE.md"),
+                      ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),
                       ("AI setup and privacy", "PRIVACY_AND_AI.md"), ("Activities and equipment", "activities/README.md"),
                       ("Travel and examples", "SCENARIOS.md"), ("Clothing and notifications", "V1.6.0_USER_GUIDE.md"),
                       ("Native widgets", "WIDGET_GUIDE.md"), ("KWGT setup and formulas", "KUSTOM_INTEGRATION_GUIDE.md"),

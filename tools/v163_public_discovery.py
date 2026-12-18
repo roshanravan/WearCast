@@ -1,0 +1,104 @@
+"""Exercise public WearCast and Obtainium update discovery on a disposable emulator."""
+import hashlib
+import os
+import re
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+SDK = Path(os.environ["ANDROID_HOME"])
+TEMP = Path(os.environ["RUNNER_TEMP"])
+ADB = SDK / "platform-tools/adb"
+SERIAL = f"emulator-{os.environ.get('EMULATOR_PORT', '5554')}"
+PACKAGE = "com.wearcast.app"
+OBTAINIUM = "dev.imranr.obtainium"
+
+
+def adb(*args):
+    return subprocess.check_output([str(ADB), "-s", SERIAL, *map(str, args)], timeout=90)
+
+
+def download(url, path, expected):
+    subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location", "--output", str(path), url], check=True, timeout=120)
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise RuntimeError(f"Checksum mismatch: {path.name}")
+
+
+def nodes(package):
+    path = "/data/local/tmp/wearcast-public-discovery.xml"
+    adb("shell", "uiautomator", "dump", path)
+    return [n for n in ET.fromstring(adb("exec-out", "cat", path)).iter("node") if n.get("package") == package]
+
+
+def labels(package):
+    return [value for n in nodes(package) for value in (n.get("text", ""), n.get("content-desc", "")) if value]
+
+
+def tap(n):
+    x, y, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+    adb("shell", "input", "tap", (x + x2) // 2, (y + y2) // 2)
+    time.sleep(0.6)
+
+
+def click(package, label, scroll=False, partial=False, optional=False):
+    w, h = map(int, re.findall(rb"(\d+)x(\d+)", adb("shell", "wm", "size"))[-1])
+    for _ in range(8 if scroll else 3):
+        for n in nodes(package):
+            if any((label.lower() in v.lower() if partial else label.lower() == v.lower()) for v in (n.get("text", ""), n.get("content-desc", ""))):
+                tap(n)
+                return True
+        if scroll:
+            adb("shell", "input", "swipe", w // 2, h * 4 // 5, w // 2, h * 2 // 5, 450)
+        time.sleep(0.5)
+    if not optional:
+        raise RuntimeError(f"Expected control unavailable: {label}")
+    return False
+
+
+def await_labels(package, predicate):
+    for _ in range(15):
+        visible = labels(package)
+        if predicate(visible):
+            return visible
+        time.sleep(2)
+    raise RuntimeError(f"Expected {package} update discovery unavailable")
+
+
+def main():
+    baseline = TEMP / "WearCast-v1.6.2.apk"
+    download("https://github.com/roshanravan/WearCast/releases/download/v1.6.2/WearCast-v1.6.2.apk", baseline,
+             "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23")
+    obtainium = TEMP / "Obtainium-v1.7.5.apk"
+    download("https://github.com/ImranR98/Obtainium/releases/download/v1.7.5/app-x86_64-release.apk", obtainium,
+             "0a50495e1797067dd1a84b1aaf2aae5bf369d35f16f9301d8820b6667da79525")
+    adb("shell", "am", "start", "-W", "-a", "android.settings.SETTINGS")
+    adb("shell", "uiautomator", "dump", "/data/local/tmp/wearcast-health.xml")
+    adb("install", baseline)
+    adb("shell", "am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+    click(PACKAGE, "Skip", optional=True)
+    click(PACKAGE, "Settings")
+    click(PACKAGE, "About and updates", scroll=True)
+    click(PACKAGE, "App updates")
+    click(PACKAGE, "Check for updates now")
+    await_labels(PACKAGE, lambda texts: "A stable update is available." in texts and any("1.6.3" in t for t in texts))
+    print("Official WearCast v1.6.2 discovered v1.6.3 in the app updater.", flush=True)
+    adb("install", obtainium)
+    adb("shell", "am", "start", "-W", "-n", OBTAINIUM + "/.MainActivity")
+    click(OBTAINIUM, "Okay", optional=True)
+    click(OBTAINIUM, "Add App", partial=True)
+    entry = next(n for n in nodes(OBTAINIUM) if n.get("class") == "android.widget.EditText")
+    tap(entry)
+    adb("shell", "input", "text", "https://github.com/roshanravan/WearCast")
+    adb("shell", "input", "keyevent", "KEYCODE_BACK")
+    click(OBTAINIUM, "Add", scroll=True)
+    click(OBTAINIUM, "Okay", optional=True)
+    click(OBTAINIUM, "Add", scroll=True, optional=True)
+    click(OBTAINIUM, "WearCast", partial=True)
+    await_labels(OBTAINIUM, lambda texts: any("v1.6.3" in t and ("Latest" in t or ".apk" in t) for t in texts) and any(PACKAGE in t for t in texts))
+    print("Obtainium detected the stable WearCast v1.6.3 asset for com.wearcast.app.", flush=True)
+
+
+if __name__ == "__main__":
+    main()

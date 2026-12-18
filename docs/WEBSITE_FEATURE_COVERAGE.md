@@ -1,8 +1,8 @@
 # Website 2.0 feature coverage
 
-Public claims use the official **v1.6.2 GitHub build (14)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.2.md) for the stable patch, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
+Public claims use the official **v1.6.3 GitHub build (15)**. Use the [master registry](MASTER_FEATURE_REGISTRY.md) for implementation and acceptance evidence, the [release notes](RELEASE_NOTES_1.6.3.md) for the stable SmartScan release, and the [roadmap](../ROADMAP.md) for future scope. A named Android feature and a browser illustration carry different evidence.
 
-The pending v1.6.3 SmartScan 2.0 candidate adds a substantially enhanced editor, research routing and text/multiple-photo recognition. The [candidate guide](SMARTSCAN_2_USER_GUIDE.md) and [release notes](RELEASE_NOTES_1.6.3.md) document these changes. Existing gallery ordering and assets remain intact. The website already discovers the official APK and release notes from GitHub's latest stable release; update the release history and verified digest when publication is authorized and completed.
+The v1.6.3 SmartScan 2.0 release adds a substantially enhanced editor, research routing and text/multiple-photo recognition. The [SmartScan guide](SMARTSCAN_2_USER_GUIDE.md) and [release notes](RELEASE_NOTES_1.6.3.md) document these changes. Existing gallery ordering and assets remain intact. The website discovers the official APK and release notes from GitHub's latest stable release and uses the [accepted APK checksum](V1.6.3_ACCEPTED_APK_SHA256.txt).
 
 | Website area | Stable scope and boundaries | Authoritative evidence |
 | --- | --- | --- |

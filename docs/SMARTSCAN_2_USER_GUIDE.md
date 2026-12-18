@@ -1,4 +1,4 @@
-# SmartScan 2.0 (v1.6.3 candidate)
+# SmartScan 2.0 (v1.6.3)
 
 ## Identify a garment
 
@@ -27,4 +27,4 @@ In the garment editor, select **Optional AI recognition**, enter your descriptio
 - Billing restriction: review your own account's API billing and eligibility. Gemini Google Search requires an eligible paid API tier for API use. It may return HTTP 429 even when Gemini text and image recognition work.
 - No published specifications: use the free local text workflow or enter verified manufacturer information yourself.
 
-No cloud account is required for the core wardrobe, clothing or weather functionality. See [privacy and AI](PRIVACY_AND_AI.md) and [candidate release notes](RELEASE_NOTES_1.6.3.md).
+No cloud account is required for the core wardrobe, clothing or weather functionality. See [privacy and AI](PRIVACY_AND_AI.md) and [release notes](RELEASE_NOTES_1.6.3.md).

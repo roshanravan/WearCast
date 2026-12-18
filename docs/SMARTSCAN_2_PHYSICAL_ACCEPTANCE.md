@@ -5,7 +5,7 @@ This is an incremental, non-public development candidate derived from WearCast v
 ## Before physical tests
 
 1. Obtain separate owner approval for a production-signed private candidate and potentially billable API requests. The established permanent signing identity is required for an in-place update. No tag, public release, or store submission is authorized.
-2. Verify the source revision, clean working tree, candidate SHA-256, package name com.wearcast.app, Android compatibility, 16 KiB ZIP alignment and production certificate. The frozen development candidate retains v1.6.2/code 14 until the owner approves a release version.
+2. Verify the source revision, clean working tree, candidate SHA-256, package name com.wearcast.app, Android compatibility, 16 KiB ZIP alignment and production certificate. The earlier physical development candidate retained v1.6.2/code 14. The frozen release candidate uses v1.6.3/code 15.
 3. If using private local signing, from PowerShell 7 in the repository run the existing secure procedure after checking the current revision:
    
    ```powershell
@@ -47,4 +47,4 @@ Use two garment-only photographs of the same sweatshirt (front and back or detai
 
 ## Release decision
 
-The production signature, in-place physical upgrade and the eight authorized authenticated inference/search attempts are recorded in the [development tracker](SMARTSCAN_2_DEVELOPMENT.md). Physical owner confirmation of personal data preservation and successful Gemini text/search revalidation remain outstanding. No further billable requests or publication are authorized by this procedure.
+The production signature, in-place physical upgrade, owner-confirmed personal data preservation and ten authorized authenticated inference/search attempts are recorded in the [development tracker](SMARTSCAN_2_DEVELOPMENT.md). Gemini text revalidation passed. Gemini Search grounding remains HTTP 429 and optional; the owner has explicitly authorized v1.6.3 publication once mandatory candidate checks pass. No further billable requests are authorized.
