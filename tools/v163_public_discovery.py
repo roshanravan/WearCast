@@ -15,7 +15,7 @@ ADB = SDK / "platform-tools/adb"
 SERIAL = f"emulator-{os.environ.get('EMULATOR_PORT', '5554')}"
 PACKAGE = "com.wearcast.app"
 OBTAINIUM = "dev.imranr.obtainium"
-TARGET = os.environ.get("WEARCAST_DISCOVERY_VERSION", "1.6.3")
+TARGET = os.environ.get("WEARCAST_DISCOVERY_VERSION", "1.6.5")
 BASELINES = {
     "1.6.3": ("1.6.2", "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"),
     "1.6.4": ("1.6.3", "da4d5e65b56366646d7626a2fe49a198ead41f93fcc3e0da2a24c6f00af7ac0e"),

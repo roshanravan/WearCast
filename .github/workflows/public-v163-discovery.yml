@@ -1,4 +1,4 @@
-name: Verify public WearCast v1.6.3 update discovery
+name: Verify public WearCast stable update discovery
 on:
   push:
     branches: [main]
@@ -8,6 +8,8 @@ permissions:
   contents: read
 jobs:
   discovery:
+    env:
+      WEARCAST_DISCOVERY_VERSION: "1.6.5"
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
