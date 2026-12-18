@@ -1900,12 +1900,12 @@
         "WX-COMPARE"
       ],
       "implementation": "Implemented",
-      "testing": "Testing",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Verify per-model field availability, time/units/source and missing data, preserve legacy core/fallback and budget; no new weather providers.",
-      "remainingBlockers": "Final frozen candidate automated, emulator, signed upgrade and public release verification pending.",
+      "remainingBlockers": "Frozen candidate automated, emulator and signed upgrade evidence passed; provider availability remains conditional and public release verification pending.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",
@@ -1924,12 +1924,12 @@
         "WX-ADVANCED"
       ],
       "implementation": "Implemented",
-      "testing": "Testing",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Preserve US AQI, label standards/model limitations and regional missing data, validate reference astronomy and polar/no-event logic without new runtime APIs.",
-      "remainingBlockers": "Final frozen candidate automated, emulator, signed upgrade and public release verification pending.",
+      "remainingBlockers": "Frozen candidate automated, emulator and signed upgrade evidence passed; provider availability remains conditional and public release verification pending.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",
@@ -1955,7 +1955,7 @@
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Legacy Home/settings unchanged by default; progressive disclosure, adaptive themes/large text, current source and freshness.",
-      "remainingBlockers": "Final frozen candidate automated, emulator, signed upgrade and public release verification pending.",
+      "remainingBlockers": "Core Weather Details UI passed; large-font/rotation follow-up pending.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",
@@ -1976,12 +1976,12 @@
         "UX-WX-DETAIL"
       ],
       "implementation": "Implemented",
-      "testing": "Testing",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Preserve all existing widget providers/config; cached multi-city optional data, sizing and accessibility, accurate preview.",
-      "remainingBlockers": "Final frozen candidate automated, emulator, signed upgrade and public release verification pending.",
+      "remainingBlockers": "RemoteViews tests passed all 18 layouts; optional launcher automation capture unavailable and physical OEM launcher verification outside this release.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",
@@ -2002,12 +2002,12 @@
         "WX-AIR-ASTRO"
       ],
       "implementation": "Implemented",
-      "testing": "Testing",
+      "testing": "Verified",
       "documentation": "Implemented",
       "physicalAcceptance": "Not yet verified; owner does not require personal device for the Codex execution workflow",
       "distributionImplications": "Signed stable GitHub release after owner execution authorization and automated gates; website parity; other store acceptance separate",
       "acceptanceCriteria": "Preserve all 45 named legacy keys, 16 existing templates and 3 slots; verified cache-only dispatch and stale clearing, parity and honest receiver limitations.",
-      "remainingBlockers": "Final frozen candidate automated, emulator, signed upgrade and public release verification pending.",
+      "remainingBlockers": "Registry, formula copying, cache-only dispatch with installed KWGT and website parity tests passed; actual third-party rendering and portable preset import/export remain unverified.",
       "evidence": [
         "V1.6.6_DEVELOPMENT.md",
         "ADVANCED_WEATHER.md",
