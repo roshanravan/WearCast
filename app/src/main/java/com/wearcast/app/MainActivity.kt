@@ -345,7 +345,7 @@ class MainActivity : ComponentActivity() {
  }
  var wardrobeRevision by remember { mutableStateOf(0) }
  var personalize by remember { mutableStateOf(prefs.getBoolean("personalizeWardrobe.$wardrobeProfile", false)) }
- var owned by remember { mutableStateOf(emptyList<WardrobeItem>()) }
+ var owned by remember(wardrobeProfile) { mutableStateOf(emptyList<WardrobeItem>()) }
  androidx.compose.runtime.LaunchedEffect(personalize, wardrobeProfile, wardrobeRevision) {
      owned = emptyList()
      if (personalize) owned = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {

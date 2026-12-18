@@ -18,7 +18,8 @@ private val separators = Regex("[^\\p{L}\\p{N}]+")
 private fun String.normal() = " " + lowercase().replace(separators, " ").trim() + " "
 
 internal fun ClothingCatalog.identify(text: String): CatalogItem? {
-    items.firstOrNull { it.name.equals(text, true) }?.let { return it }
+    val exact = items.filter { it.name.equals(text,true) }
+    if (exact.isNotEmpty()) return exact.singleOrNull { !it.id.startsWith("moto-") } ?: exact.singleOrNull()
     val input = text.normal()
     // Only expand partial matches for ordinary clothing, never for protective equipment.
     val matches = items.filter { it.style != null && it.uses.isEmpty() && it.role == EquipmentRole.COMFORT }
@@ -35,16 +36,31 @@ internal val occasions = mapOf("everyday" to "casual", "office" to "business_cas
     "travel" to "smart_casual", "lounge" to "loungewear")
 internal val regions = listOf("neckline","shoulders","upper_arms","forearms","midriff","upper_back",
     "lower_back","pelvis","upper_thighs","lower_thighs","knees","calves","ankles","feet","head_hair")
+private val preferenceToken = Regex("[a-z0-9_-]{1,120}")
+internal fun decodeStyle(raw: String): Set<String> = raw.split(',').filter {
+    preferenceToken.matches(it) && it.substringBefore('-') !in setOf("ready","favorite","known","occasion","confirmed","unknown")
+}.toSet()
+
 internal fun SharedPreferences.personalStyle(id: String = WardrobeStore.DEFAULT_PROFILE) =
-    getString("style1.$id", null).orEmpty().split(',').filter { it.matches(Regex("[a-z0-9_-]{1,120}")) }.toSet()
+    decodeStyle(getString("style1.$id", null).orEmpty())
 
 internal fun Set<String>.withWardrobe(items: List<WardrobeItem>?): Set<String> {
     if (isEmpty()) return this
-    return this + items.orEmpty().filter { it.availability == GarmentAvailability.READY }.flatMap { garment ->
+    return this + items.orEmpty().filter { it.availability == GarmentAvailability.READY }.sortedWith(compareByDescending<WardrobeItem> { it.favorite }.thenBy { it.name })
+        .distinctBy { it.catalogId }.flatMap { garment ->
         val id = garment.catalogId ?: return@flatMap emptyList()
         buildList {
             add("ready-$id")
             if (garment.favorite) add("favorite-$id")
+            if (garment.fields["sleeve_source"] == "user") {
+                val sleeve = garment.fields["sleeve"]?.lowercase()
+                if (sleeve in setOf("long","long sleeve","long sleeves","full length")) add("confirmed-arms-$id")
+                else add("unknown-arms-$id")
+            }
+            if (garment.fields["hem_source"] == "user") {
+                if (garment.fields["hem"]?.lowercase() in setOf("full length","full-length","floor","ankle")) add("confirmed-legs-$id")
+                else add("unknown-legs-$id")
+            }
             for (field in listOf("material","fit")) if (garment.fields[field+"_source"] == "user") {
                 garment.fields[field]?.normal()?.trim()?.split(" ")?.forEach { add("known-$it-$id") }
             }
@@ -59,14 +75,21 @@ private val legs = thighs + setOf("knees","calves")
 private val full = torso + arms + legs
 
 // Positive cut evidence only. Unknown and partial regions never satisfy strict choices.
-private fun CatalogItem.covered(): Set<String> = buildSet {
+private fun CatalogItem.covered(p: Set<String>): Set<String> = buildSet {
     if ("long-sleeve" in id && "crop" !in id) addAll(torso + arms)
+    if (id in setOf("style-oxford-button-down","style-poplin-dress-shirt","style-summer-blouse")) addAll(torso)
+    if (id in setOf("style-ankle-socks","style-crew-socks","style-knee-high-socks")) addAll(setOf("feet","ankles"))
+    // Headwear depends on wrapping and fit. It can help a preference, never prove strict coverage.
     if ("short-sleeve" in id || "crew-neck-t-shirt" in id) addAll(torso)
     if ("high-neck" in id || "turtleneck" in id) add("neckline")
     if (id in setOf("style-loose-sun-tunic","style-summer-dress","style-lightweight-turtleneck")) addAll(torso + arms)
     if (id in setOf("style-summer-slacks","style-linen-trousers","style-dress-trousers","style-chinos",
             "style-lightweight-chinos","style-summer-dress","style-long-sleeve-maxi-dress")) addAll(legs)
     if ("knee-length" in id) addAll(thighs)
+    if ("confirmed-arms-$id" in p) addAll(arms)
+    if ("unknown-arms-$id" in p) removeAll(arms)
+    if ("confirmed-legs-$id" in p && style?.slots?.contains("lower_primary") == true) addAll(legs)
+    if ("unknown-legs-$id" in p) removeAll(legs)
     if ("sneakers" in id || "oxford-shoes" in id || "closed-toe" in id) add("feet")
 }
 
@@ -105,12 +128,19 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
             (!hot || s.weight != "medium" || "feet" in s.slots) &&
             (comfort >= 21 || listOf("mini","shorts","crop","tank","sleeveless","strapless","sandal","halter","romper").none { it in item.id })
     }
+    val attributes = p.filter { it.substringBefore('-') in setOf("fit","fabric","skip","shoe") }
     val scores = choices.associateWith { item ->
         val s = item.style!!
         val id = item.id
-        val coverage = item.covered()
+        val coverage = item.covered(p)
         var score = coverage.intersect(prefer).size * 8 + coverage.intersect(strict).size * 1000
         if ("include-$id" in p) score += 150
+        if (id == "style-lightweight-turtleneck" && "neckline" in prefer) score += 5
+        if (id == "style-walking-sneakers" && request.duration.toMinutes() >= 120) score += 50
+        if (s.slots == setOf("feet") && "sneakers" in id && !office && !evening) score += 7
+        if (id == "style-crew-neck-t-shirt" && !office && !evening) score += 3
+        if (id == "style-chinos" && !hot) score += 2
+        if (id == "style-linen-shorts" && hot) score += 2
         if (office && id in setOf("style-chinos","style-oxford-button-down","style-short-sleeve-blouse","style-lightweight-chinos","style-oxford-shoes")) score += 20
         if (evening && "women" in p && id in setOf("style-cocktail-dress","style-evening-gown")) score += 52
         if (minimal && hot && id in setOf("style-crop-top","style-short-shorts")) score += 16
@@ -121,12 +151,12 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
         if ("ready-$id" in p) score += 12
         if ("favorite-$id" in p) score += 5
         if (s.affinity in p) score += 8 else if (s.affinity == "all" && "any_clothing" !in p) score += 4
-        if (s.styles.any { if (override != null) it == override else "style_$it" in p }) score += 14
+        score += s.styles.count { if (override != null) it == override else "style_$it" in p } * 14
         if (hot && s.weight == "light") score += 6
         if (hot && "full" in p && ("loose" in item.name.lowercase() || "relaxed" in item.name.lowercase())) score += 12
         if (hot && ("minimal" in p || "light" in p) && listOf("shorts","tank","sleeveless").any { it in id }) score += 12
         if (hot && !minimal && !light && "full" !in p && "modest" !in p && !office && "shorts" in id) score += 8
-        for (tag in p) {
+        for (tag in attributes) {
             val word = tag.substringAfter('-')
             val known = "known-$word-$id" in p
             if (tag.startsWith("fit-") && (known || word in item.name.lowercase())) score += 9
@@ -143,22 +173,31 @@ internal fun ClothingCatalog.personalize(base: Outfit, request: ActivityRequest,
     val suit = best(setOf("upper_primary","lower_primary"))
     val separates = listOf(top,bottom)
     val primary = if (suit != null && scores.getValue(suit) >= separates.sumOf { scores.getValue(it) } -
-        minOf(10, scores.getValue(bottom)) && ("women" in p || "any_clothing" in p || "include-${suit.id}" in p || "ready-${suit.id}" in p))
+        minOf(10, scores.getValue(bottom)))
         listOf(suit) else separates
     val shoes = choices.filter { it.style!!.slots == setOf("feet") &&
         listOf("sneakers","dress-flats","oxford-shoes","derby-shoes","loafers","flat-sandals","closed-toe").any(it.id::contains) &&
         ("sandal" !in it.id || hot && "shoe-sandals" in p && request.duration.toMinutes() < 120) }
         .sortedWith(compareByDescending<CatalogItem> { scores.getValue(it) }.thenBy { it.id }).firstOrNull()
-    val selected = primary + base.items.filterNot { it.category in setOf(ClothingCategory.BASE, ClothingCategory.LOWER) }
+    val supplementary = buildList {
+        if (("head_hair" in prefer || "head_hair" in strict) && "avoid-style-headscarf" !in p)
+            add(item("style-headscarf"))
+        if (("ankles" in prefer || "ankles" in strict) && "avoid-style-crew-socks" !in p &&
+            shoes?.id?.contains("sandal") != true && base.items.none { it.category == ClothingCategory.SOCKS })
+            add(item("style-crew-socks"))
+    }
+    val selected = primary + supplementary + base.items.filterNot { it.category in setOf(ClothingCategory.BASE, ClothingCategory.LOWER) }
         .map { if (it.id in setOf("comfortable-walking-shoes","comfortable-casual-shoes") && shoes != null) shoes else it }
-    if (!selected.flatMap { it.covered() }.containsAll(strict)) return fallback("No confirmed coverage match.")
+    if (!selected.flatMap { it.covered(p) }.containsAll(strict)) return fallback("No confirmed coverage match.")
     return Outfit(selected, base.advice + buildList {
         add(when {
-            !selected.flatMap { it.covered() }.containsAll(prefer) -> "Partial match. Check the hem, sleeves and coverage before dressing."
+            !selected.flatMap { it.covered(p) }.containsAll(prefer) -> "Partial match. Check the hem, sleeves and coverage before dressing."
             "full" in p -> "Long sleeves and full-length lower coverage match your preference."
             override != null -> "Selected for this occasion. Check fabric, cut and coverage."
             else -> "Matched your clothing preferences. Check fabric, cut and coverage."
         })
+        if (supplementary.any { it.id == "style-headscarf" }) add("Check hair coverage and secure loose ends.")
+        if ("fewer" in p) add("Keep required layers. Choose a single removable warm layer where practical.")
         if ("vegan" in p || "natural" in p) add("Verify fiber content and trims before use.")
         if ("ac" in p || "layers" in p) add("Carry a removable light layer for cool interiors.")
         if ("rain_ready" in p) add("Pack a rain shell for changing conditions.")

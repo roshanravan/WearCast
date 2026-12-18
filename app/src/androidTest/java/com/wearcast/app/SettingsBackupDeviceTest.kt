@@ -18,6 +18,7 @@ class SettingsBackupDeviceTest {
     @Test fun exportSyntheticPortableBackup() {
         assumeTrue(arguments.getString("backupPhase") == "export" && backupSupportsCloud)
         context.getSharedPreferences("MainActivity", 0).edit().putString("theme", "amoled").putBoolean("fahrenheit", false)
+            .putString("style1.family", "full,women,style_evening")
             .putStringSet("home.hidden", setOf("Weather")).commit()
         PlaceStore(context).savePlaces(listOf(Place("Oslo", 59.9139, 10.7522)))
         context.getSharedPreferences("wardrobeAi", 0).edit().putString("model.gemini", "synthetic-model").commit()
@@ -57,6 +58,7 @@ class SettingsBackupDeviceTest {
         assertEquals(key, gemini.read())
         assertEquals("synthetic-unlisted-key", WardrobeCloudKey(context, "groq").read())
         assertEquals("amoled", context.getSharedPreferences("MainActivity", 0).getString("theme", null))
+        assertEquals(setOf("full","women","style_evening"), context.getSharedPreferences("MainActivity", 0).personalStyle("family"))
         assertEquals(setOf("Weather"), context.getSharedPreferences("MainActivity", 0).getStringSet("home.hidden", null))
         assertFalse(context.getSharedPreferences("MainActivity", 0).getBoolean("fahrenheit", true))
         assertEquals("Oslo", PlaceStore(context).places().single().name)

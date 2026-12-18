@@ -10,6 +10,8 @@ import org.junit.Test
 class CatalogTest {
     @Test fun styleCatalogAndStableRecognition() {
         assertEquals(797, catalog.items.size)
+        assertEquals("style-balaclava", catalog.identify("Balaclava")?.id)
+        assertEquals(setOf("women"),decodeStyle("women,known-vegan-id,occasion-travel,ready-id"))
         assertEquals(508, catalog.items.count { it.style != null })
         assertEquals("style-crewneck-sweatshirt", catalog.identify("Tommy Hilfiger Mens Midweight Crewneck Sweatshirt")?.id)
         assertEquals("style-half-zip-pullover-sweatshirt", catalog.identify("Columbia Hart Mountain II Half-Zip pullover sweatshirt")?.id)

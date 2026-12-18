@@ -87,7 +87,19 @@ data class Outfit(val items: List<CatalogItem>, val advice: List<String>) {
 }
 
 class RecommendationEngine(private val catalog: ClothingCatalog) {
+    // Each engine belongs to one forecast surface. Bound the cache for long timelines.
+    private val recent = LinkedHashMap<Pair<ActivityRequest,List<ForecastHour>>,Outfit>()
+
+    @Synchronized
     fun recommend(request: ActivityRequest, hours: List<ForecastHour>): Outfit {
+        if (request.style.isEmpty()) return compute(request, hours)
+        val key = request.copy(style=request.style.toSet()) to hours.toList()
+        recent[key]?.let { return it }
+        if (recent.size >= 48) recent.remove(recent.keys.first())
+        return compute(request, hours).also { recent[key] = it }
+    }
+
+    private fun compute(request: ActivityRequest, hours: List<ForecastHour>): Outfit {
         if (request.profile == ActivityProfile.MOTORCYCLING) return catalog.personalize(motorcycleOutfit(catalog, request, hours), request, null, true)
         val temperatures = hours.mapNotNull { it.apparent ?: it.temperature }
         val cold = temperatures.minOrNull()

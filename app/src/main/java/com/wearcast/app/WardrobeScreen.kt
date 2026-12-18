@@ -651,7 +651,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
 
             val sections = listOf(
                 "General" to listOf("brand", "model", "subcategory", "size"),
-                "Appearance" to listOf("color", "pattern", "fit", "sleeve", "collar", "closure"),
+                "Appearance" to listOf("color", "pattern", "fit", "sleeve", "hem", "collar", "closure"),
                 "Materials and construction" to listOf("material", "construction", "fabric_weight"),
                 "Thermal properties" to listOf("insulation", "warmth", "season"),
                 "Weather protection" to listOf("wind", "water", "uv_rating", "upf", "certification"),
@@ -667,7 +667,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                 "certification" to "Certification shown on label", "uv_rating" to "UV rating on label",
                 "upf" to "UPF on fabric label", "breathability" to "Breathability", "moisture" to "Moisture wicking",
                 "quick_drying" to "Quick drying", "reflectivity" to "Reflective features", "traction" to "Footwear traction",
-                "sleeve" to "Sleeve length", "collar" to "Collar", "closure" to "Closure", "construction" to "Construction",
+                "hem" to "Hem length", "sleeve" to "Sleeve length", "collar" to "Collar", "closure" to "Closure", "construction" to "Construction",
                 "fit" to "Fit", "fabric_weight" to "Fabric weight (gsm if known)", "warmth" to "Warmth description",
                 "style_number" to "Manufacturer style number", "sku" to "SKU", "variant" to "Product variant")
             sections.forEach { (section, fields) ->

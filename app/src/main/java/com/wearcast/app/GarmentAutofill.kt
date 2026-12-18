@@ -52,6 +52,7 @@ internal fun describeGarment(name: String, specifications: String): Map<String, 
 }
 
 internal fun garmentFieldApplies(key: String, category: ClothingCategory): Boolean = when (key) {
+    "hem" -> category in setOf(ClothingCategory.BASE, ClothingCategory.LOWER)
     "traction" -> category == ClothingCategory.FOOTWEAR
     "sleeve", "collar" -> category in setOf(ClothingCategory.BASE, ClothingCategory.MIDDLE, ClothingCategory.OUTER)
     "uv_rating" -> category == ClothingCategory.ACCESSORY || category == ClothingCategory.EQUIPMENT

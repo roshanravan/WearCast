@@ -10,6 +10,8 @@ private fun String.label() = when (this) {
     "any_clothing" -> "All clothing styles"
     "men" -> "Men’s clothing"
     "women" -> "Women’s clothing"
+    "layers" -> "Welcome extra layers"
+    "fewer" -> "Prefer fewer layers"
     "head_hair" -> "Head / hair"
     else -> replace('_',' ').replaceFirstChar { it.uppercase() }
 }
@@ -42,7 +44,10 @@ internal fun StyleControls(p: Set<String>, catalog: ClothingCatalog, brief: Bool
     var styles by remember { mutableStateOf(false) }
     @Composable fun group(title: String, values: List<String>, prefix: String = "") {
         Choice(title, values, values.firstOrNull { prefix+it in p }) { choice ->
-            val rest = p - values.map { prefix+it }.toSet()
+            val previous = if ("custom" in values && choice != "custom") p.filterNot {
+                it.startsWith("include-") || it.startsWith("avoid-")
+            }.toSet() else p
+            val rest = previous - values.map { prefix+it }.toSet()
             change(if (choice == values.first()) rest else rest + (prefix+choice))
         }
     }
@@ -86,7 +91,7 @@ internal fun StyleControls(p: Set<String>, catalog: ClothingCatalog, brief: Bool
             }
             group("Fit",listOf("any","relaxed","loose","regular","fitted","oversized"),"fit-")
             group("Footwear",listOf("any","closed","sneakers","sandals","dress","flats"),"shoe-")
-            toggle("Welcome extra layers","layers")
+            group("Layering",listOf("automatic","fewer","layers"))
             toggle("Indoor or AC layer","ac")
             toggle("Rain-friendly options","rain_ready")
             toggle("Prefer documented natural fibers","natural")

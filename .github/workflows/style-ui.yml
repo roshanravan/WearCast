@@ -38,7 +38,7 @@ jobs:
             adb install app/build/outputs/apk/github/debug/app-github-debug.apk
             python3 tools/style_ui.py
             adb install app/build/outputs/apk/androidTest/github/debug/app-github-debug-androidTest.apk
-            adb shell am instrument -w -e class com.wearcast.app.SettingsBackupDeviceTest,com.wearcast.app.WardrobeStoreTest,com.wearcast.app.WidgetRenderingTest,com.wearcast.app.PlaceMigrationTest com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/tests.log
+            adb shell am instrument -w -e class com.wearcast.app.WardrobeStoreTest,com.wearcast.app.WidgetRenderingTest,com.wearcast.app.PlaceMigrationTest com.wearcast.app.test/androidx.test.runner.AndroidJUnitRunner | tee /tmp/tests.log
             grep -F "OK (" /tmp/tests.log
       - uses: actions/upload-artifact@v4
         if: always()
