@@ -19,6 +19,13 @@ class ProductPageImportTest {
         assertTrue(publicProductAddress(InetAddress.getByName("8.8.8.8")))
         assertFalse(robotsAllowsProduct("/product/12", "User-agent: *\nDisallow: /product/"))
         assertTrue(robotsAllowsProduct("/product/12", "User-agent: ExampleBot\nDisallow: /"))
+        assertTrue(robotsAllowsProduct("/p/item.html", "User-agent: *\nDisallow: /*About-Us*\nDisallow: /account*"))
+        assertFalse(robotsAllowsProduct("/p/About-Us/item", "User-agent: *\nDisallow: /*About-Us*"))
+        assertTrue(robotsAllowsProduct("/p/public/item", "User-agent: *\nDisallow: /p/\nAllow: /p/public/"))
+        assertFalse(robotsAllowsProduct("/p/exact", "User-agent: *\nDisallow: /p/exact$"))
+        assertTrue(robotsAllowsProduct("/p/exact/child", "User-agent: *\nDisallow: /p/exact$"))
+        assertFalse(robotsAllowsProduct("/p/item", "User-agent: *\nAllow: /\nUser-agent: WearCast\nDisallow: /p/"))
+        assertTrue(robotsAllowsProduct("/p/item", "User-agent: *\nDisallow: /\nUser-agent: WearCast\nAllow: /p/"))
     }
 
     @Test fun readsOnlyThePublishedStructuredProductFields() {

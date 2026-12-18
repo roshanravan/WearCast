@@ -2,6 +2,9 @@
 
 ## Unreleased — SmartScan 2.0 development
 
+- Add independent product research selection, Gemini grounded display, explicitly consented fallback and recognition diagnostics.
+- Support canonical product groups with shared style properties, bounded larger manufacturer pages, corrected robots matching and preservation of researched names and source evidence.
+
 - Research product names in-app using configured SearXNG or consent-bound OpenAI web search; retrieve selected structured product sources.
 - Support text-only AI suggestions and up to three photos of the same garment, with field-level provenance and conservative sourced comfort matching.
 

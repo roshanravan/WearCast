@@ -35,9 +35,12 @@ internal fun readPublishedProductCache(encoded: String?, url: String, today: Loc
         val values = mutableMapOf("source_url" to url, "source_date" to date.toString(), "name_source" to "product_page")
         for (key in garmentPropertyKeys) {
             val value = fields.opt(key) as? String ?: continue
-            if (value.isNotBlank() && value.length <= 500 && fields.optString("${key}_source") == "product_page") {
+            val source = fields.optString("${key}_source")
+            val eligible = source == "product_page" || source == "description" && key in setOf("category_hint", "subcategory", "closure", "model")
+            if (value.isNotBlank() && value.length <= 500 && eligible &&
+                (key != "category_hint" || ClothingCategory.entries.any { it.name == value })) {
                 values[key] = value
-                values["${key}_source"] = "product_page"
+                values["${key}_source"] = source
             }
         }
         return WardrobeDraft(name, 1, catalog.items.firstOrNull { it.name.equals(name, ignoreCase = true) }, values)

@@ -580,6 +580,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
     var scanning by remember { mutableStateOf(false) }
     var acceptedSources by remember { mutableStateOf(emptyMap<String, String>()) }
     var acceptedCategory by remember { mutableStateOf<String?>(null) }
+    var acceptedNameSource by remember { mutableStateOf<String?>(null) }
     var categoryConfirmed by remember { mutableStateOf(item.fields["category_source"] != "unconfirmed") }
     var attributes by remember(item.id) { mutableStateOf(item.fields) }
     val count = quantity.toIntOrNull()
@@ -591,7 +592,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
               TextButton(onClick = onDismiss) { Text("Cancel") }
           }
           Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(name, { name = it.take(120) }, modifier = Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
+            OutlinedTextField(name, { name = it.take(120); acceptedNameSource = "user" }, modifier = Modifier.fillMaxWidth(), label = { Text("Name") }, singleLine = true)
             item.fields["source_url"]?.let { source ->
                 Text("Published source · ${item.fields["source_date"].orEmpty()}", style = MaterialTheme.typography.bodySmall)
                 Text(source, style = MaterialTheme.typography.bodySmall)
@@ -709,7 +710,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                     }
                 }
             }
-            if (name.trim() != item.name) fields["name_source"] = "user"
+            if (name.trim() != item.name || acceptedNameSource != null) fields["name_source"] = acceptedNameSource ?: "user"
             if (category != item.category || acceptedCategory != null) fields["category_source"] = acceptedCategory ?: "user"
             onSave(item.copy(name = name.trim(), category = category, quantity = requireNotNull(count),
                 favorite = favorite, availability = availability, fields = fields))
@@ -726,9 +727,13 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
             ?: proposal.fields["category_hint"]?.let { hint -> ClothingCategory.entries.firstOrNull { it.name == hint } }
         var selected by remember(proposal) { mutableStateOf(proposedFields.keys.filter { attributes[it].isNullOrBlank() }.toSet()) }
         var useCategory by remember(proposal) { mutableStateOf(false) }
+        var useName by remember(proposal) { mutableStateOf(name.isBlank() || name == "New garment") }
         AlertDialog(onDismissRequest = { review = null }, title = { Text("Review suggested properties") }, text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Review each field. Existing values are initially excluded. Estimates are not verified specifications.")
+                if (proposal.name != name) {
+                    FilterChip(useName, { useName = !useName }, { Text("Name: ${proposal.name}") })
+                }
                 if (proposedCategory != null && item.catalogId == null) {
                     FilterChip(useCategory, { useCategory = !useCategory }, { Text("Category: ${proposedCategory.displayName()}") })
                 }
@@ -738,7 +743,7 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                         { Text("${key.replace('_', ' ')}: $value") })
                     Text(garmentEvidenceLabel(proposal.fields["${key}_source"], proposal.fields["source_url"], proposal.fields["source_date"]), style = MaterialTheme.typography.bodySmall)
                 }
-                TextButton(onClick = { selected = proposedFields.keys; useCategory = proposedCategory != null && item.catalogId == null }) { Text("Select all") }
+                TextButton(onClick = { selected = proposedFields.keys; useCategory = proposedCategory != null && item.catalogId == null; useName = true }) { Text("Select all") }
             }
         }, confirmButton = {
             TextButton(onClick = {
@@ -758,7 +763,11 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
                         proposal.fields["source_date"]?.let { attributes = attributes + ("${key}_source_date" to it) }
                     }
                 }
-                if (selected.isNotEmpty() && proposal.fields["source_url"] != null) {
+                if (useName) {
+                    name = proposal.name.take(120)
+                    acceptedNameSource = proposal.fields["name_source"] ?: "description"
+                }
+                if ((selected.isNotEmpty() || useName) && proposal.fields["source_url"] != null) {
                     attributes = attributes + proposal.fields.filterKeys { it in setOf("source_url", "source_date") }
                 }
                 if (useCategory && proposedCategory != null && item.catalogId == null) {

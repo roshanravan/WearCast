@@ -57,3 +57,5 @@ See the [provider audit and implementation tracker](SMARTSCAN_2_DEVELOPMENT.md) 
 ### SmartScan research route (development)
 
 The [SmartScan acceptance tracker](SMARTSCAN_2_DEVELOPMENT.md) covers separate text-only and multi-image contracts, optional OpenAI web search, SearXNG public-product research and field attribution. The search adapter uses a separate explicit authorization and only returns source links for independent retrieval. Do not interpret model discovery or synthetic payload tests as live provider acceptance.
+
+The independent research selector and Gemini grounded viewer are documented in the [SmartScan follow-up tracker](SMARTSCAN_2_DEVELOPMENT.md#independent-research-and-diagnostics-checkpoint). Ordered fallback uses only the explicitly selected and configured routes permitted by the current consent. The provider result view for Google grounding is isolated from structured product import and wardrobe persistence, in accordance with the documented grounding usage restrictions.
