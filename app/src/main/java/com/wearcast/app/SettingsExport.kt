@@ -30,14 +30,16 @@ private val mainSettings = setOf(
     "mode", "activePlace", "defaultPlace", "theme", "dynamic", "fahrenheit", "displayMode",
     "notify", "notifyMinute", "weatherPreference", "weatherFallback", "weatherAlerts", "sensitivity", "todayActivity", "wardrobeProfile", "widgetBg", "widgetFg", "widgetSize",
     "navigation", "adaptive", "wind.mph", "home.mode", "home.order", "home.hidden", "home.folded", "home.icons", "home.weatherSnapshot", "home.weatherFields",
-    "type.family", "type.body", "type.heading", "type.bold", "type.hex", "type.contrast"
+    "type.family", "type.body", "type.heading", "type.bold", "type.hex", "type.contrast",
+    "weatherDetails.mode", "weatherDetails.order", "weatherDetails.animations", "weatherDetails.collapsed", "home.envAdvisory"
 )
 
 private val widgetSetting = Regex("widget:[0-9]+:(location|activity|layout|f|detail|bg|fg|font|adviceMode|weatherFields)")
 
 internal fun isExportableGeneralSetting(key: String): Boolean =
     key in mainSettings || widgetSetting.matches(key) || key.startsWith("personalizeWardrobe.") ||
-        key.startsWith("style1.") || key.startsWith("sensitivity.") || key.startsWith("weatherPreference:") || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("weatherHeading:")
+        key.startsWith("style1.") || key.startsWith("lifestyle1.") || key.startsWith("sensitivity.") ||
+        key.startsWith("weatherPreference:") || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("weatherHeading:")
 
 internal fun isExportableAiSetting(key: String): Boolean =
     key == "enabled" || key == "mode" || key.startsWith("model.") || key.startsWith("provider.") ||

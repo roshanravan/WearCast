@@ -16,7 +16,7 @@ internal enum class SettingsGroup(val label: String, val store: String) {
 
 private enum class SettingType { STRING, BOOLEAN, INT, FLOAT, SET }
 private val cityKeys = setOf("mode", "activePlace", "defaultPlace")
-private val generalBooleans = setOf("dynamic", "fahrenheit", "notify", "weatherFallback", "weatherAlerts", "adaptive", "wind.mph", "home.icons", "home.weatherSnapshot", "type.bold", "type.contrast")
+private val generalBooleans = setOf("dynamic", "fahrenheit", "notify", "weatherFallback", "weatherAlerts", "adaptive", "wind.mph", "home.icons", "home.weatherSnapshot", "type.bold", "type.contrast", "weatherDetails.animations", "home.envAdvisory")
 private val generalInts = setOf("notifyMinute", "sensitivity", "widgetBg", "widgetFg")
 private val generalFloats = setOf("type.body", "type.heading", "widgetSize")
 private val notificationBooleans = setOf("enabled", "alerts", "alert.quiet", "live.quiet", "expanded", "ongoing", "studio.icons", "studio.compact", "studio.owned")
@@ -33,7 +33,7 @@ private fun type(group: SettingsGroup, key: String): SettingType? = when (group)
         key in generalBooleans || key.startsWith("weatherAdvanced:") || key.startsWith("weatherAirAdvanced:") || key.startsWith("personalizeWardrobe.") || key.endsWith(":f") -> SettingType.BOOLEAN
         key in generalInts || key.startsWith("weatherHeading:") || key.startsWith("sensitivity.") || key.endsWith(":bg") || key.endsWith(":fg") -> SettingType.INT
         key in generalFloats || key.endsWith(":font") -> SettingType.FLOAT
-        key in setOf("home.hidden", "home.folded") -> SettingType.SET
+        key in setOf("home.hidden", "home.folded", "weatherDetails.collapsed") -> SettingType.SET
         else -> SettingType.STRING
     }
     SettingsGroup.AI -> when {
@@ -83,6 +83,8 @@ private fun validatedValue(group: SettingsGroup, key: String, value: Any): Any? 
             if (group == SettingsGroup.CITIES && key == "mode") require(value in setOf("city", "live"))
             if (group == SettingsGroup.GENERAL && key == "theme") require(value in setOf("system", "light", "dark", "amoled"))
             if (group == SettingsGroup.GENERAL && key == "navigation") require(value in setOf("Floating", "Classic", "Three-dot menu"))
+            if (group == SettingsGroup.GENERAL && key == "weatherDetails.mode") require(value in setOf("COMPACT", "VISUAL", "PROFESSIONAL"))
+            if (group == SettingsGroup.GENERAL && key.startsWith("lifestyle1.")) require(LifestyleProfile.isValidJson(value))
             if (group == SettingsGroup.ACTIVITIES) require(PlannerDefaults.decode(value) != null)
             if (group == SettingsGroup.MOTORCYCLE && key == "vehicles") {
                 val names = JSONObject(value)

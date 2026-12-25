@@ -72,7 +72,11 @@ class OpenMeteoAirQuality(private val http: WeatherHttp,
         require(value >= 0) { "US AQI unavailable" }
         val extra = if (advancedEnabled(place)) runCatching {
             val fields = airQualityUnits.keys.joinToString(",")
-            val data = http.get("https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=$fields&timeformat=unixtime", WeatherVendor.OPEN_METEO)
+            val hourlyFields = "us_aqi,european_aqi"
+            val data = http.get(
+                "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}&current=$fields&hourly=$hourlyFields&forecast_days=2&timeformat=unixtime",
+                WeatherVendor.OPEN_METEO
+            )
             verifiedAirQuality(data)
         }.getOrNull() else null
         return AirQualityReading(value, System.currentTimeMillis(), details = extra)
@@ -144,8 +148,13 @@ internal fun ensembleRanges(payload: JSONObject, now: Instant): List<EnsembleRan
 private val airQualityUnits = mapOf(
     "european_aqi" to "EAQI", "pm2_5" to "μg/m³", "pm10" to "μg/m³", "carbon_monoxide" to "μg/m³",
     "nitrogen_dioxide" to "μg/m³", "sulphur_dioxide" to "μg/m³", "ozone" to "μg/m³", "dust" to "μg/m³",
-    "aerosol_optical_depth" to "", "carbon_dioxide" to "ppm", "methane" to "μg/m³", "ammonia" to "μg/m³", "alder_pollen" to "grains/m³", "birch_pollen" to "grains/m³", "grass_pollen" to "grains/m³",
-    "mugwort_pollen" to "grains/m³", "olive_pollen" to "grains/m³", "ragweed_pollen" to "grains/m³"
+    "aerosol_optical_depth" to "", "carbon_dioxide" to "ppm", "methane" to "μg/m³", "ammonia" to "μg/m³",
+    "alder_pollen" to "grains/m³", "birch_pollen" to "grains/m³", "grass_pollen" to "grains/m³",
+    "mugwort_pollen" to "grains/m³", "olive_pollen" to "grains/m³", "ragweed_pollen" to "grains/m³",
+    "us_aqi_pm2_5" to "USAQI", "us_aqi_pm10" to "USAQI", "us_aqi_ozone" to "USAQI",
+    "us_aqi_nitrogen_dioxide" to "USAQI", "us_aqi_sulphur_dioxide" to "USAQI", "us_aqi_carbon_monoxide" to "USAQI",
+    "european_aqi_pm2_5" to "EAQI", "european_aqi_pm10" to "EAQI", "european_aqi_ozone" to "EAQI",
+    "european_aqi_nitrogen_dioxide" to "EAQI", "european_aqi_sulphur_dioxide" to "EAQI"
 )
 
 internal fun verifiedAirQuality(data: JSONObject): JSONObject {
@@ -157,7 +166,21 @@ internal fun verifiedAirQuality(data: JSONObject): JSONObject {
     result.put("valid_epoch", time)
     for ((field, unit) in airQualityUnits) {
         val value = current.number(field)?.takeIf { it >= 0 } ?: continue
-        if (units.has(field) && units.optString(field) == unit) result.put(field, value)
+        val actualUnit = units.optString(field)
+        val unitMatches = units.has(field) && (
+            actualUnit == unit ||
+                (unit == "USAQI" && actualUnit in setOf("USAQI", "US AQI", "")) ||
+                (unit == "EAQI" && actualUnit in setOf("EAQI", "EU AQI", ""))
+            )
+        if (unitMatches) result.put(field, value)
+    }
+    val hourly = data.optJSONObject("hourly")
+    val hourlyUnits = data.optJSONObject("hourly_units")
+    val hourlyTime = hourly?.optJSONArray("time")
+    if (hourly != null && hourlyUnits?.optString("time") == "unixtime" && hourlyTime != null && hourlyTime.length() > 0) {
+        result.put("hourly_time", hourlyTime)
+        hourly.optJSONArray("us_aqi")?.let { result.put("hourly_us_aqi", it) }
+        hourly.optJSONArray("european_aqi")?.let { result.put("hourly_european_aqi", it) }
     }
     return result
 }
