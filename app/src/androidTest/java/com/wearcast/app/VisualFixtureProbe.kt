@@ -68,20 +68,60 @@ class VisualFixtureProbe {
             val oslo = Place("Oslo", 59.91, 10.75)
             store.savePlaces(listOf(newYork, oslo))
             val newYorkForecast = visualForecast(observed, ZoneId.of("America/New_York"), false)
-            if (arguments.getString("weatherUi") == "true") {
+            if (arguments.getString("weatherUi") == "true" || arguments.getString("v170Ui") == "true") {
                 newYorkForecast.put("wc_requested_lat", newYork.lat).put("wc_requested_lon", newYork.lon)
                 val hourly = newYorkForecast.getJSONObject("hourly")
                 val epoch = hourly.getJSONArray("epoch_time")
-                hourly.put("dew_point_2m", JSONArray(List(epoch.length()) { 3 }))
-                    .put("visibility", JSONArray(List(epoch.length()) { 12000 }))
+                hourly.put("dew_point_2m", JSONArray(List(epoch.length()) { 6 }))
+                    .put("visibility", JSONArray(List(epoch.length()) { 16000 }))
+                    .put("wind_direction_10m", JSONArray(List(epoch.length()) { 315 }))
+                    .put("wind_speed_10m", JSONArray(List(epoch.length()) { 24 }))
+                    .put("wind_gusts_10m", JSONArray(List(epoch.length()) { 42 }))
+                    .put("uv_index", JSONArray(List(epoch.length()) { idx -> if (idx % 24 in 10..15) 7 else if (idx % 24 in 8..17) 3 else 0 }))
+                    .put("precipitation", JSONArray(List(epoch.length()) { idx -> if (idx % 24 in 12..14) 2.2 else 0.0 }))
                 newYorkForecast.put("wc_advanced_hourly", JSONObject().put("epoch_time", epoch)
-                    .put("pressure_msl", JSONArray(List(epoch.length()) { 1015 }))
-                    .put("cloud_cover", JSONArray(List(epoch.length()) { 65 })))
+                    .put("pressure_msl", JSONArray(List(epoch.length()) { idx -> 1015.0 + (idx % 6) * 0.6 }))
+                    .put("surface_pressure", JSONArray(List(epoch.length()) { 1014.0 }))
+                    .put("cloud_cover", JSONArray(List(epoch.length()) { 72 }))
+                    .put("cloud_cover_low", JSONArray(List(epoch.length()) { 40 }))
+                    .put("cloud_cover_mid", JSONArray(List(epoch.length()) { 55 }))
+                    .put("cloud_cover_high", JSONArray(List(epoch.length()) { 25 })))
+                if (arguments.getString("v170Ui") == "true") {
+                    val aqiSeries = (0 until epoch.length()).map { idx ->
+                        when (idx % 24) {
+                            in 12..15 -> 137
+                            in 16..19 -> 42
+                            else -> 68
+                        }
+                    }
+                    val airDetails = JSONObject()
+                        .put("valid_epoch", observed.epochSecond)
+                        .put("european_aqi", 62.0)
+                        .put("pm2_5", 49.0).put("pm10", 58.0).put("ozone", 42.0)
+                        .put("nitrogen_dioxide", 18.0).put("sulphur_dioxide", 4.0).put("carbon_monoxide", 210.0)
+                        .put("us_aqi_pm2_5", 137.0).put("us_aqi_pm10", 52.0).put("us_aqi_ozone", 38.0)
+                        .put("hourly_time", epoch).put("hourly_us_aqi", JSONArray(aqiSeries))
+                    newYorkForecast.put("wc_air_details", airDetails)
+                    store.prefs.edit()
+                        .putBoolean("weatherAirAdvanced:${newYork.id}", true)
+                        .putString("weather:${newYork.id}:air:details", airDetails.toString())
+                        .putInt("weather:${newYork.id}:air", 137)
+                        .putLong("weather:${newYork.id}:air:updated", observed.toEpochMilli())
+                        .putString(lifestylePrefsKey(default), LifestyleProfile(
+                            id = default,
+                            preset = LifestylePreset.MOSTLY_DRIVING,
+                            exposureBucket = ExposureDuration.BRIEF,
+                            vehicleClimate = ClimateControl.HEATED,
+                            outsideStops = true
+                        ).encode())
+                        .commit()
+                }
                 store.prefs.edit().putBoolean("home.weatherSnapshot", true)
                     .putString("home.weatherFields", defaultSnapshotChoices.joinToString("|"))
                     .putBoolean("weatherAdvanced:${newYork.id}", true).putInt("setup.step", -1).commit()
             }
-            store.write(newYork, CachedWeather(newYorkForecast.toString(), 39, observed.toEpochMilli()))
+            val nyAqi = if (arguments.getString("v170Ui") == "true") 137 else 39
+            store.write(newYork, CachedWeather(newYorkForecast.toString(), nyAqi, observed.toEpochMilli()))
             store.write(oslo, CachedWeather(visualForecast(observed, ZoneId.of("Europe/Oslo"), true)
                 .toString(), 21, observed.toEpochMilli()))
             val alternate = WeatherRegistry.nws

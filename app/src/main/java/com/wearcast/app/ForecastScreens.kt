@@ -157,6 +157,12 @@ internal fun TodayForecast(
     style: Set<String> = emptySet(),
     profileId: String,
     profileVibes: MutableMap<String, DatedVibe>,
+    lifestyleProfile: LifestyleProfile = LifestyleProfile(id = profileId),
+    lifestyleOverrides: MutableMap<String, TodayLifestyleOverride> = mutableMapOf(),
+    locationId: String = "active",
+    alerts: List<OfficialAlert> = emptyList(),
+    audiences: Set<EnvironmentalAudience> = setOf(EnvironmentalAudience.GENERAL_ADULT),
+    advancedAir: Boolean = false,
     onWeatherDetails: () -> Unit = {},
     onShare: (String) -> Unit
 ) {
@@ -171,13 +177,50 @@ internal fun TodayForecast(
     val todayHours = days[today].orEmpty()
     val engine = remember(catalog) { RecommendationEngine(catalog) }
     val selection = profileVibes[profileId]?.forDate(today) ?: VibeSelection()
-    TodaysVibe(catalog.styleReference, today, selection) { next ->
-        if (next.active) profileVibes[profileId] = DatedVibe(today, next) else profileVibes.remove(profileId)
+    val resolvedLifestyle = remember(lifestyleProfile, lifestyleOverrides[profileId], profileId, locationId, forecast.zone, now) {
+        resolveActiveLifestyle(lifestyleProfile, lifestyleOverrides[profileId], profileId, locationId, forecast.zone, now)
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TodaysVibe(catalog.styleReference, today, selection) { next ->
+            if (next.active) profileVibes[profileId] = DatedVibe(today, next) else profileVibes.remove(profileId)
+        }
+        TodaysLifestyleButton(
+            durable = lifestyleProfile,
+            override = lifestyleOverrides[profileId],
+            profileId = profileId,
+            locationId = locationId,
+            zoneId = forecast.zone,
+            now = now,
+            fahrenheit = fahrenheit
+        ) { next ->
+            if (next != null) lifestyleOverrides[profileId] = next else lifestyleOverrides.remove(profileId)
+        }
     }
     val request = ActivityRequest(activity, sensitivity = sensitivity, style = (selection.applyTo(style) + OccasionPicker()).withWardrobe(owned, catalog.styleReference))
     val nowWeather = remember(root, forecast, now) { root.weatherForNow(forecast, now) }
     val nowOutfit = remember(engine, request, nowWeather) {
         nowWeather?.takeUnless { it.stale }?.let { engine.recommend(request, listOf(it.hour)) }
+    }
+    val lifestylePlan = remember(nowOutfit, request, nowWeather, resolvedLifestyle) {
+        if (nowOutfit != null && nowWeather != null) {
+            resolveLifestyleGuidance(nowOutfit, request, listOf(nowWeather.hour), resolvedLifestyle)
+        } else null
+    }
+    val environmentalAdvisory = remember(root, forecast, aqi, now, alerts, audiences, advancedAir, owned, resolvedLifestyle) {
+        evaluateEnvironmentalAdvisory(
+            root = root,
+            forecast = forecast,
+            rawUsAqi = aqi,
+            now = now,
+            alerts = alerts,
+            audiences = audiences,
+            advancedAirEnabled = advancedAir,
+            ownedWardrobe = owned,
+            unavoidableOutdoors = resolvedLifestyle.effective.preset in setOf(LifestylePreset.MOSTLY_OUTDOORS, LifestylePreset.OUTDOOR_WORKER)
+        )
+    }
+    val outdoorPlan = remember(root, forecast, request, now, alerts, aqi, audiences) {
+        OutdoorActivityAdvisor.evaluate(root, forecast, request, now, alerts, aqi, audiences, horizonHours = 16)
     }
     val preparation = remember(forecast, nowWeather?.hour, now, root, aqi, request) {
         prepareForLater(forecast, nowWeather?.hour, now, request, freshUsAqi(aqi, root.optLong("wc_aqi_updated", 0), now))
@@ -230,8 +273,40 @@ internal fun TodayForecast(
             if (expanded || nowOutfit == null) ActivityProfileSelector(activity, onActivity)
         }
     }
+    if (lifestylePlan != null && lifestylePlan.changedFromLegacy) {
+        LifestylePlanSummaryCard(lifestylePlan)
+    }
     if (preparation.precautions.isNotEmpty()) {
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
+    }
+    // Compact Environmental Advisory & Better Outdoor Window card (Home remains clothing-first)
+    OutlinedCard(onClick = onWeatherDetails, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                Text("Environmental Advisory", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                Text("Details & gear ›", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            Text(environmentalAdvisory.headline, style = MaterialTheme.typography.titleMedium)
+            Text(environmentalAdvisory.summary, style = MaterialTheme.typography.bodySmall)
+            if (environmentalAdvisory.recommendedGear.isNotEmpty()) {
+                Text(
+                    "Gear: " + environmentalAdvisory.recommendedGear.take(3).joinToString(" · ") { it.gear.displayName },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+            outdoorPlan.bestWindow?.let { win ->
+                val fmt = DateTimeFormatter.ofPattern("h a")
+                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                    Text(
+                        "${win.label} · ${win.start.atZone(forecast.zone).format(fmt)}–${win.end.atZone(forecast.zone).format(fmt)}",
+                        Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+            }
+        }
     }
     }
     val metrics: @Composable () -> Unit = {
@@ -435,6 +510,9 @@ internal fun ActivityForecast(
     comfortHistory: ComfortHistory? = null,
     plannerPreferences: PlannerPreferences? = null,
     style: Set<String> = emptySet(),
+    root: JSONObject? = null,
+    audiences: Set<EnvironmentalAudience> = setOf(EnvironmentalAudience.GENERAL_ADULT),
+    advancedAir: Boolean = false,
     onCompare: (Instant, Duration) -> Unit
 ) {
     val defaults = remember(initial, plannerPreferences) {
@@ -581,6 +659,33 @@ internal fun ActivityForecast(
             if (window.incomplete) Text("Some forecast fields are unavailable.")
         }
         Text("Forecast comparisons are general guidance. Check official weather warnings and local conditions.")
+    }
+    if (root != null) {
+        val activityAdvisory = remember(root, forecast, aqi, now, alerts, audiences, advancedAir, owned) {
+            evaluateEnvironmentalAdvisory(
+                root = root,
+                forecast = forecast,
+                rawUsAqi = aqi ?: -1,
+                now = now,
+                alerts = alerts,
+                audiences = audiences,
+                advancedAirEnabled = advancedAir,
+                ownedWardrobe = owned,
+                unavoidableOutdoors = true
+            )
+        }
+        val outdoorAdvisor = remember(root, forecast, request, now, alerts, aqi, audiences) {
+            OutdoorActivityAdvisor.evaluate(root, forecast, request, now, alerts, aqi ?: -1, audiences)
+        }
+        ForecastCard("Environmental advisor & protective gear") {
+            Text(activityAdvisory.headline, style = MaterialTheme.typography.titleSmall)
+            Text(outdoorAdvisor.statusSummary, style = MaterialTheme.typography.bodySmall)
+            if (outdoorAdvisor.hourlyRows.isNotEmpty()) {
+                ActivityHazardHeatmapVisual(outdoorAdvisor.hourlyRows, forecast.zone, outdoorAdvisor.bestWindow)
+            }
+            ProtectiveGearSection(activityAdvisory.recommendedGear)
+            Text(activityAdvisory.disclaimer, style = MaterialTheme.typography.labelSmall)
+        }
     }
 }
 

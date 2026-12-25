@@ -81,7 +81,9 @@ private fun kustomTemplates(slot: Int): List<KustomTemplate> {
         template("Outdoor Weather", "4 × 3", "Weather measurements for planning; review official warnings separately.", "city temp_c feels_c wind_kmh gust_kmh rain_chance visibility_km uv"),
         template("Professional Weather Dashboard", "4 × 4", "Advanced measurements where available.", "city temp_c feels_c high_c low_c weather_condition wind_dir_cardinal rain_chance humidity pressure_msl_hpa cloud_cover_pct visibility_km aqi uv provider freshness"),
         template("Comprehensive Weather & Clothing", "4 × 4", "Enable both weather and clothing sharing.", "city temp_c feels_c wind_dir_cardinal rain_chance aqi uv outfit carry weather_precautions provider freshness"),
-        template("Air Quality & Pollen", "4 × 3", "Enable the optional CAMS group; regional and seasonal pollen availability varies.", "city aqi_us aqi_eu aq_pm2_5 aq_pm10 pollen_grass pollen_birch aq_provider")
+        template("Air Quality & Pollen", "4 × 3", "Enable the optional CAMS group; regional and seasonal pollen availability varies.", "city aqi_us aqi_eu aq_pm2_5 aq_pm10 pollen_grass pollen_birch aq_provider"),
+        template("Environmental Advisory & Gear", "4 × 3", "Non-sensitive general environmental status, active AQI category and protective gear.", "city env_advisory_level env_aqi_scheme env_aqi_category env_dominant_pollutant env_gear_summary env_data_freshness"),
+        template("Outdoor Window & Air Quality", "4 × 3", "Comparatively favorable outdoor window with modeled AQI and UV category.", "city aqi_us env_aqi_category env_uv_category env_outdoor_window_status env_outdoor_window_start_epoch env_outdoor_window_end_epoch")
     )
 }
 

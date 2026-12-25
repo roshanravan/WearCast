@@ -115,3 +115,76 @@ internal fun cancelClothingAlerts(context: Context, prefs: SharedPreferences) {
     prefs.edit().remove("alert.city").remove("alert.band").remove("alert.wet").remove("alert.uv")
         .remove("alert.wind").remove("alert.freezing").remove("alert.rainAhead").remove("alert.last").apply()
 }
+
+private const val ENV_ALERT_CHANNEL = "wearcast_environmental_alerts"
+private const val ENV_ALERT_ID = 63
+
+/**
+ * Opt-in concise environmental alert dispatcher.
+ * Deduplicates by city + hazard signature, respects quiet hours and cooldown, suppresses stale caches,
+ * and never makes medical diagnoses or uses private audience fields in notification banners.
+ */
+@Synchronized
+internal fun updateEnvironmentalAlerts(
+    context: Context,
+    prefs: SharedPreferences,
+    manager: NotificationManager,
+    place: Place,
+    root: org.json.JSONObject,
+    forecast: HourlyForecast,
+    rawAqi: Int,
+    officialAlerts: List<OfficialAlert>,
+    now: Instant
+) {
+    if (!prefs.getBoolean("env.alerts", false) || forecast.isStale(now)) return
+    if (prefs.getBoolean("alert.quiet", false) && isWearCastQuietTime(prefs, now)) return
+    val advisory = evaluateEnvironmentalAdvisory(
+        root = root,
+        forecast = forecast,
+        rawUsAqi = rawAqi,
+        now = now,
+        alerts = officialAlerts,
+        audiences = setOf(EnvironmentalAudience.GENERAL_ADULT),
+        advancedAirEnabled = root.has("wc_air_details")
+    )
+    val notes = buildList {
+        if (officialAlerts.isNotEmpty()) add("Official warning: ${officialAlerts.first().title}")
+        val usAqi = advisory.usAqi.value
+        if (usAqi != null && usAqi >= 101) add("Modeled US AQI $usAqi (${advisory.usAqiCategory?.shortLabel.orEmpty()}) · ${advisory.usAqi.source}")
+        val uv = advisory.uvValue
+        if (uv != null && uv >= 8.0) add("Very High/Extreme UV (${"%.1f".format(java.util.Locale.ROOT, uv)}) · Seek shade and use sun protection.")
+    }
+    if (notes.isEmpty()) return
+    val signature = "${place.id}|${notes.joinToString("|")}"
+    val previousSig = prefs.getString("envAlert.sig", null)
+    val last = prefs.getLong("envAlert.last", 0L)
+    val cooldownMs = prefs.getInt("alert.cooldown", 60).coerceIn(30, 180) * 60_000L
+    if (signature == previousSig && now.toEpochMilli() - last < cooldownMs) return
+
+    manager.createNotificationChannel(
+        NotificationChannel(ENV_ALERT_CHANNEL, "Environmental Advisories", NotificationManager.IMPORTANCE_LOW)
+    )
+    val open = PendingIntent.getActivity(
+        context, ENV_ALERT_ID, Intent(context, MainActivity::class.java),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+    )
+    manager.notify(
+        ENV_ALERT_ID,
+        Notification.Builder(context, ENV_ALERT_CHANNEL)
+            .setSmallIcon(R.drawable.wc_air)
+            .setContentTitle("WearCast environmental cue · ${place.name.substringBefore(",")}")
+            .setContentText(notes.first())
+            .setStyle(Notification.BigTextStyle().bigText((notes + "Informational planning guidance based on cached forecast.").joinToString("\n")))
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+    )
+    prefs.edit().putString("envAlert.sig", signature).putLong("envAlert.last", now.toEpochMilli()).apply()
+}
+
+@Synchronized
+internal fun cancelEnvironmentalAlerts(context: Context, prefs: SharedPreferences) {
+    context.getSystemService(NotificationManager::class.java).cancel(ENV_ALERT_ID)
+    prefs.edit().remove("envAlert.sig").remove("envAlert.last").apply()
+}

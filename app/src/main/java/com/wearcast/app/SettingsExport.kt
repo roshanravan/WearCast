@@ -59,7 +59,7 @@ internal fun settingsExport(context: Context, includeCredentials: Boolean = fals
         .put("preferences", section("MainActivity", ::isExportableGeneralSetting))
         .put("ai", section("wardrobeAi", ::isExportableAiSetting))
         .put("notifications", section("wearcast_live") { key ->
-            key in setOf("enabled", "alerts", "alert.cooldown", "alert.quiet", "live.quiet", "alert.quietStart",
+            key in setOf("enabled", "alerts", "env.alerts", "alert.cooldown", "alert.quiet", "live.quiet", "alert.quietStart",
                 "alert.quietEnd", "expanded", "ongoing", "city", "units", "activity", "minutes",
                 "studio.mode", "studio.icons", "studio.order", "studio.hidden", "studio.title", "studio.compact", "studio.owned")
         })

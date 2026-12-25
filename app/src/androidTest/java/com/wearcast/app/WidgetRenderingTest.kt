@@ -84,7 +84,7 @@ class WidgetRenderingTest {
         val start = now.truncatedTo(ChronoUnit.HOURS).epochSecond
         val cache = CachedWeather("""{"timezone":"UTC","current":{"epoch_time":$start,"temperature_2m":10,"weather_code":0},"hourly":{"time":["${Instant.ofEpochSecond(start)}"],"epoch_time":[$start],"temperature_2m":[10],"dew_point_2m":[0],"wind_speed_10m":[0],"visibility":[1000]}}""", -1, now.toEpochMilli())
         val place = Place("Fixture city", 40.7, -74.0)
-        assertEquals(9, weatherWidgetFields.size)
+        assertEquals(10, weatherWidgetFields.size)
         for ((index, layout) in weatherWidgetFields.keys.withIndex()) {
             val config = WidgetConfig.read(store.prefs, -100).copy(layout = layout, fahrenheit = false)
             val views = WearWidget.views(context, store, 22_000 + index, config, place, cache)

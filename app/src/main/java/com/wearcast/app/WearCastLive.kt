@@ -44,7 +44,7 @@ private const val REFRESH_LIVE = "com.wearcast.app.REFRESH_LIVE"
 private const val DISABLE_LIVE = "com.wearcast.app.DISABLE_LIVE"
 private val refreshMinutes = listOf(15, 30, 60, 120)
 private fun livePreferences(context: Context) = context.getSharedPreferences("wearcast_live", Context.MODE_PRIVATE)
-private fun SharedPreferences.wantsUpdates() = getBoolean("enabled", false) || getBoolean("alerts", false)
+private fun SharedPreferences.wantsUpdates() = getBoolean("enabled", false) || getBoolean("alerts", false) || getBoolean("env.alerts", false)
 
 private fun notificationAllowed(context: Context) =
     Build.VERSION.SDK_INT < 33 ||
@@ -92,6 +92,10 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             val upcoming = forecast?.hours.orEmpty().filter { it.start > now && it.start <= now.plusSeconds(7200) }
             updateClothingAlerts(context, settings, manager, place, reading, now, upcoming)
         }
+        if (place != null && root != null && forecast != null && settings.getBoolean("env.alerts", false)) {
+            val activeAlerts = WeatherRepository.get(context).alertReading(place, fetch = false).alerts
+            updateEnvironmentalAlerts(context, settings, manager, place, root, forecast, cached?.aqi ?: -1, activeAlerts, now)
+        }
         if (!settings.getBoolean("enabled", false)) return Result.success()
         if (settings.getBoolean("live.quiet", false) && isWearCastQuietTime(settings, now)) {
             manager.cancel(LIVE_ID)
@@ -134,6 +138,8 @@ class WearCastLiveWorker(context: Context, parameters: WorkerParameters) : Worke
             h.humidity?.let { fields["Humidity"] = "Humidity ${it.toInt()}%" }
             h.uv?.let { fields["UV"] = "UV $it" }
             aqi?.let { fields["AQI"] = "AQI $it" }
+            val envAdv = evaluateEnvironmentalAdvisory(root, forecast, cached?.aqi ?: -1, now)
+            if (envAdv.severity.rank >= AdvisorySeverity.CAUTION.rank) fields["Advisory"] = envAdv.headline
             if (activity != ActivityProfile.EVERYDAY) fields["Activity"] = activity.label
             fields["Time"] = h.start.atZone(forecast.zone).format(DateTimeFormatter.ofPattern("HH:mm z"))
             fields["Source"] = weather?.choice?.sourceLabel.orEmpty()
@@ -213,6 +219,7 @@ internal fun WearCastLiveSettings(places: List<Place>, setup: Boolean = false) {
     val prefs = remember(context) { livePreferences(context) }
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
     var alerts by remember { mutableStateOf(prefs.getBoolean("alerts", false)) }
+    var envAlerts by remember { mutableStateOf(prefs.getBoolean("env.alerts", false)) }
     var cooldown by remember { mutableIntStateOf(prefs.getInt("alert.cooldown", 60)) }
     var quiet by remember { mutableStateOf(prefs.getBoolean("alert.quiet", false)) }
     var liveQuiet by remember { mutableStateOf(prefs.getBoolean("live.quiet", false)) }
@@ -244,7 +251,14 @@ internal fun WearCastLiveSettings(places: List<Place>, setup: Boolean = false) {
         if (alerts && !notificationAllowed(context)) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         else WearCastLiveWorker.schedule(context)
     }, { Text("Smart Clothing Alerts") })
-    if ((enabled || alerts) && !notificationAllowed(context)) {
+    FilterChip(envAlerts, {
+        envAlerts = !envAlerts
+        prefs.edit().putBoolean("env.alerts", envAlerts).apply()
+        if (!envAlerts) cancelEnvironmentalAlerts(context, prefs)
+        if (envAlerts && !notificationAllowed(context)) permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        else WearCastLiveWorker.schedule(context)
+    }, { Text("Environmental Alerts (AQI / UV / official warnings)") })
+    if ((enabled || alerts || envAlerts) && !notificationAllowed(context)) {
         Text("Notifications need permission. You can continue using WearCast without it.")
         TextButton({ permission.launch(android.Manifest.permission.POST_NOTIFICATIONS) }) { Text("Allow notifications") }
     }

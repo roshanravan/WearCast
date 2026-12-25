@@ -71,7 +71,7 @@ internal fun NavigationChoices(nav: String, change: (String) -> Unit) {
 
 internal val sections = listOf("Metrics", "Plan Your Day", "Next 24 hours", "Upcoming Forecast")
 internal const val WEATHER_SNAPSHOT = "Weather Snapshot"
-internal val snapshotChoices = listOf("temp_c", "feels_c", "wind_kmh", "wind_dir_cardinal", "gust_kmh", "rain_chance", "humidity", "uv", "dewpoint_c", "pressure_msl_hpa", "cloud_cover_pct", "precip_mm", "visibility_km", "aqi_us", "sunrise_local", "sunset_local", "daylight_remaining_s", "moon_phase", "snow_depth_cm", "beaufort_label")
+internal val snapshotChoices = listOf("temp_c", "feels_c", "wind_kmh", "wind_dir_cardinal", "gust_kmh", "rain_chance", "humidity", "uv", "dewpoint_c", "pressure_msl_hpa", "cloud_cover_pct", "precip_mm", "visibility_km", "aqi_us", "env_advisory_level", "env_aqi_category", "env_gear_summary", "sunrise_local", "sunset_local", "daylight_remaining_s", "moon_phase", "snow_depth_cm", "beaufort_label")
 internal val defaultSnapshotChoices = listOf("wind_kmh", "rain_chance", "humidity", "uv")
 internal val dashboards = listOf("Minimal", "Balanced", "Comprehensive", "Custom")
 

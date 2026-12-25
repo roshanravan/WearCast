@@ -33,7 +33,7 @@ enum class WidgetLayout(val label: String, val size: String) {
     PLANNER("Daily Planner", "4×3"), DASHBOARD("Detailed Dashboard", "4×4"), AMOLED("AMOLED", "4×2"),
     TRANSPARENT("Transparent Compact", "4×1"), CYCLING("Cycling", "4×2"), HIKING("Hiking", "4×2"),
     WEATHER("Compact Weather", "3×2"), WIND("Wind Intelligence", "4×2"), ATMOSPHERE("Atmospheric Conditions", "4×2"),
-    PRECIPITATION("Rain & Snow", "4×2"), AIR("Air Quality", "3×2"), SOLAR("Sun & Daylight", "4×2"), MOON("Moon Intelligence", "4×2"), WEATHER_FORECAST("Weather Forecast", "4×3"), CUSTOM_WEATHER("Custom Weather", "4×3")
+    PRECIPITATION("Rain & Snow", "4×2"), AIR("Air Quality", "3×2"), SOLAR("Sun & Daylight", "4×2"), MOON("Moon Intelligence", "4×2"), WEATHER_FORECAST("Weather Forecast", "4×3"), CUSTOM_WEATHER("Custom Weather", "4×3"), ENVIRONMENTAL("Environmental Advisory", "4×3")
 }
 
 data class WidgetConfig(

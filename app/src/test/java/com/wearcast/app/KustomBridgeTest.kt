@@ -26,7 +26,7 @@ class KustomBridgeTest {
     @Test fun templatesAndBuilderSupportUnitsOrderAndMissingValues() {
         for (slot in 1..3) {
             val templates = kustomTemplateFields(slot)
-            assertEquals(31, templates.size)
+            assertEquals(33, templates.size)
             for (fields in templates.values) for (imperial in listOf(false, true)) {
                 assertTrue(kustomText(fields, imperial, labels = true, multiline = true, precision = 1).isNotBlank())
             }

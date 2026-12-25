@@ -6,7 +6,7 @@ import androidx.compose.runtime.*
 
 internal val garmentFields = listOf("Base", "Middle", "Outer", "Lower", "Footwear", "Socks", "Accessories", "Equipment")
 private val icons = listOf("👕", "🧶", "🧥", "👖", "🥾", "🧦", "🧤", "🎒")
-internal val liveFields = garmentFields + listOf("Location","Weather","Wind","Gusts","Rain","Humidity","UV","AQI","Activity","Source","Time")
+internal val liveFields = garmentFields + listOf("Location","Weather","Wind","Gusts","Rain","Humidity","UV","AQI","Advisory","Activity","Source","Time")
 internal data class LiveText(val title: String, val collapsed: String, val expanded: String)
 
 internal data class Studio(
@@ -67,7 +67,7 @@ internal fun NotificationStudio(prefs: SharedPreferences, refresh: () -> Unit) {
     FilterChip(studio.illustrated,{ apply(studio.copy(illustrated = !studio.illustrated)) },{ Text("Garment icons") })
     val sample = studio.format(liveFields.zip(listOf("Tee","Fleece","Coat","Jeans","Boots","Wool socks",
         "Gloves","Pack","New York","2°C · Feels −2°C","Wind 16 km/h","Gusts 24 km/h","Rain 5%",
-        "Humidity 60%","UV 2","AQI 27","Walking","Open-Meteo","09:00")).toMap(),"Hourly forecast estimate",emptyList())
+        "Humidity 60%","UV 2","AQI 27","Use caution","Walking","Open-Meteo","09:00")).toMap(),"Hourly forecast estimate",emptyList())
     Text("Example · collapsed", style = MaterialTheme.typography.labelLarge)
     Text(sample.title, style = MaterialTheme.typography.titleMedium)
     Text(sample.collapsed)

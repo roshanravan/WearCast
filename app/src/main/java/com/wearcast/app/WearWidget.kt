@@ -235,5 +235,6 @@ internal val weatherWidgetFields = mapOf(
     WidgetLayout.AIR to listOf("aqi_us", "aq_provider"),
     WidgetLayout.SOLAR to listOf("sunrise_local", "sunset_local", "daylight_seconds"),
     WidgetLayout.MOON to listOf("moon_phase", "moon_illumination_pct", "moonrise_local", "moonset_local"),
-    WidgetLayout.WEATHER_FORECAST to emptyList(), WidgetLayout.CUSTOM_WEATHER to emptyList()
+    WidgetLayout.WEATHER_FORECAST to emptyList(), WidgetLayout.CUSTOM_WEATHER to emptyList(),
+    WidgetLayout.ENVIRONMENTAL to listOf("env_advisory_level", "aqi_us", "env_aqi_category", "env_gear_summary", "env_outdoor_window_status")
 )

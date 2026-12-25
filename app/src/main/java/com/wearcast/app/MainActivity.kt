@@ -337,7 +337,11 @@ class MainActivity : ComponentActivity() {
  }
  var kustomOpen by remember { mutableStateOf(false) }
  val profileVibes = remember { mutableStateMapOf<String, DatedVibe>() }
+ val profileLifestyleOverrides = remember { mutableStateMapOf<String, TodayLifestyleOverride>() }
  var wardrobeProfile by remember { mutableStateOf(prefs.getString("wardrobeProfile", null) ?: WardrobeStore.DEFAULT_PROFILE) }
+ var weatherDetailsSettings by remember { mutableStateOf(WeatherDetailsSettings.read(prefs)) }
+ var lifestyleProfile by remember(wardrobeProfile) { mutableStateOf(prefs.lifestyleProfile(wardrobeProfile)) }
+ var environmentalAudiences by remember(wardrobeProfile) { mutableStateOf(prefs.environmentalAudiences(wardrobeProfile)) }
  val comfortHistory = remember(wardrobeProfile) { ComfortHistory(applicationContext, wardrobeProfile) }
  val plannerPreferences = remember(wardrobeProfile) { PlannerPreferences(applicationContext, wardrobeProfile) }
  val sensitivityKey = temperatureSensitivityKey(wardrobeProfile)
@@ -505,6 +509,37 @@ class MainActivity : ComponentActivity() {
      if (wardrobeProfile == WardrobeStore.DEFAULT_PROFILE) lifecycleScope.launch(Dispatchers.IO) {
          WearWidget.updateAll(this@MainActivity)
          syncKustomFromSavedCities(applicationContext)
+     }
+ }
+ LifestyleProfileControls(lifestyleProfile, fahrenheit, wizard) { next ->
+     lifestyleProfile = next
+     prefs.saveLifestyleProfile(next)
+ }
+ if (!wizard) {
+     OutlinedCard(Modifier.fillMaxWidth()) {
+         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+             Text("Environmental advisory audience", style = MaterialTheme.typography.titleMedium)
+             Text("Optional local-only planning audience. Stored on this device only and never shared with widgets, KWGT, or AI.", style = MaterialTheme.typography.bodySmall)
+             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                 EnvironmentalAudience.entries.forEach { aud ->
+                     val selected = aud in environmentalAudiences
+                     FilterChip(
+                         selected = selected,
+                         onClick = {
+                             val next = if (aud == EnvironmentalAudience.GENERAL_ADULT) {
+                                 setOf(EnvironmentalAudience.GENERAL_ADULT)
+                             } else {
+                                 val updated = if (selected) environmentalAudiences - aud else (environmentalAudiences - EnvironmentalAudience.GENERAL_ADULT) + aud
+                                 updated.ifEmpty { setOf(EnvironmentalAudience.GENERAL_ADULT) }
+                             }
+                             environmentalAudiences = next
+                             prefs.saveEnvironmentalAudiences(wardrobeProfile, next)
+                         },
+                         label = { Text(aud.label) }
+                     )
+                 }
+             }
+         }
      }
  }
  if (!wizard) {
@@ -703,6 +738,11 @@ class MainActivity : ComponentActivity() {
  FlowRow { DisplayMode.entries.forEach { option ->
  FilterChip(display==option,{display=option;prefs.edit().putString("displayMode",option.name).apply()},{Text(option.label)})
  } }
+ SettingsHeading("Weather Details visuals", R.drawable.wc_overcast)
+ WeatherDetailsAppearanceEditor(weatherDetailsSettings) { next ->
+     weatherDetailsSettings = next
+     next.save(prefs)
+ }
  }
  SettingsArea.NOTIFICATIONS -> {
  NotificationControls()
@@ -812,12 +852,15 @@ class MainActivity : ComponentActivity() {
                      },
                      onProfileDeleted = { profile ->
                          profileVibes.remove(profile)
+                         profileLifestyleOverrides.remove(profile)
                          ComfortHistory(applicationContext, profile).removeProfile()
                          PlannerPreferences(applicationContext, profile).clear()
                          prefs.edit()
                              .remove(temperatureSensitivityKey(profile))
                              .remove("personalizeWardrobe.$profile")
                              .remove("style1.$profile")
+                             .remove(lifestylePrefsKey(profile))
+                             .remove(audiencePrefsKey(profile))
                              .apply()
                      },
                      onChanged = {
@@ -840,7 +883,8 @@ class MainActivity : ComponentActivity() {
  if(destination=="Activities"){
  key(wardrobeProfile) {
  ActivityForecast(this@MainActivity,forecast ?: HourlyForecast(java.time.ZoneId.systemDefault(),emptyList(),null,null),catalog,sensitivity,activity,fahrenheit,
- alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences, style
+ alertReading.alerts,aqi.takeIf{root?.optLong("wc_aqi_updated",0)?.let{stamp->System.currentTimeMillis()-stamp<WeatherService.STALE_MILLIS}==true && it>=0}, owned.takeIf { personalize }, comfortHistory, plannerPreferences, style,
+ root = root, audiences = environmentalAudiences, advancedAir = displayedPlace?.let { prefs.getBoolean("weatherAirAdvanced:${it.id}", false) } == true
  ){start,duration->if(displayedPlace!=null)comparison=start to duration}
  }
  }else if(destination=="Home" && root!=null && forecast!=null){
@@ -849,7 +893,14 @@ class MainActivity : ComponentActivity() {
      todayActivity, { selected ->
          todayActivity = selected
          prefs.edit().putString("todayActivity", selected.name).apply()
-     }, style, wardrobeProfile, profileVibes, onWeatherDetails = { page = "Weather details" }) { summary ->
+     }, style, wardrobeProfile, profileVibes,
+     lifestyleProfile = lifestyleProfile,
+     lifestyleOverrides = profileLifestyleOverrides,
+     locationId = displayedPlace?.id ?: "active",
+     alerts = alertReading.alerts,
+     audiences = environmentalAudiences,
+     advancedAir = displayedPlace?.let { prefs.getBoolean("weatherAirAdvanced:${it.id}", false) } == true,
+     onWeatherDetails = { page = "Weather details" }) { summary ->
  startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,"WearCast - $city\n$summary"),"Share clothing advice"))
  }
  }
@@ -867,7 +918,14 @@ class MainActivity : ComponentActivity() {
      weatherHeading = heading
      displayedPlace?.let { place -> prefs.edit().putInt("weatherHeading:${place.id}", heading ?: -1).apply() }
      lifecycleScope.launch(Dispatchers.IO) { syncKustomFromSavedCities(applicationContext) }
- }) { page = "Home" }
+ }, alertReading = alertReading,
+     detailsSettings = weatherDetailsSettings,
+     onDetailsSettings = { next -> weatherDetailsSettings = next; next.save(prefs) },
+     audiences = environmentalAudiences,
+     onAudiences = { next -> environmentalAudiences = next; prefs.saveEnvironmentalAudiences(wardrobeProfile, next) },
+     ownedWardrobe = owned.takeIf { personalize },
+     onCompare = displayedPlace?.let { { comparison = Instant.now() to java.time.Duration.ofHours(12) } }
+ ) { page = "Home" }
  if(destination=="Home" && displayedPlace!=null) OutlinedButton(onClick={comparison=java.time.Instant.now() to java.time.Duration.ofHours(12)}){Text("Compare forecasts")}
  if(city.isNotBlank()) Text(city,Modifier.semantics { heading() },style=MaterialTheme.typography.headlineSmall)
  if(root!=null){

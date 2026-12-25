@@ -185,6 +185,27 @@ internal fun TravelPackingScreen(
                     if (remainingOnly && current.rows.all { it.packed }) Text("Everything on this checklist is packed.")
                     Text("Forecast coverage and planning assumptions", style = MaterialTheme.typography.titleSmall)
                     current.notes.forEach { Text(it) }
+                    val tripGear = remember(stops, current.id) {
+                        val repo = WeatherRepository.get(context)
+                        val now = Instant.now()
+                        stops.map { it.place }.distinctBy { it.id }.flatMap { place ->
+                            val cached = repo.cached(place).cached
+                            runCatching {
+                                val rootJson = org.json.JSONObject(cached.json)
+                                val fc = rootJson.hourlyForecast(cached.updated)
+                                evaluateEnvironmentalAdvisory(
+                                    root = rootJson,
+                                    forecast = fc,
+                                    rawUsAqi = cached.aqi,
+                                    now = now,
+                                    advancedAirEnabled = places.prefs.getBoolean("weatherAirAdvanced:${place.id}", false)
+                                ).recommendedGear
+                            }.getOrDefault(emptyList())
+                        }.distinctBy { it.gear.id }
+                    }
+                    if (tripGear.isNotEmpty()) {
+                        ProtectiveGearSection(tripGear, compact = true)
+                    }
                     var previous: Pair<String, ClothingCategory>? = null
                     current.rows.forEachIndexed { index, row ->
                         if (remainingOnly && row.packed) return@forEachIndexed

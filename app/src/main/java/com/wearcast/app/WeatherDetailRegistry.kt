@@ -215,7 +215,19 @@ internal val weatherDetailFields = listOf(
     WeatherDetailField("solar_w_m2", "Hourly mean shortwave radiation", "W/m²", "Sun & daylight"),
     WeatherDetailField("solar_direct_w_m2", "Hourly mean direct radiation", "W/m²", "Sun & daylight"),
     WeatherDetailField("solar_diffuse_w_m2", "Hourly mean diffuse radiation", "W/m²", "Sun & daylight"),
-    WeatherDetailField("uv_clear", "Clear-sky UV index", "", "Sun & daylight")
+    WeatherDetailField("uv_clear", "Clear-sky UV index", "", "Sun & daylight"),
+    WeatherDetailField("env_advisory_level", "Environmental advisory level", "", "Environmental advisory"),
+    WeatherDetailField("env_advisory_summary", "Environmental advisory summary", "", "Environmental advisory"),
+    WeatherDetailField("env_aqi_scheme", "Active AQI standard", "", "Environmental advisory"),
+    WeatherDetailField("env_aqi_category", "Active AQI category", "", "Environmental advisory"),
+    WeatherDetailField("env_dominant_pollutant", "Verified dominant pollutant", "", "Environmental advisory"),
+    WeatherDetailField("env_uv_category", "UV index category", "", "Environmental advisory"),
+    WeatherDetailField("env_gear_summary", "Protective gear summary", "", "Environmental advisory"),
+    WeatherDetailField("env_outdoor_window_status", "Outdoor window status", "", "Environmental advisory"),
+    WeatherDetailField("env_outdoor_window_start_epoch", "Outdoor window start", "Unix seconds", "Environmental advisory"),
+    WeatherDetailField("env_outdoor_window_end_epoch", "Outdoor window end", "Unix seconds", "Environmental advisory"),
+    WeatherDetailField("env_data_freshness", "Environmental data freshness", "", "Environmental advisory"),
+    WeatherDetailField("env_rules_version", "Environmental rules version", "", "Environmental advisory")
 ) + forecastDetailFields
 
 internal fun windCardinal(degrees: Double): String? {
@@ -415,7 +427,40 @@ internal fun weatherDetailValues(root: JSONObject, forecast: HourlyForecast, aqi
     measure("lightning_potential", lightningIndex?.let { lightning?.optJSONArray("lightning_potential")?.optDouble(it) }?.takeIf { it >= 0 && it.isFinite() })
     val lat = root.number("wc_requested_lat"); val lon = root.number("wc_requested_lon")
     if (lat != null && lon != null) runCatching { astronomyValues(lat, lon, forecast.zone, now) }.getOrNull()?.let { putAll(it) }
-    put("weather_detail_schema", "1")
+    // General non-sensitive environmental summary (never exposes personal audience or lifestyle overrides).
+    val generalAdvisory = evaluateEnvironmentalAdvisory(
+        root = root,
+        forecast = forecast,
+        rawUsAqi = aqi,
+        now = now,
+        audiences = setOf(EnvironmentalAudience.GENERAL_ADULT),
+        advancedAirEnabled = root.has("wc_air_details")
+    )
+    put("env_advisory_level", generalAdvisory.severity.label)
+    put("env_advisory_summary", generalAdvisory.summary.take(180))
+    generalAdvisory.activeAqiScheme?.let { put("env_aqi_scheme", it.label) }
+    if (generalAdvisory.activeAqiCategoryLabel != "Unavailable") put("env_aqi_category", generalAdvisory.activeAqiCategoryLabel)
+    if (generalAdvisory.dominantPollutant != DominantPollutant.UNKNOWN) put("env_dominant_pollutant", generalAdvisory.dominantPollutant.label)
+    generalAdvisory.uvCategory?.let { put("env_uv_category", it.label) }
+    if (generalAdvisory.recommendedGear.isNotEmpty()) {
+        put("env_gear_summary", generalAdvisory.recommendedGear.take(4).joinToString(" · ") { it.gear.displayName })
+    }
+    val outdoorPlan = OutdoorActivityAdvisor.evaluate(
+        root = root,
+        forecast = forecast,
+        request = ActivityRequest(),
+        now = now,
+        rawUsAqi = aqi,
+        audiences = setOf(EnvironmentalAudience.GENERAL_ADULT)
+    )
+    put("env_outdoor_window_status", outdoorPlan.bestWindow?.label ?: outdoorPlan.statusSummary.take(120))
+    outdoorPlan.bestWindow?.let { win ->
+        put("env_outdoor_window_start_epoch", win.start.epochSecond.toString())
+        put("env_outdoor_window_end_epoch", win.end.epochSecond.toString())
+    }
+    put("env_data_freshness", if (forecast.isStale(now)) "stale" else "current")
+    put("env_rules_version", ENVIRONMENTAL_RULES_VERSION)
+    put("weather_detail_schema", "2")
 }
 
 internal fun WeatherDetailField.formatted(values: Map<String, String>): String {
