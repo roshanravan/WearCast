@@ -17,6 +17,7 @@ PACKAGE = "com.wearcast.app"
 OBTAINIUM = "dev.imranr.obtainium"
 TARGET = os.environ.get("WEARCAST_DISCOVERY_VERSION", "1.6.5")
 BASELINES = {
+    "1.7.0": ("1.6.8", "8db62f3040dd619d3d0921f625d67cb1cab7569a0059e7cbf48b5e51717c59f6"),
     "1.6.8": ("1.6.7", "69d726f2dab595f90f23388ec1300d6d7075130160c912a299b11a31a503f2c1"),
     "1.6.7": ("1.6.6", "837b199f29147363a768286b74f7998e18460a01be2cb93d0e9296f41f611ee0"),
     "1.6.3": ("1.6.2", "8492b3a6ecb10098bc8c4c7fc18b12c09ace4b51b28208fdbc6fe624d558af23"),
