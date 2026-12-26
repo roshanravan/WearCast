@@ -24,3 +24,13 @@ python tools/build_showcase.py <output-directory>
 python tools/check_docs.py
 python tools/website/hero_acceptance.py https://roshanravan.omg.lol/WearCast/ <evidence-directory>
 ```
+
+## Deployment and acceptance
+
+The website enhancement reached main in `12c8a68`. [GitHub Pages deployment](https://github.com/roshanravan/WearCast/actions/runs/51898154445) and [documentation validation](https://github.com/roshanravan/WearCast/actions/runs/51898154438) passed.
+
+The live site passed six viewport checks with no horizontal overflow or browser exceptions. All 17 distinct hero previews returned HTTP 200. The existing 56-image gallery, 404 KWGT variables, 33 templates, demo filters and documentation links passed regression checks. Chrome verified automatic and manual group changes, user pause and resume, simulated hidden-tab pause, dialog pause, keyboard focus return and reduced motion. Full resolution loaded on demand.
+
+Median navigation load across the six live Chrome observations was 1,697 ms versus 1,763 ms for the preceding homepage verification. These are unthrottled observations, with variable image bytes due to caching and lazy loading. The initial showcase previews total about 61 KiB. No Lighthouse score was measured.
+
+The latest Android release remains v1.7.0 Build 21. GitHub reports the original APK SHA-256, `7d69b46b67e187bf6256cd754009021df3c82d744f8def7fc7c80d515cf4f30a`. The deployment diff contains website, website tests and related documentation only.
