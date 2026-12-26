@@ -35,6 +35,19 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 
 [**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
 
+## Explore WearCast intelligence
+
+Your personal weather, clothing, lifestyle and environmental intelligence assistant. The recommendation engine runs locally and does not need an AI account. Fresh forecasts require connectivity. Optional SmartScan providers have separate credentials, terms and potential charges.
+
+| Plan your day | Explore the forecast | Personalize |
+| --- | --- | --- |
+| [Personal Clothing & Style](docs/PERSONAL_CLOTHING_INTELLIGENCE.md) | [Advanced Weather](docs/ADVANCED_WEATHER.md) | [Wardrobe & SmartScan](docs/SMARTSCAN_2_USER_GUIDE.md) |
+| [Lifestyle & Exposure](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) | [Environmental Intelligence](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) | [Travel & Packing](docs/SCENARIOS.md) |
+| [Outdoor Activities](docs/activities/README.md) | [Protective Equipment](docs/V1.7.0_TRACEABILITY_MATRIX.md) | [Widgets & KWGT Studio](docs/KUSTOM_INTEGRATION_GUIDE.md) |
+| | [Sun & Moon](docs/ADVANCED_WEATHER.md) | |
+
+[Interactive verified demos](https://roshanravan.omg.lol/WearCast/#demos) · [Graphical Weather Details](https://roshanravan.omg.lol/WearCast/#weather-details) · [Screenshot gallery](https://roshanravan.omg.lol/WearCast/#gallery) · [Scientific traceability](docs/V1.7.0_TRACEABILITY_MATRIX.md)
+
 ## Lifestyle & Environmental Intelligence screenshots (v1.7.0)
 
 Genuine captures from the v1.7.0 (Build 21) GitHub debug app on an isolated Android 15 (API 35) emulator using offline synthetic demonstration fixtures. Click any preview to open the full-resolution PNG.
@@ -322,7 +335,7 @@ For example, compare Best Match with eligible direct NOAA/NWS for a two-hour New
 - **Clothing and equipment** · Get base, middle and outer layers, lower-body clothing, footwear, socks, accessories and protection. Activities tailor suggestions to subtype, exertion, start time, duration and conditions.
 - **Personalization** · Light, dark, AMOLED and Android 12+ wallpaper colors, shareable advice, optional daily notifications and GitHub update checks.
 
-### Twelve activity profiles
+### Activity intelligence (v1.3 archive)
 
 [Twelve illustrated activity profiles](docs/v13-activity-gallery.svg)
 
@@ -355,7 +368,7 @@ The planner compares contiguous forecast windows that fit the selected duration.
 
 See [the recommendation data-flow diagram](docs/HOW_IT_WORKS.md#recommendation-data-flow) for the inputs and the app surfaces that share the engine.
 
-### Nine native widget layouts
+### Native widget layouts (v1.3 archive)
 
 [Eight WearCast widget design concepts](docs/v13-widget-concepts.svg)
 
@@ -373,7 +386,7 @@ See [the recommendation data-flow diagram](docs/HOW_IT_WORKS.md#recommendation-d
 
 Configure each widget independently with a location, activity, layout, background color or opacity, text color and size, units and recommendation detail. Widgets show cached forecast age and offer manual refresh. Tapping a widget opens its location and activity in WearCast. The illustration shows the eight newer layout concepts. Launcher sizes are approximate.
 
-### Future: My Wardrobe
+### My Wardrobe planning history
 
 [Future personal wardrobe design concept](docs/future-wardrobe-concept.svg)
 

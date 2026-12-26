@@ -50,7 +50,7 @@ theme.onchange = () => {
   try { localStorage.setItem("wearcast-theme", theme.value); } catch {}
 };
 function renderGallery(shots, category) {
-  visible = shots.filter(shot => category === "All" || shot.category === category);
+  visible = shots.filter(shot => category === "All" || (category === "Latest release" ? shot.latest : category === "Historical releases" ? !shot.latest : shot.category === category));
   slide.replaceChildren(...visible.map((shot, index) => {
     const button = document.createElement("button");
     const image = new Image();
@@ -90,18 +90,19 @@ function renderFormulas(data) {
     li.append(caption, copy); return li;
   }));
 }
-const showcase = fetch("showcase.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activities, ai, widgets, guides}) => {
-  for (const category of ["All", ...new Set(shots.map(shot => shot.category))]) {
+const showcase = fetch("showcase.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
+showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activities, ai, widgets, guides, stats, examples}) => {
+  for (const category of ["Latest release", "Historical releases", "All", ...new Set(shots.map(shot => shot.category))]) {
     const button = document.createElement("button"); button.textContent = category;
-    button.setAttribute("aria-pressed", String(category === "All"));
+    button.setAttribute("aria-pressed", String(category === "Latest release"));
     button.onclick = () => {
       for (const other of get("filters").children) other.setAttribute("aria-pressed", String(other === button));
       renderGallery(shots, category);
     };
     get("filters").append(button);
   }
-  renderGallery(shots, "All");
+  renderGallery(shots, "Latest release");
+  renderVerifiedExamples(examples, stats);
   const categorySelect = get("formula-category");
   const categoryNames = [...new Set(formulas.map(field => field.category || group(field.name)))];
   for (const name of categoryNames) if (![...categorySelect.options].some(option => option.value === name)) {
@@ -303,3 +304,101 @@ function renderDemo() {
 }
 get("playground").addEventListener("input", renderDemo);
 renderDemo();
+
+function renderVerifiedExamples(examples, stats) {
+  const headings = ["Wear now", "Remove indoors or in cabin", "Add outside or carry", "Environmental advisory and gear"];
+  const guideRoot = repo + "/blob/main/docs/";
+  function exampleBody(example) {
+    const body = document.createElement("div");
+    const list = document.createElement("dl");
+    const labels = example.release === "1.7.0" ? headings : ["Weather", "Actual recommendations"];
+    example.cells.slice(1).forEach((value, index) => {
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = labels[index];
+      description.textContent = value;
+      list.append(term, description);
+    });
+    const link = document.createElement("a");
+    link.href = guideRoot + example.guide;
+    link.textContent = "Engine fixture and explanation";
+    body.append(list, link);
+    return body;
+  }
+
+  function mount(selectId, targetId, items, format) {
+    const select = get(selectId);
+    const target = get(targetId);
+    for (const [index, example] of items.entries()) {
+      const option = document.createElement("option");
+      option.value = index;
+      option.textContent = example.title;
+      select.append(option);
+    }
+    const render = () => {
+      const example = items[Number(select.value)];
+      target.replaceChildren(...format(example));
+    };
+    select.onchange = render;
+    render();
+  }
+  function paragraphs(values) {
+    return values.filter(Boolean).map(value => {
+      const paragraph = document.createElement("p");
+      paragraph.textContent = value;
+      return paragraph;
+    });
+  }
+  fetch("verified-fixtures.json", {cache: "no-cache"}).then(response => {
+    if (!response.ok) throw Error(response.status);
+    return response.json();
+  }).then(fixtures => {
+    if (fixtures.version !== stats.version) throw Error("Fixture version mismatch");
+    mount("lifestyle-example", "lifestyle-output", fixtures.lifestyle, example => {
+      const context = example.context;
+      const groups = Object.entries(example.groups).map(([placement, clothes]) =>
+        placement + ": " + (clothes.join(", ") || "No additional items"));
+      return paragraphs([fixtures.weather, example.summary,
+        "Exposure: " + label(context.exposure || "unspecified").toLowerCase() +
+        " · Indoor climate: " + label(context.indoorClimate || "unspecified").toLowerCase() +
+        " · Vehicle climate: " + label(context.vehicleClimate || "unspecified").toLowerCase() +
+        " · Prefer removable layers: " + (context.preferRemovable ? "yes" : "no"),
+        ...groups, ...example.notes]);
+    });
+    mount("environment-example", "environment-output", fixtures.environment, example => paragraphs([
+      example.headline, example.scheme + " · " + example.category, "Dominant pollutant: " + label(example.pollutant),
+      ...example.actions, ...example.limitations,
+      example.gear.length ? "Equipment: " + example.gear.join(", ") : "No equipment suggested in this fixture."
+    ]));
+  }).catch(() => {
+    for (const id of ["lifestyle-output", "environment-output"]) {
+      get(id).textContent = "Interactive examples are unavailable. See the linked practical examples.";
+    }
+  });
+  const library = get("example-library");
+  function filterLibrary() {
+    const query = get("example-search").value.trim().toLowerCase();
+    const matches = examples.filter(example => example.cells.join(" ").toLowerCase().includes(query));
+    library.replaceChildren(...matches.map(example => {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = example.cells[0];
+      details.append(summary, exampleBody(example));
+      return details;
+    }));
+    if (!matches.length) library.textContent = "No examples match that search.";
+  }
+  get("example-search").oninput = filterLibrary;
+  filterLibrary();
+  const statistics = [
+    [stats.catalog, "catalog types"], [stats.families, "clothing families"], [stats.fabrics, "fabric references"],
+    [stats.aesthetics, "aesthetics"], [stats.moods, "moods"], [stats.palettes, "palettes"],
+    [stats.lifestyles, "lifestyle presets"], [stats.sources, "weather choices"], [stats.activities, "activities"],
+    [stats.widgets, "native widgets"], [stats.variables, "KWGT variables"], [stats.templates, "KWGT templates"]
+  ];
+  get("registry-summary").replaceChildren(...statistics.map(([value, name]) => {
+    const item = document.createElement("li");
+    item.textContent = value + " " + name;
+    return item;
+  }));
+}

@@ -1,0 +1,579 @@
+{
+  "environment": [
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Good",
+      "category": "Good",
+      "headline": "Favorable based on available conditions",
+      "actions": [],
+      "pollutant": "UNKNOWN",
+      "limitations": ["US AQI (40) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Moderate",
+      "category": "Moderate",
+      "headline": "Favorable based on available conditions",
+      "actions": [],
+      "pollutant": "UNKNOWN",
+      "limitations": ["US AQI (75) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Verified PM2.5",
+      "category": "Unhealthy",
+      "headline": "US AQI 162 · Unhealthy",
+      "actions": ["Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity."],
+      "pollutant": "PM2_5",
+      "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "NIOSH-approved N95 particulate respirator (CONDITIONAL)",
+        "Wrap-around protective eyewear (OPTIONAL)",
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Ozone",
+      "category": "Unhealthy",
+      "headline": "US AQI 162 · Unhealthy",
+      "actions": [
+        "Sensitive groups and outdoor athletes/workers should avoid prolonged or heavy outdoor exertion; everyone else should reduce intense outdoor activity and shift plans to lower-ozone morning or evening hours.",
+        "Particulate respirators (N95/P100/FFP2) do NOT filter gases like Ozone (O\u2083). Reduce outdoor exposure, move strenuous plans to lower-gas hours, and follow official guidance rather than relying on a particulate mask."
+      ],
+      "pollutant": "OZONE",
+      "limitations": [
+        "US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading.",
+        "Particulate respirators (N95/P100/FFP2) do NOT filter gases like Ozone (O\u2083). Reduce outdoor exposure, move strenuous plans to lower-gas hours, and follow official guidance rather than relying on a particulate mask."
+      ],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Unknown pollutant",
+      "category": "Unhealthy",
+      "headline": "US AQI 162 · Unhealthy",
+      "actions": ["Everyone should reduce prolonged or heavy outdoor exertion; sensitive groups should avoid outdoor exertion and stay indoors where possible."],
+      "pollutant": "UNKNOWN",
+      "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Infant under two",
+      "category": "Unhealthy",
+      "headline": "US AQI 162 · Unhealthy",
+      "actions": [
+        "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity.",
+        "Infants and toddlers under age 2 must NEVER wear masks or respirators. Keep infants indoors in clean, filtered air."
+      ],
+      "pollutant": "PM2_5",
+      "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "Wrap-around protective eyewear (OPTIONAL)",
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Child or teen",
+      "category": "Unhealthy",
+      "headline": "US AQI 162 · Unhealthy",
+      "actions": [
+        "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity.",
+        "Children ages 2\u201317: prioritize staying indoors with clean air. NIOSH does not approve child-sized respirators; do not rely on adult respirators for young children."
+      ],
+      "pollutant": "PM2_5",
+      "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "Wrap-around protective eyewear (OPTIONAL)",
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Sensitive audience",
+      "category": "Unhealthy for Sensitive Groups",
+      "headline": "US AQI 120 · Sensitive groups",
+      "actions": [
+        "Particle pollution affects children, older adults, pregnant individuals, and people with heart or lung conditions: shorten outdoor activities, lower intensity, and take more breaks indoors.",
+        "If you have heart or lung conditions, consult a qualified clinician before wearing a tight-fitting respirator."
+      ],
+      "pollutant": "PM2_5",
+      "limitations": ["US AQI (120) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
+      "gear": [
+        "NIOSH-approved N95 particulate respirator (CONDITIONAL)",
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "European AQI (EEA / CAMS)",
+      "title": "European AQI",
+      "category": "Poor",
+      "headline": "EU AQI 72 · Poor",
+      "actions": ["European AQI Poor: sensitive groups should reduce physical exertion outdoors; general adults should monitor for throat or eye irritation."],
+      "pollutant": "UNKNOWN",
+      "limitations": ["European AQI uses the Open-Meteo CAMS 6-band definition, which is separate from US AQI and may differ from the latest EEA revision."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "Unavailable",
+      "title": "Missing data",
+      "category": "Unavailable",
+      "headline": "Favorable based on available conditions",
+      "actions": [],
+      "pollutant": "UNKNOWN",
+      "limitations": ["Air quality data is unavailable in the current cache. Absence of AQI data does not imply clean air."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "Unavailable",
+      "title": "Stale reading",
+      "category": "Unavailable",
+      "headline": "Favorable based on available conditions",
+      "actions": [],
+      "pollutant": "UNKNOWN",
+      "limitations": ["Cached air quality data is stale. Refresh for current modeled AQI; independent weather advice remains available."],
+      "gear": [
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    },
+    {
+      "scheme": "US AQI (EPA / AirNow)",
+      "title": "Official warning",
+      "category": "Unhealthy",
+      "headline": "Wildfire warning",
+      "actions": [
+        "Follow official NWS instructions immediately. Official warnings outrank clothing, gear, and outdoor plans.",
+        "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity."
+      ],
+      "pollutant": "PM2_5",
+      "limitations": [
+        "US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading.",
+        "Active official warning takes precedence: a respirator does not make evacuation or shelter-in-place zones safe."
+      ],
+      "gear": [
+        "Wrap-around protective eyewear (OPTIONAL)",
+        "Wind-resistant outer shell (RECOMMENDED)",
+        "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
+      ]
+    }
+  ],
+  "weather": "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+  "version": "1.7.0",
+  "lifestyle": [
+    {
+      "summary": "Preserve standard clothing recommendations",
+      "notes": [],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "BALANCED",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Remove indoors": [],
+        "Carry or pack": [],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell",
+          "Warm socks"
+        ]
+      },
+      "title": "Balanced"
+    },
+    {
+      "summary": "Comfortable indoor layers plus outdoor transition protection",
+      "notes": [
+        "Mostly indoors: comfortable indoor clothing prioritized while keeping full outdoor layers ready for transitions.",
+        "Exposure bucket: Brief (< 30 min) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "MOSTLY_INDOORS",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [],
+        "Remove indoors": [
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell"
+        ],
+        "Carry or pack": [],
+        "Add when outside": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Warm socks"
+        ]
+      },
+      "title": "Mostly indoors"
+    },
+    {
+      "summary": "Sustained outdoor weather protection",
+      "notes": [
+        "Mostly outdoors (Extended (> 2 h)): sustained protection prioritized across the full exposure window.",
+        "Exposure bucket: Extended (> 2 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "MOSTLY_OUTDOORS",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [],
+        "Remove indoors": [],
+        "Carry or pack": [],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell",
+          "Warm socks",
+          "Warm hat",
+          "Insulated gloves"
+        ]
+      },
+      "title": "Mostly outdoors"
+    },
+    {
+      "summary": "Comfortable vehicle layers; keep outer protection handy for stops",
+      "notes": [
+        "Driving context: keep required outdoor outer layers in the cabin for stops, weather changes, or vehicle delays. A car is not guaranteed protection from extreme temperatures or air pollution.",
+        "Exposure bucket: Brief (< 30 min) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "MOSTLY_DRIVING",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [],
+        "Remove indoors": [
+          "Insulated coat",
+          "Waterproof shell"
+        ],
+        "Carry or pack": [],
+        "Add when outside": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Warm socks"
+        ]
+      },
+      "title": "Mostly driving"
+    },
+    {
+      "summary": "Indoor workspace comfort with commute transition layers",
+      "notes": [
+        "Office & commute: removable outer layers handle outdoor commute segments without overheating indoors.",
+        "Exposure bucket: Moderate (30 min\u20132 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "OFFICE_WORKER",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [],
+        "Remove indoors": [
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell"
+        ],
+        "Carry or pack": [],
+        "Add when outside": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Warm socks"
+        ]
+      },
+      "title": "Office worker"
+    },
+    {
+      "summary": "Mobility, wind and rain readiness, walking-friendly footwear",
+      "notes": [
+        "Walking commuter: prioritize breathable layering, wind/rain coverage, and walking-friendly footwear.",
+        "Exposure bucket: Moderate (30 min\u20132 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "WALKING_COMMUTER",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Remove indoors": [],
+        "Carry or pack": ["Waterproof shell"],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Insulated coat",
+          "Warm socks"
+        ]
+      },
+      "title": "Walking commuter"
+    },
+    {
+      "summary": "Walk, wait outdoors, ride transit and adjust indoors",
+      "notes": [
+        "Public transit: dress for outdoor walking and waiting with easy-to-remove layers inside heated or crowded vehicles.",
+        "Exposure bucket: Moderate (30 min\u20132 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "PUBLIC_TRANSPORT",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Remove indoors": [
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell"
+        ],
+        "Carry or pack": [],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Warm socks"
+        ]
+      },
+      "title": "Public transportation"
+    },
+    {
+      "summary": "Easy-to-remove adjustable layering throughout the day",
+      "notes": [
+        "Frequent transitions: choose zippered or open-front removable layers for rapid indoor/outdoor adjustment.",
+        "Exposure bucket: Moderate (30 min\u20132 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "FREQUENT_TRANSITIONS",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Remove indoors": [
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell"
+        ],
+        "Carry or pack": [],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Warm socks"
+        ]
+      },
+      "title": "Frequent indoor/outdoor transitions"
+    },
+    {
+      "summary": "Sustained exposure guidance; follow workplace PPE requirements",
+      "notes": [
+        "Outdoor work context (Extended (> 2 h)): sustained protection prioritized. Informational planning guidance only \u2014 follow applicable workplace PPE and occupational safety requirements.",
+        "Exposure bucket: Extended (> 2 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "UNKNOWN",
+        "indoorClimate": "UNKNOWN",
+        "preset": "OUTDOOR_WORKER",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [],
+        "Remove indoors": [],
+        "Carry or pack": [],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Insulated coat",
+          "Waterproof shell",
+          "Warm socks",
+          "Warm hat",
+          "Insulated gloves"
+        ]
+      },
+      "title": "Outdoor worker"
+    },
+    {
+      "summary": "Explicit outdoor exposure, indoor/vehicle climate and period preferences",
+      "notes": [
+        "Custom lifestyle: exposure Moderate (30 min\u20132 h), indoor heated, vehicle unknown.",
+        "Exposure bucket: Moderate (30 min\u20132 h) \u2014 planning bucket only, not a medically safe exposure limit."
+      ],
+      "context": {
+        "schema": 1,
+        "outsideStops": false,
+        "vehicleClimate": "UNKNOWN",
+        "preferRemovable": false,
+        "commuteSegments": false,
+        "exposure": "MODERATE",
+        "indoorClimate": "HEATED",
+        "preset": "CUSTOM",
+        "heatedSeats": false,
+        "updatedAt": 0
+      },
+      "groups": {
+        "Optional": [
+          "Warm hat",
+          "Insulated gloves"
+        ],
+        "Remove indoors": [],
+        "Carry or pack": ["Waterproof shell"],
+        "Add when outside": [],
+        "Wear now": [
+          "Everyday trousers",
+          "Comfortable walking shoes",
+          "Thermal base-layer top",
+          "Thermal base-layer bottoms",
+          "Fleece midlayer",
+          "Insulated coat",
+          "Warm socks"
+        ]
+      },
+      "title": "Custom"
+    }
+  ]
+}

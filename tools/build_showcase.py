@@ -1,6 +1,8 @@
 """Build the static WearCast showcase from versioned evidence and live app sources."""
 
+import html
 import json
+import xml.etree.ElementTree as ET
 import re
 import shutil
 import sys
@@ -92,6 +94,16 @@ def build(destination):
         original = f"docs/screenshots/v1.7.0/{key}.png"
         preview = f"docs/screenshots/v1.7.0/readme-previews/{key}.webp"
         add(original, preview, title, "v1.7.0 · API 35 emulator · synthetic fixture", category)
+    latest_categories = {
+        "v170-home-advisory": "Home and clothing", "v170-lifestyle-settings": "Lifestyle and exposure",
+        "v170-air-quality": "Environmental intelligence", "v170-advisory-gear": "Protective equipment",
+        "v170-sun-uv": "Sun and Moon", "v170-moon": "Sun and Moon",
+        "v170-window-source-last": "Outdoor activities",
+    }
+    for shot in shots:
+        shot["latest"] = shot["version"].startswith("v1.7.0")
+        if shot["latest"]:
+            shot["category"] = latest_categories.get(Path(shot["original"]).stem, "Weather Details")
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
@@ -143,7 +155,32 @@ def build(destination):
     layout = (base / "WidgetConfiguration.kt").read_text(encoding="utf-8").split("enum class WidgetLayout",1)[1].split("data class",1)[0]
     widgets = re.findall(r'\b[A-Z_]+\("([^"]+)", "([^"]+)"\)', layout)
     assert len(weather) == 10 and len(activities) == 13 and len(providers) == 10 and len(widgets) >= 9
-    content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
+    catalog = json.loads((ROOT / "app/src/main/assets/catalog.json").read_text(encoding="utf-8"))
+    catalog_items = catalog["items"]
+    reference = catalog["style_reference"]
+    style = (base / "StyleIntelligence.kt").read_text(encoding="utf-8")
+    mood_block = style.split("internal val moodLooks = linkedMapOf(", 1)[1].split("internal val convenienceLabels", 1)[0]
+    lifestyle = (base / "LifestyleIntelligence.kt").read_text(encoding="utf-8").split("enum class LifestylePreset", 1)[1].split("enum class", 1)[0]
+    gradle = (ROOT / "app/build.gradle.kts").read_text(encoding="utf-8")
+    stats = dict(version=re.search(r'versionName = "([^"]+)"', gradle)[1],
+                 build=int(re.search(r'versionCode = (\d+)', gradle)[1]),
+                 catalog=len(catalog_items), families=len({row["refinement"]["family"] for row in catalog_items}),
+                 fabrics=len(reference["fabrics"]), aesthetics=len(reference["aesthetics"]),
+                 moods=len(re.findall(r'"[a-z_]+" to setOf', mood_block)), palettes=len(reference["palettes"]),
+                 lifestyles=len(re.findall(r'^    [A-Z_]+\("', lifestyle, re.M)),
+                 sources=len(weather), activities=len(activities), widgets=len(widgets),
+                 variables=len(formulas), templates=len(templates))
+    examples = []
+    for filename, release in [("V1.7.0_PRACTICAL_EXAMPLES.md", "1.7.0"), ("V1.6.8_PERSONALIZATION_EXAMPLES.md", "1.6.8")]:
+        document = (ROOT / "docs" / filename).read_text(encoding="utf-8")
+        for line in document.splitlines():
+            if not line.startswith("| ") or line.startswith(("| ---", "| Scenario")):
+                continue
+            cells = [cell.strip().replace("**", "").replace("*", "").replace(chr(96), "") for cell in line.strip("|").split("|")]
+            expected = 5 if release == "1.7.0" else 3
+            assert len(cells) == expected, line
+            examples.append(dict(cells=cells, guide=filename, release=release))
+    content = dict(stats=stats, examples=examples, shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
                       ("Lifestyle & Environmental Intelligence (v1.7.0)", "LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md"),
@@ -158,6 +195,28 @@ def build(destination):
                       ("Settings export and Locations", "V1.6.2_SETTINGS.md"), ("FAQ and troubleshooting", "FAQ.md"),
                       ("Secure settings backup and restore", "SECURE_SETTINGS_BACKUP.md"),
                       ("Feature coverage and evidence", "WEBSITE_FEATURE_COVERAGE.md")])
+    index = destination / "index.html"
+    page = index.read_text(encoding="utf-8")
+    android = "{http://schemas.android.com/apk/res/android}"
+    drawable = ROOT / "app/src/main/res/drawable"
+    for icon in ("shirt", "car", "wind", "air", "gear", "sun", "hike", "settings", "pack", "moon"):
+        vector = ET.parse(drawable / f"wc_{icon}.xml").getroot()
+        paths = []
+        for path in vector.findall("path"):
+            data = html.escape(path.attrib[android + "pathData"], quote=True)
+            paths.append(f'<path d="{data}"/>')
+        svg = '<svg class="feature-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' + "".join(paths) + "</svg>"
+        page = page.replace(f"<!-- icon:{icon} -->", svg)
+    version = stats["version"]
+    release_base = f"https://github.com/roshanravan/WearCast/releases/download/v{version}/"
+    page = page.replace('id="apk" href="https://github.com/roshanravan/WearCast/releases/latest"',
+                        f'id="apk" href="{release_base}WearCast-v{version}.apk"')
+    page = page.replace('id="checksum" href="https://github.com/roshanravan/WearCast/releases/latest"',
+                        f'id="checksum" href="{release_base}SHA256SUMS.txt"')
+    page = page.replace('id="notes" href="https://github.com/roshanravan/WearCast/releases/latest"',
+                        f'id="notes" href="https://github.com/roshanravan/WearCast/releases/tag/v{version}"')
+    page = page.replace('Latest stable release on GitHub', f'v{version} · Build {stats["build"]} · Stable')
+    index.write_text(page, encoding="utf-8")
     (destination / "showcase.json").write_text(json.dumps(content, ensure_ascii=False), encoding="utf-8")
     print(f"Built {len(shots)} verified asset paths and {len(formulas)} registry-backed formulas")
 

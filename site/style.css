@@ -21,3 +21,34 @@ html{scroll-padding-top:2rem}.hero{padding:clamp(2rem,7vw,5rem) clamp(1rem,4vw,3
 .buttons label,input,select{max-width:100%}img{max-width:100%}.feature-grid article::after{content:"";display:block;clear:both}
 
 .formula-example{display:block;margin-top:.15rem}.comparisons article{min-width:0}
+:root { --content: 1240px; }
+main { max-width: var(--content); padding-inline: clamp(1rem, 3vw, 2.5rem); }
+header, footer { padding-inline: max(1rem, calc((100vw - var(--content)) / 2)); }
+header nav { flex-wrap: wrap; gap: .25rem 1rem; }
+header nav a, .hero .buttons a { display: inline-flex; min-height: 44px; align-items: center; }
+.hero { padding-block: clamp(2.5rem, 6vw, 5.5rem); gap: clamp(1rem, 4vw, 4rem); }
+.hero > a { padding: clamp(1rem, 4vw, 3rem); border-radius: 2rem; background: radial-gradient(ellipse at 50% 60%, var(--panel), transparent 75%); }
+.hero-shot { width: min(100%, 245px); border: .38rem solid #142923; border-radius: 1.55rem; box-shadow: 0 1.2rem 3rem #0d241f42; }
+.trust { padding-block: 1.1rem; }
+.trust p { margin: .25rem 0; }
+.intelligence-grid, .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); gap: 1rem; }
+.intelligence-card, .demo-grid article { border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(.8rem, 2vw, 1.4rem); background: var(--panel); min-width: 0; }
+.intelligence-card { display: grid; grid-template-columns: clamp(60px, 12vw, 118px) minmax(0,1fr); gap: clamp(.7rem, 2vw, 1.25rem); align-items: start; }
+.intelligence-card h3, .demo-grid h3 { margin-top: 0; }
+.device-preview img, .weather-panels img { display: block; width: 100%; height: auto; border: 2px solid var(--line); border-radius: .65rem; }
+.scenario { border-inline-start: 3px solid var(--line); padding-inline-start: .7rem; }
+.weather-panels { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 11rem),1fr)); gap: 1rem; }
+.weather-panels figure { margin: 0; padding: .75rem; background: var(--panel); border-radius: 1rem; }
+.weather-panels figcaption { margin-top: .6rem; }
+.demo-grid select, #example-search { max-width: 100%; min-height: 44px; }
+#example-library details { border-bottom: 1px solid var(--line); }
+#example-library summary { cursor: pointer; min-height: 44px; padding: .6rem 0; }
+#example-library dl, .demo-grid dl { margin: .75rem 0; }
+#example-library dt, .demo-grid dt { font-weight: 700; }
+#example-library dd, .demo-grid dd { margin: 0 0 .6rem; }
+#registry-summary { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding-left: 1.25rem; }
+@media (max-width: 600px) {
+  header nav { margin-left: 0; }
+  #formulas { grid-template-columns: minmax(0, 1fr); }
+}
+.feature-icon { color: var(--accent); margin-inline-end: .45rem; vertical-align: -.25rem; }

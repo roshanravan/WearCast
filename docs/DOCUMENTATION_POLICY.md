@@ -21,3 +21,8 @@ Use the [website feature coverage matrix](WEBSITE_FEATURE_COVERAGE.md) to check 
 Preserve the existing GitHub README and website screenshot galleries, their order, website design, interactive showcase, animations and presentation for this and all future releases. Routine releases, bug fixes, performance and backend changes, AI improvements and minor UI adjustments reuse existing genuine screenshots unchanged whenever they remain accurate. A screenshot update is warranted only for a major new feature, a substantial visual or functional redesign, or a materially misleading or obsolete image. Replace or add only the affected captures and retain historical evidence. Internal testing screenshots are permitted when needed for verification and are not automatically promoted to the README or website.
 
 For routine releases update version information, release notes, CHANGELOG.md, download links and assets, affected feature documentation, roadmap and development tracker, and website release information. Prioritize application functionality, stability and release verification. The same threshold applies to Fastlane/store captures for active distribution channels, subject to applicable store requirements.
+
+
+## Website-only updates
+
+Verify claims against the current stable APK, released documentation and runtime registries. Generate website statistics from the released source registries and use versioned, verified engine outputs for recommendation demonstrations. Distinguish synthetic-input Android captures, historical captures and design concepts. The existing screenshot replacement rules apply and the approved creator story remains protected. Website and documentation revisions do not require an Android version increment.

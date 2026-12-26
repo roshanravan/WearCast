@@ -1,0 +1,5 @@
+gradle.afterProject { project ->
+    if (project.path == ':app') {
+        project.android.sourceSets.test.java.srcDir(project.rootProject.file('tools/website'))
+    }
+}
