@@ -455,12 +455,12 @@ internal fun evaluateEnvironmentalAdvisory(
 
     val airDetails = root.optJSONObject("wc_air_details")
     val airValid = airDetails?.optLong("valid_epoch", 0L) ?: 0L
-    val airDetailsFresh = airDetails != null && airValid > 0L && airValid <= now.epochSecond && now.epochSecond - airValid < 10800L
-    val euAqiRaw = if (airDetailsFresh) airDetails?.number("european_aqi")?.takeIf { it >= 0.0 } else null
+    val freshAirDetails = airDetails?.takeIf { airValid > 0L && airValid <= now.epochSecond && now.epochSecond - airValid < 10800L }
+    val euAqiRaw = freshAirDetails?.number("european_aqi")?.takeIf { it >= 0.0 }
     val euAqiAvailability = when {
         !advancedAirEnabled && airDetails == null -> AvailabilityReason.DISABLED
         airDetails == null -> AvailabilityReason.MISSING
-        !airDetailsFresh -> AvailabilityReason.STALE
+        freshAirDetails == null -> AvailabilityReason.STALE
         euAqiRaw == null -> AvailabilityReason.MISSING
         else -> AvailabilityReason.AVAILABLE
     }
@@ -483,22 +483,22 @@ internal fun evaluateEnvironmentalAdvisory(
     )
 
     val usSubindices = buildMap {
-        if (airDetailsFresh && airDetails != null) {
-            airDetails.number("us_aqi_pm2_5")?.let { put(DominantPollutant.PM2_5, it) }
-            airDetails.number("us_aqi_pm10")?.let { put(DominantPollutant.PM10, it) }
-            airDetails.number("us_aqi_ozone")?.let { put(DominantPollutant.OZONE, it) }
-            airDetails.number("us_aqi_nitrogen_dioxide")?.let { put(DominantPollutant.NO2, it) }
-            airDetails.number("us_aqi_sulphur_dioxide")?.let { put(DominantPollutant.SO2, it) }
-            airDetails.number("us_aqi_carbon_monoxide")?.let { put(DominantPollutant.CO, it) }
+        if (freshAirDetails != null) {
+            freshAirDetails.number("us_aqi_pm2_5")?.let { put(DominantPollutant.PM2_5, it) }
+            freshAirDetails.number("us_aqi_pm10")?.let { put(DominantPollutant.PM10, it) }
+            freshAirDetails.number("us_aqi_ozone")?.let { put(DominantPollutant.OZONE, it) }
+            freshAirDetails.number("us_aqi_nitrogen_dioxide")?.let { put(DominantPollutant.NO2, it) }
+            freshAirDetails.number("us_aqi_sulphur_dioxide")?.let { put(DominantPollutant.SO2, it) }
+            freshAirDetails.number("us_aqi_carbon_monoxide")?.let { put(DominantPollutant.CO, it) }
         }
     }
     val euSubindices = buildMap {
-        if (airDetailsFresh && airDetails != null) {
-            airDetails.number("european_aqi_pm2_5")?.let { put(DominantPollutant.PM2_5, it) }
-            airDetails.number("european_aqi_pm10")?.let { put(DominantPollutant.PM10, it) }
-            airDetails.number("european_aqi_ozone")?.let { put(DominantPollutant.OZONE, it) }
-            airDetails.number("european_aqi_nitrogen_dioxide")?.let { put(DominantPollutant.NO2, it) }
-            airDetails.number("european_aqi_sulphur_dioxide")?.let { put(DominantPollutant.SO2, it) }
+        if (freshAirDetails != null) {
+            freshAirDetails.number("european_aqi_pm2_5")?.let { put(DominantPollutant.PM2_5, it) }
+            freshAirDetails.number("european_aqi_pm10")?.let { put(DominantPollutant.PM10, it) }
+            freshAirDetails.number("european_aqi_ozone")?.let { put(DominantPollutant.OZONE, it) }
+            freshAirDetails.number("european_aqi_nitrogen_dioxide")?.let { put(DominantPollutant.NO2, it) }
+            freshAirDetails.number("european_aqi_sulphur_dioxide")?.let { put(DominantPollutant.SO2, it) }
         }
     }
     val (dominant, dominantNote) = when {
@@ -510,7 +510,7 @@ internal fun evaluateEnvironmentalAdvisory(
     }
 
     val pollutants = buildList {
-        fun raw(key: String) = if (airDetailsFresh) airDetails?.number(key) else null
+        fun raw(key: String) = freshAirDetails?.number(key)
         add(PollutantReading("pm2_5", "PM2.5", raw("pm2_5"), "µg/m³", usSubindices[DominantPollutant.PM2_5], euSubindices[DominantPollutant.PM2_5], false, "Fine particles (modeled hourly)"))
         add(PollutantReading("pm10", "PM10", raw("pm10"), "µg/m³", usSubindices[DominantPollutant.PM10], euSubindices[DominantPollutant.PM10], false, "Coarse particles (modeled hourly)"))
         add(PollutantReading("ozone", "Ozone (O₃)", raw("ozone"), "µg/m³", usSubindices[DominantPollutant.OZONE], euSubindices[DominantPollutant.OZONE], false, "Ground-level gas; peaks in afternoon sunlight"))
@@ -525,18 +525,18 @@ internal fun evaluateEnvironmentalAdvisory(
     }
 
     val pollenReadings = buildMap {
-        if (airDetailsFresh && airDetails != null) {
+        if (freshAirDetails != null) {
             for ((api, label) in listOf(
                 "alder_pollen" to "Alder", "birch_pollen" to "Birch", "grass_pollen" to "Grass",
                 "mugwort_pollen" to "Mugwort", "olive_pollen" to "Olive", "ragweed_pollen" to "Ragweed"
             )) {
-                airDetails.number(api)?.takeIf { it >= 0.0 }?.let { put(label, it) }
+                freshAirDetails.number(api)?.takeIf { it >= 0.0 }?.let { put(label, it) }
             }
         }
     }
     val pollenStatus = when {
         !advancedAirEnabled && airDetails == null -> "Optional air & pollen data disabled. Enable in Weather Details to request regional CAMS pollen."
-        !airDetailsFresh -> "Pollen cache unavailable or stale."
+        freshAirDetails == null -> "Pollen cache unavailable or stale."
         pollenReadings.isEmpty() -> "Pollen unavailable for this region or season (CAMS pollen covers supported European species in season). Unavailable does not mean zero."
         pollenReadings.values.all { it == 0.0 } -> "Reported European CAMS pollen counts are 0 grains/m³ for this modeled hour."
         else -> "Modeled CAMS pollen counts available (${pollenReadings.size} species). Regional thresholds vary; consult local allergy advisories."
@@ -698,7 +698,9 @@ internal fun evaluateEnvironmentalAdvisory(
                 addGear("gear-protective-eyewear", GearRecommendationStatus.OPTIONAL, "Elevated particulate levels may irritate eyes during unavoidable outdoor transit.")
             }
         } else if (dominant.isGas && usCategory.minValue >= UsAqiCategory.UNHEALTHY_FOR_SENSITIVE.minValue) {
-            limitations += "Particulate respirators (N95/P100/FFP2) do NOT filter gases like ${dominant.label}. Reduce outdoor exposure and follow official guidance rather than relying on a dust mask."
+            val gasNote = "Particulate respirators (N95/P100/FFP2) do NOT filter gases like ${dominant.label}. Reduce outdoor exposure, move strenuous plans to lower-gas hours, and follow official guidance rather than relying on a particulate mask."
+            actions += gasNote
+            limitations += gasNote
         }
     } else if (euCategory != null) {
         triggeredRules += "AQ-EU-EEA-CAMS"
@@ -719,22 +721,43 @@ internal fun evaluateEnvironmentalAdvisory(
             EuAqiCategory.POOR -> {
                 raiseSeverity(if (hasSensitiveGeneral) AdvisorySeverity.REDUCE_EXPOSURE else AdvisorySeverity.CAUTION)
                 actions += "European AQI Poor: sensitive groups should reduce physical exertion outdoors; general adults should monitor for throat or eye irritation."
-                if (dominant.isParticulate && !hasInfant && !severeAlert && effectiveAudiences.any { !it.isMinor }) {
-                    triggeredRules += "AQ-PM-RESPIRATOR"
-                    addGear("gear-respirator-n95", GearRecommendationStatus.CONDITIONAL, "Verified particulate elevation under European AQI Poor — consider certified FFP2/FFP3 (or NIOSH N95) only if outdoor exposure is unavoidable.")
+                if (dominant.isParticulate) {
+                    if (hasInfant) actions += "Infants and toddlers under age 2 must NEVER wear masks or respirators. Keep infants indoors in clean, filtered air."
+                    if (EnvironmentalAudience.CHILD_TEEN in effectiveAudiences) actions += "Children ages 2–17: prioritize staying indoors with clean air; do not auto-assign adult respirators."
+                    if (!hasInfant && !severeAlert && effectiveAudiences.any { !it.isMinor }) {
+                        triggeredRules += "AQ-PM-RESPIRATOR"
+                        addGear("gear-respirator-n95", GearRecommendationStatus.CONDITIONAL, "Verified particulate elevation under European AQI Poor — consider certified FFP2/FFP3 (or NIOSH N95) only if outdoor exposure is unavoidable.")
+                    }
+                } else if (dominant.isGas) {
+                    val gasNote = "Particulate respirators (N95/P100/FFP2) do NOT filter gases like ${dominant.label}. Reduce outdoor exposure rather than relying on a particulate mask."
+                    actions += gasNote
+                    limitations += gasNote
                 }
             }
             EuAqiCategory.VERY_POOR -> {
                 raiseSeverity(AdvisorySeverity.CONSIDER_INDOORS)
                 actions += "European AQI Very Poor: reduce outdoor physical activity; sensitive groups should stay indoors where possible."
-                if (dominant.isParticulate && !hasInfant && !severeAlert && effectiveAudiences.any { !it.isMinor }) {
-                    triggeredRules += "AQ-PM-RESPIRATOR"
-                    addGear("gear-respirator-n95", GearRecommendationStatus.CONDITIONAL, "Verified particulate elevation under European AQI Very Poor — consider certified FFP2/FFP3 (or NIOSH N95) only if outdoor exposure is unavoidable.")
+                if (dominant.isParticulate) {
+                    if (hasInfant) actions += "Infants and toddlers under age 2 must NEVER wear masks or respirators. Keep infants indoors in clean, filtered air."
+                    if (EnvironmentalAudience.CHILD_TEEN in effectiveAudiences) actions += "Children ages 2–17: prioritize staying indoors with clean air; do not auto-assign adult respirators."
+                    if (!hasInfant && !severeAlert && effectiveAudiences.any { !it.isMinor }) {
+                        triggeredRules += "AQ-PM-RESPIRATOR"
+                        addGear("gear-respirator-n95", GearRecommendationStatus.CONDITIONAL, "Verified particulate elevation under European AQI Very Poor — consider certified FFP2/FFP3 (or NIOSH N95) only if outdoor exposure is unavoidable.")
+                    }
+                } else if (dominant.isGas) {
+                    val gasNote = "Particulate respirators (N95/P100/FFP2) do NOT filter gases like ${dominant.label}. Reduce outdoor exposure rather than relying on a particulate mask."
+                    actions += gasNote
+                    limitations += gasNote
                 }
             }
             EuAqiCategory.EXTREMELY_POOR -> {
                 raiseSeverity(AdvisorySeverity.AVOID_OR_OFFICIAL_ALERT)
                 actions += "European AQI Extremely Poor: avoid outdoor physical activity and follow local official health advisories."
+                if (dominant.isGas) {
+                    val gasNote = "Particulate respirators (N95/P100/FFP2) do NOT filter gases like ${dominant.label}. Stay indoors and follow official guidance."
+                    actions += gasNote
+                    limitations += gasNote
+                }
             }
         }
     } else {

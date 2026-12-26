@@ -80,11 +80,14 @@ def build(destination):
         ("v170-home-advisory", "Lifestyle layering & Environmental Advisory", "Today"),
         ("v170-weather-visual", "Graphical Weather Details (Visual mode)", "Weather"),
         ("v170-wind-compass", "Wind compass & hourly dual charts", "Weather"),
+        ("v170-rain-snow", "Rain & snow probability bars", "Weather"),
+        ("v170-atmosphere", "Atmospheric rings, pressure & cloud layers", "Weather"),
         ("v170-air-quality", "Separate US & European AQI scales", "Weather"),
-        ("v170-advisory-gear", "Pollen status & Environmental Advisory", "Weather"),
-        ("v170-sun-uv", "Protective gear & dynamic Solar Arc", "Weather"),
+        ("v170-advisory-gear", "Environmental Advisory & local audiences", "Weather"),
+        ("v170-sun-uv", "Dynamic Solar Arc & 24h daylight timeline", "Weather"),
+        ("v170-moon", "Geometric Moon phase disc & 8-phase strip", "Weather"),
         ("v170-window-source-last", "Better Outdoor Window heatmap & Source+ last", "Weather"),
-        ("v170-lifestyle-settings", "Daily Lifestyle & Exposure presets", "Settings"),
+        ("v170-lifestyle-settings", "Daily Lifestyle & Exposure presets with icons", "Settings"),
     ]:
         original = f"docs/screenshots/v1.7.0/{key}.png"
         preview = f"docs/screenshots/v1.7.0/readme-previews/{key}.webp"

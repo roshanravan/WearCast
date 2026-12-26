@@ -101,8 +101,10 @@ object OutdoorActivityAdvisor {
             request.profile in setOf(ActivityProfile.RUNNING, ActivityProfile.CYCLING, ActivityProfile.OUTDOOR_WORK)
         val wantsDaylight = request.variant !in setOf("Night", "Overnight")
 
-        val hourlyAqi = hourlyUsAqiMap(root)
-        val currentAqi = freshUsAqi(rawUsAqi, root.optLong("wc_aqi_updated", 0L), now)
+        val airUpdated = root.optLong("wc_aqi_updated", 0L)
+        val airFresh = airUpdated > 0L && (now.toEpochMilli() - airUpdated) in 0..WeatherService.STALE_MILLIS
+        val hourlyAqi = if (airFresh) hourlyUsAqiMap(root) else emptyMap()
+        val currentAqi = freshUsAqi(rawUsAqi, airUpdated, now)
         val upcoming = forecast.hours
             .filter { it.start.plusSeconds(3600).isAfter(now) }
             .take(horizonHours.coerceIn(1, 48))

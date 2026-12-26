@@ -1,11 +1,21 @@
 package com.wearcast.app
 
 import android.content.pm.ApplicationInfo
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.Build
+import android.view.View
+import android.widget.FrameLayout
 import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+import java.io.FileOutputStream
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import kotlin.math.PI
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -85,7 +95,11 @@ class VisualFixtureProbe {
                     .put("cloud_cover", JSONArray(List(epoch.length()) { 72 }))
                     .put("cloud_cover_low", JSONArray(List(epoch.length()) { 40 }))
                     .put("cloud_cover_mid", JSONArray(List(epoch.length()) { 55 }))
-                    .put("cloud_cover_high", JSONArray(List(epoch.length()) { 25 })))
+                    .put("cloud_cover_high", JSONArray(List(epoch.length()) { 25 }))
+                    .put("freezing_level_height", JSONArray(List(epoch.length()) { 1450.0 }))
+                    .put("cape", JSONArray(List(epoch.length()) { 180.0 }))
+                    .put("lightning_potential", JSONArray(List(epoch.length()) { 12.0 })))
+                hourly.put("snowfall", JSONArray(List(epoch.length()) { idx -> if (idx % 24 in 14..16) 1.4 else 0.0 }))
                 if (arguments.getString("v170Ui") == "true") {
                     val aqiSeries = (0 until epoch.length()).map { idx ->
                         when (idx % 24) {
@@ -102,6 +116,7 @@ class VisualFixtureProbe {
                         .put("us_aqi_pm2_5", 137.0).put("us_aqi_pm10", 52.0).put("us_aqi_ozone", 38.0)
                         .put("hourly_time", epoch).put("hourly_us_aqi", JSONArray(aqiSeries))
                     newYorkForecast.put("wc_air_details", airDetails)
+                    newYorkForecast.put("wc_synthetic_fixture", "Synthetic particulate & winter routine fixture (US AQI 137)")
                     store.prefs.edit()
                         .putBoolean("weatherAirAdvanced:${newYork.id}", true)
                         .putString("weather:${newYork.id}:air:details", airDetails.toString())
@@ -173,6 +188,102 @@ class VisualFixtureProbe {
             assertEquals(3, store.items(traveler.id).single().quantity)
         }
     }
+
+    @Test fun configureV170Scenario() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val args = InstrumentationRegistry.getArguments()
+        val scenario = args.getString("v170Scenario")
+        assumeTrue(!scenario.isNullOrBlank())
+        val context = instrumentation.targetContext
+        check(context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish")) { "Use a dedicated Android emulator." }
+        val store = PlaceStore(context)
+        val place = checkNotNull(store.active()) { "Seed the base fixture before configuring scenarios." }
+        val now = Instant.now()
+        val existing = store.cache(place.id)
+        check(existing.json.isNotBlank()) { "Missing cached weather for active place." }
+        val root = JSONObject(existing.json)
+        val epoch = root.getJSONObject("hourly").getJSONArray("epoch_time")
+        val edit = store.prefs.edit()
+
+        when (scenario) {
+            "pm25_n95" -> {
+                val aqiSeries = (0 until epoch.length()).map { idx -> if (idx % 24 in 10..17) 162 else 48 }
+                val airDetails = JSONObject()
+                    .put("valid_epoch", now.epochSecond)
+                    .put("european_aqi", 84.0)
+                    .put("pm2_5", 76.2).put("pm10", 98.0).put("ozone", 44.0)
+                    .put("nitrogen_dioxide", 22.0).put("sulphur_dioxide", 6.0).put("carbon_monoxide", 420.0)
+                    .put("us_aqi_pm2_5", 162.0).put("us_aqi_pm10", 72.0).put("us_aqi_ozone", 40.0)
+                    .put("hourly_time", epoch).put("hourly_us_aqi", JSONArray(aqiSeries))
+                root.put("wc_air_details", airDetails)
+                    .put("wc_aqi_updated", now.toEpochMilli())
+                    .put("wc_synthetic_fixture", "Verified PM2.5 wildfire smoke (US AQI 162)")
+                store.write(place, CachedWeather(root.toString(), 162, now.toEpochMilli()))
+                edit.putString("weather:${place.id}:air:details", airDetails.toString())
+                    .putInt("weather:${place.id}:air", 162)
+                    .putLong("weather:${place.id}:air:updated", now.toEpochMilli())
+                    .putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+                    .putString("theme", "light")
+            }
+            "ozone_gas" -> {
+                val aqiSeries = (0 until epoch.length()).map { idx -> if (idx % 24 in 11..18) 162 else 44 }
+                val airDetails = JSONObject()
+                    .put("valid_epoch", now.epochSecond)
+                    .put("european_aqi", 82.0)
+                    .put("pm2_5", 8.4).put("pm10", 18.0).put("ozone", 215.0)
+                    .put("nitrogen_dioxide", 28.0).put("sulphur_dioxide", 5.0).put("carbon_monoxide", 180.0)
+                    .put("us_aqi_pm2_5", 46.0).put("us_aqi_pm10", 16.0).put("us_aqi_ozone", 162.0)
+                    .put("hourly_time", epoch).put("hourly_us_aqi", JSONArray(aqiSeries))
+                root.put("wc_air_details", airDetails)
+                    .put("wc_aqi_updated", now.toEpochMilli())
+                    .put("wc_synthetic_fixture", "Verified Ozone gas smog (US AQI 162)")
+                store.write(place, CachedWeather(root.toString(), 162, now.toEpochMilli()))
+                edit.putString("weather:${place.id}:air:details", airDetails.toString())
+                    .putInt("weather:${place.id}:air", 162)
+                    .putLong("weather:${place.id}:air:updated", now.toEpochMilli())
+                    .putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+                    .putString("theme", "light")
+            }
+            "theme_dark" -> edit.putString("theme", "dark").putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+            "theme_amoled" -> edit.putString("theme", "amoled").putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+            "theme_light" -> edit.putString("theme", "light").putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+            "mode_compact" -> edit.putString("theme", "light").putString("weatherDetails.mode", WeatherDetailsMode.COMPACT.name)
+            "mode_visual" -> edit.putString("theme", "light").putString("weatherDetails.mode", WeatherDetailsMode.VISUAL.name)
+            "mode_professional" -> edit.putString("theme", "light").putString("weatherDetails.mode", WeatherDetailsMode.PROFESSIONAL.name)
+            "render_env_widget" -> {
+                val config = WidgetConfig.read(store.prefs, -100).copy(
+                    layout = WidgetLayout.ENVIRONMENTAL,
+                    location = place.id,
+                    fahrenheit = true,
+                    bg = Color.parseColor("#132026"),
+                    fg = Color.parseColor("#F1F5F4"),
+                    font = 13f
+                )
+                val views = WearWidget.views(context, store, 29_901, config, place, existing)
+                instrumentation.runOnMainSync {
+                    val density = context.resources.displayMetrics.density
+                    val widthPx = (340 * density).roundToInt()
+                    val heightPx = (240 * density).roundToInt()
+                    val container = FrameLayout(context)
+                    val view = views.apply(context, container)
+                    view.measure(
+                        View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY)
+                    )
+                    view.layout(0, 0, widthPx, heightPx)
+                    val bitmap = Bitmap.createBitmap(widthPx, heightPx, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(bitmap)
+                    canvas.drawColor(Color.parseColor("#0D1519"))
+                    view.draw(canvas)
+                    val out = File(context.getExternalFilesDir(null), "v170-widget-environmental.png")
+                    FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    assertTrue("Widget PNG should be non-empty", out.length() > 1000)
+                }
+            }
+        }
+        assertTrue(edit.commit())
+    }
 }
 
 private fun visualForecast(observed: Instant, zone: ZoneId, snowy: Boolean): JSONObject {
@@ -181,12 +292,30 @@ private fun visualForecast(observed: Instant, zone: ZoneId, snowy: Boolean): JSO
     val end = today.plusDays(7).atStartOfDay(zone).toInstant()
     val times = generateSequence(start) { it.plus(1, ChronoUnit.HOURS).takeIf { next -> next < end } }.toList()
     val localHours = times.map { it.atZone(zone).hour }
-    val warmest = if (snowy) 1 else 18
-    val coolest = if (snowy) -6 else 6
-    val temperature = localHours.map { if (it in 11..17) warmest else coolest }
-    val apparent = temperature.map { it - if (snowy) 4 else 2 }
-    val rain = localHours.map { if (it in 14..17) 80 else 10 }
-    val wind = localHours.map { if (it in 14..17) 31 else 12 }
+    val warmest = if (snowy) 1.0 else 18.0
+    val coolest = if (snowy) -6.0 else 6.0
+    val midTemp = (warmest + coolest) / 2.0
+    val ampTemp = (warmest - coolest) / 2.0
+    val temperature = localHours.map { h ->
+        val wave = sin((h - 9.0) * PI / 12.0)
+        ((midTemp + ampTemp * wave) * 10.0).roundToInt() / 10.0
+    }
+    val apparent = temperature.map { ((it - if (snowy) 3.5 else 2.2) * 10.0).roundToInt() / 10.0 }
+    val rain = localHours.map { h ->
+        when (h) {
+            in 14..16 -> 80
+            13, 17 -> 55
+            12, 18 -> 30
+            else -> 10
+        }
+    }
+    val wind = localHours.map { h ->
+        when (h) {
+            in 13..17 -> 31
+            in 9..12, in 18..20 -> 20
+            else -> 13
+        }
+    }
     val weather = localHours.map { if (it in 14..17) (if (snowy) 73 else 61) else 3 }
     val daylight = localHours.map { if (it in 7..18) 1 else 0 }
     val hour = times.indexOfLast { it <= observed }.coerceAtLeast(0)

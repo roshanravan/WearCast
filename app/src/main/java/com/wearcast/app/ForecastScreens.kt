@@ -280,30 +280,70 @@ internal fun TodayForecast(
         ForecastCard("Weather Precautions") { preparation.precautions.forEach { Text(it) } }
     }
     // Compact Environmental Advisory & Better Outdoor Window card (Home remains clothing-first)
+    val syntheticFixture = remember(root) { root.optString("wc_synthetic_fixture", "").ifBlank { null } }
+    val advisoryAccent = when (environmentalAdvisory.severity) {
+        AdvisorySeverity.AVOID_OR_OFFICIAL_ALERT -> VisualAccentMaroon
+        AdvisorySeverity.CONSIDER_INDOORS -> VisualAccentCoral
+        AdvisorySeverity.REDUCE_EXPOSURE -> VisualAccentAmber
+        AdvisorySeverity.CAUTION -> VisualAccentGold
+        AdvisorySeverity.FAVORABLE -> VisualAccentGreen
+        AdvisorySeverity.INSUFFICIENT_DATA -> VisualUnknownGray
+    }
     OutlinedCard(onClick = onWeatherDetails, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Environmental Advisory", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
-                Text("Details & gear ›", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-            }
-            Text(environmentalAdvisory.headline, style = MaterialTheme.typography.titleMedium)
-            Text(environmentalAdvisory.summary, style = MaterialTheme.typography.bodySmall)
-            if (environmentalAdvisory.recommendedGear.isNotEmpty()) {
-                Text(
-                    "Gear: " + environmentalAdvisory.recommendedGear.take(3).joinToString(" · ") { it.gear.displayName },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-            outdoorPlan.bestWindow?.let { win ->
-                val fmt = DateTimeFormatter.ofPattern("h a")
-                Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+        Column(Modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth().height(4.dp).background(advisoryAccent))
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        WearIcon(R.drawable.wc_air, size = 18)
+                        Text("Environmental Advisory", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleSmall)
+                    }
+                    Text("Details & gear ›", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                }
+                if (syntheticFixture != null) {
                     Text(
-                        "${win.label} · ${win.start.atZone(forecast.zone).format(fmt)}–${win.end.atZone(forecast.zone).format(fmt)}",
-                        Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                        "Synthetic fixture: $syntheticFixture",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary
                     )
+                }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = advisoryAccent.copy(alpha = 0.22f)) {
+                        Text(
+                            environmentalAdvisory.severity.label,
+                            Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    }
+                    if (environmentalAdvisory.dominantPollutant != DominantPollutant.UNKNOWN) {
+                        Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+                            Text(
+                                environmentalAdvisory.dominantPollutant.label,
+                                Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+                }
+                Text(environmentalAdvisory.headline, style = MaterialTheme.typography.titleMedium)
+                Text(environmentalAdvisory.summary, style = MaterialTheme.typography.bodySmall)
+                if (environmentalAdvisory.recommendedGear.isNotEmpty()) {
+                    Text(
+                        "Gear: " + environmentalAdvisory.recommendedGear.take(3).joinToString(" · ") { it.gear.displayName },
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                outdoorPlan.bestWindow?.let { win ->
+                    val fmt = DateTimeFormatter.ofPattern("h a")
+                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(
+                            "${win.label} · ${win.start.atZone(forecast.zone).format(fmt)}–${win.end.atZone(forecast.zone).format(fmt)}",
+                            Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
                 }
             }
         }

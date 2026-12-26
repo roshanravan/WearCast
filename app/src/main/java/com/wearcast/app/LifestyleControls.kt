@@ -4,11 +4,15 @@ package com.wearcast.app
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +36,20 @@ import androidx.compose.ui.unit.dp
 import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
+
+@DrawableRes
+internal fun LifestylePreset.iconRes(): Int = when (this) {
+    LifestylePreset.BALANCED -> R.drawable.wc_partly
+    LifestylePreset.MOSTLY_INDOORS -> R.drawable.wc_home
+    LifestylePreset.MOSTLY_OUTDOORS -> R.drawable.wc_hike
+    LifestylePreset.MOSTLY_DRIVING -> R.drawable.wc_car
+    LifestylePreset.OFFICE_WORKER -> R.drawable.wc_work
+    LifestylePreset.WALKING_COMMUTER -> R.drawable.wc_walk
+    LifestylePreset.PUBLIC_TRANSPORT -> R.drawable.wc_transit
+    LifestylePreset.FREQUENT_TRANSITIONS -> R.drawable.wc_transitions
+    LifestylePreset.OUTDOOR_WORKER -> R.drawable.wc_helmet
+    LifestylePreset.CUSTOM -> R.drawable.wc_preferences
+}
 
 @Composable
 internal fun LifestyleProfileControls(
@@ -62,6 +81,7 @@ internal fun LifestyleProfileControls(
                         onClick = {
                             onChange(profile.copy(preset = preset, updatedAt = System.currentTimeMillis()))
                         },
+                        leadingIcon = { WearIcon(preset.iconRes(), size = 18) },
                         label = { Text(preset.label) }
                     )
                 }
@@ -205,7 +225,12 @@ internal fun TodaysLifestyleButton(
     var open by remember { mutableStateOf(false) }
     val active = override?.takeIf { it.isActive(profileId, locationId, zoneId, now) }
     val label = if (active != null) "Today’s Lifestyle · ${active.profile.preset.label}" else "Today’s Lifestyle"
-    TextButton(onClick = { open = true }) { Text(label) }
+    val buttonIcon = (active?.profile ?: durable).preset.iconRes()
+    TextButton(onClick = { open = true }) {
+        WearIcon(buttonIcon, size = 18)
+        Spacer(Modifier.width(6.dp))
+        Text(label)
+    }
     if (open) {
         var draft by remember(active, durable) { mutableStateOf(active?.profile ?: durable) }
         AlertDialog(
@@ -248,12 +273,19 @@ internal fun LifestylePlanSummaryCard(plan: LifestyleOutfitPlan) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(
-                "Lifestyle layering · ${plan.resolved.effective.preset.label}",
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onSecondaryContainer
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                WearIcon(
+                    plan.resolved.effective.preset.iconRes(),
+                    size = 20,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    "Lifestyle layering · ${plan.resolved.effective.preset.label}",
+                    Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
             for (placement in listOf(
                 ItemPlacement.WEAR_NOW,
                 ItemPlacement.REMOVE_INDOORS,

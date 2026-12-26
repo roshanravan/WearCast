@@ -110,6 +110,7 @@ internal fun AdvancedWeatherDetails(
     val mode = detailsSettings.mode
     val isCompact = mode == WeatherDetailsMode.COMPACT
     val isProfessional = mode == WeatherDetailsMode.PROFESSIONAL
+    val syntheticFixtureLabel = remember(root) { root.optString("wc_synthetic_fixture", "").ifBlank { null } }
 
     fun doubleValue(key: String): Double? = values[key]?.toDoubleOrNull()?.takeIf(Double::isFinite)
     fun longValue(key: String): Long? = values[key]?.toLongOrNull()
@@ -128,11 +129,28 @@ internal fun AdvancedWeatherDetails(
         }.groupBy { it.group }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.fillMaxWidth().widthIn(max = 860.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = onClose) { Text("Back to Home") }
             TextButton(onClick = { customizeOpen = !customizeOpen }) {
                 Text(if (customizeOpen) "Done customizing" else "Customize layout")
+            }
+        }
+
+        if (syntheticFixtureLabel != null) {
+            Surface(
+                Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.tertiaryContainer
+            ) {
+                Text(
+                    "Synthetic fixture: $syntheticFixtureLabel (test scenario — not live weather)",
+                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                )
             }
         }
 
@@ -495,6 +513,14 @@ internal fun AdvancedWeatherDetails(
                     }
 
                     WeatherDetailSection.ADVISORY -> {
+                        val accentColor = when (advisory.severity) {
+                            AdvisorySeverity.AVOID_OR_OFFICIAL_ALERT -> VisualAccentMaroon
+                            AdvisorySeverity.CONSIDER_INDOORS -> VisualAccentCoral
+                            AdvisorySeverity.REDUCE_EXPOSURE -> VisualAccentAmber
+                            AdvisorySeverity.CAUTION -> VisualAccentGold
+                            AdvisorySeverity.FAVORABLE -> VisualAccentGreen
+                            AdvisorySeverity.INSUFFICIENT_DATA -> VisualUnknownGray
+                        }
                         Surface(
                             Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
@@ -504,10 +530,32 @@ internal fun AdvancedWeatherDetails(
                                 else -> MaterialTheme.colorScheme.secondaryContainer
                             }
                         ) {
-                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(advisory.headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                                Text(advisory.severity.label, style = MaterialTheme.typography.labelMedium)
-                                Text(advisory.summary, style = MaterialTheme.typography.bodySmall)
+                            Column(Modifier.fillMaxWidth()) {
+                                Box(Modifier.fillMaxWidth().height(4.dp).background(accentColor))
+                                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Surface(shape = RoundedCornerShape(6.dp), color = accentColor.copy(alpha = 0.25f)) {
+                                            Text(
+                                                advisory.severity.label,
+                                                Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Bold
+                                            )
+                                        }
+                                        if (advisory.dominantPollutant != DominantPollutant.UNKNOWN) {
+                                            Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)) {
+                                                Text(
+                                                    "Dominant: ${advisory.dominantPollutant.label}",
+                                                    Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    fontWeight = FontWeight.SemiBold
+                                                )
+                                            }
+                                        }
+                                    }
+                                    Text(advisory.headline, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                                    Text(advisory.summary, style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                         Text("Audience considerations (stored locally only)", style = MaterialTheme.typography.labelMedium)
@@ -683,6 +731,7 @@ internal fun AdvancedWeatherDetails(
                 }
             }
         }
+    }
     }
 }
 

@@ -123,11 +123,12 @@ class EnvironmentalIntelligenceTest {
         assertFalse(childPm.recommendedGear.any { it.gear.id == "gear-respirator-n95" })
         assertTrue(childPm.actions.any { "NIOSH does not approve child-sized respirators" in it })
 
-        // 4. Ozone dominant AQI 162 -> NO particulate respirator!
+        // 4. Ozone dominant AQI 162 -> NO particulate respirator & explicit action + limitation
         val ozoneRoot = rootWithAir(usSub = mapOf("us_aqi_ozone" to 162.0, "us_aqi_pm2_5" to 38.0))
         val adultOzone = evaluateEnvironmentalAdvisory(ozoneRoot, forecast, 162, now, advancedAirEnabled = true, unavoidableOutdoors = true)
         assertEquals(DominantPollutant.OZONE, adultOzone.dominantPollutant)
         assertFalse(adultOzone.recommendedGear.any { it.gear.id == "gear-respirator-n95" })
+        assertTrue(adultOzone.actions.any { "do NOT filter gases" in it })
         assertTrue(adultOzone.limitations.any { "do NOT filter gases" in it })
 
         // 5. Unknown dominant pollutant (no subindices) -> NO particulate respirator!
@@ -200,5 +201,52 @@ class EnvironmentalIntelligenceTest {
         assertEquals(HazardTier.FAVORABLE, plan.bestWindow!!.worstTier)
         assertFalse(plan.statusSummary.contains("safe to go", ignoreCase = true))
         assertTrue(plan.bestWindow!!.label.contains("Comparatively favorable"))
+    }
+
+    @Test fun staleAirDataAndEuAqiExclusionsAreHandledSafely() {
+        val hours = listOf(sampleHour(0), sampleHour(1))
+        val staleTimestamp = now.minusSeconds(WeatherService.STALE_MILLIS / 1000 + 3600).toEpochMilli()
+        val staleRoot = JSONObject().put("timezone", "America/New_York").put("wc_aqi_updated", staleTimestamp)
+            .put("wc_air_details", JSONObject().put("valid_epoch", now.minusSeconds(15000).epochSecond)
+                .put("hourly_time", JSONArray(hours.map { it.start.epochSecond }))
+                .put("hourly_us_aqi", JSONArray(listOf(25, 25))))
+        // Stale AQI must NOT be treated as favorable air quality in advisory or OutdoorActivityAdvisor
+        val staleAdv = evaluateEnvironmentalAdvisory(staleRoot, baseForecast(hours), 25, now, advancedAirEnabled = true)
+        assertEquals(AvailabilityReason.STALE, staleAdv.usAqi.availability)
+        assertNull(staleAdv.usAqi.value)
+        val stalePlan = OutdoorActivityAdvisor.evaluate(
+            root = staleRoot,
+            forecast = baseForecast(hours),
+            request = ActivityRequest(ActivityProfile.WALKING, duration = Duration.ofHours(1)),
+            now = now,
+            rawUsAqi = 25
+        )
+        assertTrue(stalePlan.hourlyRows.all { it.air == HazardTier.UNKNOWN })
+
+        // EU AQI Very Poor with Ozone dominant -> NO particulate respirator & explicit gas action
+        val euOzoneRoot = rootWithAir(euAqi = 85.0).apply {
+            put("wc_aqi_updated", 0L)
+            getJSONObject("wc_air_details").put("european_aqi_ozone", 85.0).put("european_aqi_pm2_5", 20.0)
+        }
+        val euOzone = evaluateEnvironmentalAdvisory(euOzoneRoot, baseForecast(hours), -1, now, advancedAirEnabled = true)
+        assertEquals(EuAqiCategory.VERY_POOR, euOzone.euAqiCategory)
+        assertFalse(euOzone.recommendedGear.any { it.gear.id == "gear-respirator-n95" })
+        assertTrue(euOzone.actions.any { "do NOT filter gases" in it })
+
+        // EU AQI Poor with PM2.5 + Infant under 2 -> strict no-mask action & no respirator
+        val euPmRoot = rootWithAir(euAqi = 68.0).apply {
+            put("wc_aqi_updated", 0L)
+            getJSONObject("wc_air_details").put("european_aqi_pm2_5", 68.0)
+        }
+        val euInfant = evaluateEnvironmentalAdvisory(euPmRoot, baseForecast(hours), -1, now, audiences = setOf(EnvironmentalAudience.INFANT_UNDER_2), advancedAirEnabled = true)
+        assertFalse(euInfant.recommendedGear.any { it.gear.id == "gear-respirator-n95" })
+        assertTrue(euInfant.actions.any { "under age 2 must NEVER wear masks" in it })
+
+        // Wardrobe matching: READY non-respiratory item matches, LAUNDRY does not, respirator NEVER auto-matched
+        val readyGlasses = WardrobeItem(profileId = "default", catalogId = "sunglasses", name = "Polarized shades", category = ClothingCategory.ACCESSORY, availability = GarmentAvailability.READY)
+        val laundryBoots = WardrobeItem(profileId = "default", catalogId = "insulated-winter-boots", name = "Snow boots", category = ClothingCategory.FOOTWEAR, availability = GarmentAvailability.LAUNDRY)
+        assertEquals("Polarized shades", ProtectiveEquipmentCatalog.findOwnedMatch(ProtectiveEquipmentCatalog.gear("gear-uv-sunglasses"), listOf(readyGlasses, laundryBoots)))
+        assertNull(ProtectiveEquipmentCatalog.findOwnedMatch(ProtectiveEquipmentCatalog.gear("gear-winter-traction"), listOf(readyGlasses, laundryBoots)))
+        assertNull(ProtectiveEquipmentCatalog.findOwnedMatch(ProtectiveEquipmentCatalog.gear("gear-respirator-n95"), listOf(readyGlasses)))
     }
 }
