@@ -13,7 +13,11 @@ Smart Weather, Clothing & Outdoor Activity Advisor for Android, created by **Far
 
 WearCast turns weather forecasts into practical clothing advice using a local rule-based engine. Choose among Open-Meteo models and eligible NOAA/NWS forecasts, compare an activity window, or let Open-Meteo Best Match select a model. No account, advertising or subscription is implemented.
 
-> **WearCast v1.6.8 — Clothing Intelligence & Personalization Refinement** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.8) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/WearCast-v1.6.8.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/SHA256SUMS.txt)
+> **WearCast v1.7.0 (Build 21 release candidate) — Lifestyle & Environmental Intelligence** · [User guide](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) · [Practical examples](docs/V1.7.0_PRACTICAL_EXAMPLES.md) · [Release notes](docs/RELEASE_NOTES_1.7.0.md) · [Verification report](docs/V1.7.0_DEVELOPMENT.md)
+>
+> Latest published stable GitHub release: **v1.6.8** · [Official release](https://github.com/roshanravan/WearCast/releases/tag/v1.6.8) · [Signed APK](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/WearCast-v1.6.8.apk) · [SHA-256](https://github.com/roshanravan/WearCast/releases/download/v1.6.8/SHA256SUMS.txt)
+
+**New in v1.7.0** · Daily Lifestyle & Exposure (10 presets + Today’s Lifestyle midnight-expiring override), local pollutant-specific Environmental Advisories (separate US EPA & European CAMS scales), integrated Protective Equipment Intelligence (with strict safety exclusions), Outdoor Activity Advisor & Better Outdoor Window heatmap, native graphical Weather Details (*Compact*, *Visual*, *Professional*, with **Source+ always pinned last and collapsed by default**), opt-in Environmental Alerts, 19 native widgets, and 404 KWGT city-slot variables with 33 templates. [User guide](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) · [Practical examples](docs/V1.7.0_PRACTICAL_EXAMPLES.md) · [Scientific traceability](docs/V1.7.0_TRACEABILITY_MATRIX.md) · [Original visual concept (SVG)](docs/design/v1.7.0-visual-intelligence-concept.svg)
 
 **New in v1.6.8** · Preference-aware thermal clothing names, reviewed cold-weather ordinary alternatives and an audit of all 797 types and 101 families. [Practical examples](docs/V1.6.8_PERSONALIZATION_EXAMPLES.md) · [Audit](docs/V1.6.8_PERSONALIZATION_AUDIT.md) · [Release notes](docs/RELEASE_NOTES_1.6.8.md)
 
@@ -32,6 +36,19 @@ WearCast turns weather forecasts into practical clothing advice using a local ru
 **Secure Backup & Restore (v1.6.4)** adds optional password-encrypted settings migration including API keys, alongside standard export and selective restore. [Backup guide](docs/SECURE_SETTINGS_BACKUP.md) · [Release notes](docs/RELEASE_NOTES_1.6.4.md).
 
 [**Official website and interactive gallery**](https://roshanravan.omg.lol/WearCast/) · [Search and copy KWGT formulas](https://roshanravan.omg.lol/WearCast/#kwgt) · [Wardrobe and AI](https://roshanravan.omg.lol/WearCast/#wardrobe) · [Interactive playground](https://roshanravan.omg.lol/WearCast/#playground) · [User guides](https://roshanravan.omg.lol/WearCast/#docs)
+
+## Lifestyle & Environmental Intelligence screenshots (v1.7.0)
+
+Genuine captures from the v1.7.0 (Build 21) GitHub debug app on an isolated Android 15 (API 35) emulator using offline synthetic demonstration fixtures. Click any preview to open the full-resolution PNG.
+
+<table><tr>
+<td align="center"><a href="docs/screenshots/v1.7.0/v170-home-advisory.png"><img src="docs/screenshots/v1.7.0/readme-previews/v170-home-advisory.webp" width="154" alt="Home with Lifestyle layering and compact Environmental Advisory"></a><br><strong>Lifestyle &amp; Advisory</strong></td>
+<td align="center"><a href="docs/screenshots/v1.7.0/v170-wind-compass.png"><img src="docs/screenshots/v1.7.0/readme-previews/v170-wind-compass.webp" width="154" alt="Graphical Weather Details with temperature chart and true-north wind compass"></a><br><strong>Charts &amp; Wind Compass</strong></td>
+<td align="center"><a href="docs/screenshots/v1.7.0/v170-air-quality.png"><img src="docs/screenshots/v1.7.0/readme-previews/v170-air-quality.webp" width="154" alt="Separate US and European AQI scales with verified PM2.5 subindex"></a><br><strong>Air Quality (US &amp; EU)</strong></td>
+<td align="center"><a href="docs/screenshots/v1.7.0/v170-window-source-last.png"><img src="docs/screenshots/v1.7.0/readme-previews/v170-window-source-last.webp" width="154" alt="Better Outdoor Window multi-hazard heatmap and Source+ pinned last"></a><br><strong>Window &amp; Source+ Last</strong></td>
+</tr></table>
+
+[v1.7.0 capture provenance](docs/screenshots/v1.7.0/README.md) · [Lifestyle & Environmental guide](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md)
 
 ## Personal Clothing & Style Intelligence screenshots
 

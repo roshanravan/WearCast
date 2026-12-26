@@ -76,6 +76,19 @@ def build(destination):
         original = f"docs/screenshots/v1.6.7/{key}.png"
         preview = f"docs/screenshots/v1.6.7/readme-previews/{key}.webp"
         add(original, preview, title, "v1.6.7 · API 36 emulator · frozen GitHub debug", "Settings" if key != "v167-vibe" else "Today")
+    for key, title, category in [
+        ("v170-home-advisory", "Lifestyle layering & Environmental Advisory", "Today"),
+        ("v170-weather-visual", "Graphical Weather Details (Visual mode)", "Weather"),
+        ("v170-wind-compass", "Wind compass & hourly dual charts", "Weather"),
+        ("v170-air-quality", "Separate US & European AQI scales", "Weather"),
+        ("v170-advisory-gear", "Pollen status & Environmental Advisory", "Weather"),
+        ("v170-sun-uv", "Protective gear & dynamic Solar Arc", "Weather"),
+        ("v170-window-source-last", "Better Outdoor Window heatmap & Source+ last", "Weather"),
+        ("v170-lifestyle-settings", "Daily Lifestyle & Exposure presets", "Settings"),
+    ]:
+        original = f"docs/screenshots/v1.7.0/{key}.png"
+        preview = f"docs/screenshots/v1.7.0/readme-previews/{key}.webp"
+        add(original, preview, title, "v1.7.0 · API 35 emulator · synthetic fixture", category)
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
@@ -130,6 +143,9 @@ def build(destination):
     content = dict(shots=shots, formulas=formulas, templates=templates, unitPairs=unit_pairs, digests=digests, weather=weather,
                    activities=activities, ai=providers, widgets=widgets,
                    guides=[
+                      ("Lifestyle & Environmental Intelligence (v1.7.0)", "LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md"),
+                      ("v1.7.0 engine-verified examples", "V1.7.0_PRACTICAL_EXAMPLES.md"),
+                      ("v1.7.0 scientific traceability matrix", "V1.7.0_TRACEABILITY_MATRIX.md"),
                       ("Personal Clothing & Style Intelligence", "PERSONAL_CLOTHING_INTELLIGENCE.md"), ("Practical clothing personalization examples", "V1.6.8_PERSONALIZATION_EXAMPLES.md"), ("Personal Style & Comfort", "PERSONAL_STYLE.md"), ("Install and update", "GETTING_STARTED.md"), ("First setup and appearance", "SETTINGS.md"),
                       ("Advanced Weather Intelligence", "ADVANCED_WEATHER.md"), ("Forecast sources", "WEATHER_INTELLIGENCE.md"), ("Wardrobe and SmartScan", "WARDROBE_USER_GUIDE.md"),
                       ("SmartScan 2.0 guide", "SMARTSCAN_2_USER_GUIDE.md"),

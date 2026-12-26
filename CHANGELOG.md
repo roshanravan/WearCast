@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.0 — Lifestyle & Environmental Intelligence (code 21, release candidate)
+
+- Add Daily Lifestyle & Exposure (10 presets, exposure duration buckets, indoor/vehicle climate controls, removable-layer preferences, and local-midnight Today’s Lifestyle Home override) organizing clothing into Wear now, Remove indoors, Carry or pack, and Add when outside without weakening outdoor protection.
+- Add local, versioned Environmental Intelligence Engine grounded in EPA AirNow (May 2024 PM2.5 breakpoints), EEA/Open-Meteo CAMS, CDC/NIOSH, EPA/WHO UV, NOAA/NWS, and Astronomy Engine 2.1.19, keeping US AQI and European AQI strictly separate and resolving dominant pollutant only from comparable provider subindices.
+- Add Protective Equipment Intelligence (`gear-*` taxonomy) integrated across Home, Weather Details, Activities, and Travel packing, including conditional adult NIOSH-approved N95 guidance for verified particulate elevation with strict safety exclusions for infants under 2, minors, gases, unknown dominant pollutants, and overriding official alerts.
+- Add Outdoor Activity Advisor multi-hazard hourly heatmap and lexicographic Better Outdoor Window selector.
+- Redesign Weather Details with native Jetpack Compose charts, true-north FROM wind compass, rain probability bars, humidity/cloud rings, cloud layer diagram, US/EU AQI scales, pollen bars, dynamic solar arc + 24h twilight bar, 0–11+ UV scale, geometric illuminated Moon phase disc, Compact/Visual/Professional modes, and Source+ always pinned last and collapsed by default.
+- Add opt-in concise Environmental Alerts in Notifications, new Environmental Advisory native widget (19 total layouts), and 12 non-sensitive `env_*` KWGT variables (404 city-slot variables, 33 templates).
+
+[Release notes](docs/RELEASE_NOTES_1.7.0.md) · [User guide](docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) · [Practical examples](docs/V1.7.0_PRACTICAL_EXAMPLES.md)
+
 ## 1.6.8 — Clothing Intelligence & Personalization Refinement (code 20)
 
 - Centralize personalized thermal labels and layer-change names.

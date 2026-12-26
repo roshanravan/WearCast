@@ -74,3 +74,7 @@ On 2026-12-18 owner selected the seven fully recommended improvements, not the p
 ## v1.6.8 refinement
 
 Owner-approved catalog audit, unified naming and seasonal matching released and verified. [Acceptance tracker](docs/V1.6.8_DEVELOPMENT.md). Existing future roadmap retained.
+
+## Lifestyle & Environmental Intelligence (v1.7.0 release candidate)
+
+Owner-approved implementation on dedicated branch `codex/wearcast-1.7.0` (Build 21): Daily Lifestyle & Exposure intelligence, pollutant-specific Environmental Advisories, Protective Equipment Intelligence, Outdoor Activity Advisor & Better Outdoor Window, native graphical Weather Details (Compact/Visual/Professional with Source+ pinned last), Environmental Alerts, 19 native widgets, and 404 KWGT variables with 33 templates. [Specification](docs/V1.7.0_LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE_SPEC.md) · [Traceability & scientific register](docs/V1.7.0_TRACEABILITY_MATRIX.md) · [Verification tracker](docs/V1.7.0_DEVELOPMENT.md) · [Future Google Play checklist (planning only)](docs/V1.7.0_GOOGLE_PLAY_READINESS.md). Google Play, Samsung Galaxy Store, and F-Droid publication remain explicitly deferred. Earlier v1.7+ GPX route-weather and later roadmap items remain preserved for future planning.

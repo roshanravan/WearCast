@@ -7,6 +7,7 @@ Start with [installation and first setup](GETTING_STARTED.md), then use the [ill
 | What you want to do | Guide |
 | --- | --- |
 | Understand every feature | [Feature encyclopedia](FEATURES.md) · [Verified capability inventory](APP_CAPABILITIES.md) |
+| Lifestyle, Environmental Advisory & Protective Gear (v1.7.0) | [Lifestyle & Environmental guide](LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md) · [Practical examples](V1.7.0_PRACTICAL_EXAMPLES.md) · [Scientific traceability](V1.7.0_TRACEABILITY_MATRIX.md) |
 | Change what WearCast shows and recommends | [Settings reference](SETTINGS.md) |
 | Choose or compare weather sources | [Weather Intelligence](WEATHER_INTELLIGENCE.md) |
 | Prepare for a commute, a trip or an outdoor activity | [Real-life scenarios](SCENARIOS.md) · [All activities and variants](activities/README.md) · [Cycling walkthrough](activities/CYCLING.md) |
