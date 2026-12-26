@@ -25,7 +25,7 @@ class WebsiteFixtureExport {
             val active = resolveActiveLifestyle(profile, null, "default", "nyc", zone, now)
             val plan = resolveLifestyleGuidance(outfit, request, weather, active)
             JSONObject().put("title", preset.label).put("summary", preset.summary)
-                .put("context", JSONObject(profile.encode()))
+                .put("context", JSONObject(active.effective.encode()))
                 .put("groups", JSONObject().apply {
                     ItemPlacement.entries.forEach { placement ->
                         put(placement.label, JSONArray(plan.byPlacement(placement).map { it.displayName }))
@@ -55,14 +55,45 @@ class WebsiteFixtureExport {
                 alerts = alerts, audiences = setOfNotNull(case.audience), advancedAirEnabled = true, unavoidableOutdoors = true)
             JSONObject().put("title", case.name).put("headline", advisory.headline)
                 .put("scheme", advisory.activeAqiScheme?.label ?: "Unavailable")
-                .put("category", advisory.usAqiCategory?.label ?: advisory.euAqiCategory?.label ?: "Unavailable").put("pollutant", advisory.dominantPollutant.name)
+                .put("category", advisory.usAqiCategory?.label ?: advisory.euAqiCategory?.label ?: "Unavailable")
+                .put("value", advisory.usAqi.value?.toString() ?: advisory.euAqi.value?.toString() ?: "Unavailable")
+                .put("freshness", if (case.eu != null) advisory.euAqi.freshnessLabel else advisory.usAqi.freshnessLabel)
+                .put("color", (advisory.usAqiCategory?.colorHex ?: advisory.euAqiCategory?.colorHex)?.toString(16)?.takeLast(6) ?: "").put("pollutant", advisory.dominantPollutant.name)
                 .put("actions", JSONArray(advisory.actions)).put("limitations", JSONArray(advisory.limitations))
                 .put("gear", JSONArray(advisory.recommendedGear.map { it.gear.displayName + " (" + it.status.name + ")" }))
         }
+        val guide = "V1.7.0_PRACTICAL_EXAMPLES.md"
+        val practical = buildList {
+            fun record(title: String, input: String, advice: List<String>, file: String = guide) {
+                add(JSONObject().put("cells", JSONArray(listOf(title, input, advice.joinToString(" · "))))
+                    .put("guide", file).put("release", "1.7.0").put("format", "comparison"))
+            }
+            for (presentation in listOf("men", "women", "unisex")) {
+                for (matching in listOf("flexible", "strict_matching")) {
+                    val dry = listOf(hour.copy(rain = 0.0, wind = 8.0))
+                    val result = RecommendationEngine(catalog).recommend(ActivityRequest(style = setOf(presentation, matching)), dry)
+                    record("Cold-weather comparison: " + presentation + " / " + matching.replace('_', ' '),
+                        "3 °C, feels −1 °C, dry, wind 8 km/h", result.lines(), "PERSONAL_CLOTHING_INTELLIGENCE.md")
+                }
+            }
+            for ((activity, variant) in listOf(ActivityProfile.CYCLING to "Road", ActivityProfile.HIKING to "Trail",
+                ActivityProfile.RUNNING to "Jogging", ActivityProfile.WALKING to "Commuting")) {
+                val result = RecommendationEngine(catalog).recommend(ActivityRequest(activity, variant), weather)
+                record(activity.label + " · " + variant, "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+                    result.lines(), "activities/README.md")
+            }
+            val city = Place("New York", 40.7, -74.0)
+            val stop = PackingStop(city, now.atZone(zone).toLocalDate(), now.atZone(zone).toLocalDate().plusDays(2))
+            val traveler = PackingTraveler(WardrobeProfile(WardrobeStore.DEFAULT_PROFILE, "Example traveler"), 0, emptyList())
+            val plan = generatePackingList("Winter trip", listOf(stop),
+                listOf(PackingActivity(ActivityRequest(ActivityProfile.HIKING, "Trail"))), listOf(traveler), false,
+                mapOf(city.id to HourlyForecast(zone, listOf(hour.copy(start = now.plusSeconds(3600))), now, null)), catalog, now)
+            record("Travel packing · winter hiking in New York", "3-day trip, one eligible forecast hour, no laundry",
+                plan.rows.map { it.quantity.toString() + " × " + it.name } + plan.notes, "SCENARIOS.md")
+        }
         File("../site/verified-fixtures.json").writeText(JSONObject().put("version", "1.7.0")
             .put("weather", "3 °C, feels −1 °C, 70% rain, wind 28 km/h")
-            .put("lifestyle", JSONArray(lifestyles)).put("environment", JSONArray(environmental)).toString(2))
+            .put("lifestyle", JSONArray(lifestyles)).put("environment", JSONArray(environmental))
+            .put("practical", JSONArray(practical)).toString(2))
     }
 }
-
-

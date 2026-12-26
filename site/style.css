@@ -52,3 +52,4 @@ header nav a, .hero .buttons a { display: inline-flex; min-height: 44px; align-i
   #formulas { grid-template-columns: minmax(0, 1fr); }
 }
 .feature-icon { color: var(--accent); margin-inline-end: .45rem; vertical-align: -.25rem; }
+.gear-evidence { grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem), 17rem)); }

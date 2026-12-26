@@ -19,3 +19,10 @@ All earlier v1.5.0–v1.6.7 galleries remain preserved intact in their respectiv
 | `v170-lifestyle-settings.png` | Settings → Personal comfort · All 10 Daily Lifestyle & Exposure presets with custom vector icons | 281,158 | `7d8fa36d50c5d4f3b446592d893b422b499fea2dbaa7f6a97ce7c285b9672504` |
 
 Capture script: [`tools/v170_capture.py`](../../../tools/v170_capture.py). WebP thumbnails under `readme-previews/` are generated directly from these PNGs.
+
+## Website evidence
+
+Two targeted captures on the isolated read-only Android 15 emulator running the established GitHub debug v1.7.0 build 21. Fresh synthetic forecasts were seeded by the existing VisualFixtureProbe. The capture check confirmed the conditional N95 label and the ozone gas limitation respectively.
+
+- [PM2.5 conditional guidance](website-evidence/v170-pm25-n95-gear.png) · SHA-256 `81f54ad67b2518f23a75347ae3e5d191b0fc1124004d64eacceed9e6a1bfe626`.
+- [Ozone gas limitation](website-evidence/v170-ozone-no-respirator.png) · SHA-256 `1952591c24df174f96de82e1843bad1b8db459507f1b407bb2db03b2e0f7298d`.

@@ -94,6 +94,15 @@ def build(destination):
         original = f"docs/screenshots/v1.7.0/{key}.png"
         preview = f"docs/screenshots/v1.7.0/readme-previews/{key}.webp"
         add(original, preview, title, "v1.7.0 · API 35 emulator · synthetic fixture", category)
+    for key, title in [
+        ("v170-pm25-n95-gear", "Verified PM2.5: conditional adult N95 guidance"),
+        ("v170-ozone-no-respirator", "Verified ozone: particulate respirators do not filter gases"),
+    ]:
+        original = f"docs/screenshots/v1.7.0/website-evidence/{key}.png"
+        preview = f"docs/screenshots/v1.7.0/website-evidence/{key}.webp"
+        if (ROOT / original).is_file():
+            add(original, preview, title, "v1.7.0 build 21 · API 35 emulator · synthetic fixture",
+                "Protective equipment")
     latest_categories = {
         "v170-home-advisory": "Home and clothing", "v170-lifestyle-settings": "Lifestyle and exposure",
         "v170-air-quality": "Environmental intelligence", "v170-advisory-gear": "Protective equipment",
@@ -103,7 +112,8 @@ def build(destination):
     for shot in shots:
         shot["latest"] = shot["version"].startswith("v1.7.0")
         if shot["latest"]:
-            shot["category"] = latest_categories.get(Path(shot["original"]).stem, "Weather Details")
+            shot["category"] = latest_categories.get(Path(shot["original"]).stem,
+                                                   shot["category"] if shot["category"] == "Protective equipment" else "Weather Details")
     base = ROOT / "app/src/main/java/com/wearcast/app"
     bridge = (base / "KustomBridge.kt").read_text(encoding="utf-8")
     registry = re.search(r"private val kustomFields = listOf\((.*?)\)", bridge, re.S)
@@ -207,6 +217,15 @@ def build(destination):
             paths.append(f'<path d="{data}"/>')
         svg = '<svg class="feature-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' + "".join(paths) + "</svg>"
         page = page.replace(f"<!-- icon:{icon} -->", svg)
+    gear_shots = [shot for shot in shots if "/website-evidence/" in shot["original"]]
+    gear_panels = "".join(
+        f'<figure><a href="https://github.com/roshanravan/WearCast/blob/main/{shot["original"]}">'
+        f'<img src="{shot["preview"]}" alt="{html.escape(shot["title"], quote=True)} in WearCast" '
+        f'width="154" height="342" loading="lazy" decoding="async"></a>'
+        f'<figcaption>{html.escape(shot["title"])} · synthetic weather fixture</figcaption></figure>'
+        for shot in gear_shots)
+    page = page.replace("<!-- protective screenshots -->",
+                        f'<div class="weather-panels gear-evidence">{gear_panels}</div>' if gear_panels else "")
     version = stats["version"]
     release_base = f"https://github.com/roshanravan/WearCast/releases/download/v{version}/"
     page = page.replace('id="apk" href="https://github.com/roshanravan/WearCast/releases/latest"',

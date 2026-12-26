@@ -31,10 +31,33 @@ def audit(browser, url, output, phase, local_dir=None):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         assert page.locator("h1").count() == 1
         assert not page.locator("img:not([alt])").count()
+        assert page.evaluate("""() => {
+          const anchors = [...document.querySelectorAll('[id]')].map(node => node.id);
+          return new Set(anchors).size === anchors.length &&
+            [...document.querySelectorAll('a[href^="#"]')].every(link => document.querySelector(link.hash));
+        }""")
+        timing = page.evaluate("""() => {
+          const nav = performance.getEntriesByType('navigation')[0];
+          const paint = performance.getEntriesByName('first-contentful-paint')[0];
+          const sizes = performance.getEntriesByType('resource')
+            .filter(r => ['script', 'link', 'css', 'img'].includes(r.initiatorType))
+            .reduce((sum, r) => sum + r.transferSize, nav.transferSize);
+          return {fcpMs: paint?.startTime ?? null, loadMs: nav.loadEventEnd, transferredBytes: sizes};
+        }""")
         if phase != "before":
             page.wait_for_function("document.querySelectorAll('#lifestyle-example option').length === 10")
+            assert page.locator("header nav a").evaluate_all("(nodes) => nodes.every(a => a.getBoundingClientRect().height >= 44)")
+            for theme in ("dark", "amoled", "light", ""):
+                page.locator("#theme").select_option(theme)
+                assert page.locator("html").get_attribute("data-theme") == theme
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert page.locator("#apk").get_attribute("href").endswith("/v1.7.0/WearCast-v1.7.0.apk")
+            assert page.locator("#checksum").get_attribute("href").endswith("/v1.7.0/SHA256SUMS.txt")
             assert page.locator("#environment-example option").count() == 12
-            assert page.locator("#slides button").count() == 11
+            page.locator("#environment-scheme").select_option("European")
+            assert page.locator("#environment-example option").count() == 1
+            page.locator("#environment-scheme").select_option("")
+            assert page.locator("#slides button").count() >= 11
             page.get_by_role("button", name="Historical releases", exact=True).click()
             assert page.locator("#slides button").count() == 43
             page.get_by_role("button", name="Latest release", exact=True).click()
@@ -68,14 +91,6 @@ def audit(browser, url, output, phase, local_dir=None):
             page.locator("#slot").select_option("1")
             page.locator("#search").fill("")
         assert not errors, errors
-        timing = page.evaluate("""() => {
-          const nav = performance.getEntriesByType('navigation')[0];
-          const paint = performance.getEntriesByName('first-contentful-paint')[0];
-          const sizes = performance.getEntriesByType('resource')
-            .filter(r => ['script', 'link', 'css', 'img'].includes(r.initiatorType))
-            .reduce((sum, r) => sum + r.transferSize, nav.transferSize);
-          return {fcpMs: paint?.startTime ?? null, loadMs: nav.loadEventEnd, transferredBytes: sizes};
-        }""")
         observations.append({"width": width, **timing})
         if width in (390, 1440):
             page.evaluate("window.scrollTo(0, 0)")
@@ -87,7 +102,7 @@ def audit(browser, url, output, phase, local_dir=None):
     if phase != "before":
         manifest = (json.loads((local_dir / "showcase.json").read_text(encoding="utf-8")) if local_dir
                     else browser.new_context().request.get(urljoin(url, "showcase.json")).json())
-        assert len(manifest["shots"]) == 54
+        assert len(manifest["shots"]) >= 54
         assert len(manifest["formulas"]) == 404
         assert len(manifest["templates"]) == 33
         assert len(manifest["widgets"]) == 19
@@ -114,4 +129,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-

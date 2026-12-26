@@ -2,9 +2,12 @@
   "environment": [
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "54b873",
       "title": "Good",
       "category": "Good",
+      "freshness": "Current modeled cache",
       "headline": "Favorable based on available conditions",
+      "value": "40",
       "actions": [],
       "pollutant": "UNKNOWN",
       "limitations": ["US AQI (40) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
@@ -15,9 +18,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e0c448",
       "title": "Moderate",
       "category": "Moderate",
+      "freshness": "Current modeled cache",
       "headline": "Favorable based on available conditions",
+      "value": "75",
       "actions": [],
       "pollutant": "UNKNOWN",
       "limitations": ["US AQI (75) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
@@ -28,9 +34,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Verified PM2.5",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 162 · Unhealthy",
+      "value": "162",
       "actions": ["Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity."],
       "pollutant": "PM2_5",
       "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
@@ -43,9 +52,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Ozone",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 162 · Unhealthy",
+      "value": "162",
       "actions": [
         "Sensitive groups and outdoor athletes/workers should avoid prolonged or heavy outdoor exertion; everyone else should reduce intense outdoor activity and shift plans to lower-ozone morning or evening hours.",
         "Particulate respirators (N95/P100/FFP2) do NOT filter gases like Ozone (O\u2083). Reduce outdoor exposure, move strenuous plans to lower-gas hours, and follow official guidance rather than relying on a particulate mask."
@@ -62,9 +74,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Unknown pollutant",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 162 · Unhealthy",
+      "value": "162",
       "actions": ["Everyone should reduce prolonged or heavy outdoor exertion; sensitive groups should avoid outdoor exertion and stay indoors where possible."],
       "pollutant": "UNKNOWN",
       "limitations": ["US AQI (162) is modeled by Open-Meteo / CAMS \u2014 not a live AirNow station NowCast reading."],
@@ -75,9 +90,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Infant under two",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 162 · Unhealthy",
+      "value": "162",
       "actions": [
         "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity.",
         "Infants and toddlers under age 2 must NEVER wear masks or respirators. Keep infants indoors in clean, filtered air."
@@ -92,9 +110,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Child or teen",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 162 · Unhealthy",
+      "value": "162",
       "actions": [
         "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity.",
         "Children ages 2\u201317: prioritize staying indoors with clean air. NIOSH does not approve child-sized respirators; do not rely on adult respirators for young children."
@@ -109,9 +130,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e69b50",
       "title": "Sensitive audience",
       "category": "Unhealthy for Sensitive Groups",
+      "freshness": "Current modeled cache",
       "headline": "US AQI 120 · Sensitive groups",
+      "value": "120",
       "actions": [
         "Particle pollution affects children, older adults, pregnant individuals, and people with heart or lung conditions: shorten outdoor activities, lower intensity, and take more breaks indoors.",
         "If you have heart or lung conditions, consult a qualified clinician before wearing a tight-fitting respirator."
@@ -126,9 +150,12 @@
     },
     {
       "scheme": "European AQI (EEA / CAMS)",
+      "color": "ff5050",
       "title": "European AQI",
       "category": "Poor",
+      "freshness": "Current modeled cache",
       "headline": "EU AQI 72 · Poor",
+      "value": "72.0",
       "actions": ["European AQI Poor: sensitive groups should reduce physical exertion outdoors; general adults should monitor for throat or eye irritation."],
       "pollutant": "UNKNOWN",
       "limitations": ["European AQI uses the Open-Meteo CAMS 6-band definition, which is separate from US AQI and may differ from the latest EEA revision."],
@@ -139,9 +166,12 @@
     },
     {
       "scheme": "Unavailable",
+      "color": "",
       "title": "Missing data",
       "category": "Unavailable",
+      "freshness": "Invalid or out-of-range value",
       "headline": "Favorable based on available conditions",
+      "value": "Unavailable",
       "actions": [],
       "pollutant": "UNKNOWN",
       "limitations": ["Air quality data is unavailable in the current cache. Absence of AQI data does not imply clean air."],
@@ -152,9 +182,12 @@
     },
     {
       "scheme": "Unavailable",
+      "color": "",
       "title": "Stale reading",
       "category": "Unavailable",
+      "freshness": "Stale cache",
       "headline": "Favorable based on available conditions",
+      "value": "Unavailable",
       "actions": [],
       "pollutant": "UNKNOWN",
       "limitations": ["Cached air quality data is stale. Refresh for current modeled AQI; independent weather advice remains available."],
@@ -165,9 +198,12 @@
     },
     {
       "scheme": "US AQI (EPA / AirNow)",
+      "color": "e56d60",
       "title": "Official warning",
       "category": "Unhealthy",
+      "freshness": "Current modeled cache",
       "headline": "Wildfire warning",
+      "value": "162",
       "actions": [
         "Follow official NWS instructions immediately. Official warnings outrank clothing, gear, and outdoor plans.",
         "Sensitive groups (including children, older adults, pregnant individuals, and people with heart/lung conditions) should avoid prolonged or heavy outdoor exertion and move activities indoors with filtered air. Everyone else should shorten and lighten outdoor activity."
@@ -182,6 +218,118 @@
         "Wind-resistant outer shell (RECOMMENDED)",
         "Insulated gloves, warm footwear & thermal face covering (RECOMMENDED)"
       ]
+    }
+  ],
+  "practical": [
+    {
+      "cells": [
+        "Cold-weather comparison: men / flexible",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Men\u2019s thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Long johns (men\u2019s thermal bottoms) · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cold-weather comparison: men / strict matching",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Men\u2019s thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Long johns (men\u2019s thermal bottoms) · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cold-weather comparison: women / flexible",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Women\u2019s thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Thermal base-layer leggings · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cold-weather comparison: women / strict matching",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Women\u2019s thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Thermal base-layer leggings · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cold-weather comparison: unisex / flexible",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Thermal base-layer bottoms · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cold-weather comparison: unisex / strict matching",
+        "3 °C, feels −1 °C, dry, wind 8 km/h",
+        "Base · Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat · Lower body · Everyday trousers, Thermal base-layer bottoms · Footwear · Comfortable walking shoes · Socks · Warm socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "PERSONAL_CLOTHING_INTELLIGENCE.md"
+    },
+    {
+      "cells": [
+        "Cycling · Road",
+        "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+        "Base · Cycling jersey, Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat, Cycling rain jacket · Lower body · Cycling tights · Footwear · Cycling shoes, Shoe covers · Socks · Cycling socks · Accessories · Arm warmers, Cycling gloves, Insulated gloves, Cycling glasses · Equipment · Cycling helmet (essential), Front and rear lights (essential), Repair kit"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "activities/README.md"
+    },
+    {
+      "cells": [
+        "Hiking · Trail",
+        "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+        "Base · Technical hiking shirt, Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat, Waterproof shell · Lower body · Hiking trousers, Thermal base-layer bottoms · Footwear · Water-resistant trail footwear · Socks · Trekking socks · Accessories · Warm hat, Insulated gloves · Equipment · Navigation (essential), Headlamp (essential), Water and food (essential), Emergency kit (essential)"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "activities/README.md"
+    },
+    {
+      "cells": [
+        "Running · Jogging",
+        "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+        "Base · Technical running shirt, Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat, Waterproof shell · Lower body · Running tights · Footwear · Running shoes · Socks · Running socks · Accessories · Warm hat, Insulated gloves"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "activities/README.md"
+    },
+    {
+      "cells": [
+        "Walking · Commuting",
+        "3 °C, feels −1 °C, 70% rain, wind 28 km/h",
+        "Base · Thermal base-layer top · Middle · Fleece midlayer · Outer · Insulated coat, Waterproof shell · Lower body · Walking trousers, Thermal base-layer bottoms · Footwear · Cushioned walking shoes · Socks · Walking socks · Accessories · Warm hat, Insulated gloves, Reflective vest · Equipment · Pack cover"
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "activities/README.md"
+    },
+    {
+      "cells": [
+        "Travel packing · winter hiking in New York",
+        "3-day trip, one eligible forecast hour, no laundry",
+        "3 × Thermal base-layer top · 3 × Technical hiking shirt · 1 × Fleece midlayer · 1 × Insulated coat · 1 × Waterproof shell · 1 × Everyday trousers · 1 × Thermal base-layer bottoms · 1 × Hiking trousers · 1 × Comfortable walking shoes · 1 × Water-resistant trail footwear · 3 × Warm socks · 3 × Trekking socks · 1 × Warm hat · 1 × Insulated gloves · 1 × Navigation · 1 × Headlamp · 1 × Water and food · 1 × Emergency kit · New York · 2026-12-25 to 2026-12-27. Forecast hours are available on 1 of 3 dates. Check forecasts again before travel. Planned: Hiking (Trail)."
+      ],
+      "release": "1.7.0",
+      "format": "comparison",
+      "guide": "SCENARIOS.md"
     }
   ],
   "weather": "3 °C, feels −1 °C, 70% rain, wind 28 km/h",

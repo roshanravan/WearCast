@@ -311,7 +311,7 @@ function renderVerifiedExamples(examples, stats) {
   function exampleBody(example) {
     const body = document.createElement("div");
     const list = document.createElement("dl");
-    const labels = example.release === "1.7.0" ? headings : ["Weather", "Actual recommendations"];
+    const labels = example.format === "comparison" ? ["Fixture", "Actual recommendations"] : example.release === "1.7.0" ? headings : ["Weather", "Actual recommendations"];
     example.cells.slice(1).forEach((value, index) => {
       const term = document.createElement("dt");
       const description = document.createElement("dd");
@@ -329,6 +329,7 @@ function renderVerifiedExamples(examples, stats) {
   function mount(selectId, targetId, items, format) {
     const select = get(selectId);
     const target = get(targetId);
+    select.replaceChildren();
     for (const [index, example] of items.entries()) {
       const option = document.createElement("option");
       option.value = index;
@@ -365,11 +366,24 @@ function renderVerifiedExamples(examples, stats) {
         " · Prefer removable layers: " + (context.preferRemovable ? "yes" : "no"),
         ...groups, ...example.notes]);
     });
-    mount("environment-example", "environment-output", fixtures.environment, example => paragraphs([
-      example.headline, example.scheme + " · " + example.category, "Dominant pollutant: " + label(example.pollutant),
-      ...example.actions, ...example.limitations,
-      example.gear.length ? "Equipment: " + example.gear.join(", ") : "No equipment suggested in this fixture."
-    ]));
+    examples.push(...fixtures.practical);
+    filterLibrary();
+    const filter = get("environment-scheme");
+    const renderEnvironment = () => mount("environment-example", "environment-output",
+      fixtures.environment.filter(example => example.scheme.startsWith(filter.value)), example => {
+        const lines = paragraphs([
+          example.headline, example.scheme + " · " + example.value + " · " + example.category, example.freshness,
+          "Dominant pollutant: " + label(example.pollutant), ...example.actions, ...example.limitations,
+          example.gear.length ? "Equipment: " + example.gear.join(", ") : "No equipment suggested in this fixture."
+        ]);
+        if (/^[a-f0-9]{6}$/.test(example.color)) {
+          lines[1].style.borderInlineStart = "6px solid #" + example.color;
+          lines[1].style.paddingInlineStart = ".65rem";
+        }
+        return lines;
+      });
+    filter.onchange = renderEnvironment;
+    renderEnvironment();
   }).catch(() => {
     for (const id of ["lifestyle-output", "environment-output"]) {
       get(id).textContent = "Interactive examples are unavailable. See the linked practical examples.";
