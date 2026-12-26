@@ -37,3 +37,13 @@ Baseline `a9dca13` matched `origin/main` when the worktree was clean. Developmen
 ## Limits
 
 Fixture presets demonstrate deterministic outputs for specific controlled inputs. They are educational examples rather than current conditions. Browser timing varies with network, viewport and lazy assets. Automated checks do not establish comprehensive WCAG conformance. Older screens without replacement captures retain their original versions.
+
+## Live verification
+
+The website and README were fast-forwarded from `a9dca13` to deployment commit `6dd15cd` on main. [Pages deployment](https://github.com/roshanravan/WearCast/actions/runs/51896774430) and [documentation validation](https://github.com/roshanravan/WearCast/actions/runs/51896774316) passed. The updated GitHub README rendered the intelligence index and creator story, and the GitHub Pages alias and canonical site returned HTTP 200.
+
+- All 56 gallery previews returned HTTP 200. The gallery includes the original 43 historical captures in their existing order, 11 previously published v1.7.0 captures and two targeted [particulate and ozone captures](screenshots/v1.7.0/README.md#website-evidence). The other specialized acceptance images reported in the earlier release audit were not available as public source files.
+- Chrome checks passed at 360, 390, 768, 1024, 1440 and 1920 px, including theme changes, unique IDs, anchor resolution, link targets, gallery keyboard navigation and focus return, formula copying, index filtering, and demo and example rendering. Full-resolution zoom loaded the original image. Tested text/background contrast pairs ranged from 7.36:1 to 19.22:1 across Light, Dark and AMOLED.
+- Median navigation load across the six public Chrome samples was 1,817 ms before and 1,763 ms after. This is an unthrottled observational comparison. The richer site transferred more image bytes in these samples, and the review package includes raw timings. Lighthouse was unavailable in this environment.
+- The 68 checked public URLs returned HTTP 200, including gallery previews, screenshot originals, the canonical site and alias, guides, release links and checksum. The APK was independently downloaded and verified as `com.wearcast.app`, version 1.7.0, code 21, with its original published SHA-256.
+- The deployment diff is limited to website, docs and website-specific tools. The Android tree, Gradle settings and production workflow match the existing stable tag. The remote stable tag and APK asset were retained.
