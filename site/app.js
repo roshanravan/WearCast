@@ -5,6 +5,9 @@ const slide = get("slides");
 const viewer = get("viewer");
 let visible = [];
 let selected = 0;
+let viewerShots = [];
+let restoreViewerFocus;
+const fullImage = shot => "https://raw.githubusercontent.com/roshanravan/WearCast/main/" + shot.original;
 const label = value => value.replaceAll("_", " ");
 function move(step) {
   const card = slide.querySelector("button");
@@ -18,23 +21,29 @@ slide.addEventListener("keydown", e => {
     move(e.key === "ArrowRight" ? 1 : -1);
   }
 });
-function show(index) {
-  selected = (index + visible.length) % visible.length;
-  const shot = visible[selected];
+function show(index, shots = viewerShots, opener) {
+  viewerShots = shots;
+  selected = (index + shots.length) % shots.length;
+  const shot = shots[selected];
   get("full").classList.remove("zoomed");
   get("zoom").setAttribute("aria-pressed", "false");
-  get("full").src = shot.preview;
+  get("full").src = shot.description ? fullImage(shot) : shot.preview;
   get("full").alt = shot.title;
   get("original").href = repo + "/blob/main/" + shot.original;
-  get("caption").textContent = shot.title + " · " + shot.version;
-  if (!viewer.open) viewer.showModal();
+  get("caption").textContent = [shot.title, shot.description, shot.version, shot.description && "Original Android capture"].filter(Boolean).join(" · ");
+  if (!viewer.open) {
+    restoreViewerFocus = opener;
+    viewer.showModal();
+    viewer.dispatchEvent(new Event("viewer-open"));
+  }
 }
 get("close").onclick = () => viewer.close();
+viewer.addEventListener("close", () => restoreViewerFocus?.focus());
 get("zoom").onclick = () => {
   const image = get("full");
   const zoomed = image.classList.toggle("zoomed");
   get("zoom").setAttribute("aria-pressed", String(zoomed));
-  image.src = zoomed ? "https://raw.githubusercontent.com/roshanravan/WearCast/main/" + visible[selected].original : visible[selected].preview;
+  image.src = zoomed ? fullImage(viewerShots[selected]) : viewerShots[selected].description ? fullImage(viewerShots[selected]) : viewerShots[selected].preview;
 };
 get("view-prev").onclick = () => show(selected - 1);
 get("view-next").onclick = () => show(selected + 1);
@@ -57,7 +66,7 @@ function renderGallery(shots, category) {
     image.src = shot.preview; image.alt = shot.title; image.loading = "lazy";
     const title = document.createElement("span"); title.textContent = shot.title;
     const version = document.createElement("small"); version.textContent = shot.version;
-    button.append(image, title, version); button.onclick = () => show(index);
+    button.append(image, title, version); button.onclick = () => show(index, visible, button);
     return button;
   }));
   slide.scrollLeft = 0;
@@ -91,7 +100,8 @@ function renderFormulas(data) {
   }));
 }
 const showcase = fetch("showcase.json", {cache: "no-cache"}).then(r => { if (!r.ok) throw Error(r.status); return r.json(); });
-showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activities, ai, widgets, guides, stats, examples}) => {
+showcase.then(({shots, formulas, templates = [], unitPairs = {}, weather, activities, ai, widgets, guides, stats, examples, hero}) => {
+  setupHero(hero);
   for (const category of ["Latest release", "Historical releases", "All", ...new Set(shots.map(shot => shot.category))]) {
     const button = document.createElement("button"); button.textContent = category;
     button.setAttribute("aria-pressed", String(category === "Latest release"));
@@ -415,4 +425,114 @@ function renderVerifiedExamples(examples, stats) {
     item.textContent = value + " " + name;
     return item;
   }));
+}
+
+// Two-layer frame transitions and single-phone mobile selection follow the
+// MineralAtlas hero architecture. WearCast changes all three frames as one group.
+function setupHero(groups) {
+  const root = get("hero-showcase");
+  const phones = [...root.querySelectorAll(".hero-phone")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const interval = 7000;
+  const cache = new Map();
+  let paused = motion.matches;
+  let current = 0;
+  let requested = 0;
+  let activeLayer = 0;
+  let timer;
+  let revision = 0;
+
+  function preload(index) {
+    return Promise.all(groups[index].screens.map(({preview}) => {
+      if (!cache.has(preview)) {
+        const image = new Image();
+        image.src = preview;
+        cache.set(preview, image.decode().catch(error => {
+          cache.delete(preview);
+          throw error;
+        }));
+      }
+      return cache.get(preview);
+    }));
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    const stopped = paused || document.hidden || viewer.open || root.querySelector(".hero-frame:focus-visible");
+    root.classList.toggle("hero-paused", Boolean(stopped));
+    if (!stopped) timer = setTimeout(() => change(1, false), interval);
+  }
+
+  async function change(delta, manual) {
+    clearTimeout(timer);
+    requested = (requested + delta + groups.length) % groups.length;
+    const sequence = ++revision;
+    try {
+      await preload(requested);
+      if (sequence !== revision) return;
+      if (viewer.open || (!manual && (paused || document.hidden || root.querySelector(".hero-frame:focus-visible")))) {
+        requested = current;
+        schedule();
+        return;
+      }
+      const group = groups[requested];
+      const nextLayer = 1 - activeLayer;
+      phones.forEach((phone, index) => {
+        const shot = group.screens[index];
+        const layers = phone.querySelectorAll(".hero-screen img");
+        const frame = phone.querySelector(".hero-frame");
+        layers[nextLayer].src = shot.preview;
+        layers[nextLayer].classList.add("hero-visible");
+        layers[activeLayer].classList.remove("hero-visible");
+        frame.href = repo + "/blob/main/" + shot.original;
+        frame.setAttribute("aria-label", "Enlarge " + shot.title);
+        phone.querySelector("strong").textContent = shot.title;
+        phone.querySelector("figcaption span").textContent = shot.description;
+      });
+      current = requested;
+      activeLayer = nextLayer;
+      const indicator = document.createElement("span");
+      indicator.textContent = (current + 1) + " / " + groups.length;
+      get("hero-group").replaceChildren(group.title + " ", indicator);
+      if (manual) get("hero-status").textContent = group.title + ", group " + (current + 1) + " of " + groups.length;
+      preload((current + 1) % groups.length).catch(() => {});
+    } catch {
+      if (sequence !== revision) return;
+      requested = current;
+      if (manual) get("hero-status").textContent = "That screenshot group could not load.";
+    }
+    schedule();
+  }
+
+  phones.forEach((phone, index) => {
+    const frame = phone.querySelector(".hero-frame");
+    frame.querySelector("img").classList.add("hero-visible");
+    frame.addEventListener("click", event => {
+      event.preventDefault();
+      show(index, groups[current].screens, frame);
+    });
+  });
+  const slotButtons = [...root.querySelectorAll("[data-hero-slot]")];
+  slotButtons.forEach(button => button.addEventListener("click", () => {
+    root.dataset.phone = button.dataset.heroSlot;
+    slotButtons.forEach(slot => slot.setAttribute("aria-pressed", String(slot === button)));
+  }));
+  function updatePause() {
+    get("hero-toggle").textContent = paused ? "Resume showcase" : "Pause showcase";
+    schedule();
+  }
+  get("hero-toggle").onclick = () => { paused = !paused; updatePause(); };
+  get("hero-prev").onclick = () => change(-1, true);
+  get("hero-next").onclick = () => change(1, true);
+  root.addEventListener("focusin", schedule);
+  root.addEventListener("focusout", () => queueMicrotask(schedule));
+  viewer.addEventListener("viewer-open", schedule);
+  viewer.addEventListener("close", schedule);
+  document.addEventListener("visibilitychange", schedule);
+  motion.addEventListener("change", event => { paused = event.matches; updatePause(); });
+  get("hero-controls").hidden = false;
+  const prime = () => { if (!paused && !document.hidden) setTimeout(() => preload(1).catch(() => {}), 800); };
+  if (document.readyState === "complete") prime();
+  else window.addEventListener("load", prime, {once: true});
+  updatePause();
 }

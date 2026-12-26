@@ -19,6 +19,35 @@ CATEGORIES = {
 }
 
 
+# Each device entry references an existing gallery preview and its original provenance.
+HERO_GROUPS = (
+    ("Core Intelligence", (
+        ("v170-home-advisory", "Personalized clothing", "See which layers to wear now and what to carry."),
+        ("v170-weather-visual", "Graphical Weather Details", "Compare actual and apparent temperatures over time."),
+        ("v170-air-quality", "Environmental Intelligence", "Read separate US and European AQI scales."))),
+    ("Personalization & Lifestyle", (
+        ("comfort", "Personal comfort", "Choose your clothing preferences and coverage."),
+        ("v170-lifestyle-settings", "Daily Lifestyle & Exposure", "Account for commutes, indoor climate and time outside."),
+        ("v167-vibe", "Today’s Vibe", "Try a mood or style for the day."))),
+    ("Professional Weather Intelligence", (
+        ("v170-wind-compass", "Wind intelligence", "Read wind direction, sustained speeds and gusts."),
+        ("v170-rain-snow", "Rain and snow", "Compare precipitation likelihood with expected totals."),
+        ("v170-air-quality", "Pollutant intelligence", "See which pollutant drives the reported index."))),
+    ("Outdoor & Environmental Protection", (
+        ("v170-sun-uv", "Sun and daylight", "Track solar elevation, daylight and twilight."),
+        ("v170-window-source-last", "Better Outdoor Window", "Compare forecast hazards before choosing an activity window."),
+        ("v170-pm25-n95-gear", "Protective equipment", "See conditional adult N95 guidance in a synthetic PM2.5 case."))),
+    ("Wardrobe & SmartScan", (
+        ("wardrobe", "Personal wardrobe", "Organize garments, favorites and saved outfits."),
+        ("smartscan", "SmartScan", "Import a garment image or read a label."),
+        ("what-to-wear-now", "Outfit recommendations", "See suggested layers for your forecast."))),
+    ("Widgets & Customization", (
+        ("native-dashboard", "Native Android widgets", "See cached advice from your home screen."),
+        ("kwgt-builder", "KWGT Formula Builder", "Combine weather and clothing fields for a city slot."),
+        ("typography", "Appearance and typography", "Adjust how WearCast looks and reads."))),
+)
+
+
 def build(destination):
     shutil.copytree(ROOT / "site", destination, dirs_exist_ok=True)
     assets = destination / "assets"
@@ -205,6 +234,14 @@ def build(destination):
                       ("Settings export and Locations", "V1.6.2_SETTINGS.md"), ("FAQ and troubleshooting", "FAQ.md"),
                       ("Secure settings backup and restore", "SECURE_SETTINGS_BACKUP.md"),
                       ("Feature coverage and evidence", "WEBSITE_FEATURE_COVERAGE.md")])
+    shots_by_name = {Path(shot["preview"]).stem: shot for shot in shots}
+    hero = [dict(title=title, screens=[
+        dict(shots_by_name[key], title=label, description=description, preview="assets/hero-previews/" + Path(shots_by_name[key]["preview"]).with_suffix(".webp").name)
+        for key, label, description in devices
+    ]) for title, devices in HERO_GROUPS]
+    assert all((destination / shot["preview"]).is_file() for group in hero for shot in group["screens"])
+    content["hero"] = hero
+
     index = destination / "index.html"
     page = index.read_text(encoding="utf-8")
     android = "{http://schemas.android.com/apk/res/android}"
@@ -226,6 +263,16 @@ def build(destination):
         for shot in gear_shots)
     page = page.replace("<!-- protective screenshots -->",
                         f'<div class="weather-panels gear-evidence">{gear_panels}</div>' if gear_panels else "")
+    first = hero[0]
+    cards = []
+    for slot, shot in zip(("left", "center", "right"), first["screens"]):
+        label, description = html.escape(shot["title"]), html.escape(shot["description"])
+        priority = ' fetchpriority="high"' if slot == "center" else ''
+        cards.append(f'<figure class="hero-phone" data-slot="{slot}">'
+                     f'<a class="hero-frame" href="https://github.com/roshanravan/WearCast/blob/main/{shot["original"]}" aria-label="Enlarge {label}">'
+                     f'<span class="hero-screen"><img src="{shot["preview"]}" alt=""{priority}><img alt=""></span></a>'
+                     f'<figcaption><strong>{label}</strong><span>{description}</span></figcaption></figure>')
+    page = page.replace("<!-- hero phones -->", "".join(cards))
     version = stats["version"]
     release_base = f"https://github.com/roshanravan/WearCast/releases/download/v{version}/"
     page = page.replace('id="apk" href="https://github.com/roshanravan/WearCast/releases/latest"',
