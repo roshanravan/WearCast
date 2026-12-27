@@ -56,4 +56,6 @@ dependencies {
     implementation("androidx.window:window:1.3.0")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.7.8")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.7.8")
 }

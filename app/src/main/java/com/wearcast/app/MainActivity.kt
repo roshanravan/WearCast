@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.app.TimePickerDialog
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import android.location.LocationManager
 import android.Manifest
@@ -37,12 +38,16 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import org.json.JSONObject
 import java.net.URLEncoder
 import kotlin.concurrent.thread
@@ -367,11 +372,15 @@ class MainActivity : ComponentActivity() {
  }
  WearTheme(theme,dynamic,typography){
  CompositionLocalProvider(LocalIllustrations provides illustrations, LocalMph provides mph) {
+ Surface(Modifier.fillMaxSize()){
  val todayScroll = rememberScrollState()
- val weatherDetailsScroll = key(displayedPlace?.id) { rememberScrollState() }
+ val weatherDetailsScroll = rememberScrollState()
  val activityScroll = rememberScrollState()
- val wardrobeScroll = key(wardrobeArea) { rememberScrollState() }
- val settingsScroll = key(settingsArea) { rememberScrollState() }
+ val wardrobeScroll = rememberScrollState()
+ val settingsScroll = rememberScrollState()
+ LaunchedEffect(displayedPlace?.id) { weatherDetailsScroll.scrollTo(0) }
+ LaunchedEffect(wardrobeArea) { wardrobeScroll.scrollTo(0) }
+ LaunchedEffect(settingsArea) { settingsScroll.scrollTo(0) }
  val destinationState = rememberSaveableStateHolder()
  var step by remember { mutableIntStateOf(prefs.getInt("setup.step",-1)) }
  val wizard = step in 0..7 && !appUpdates
@@ -400,18 +409,16 @@ class MainActivity : ComponentActivity() {
      }
      liveRoute=null
  }
- // A subcomposition can otherwise observe the next route alongside the previous header.
+ // Read route state directly inside Surface so navigation transitions always recompose the active tree.
  val destination = page
  val forecastPage = !wizard && (destination == "Home" || destination == "Activities" || destination == "Weather details")
  BackHandler(enabled = destination != "Home") {
      if (destination == "Settings" && settingsArea != null) settingsArea = null else page = "Home"
  }
  BackHandler(wizard) { setup(step-1) }
- Surface(Modifier.fillMaxSize()){
- PullToRefreshBox(isRefreshing=forecastPage && (status.startsWith("Refreshing") || status.startsWith("Finding")),
-     onRefresh={ if (forecastPage) refresh() }){
- BoxWithConstraints(Modifier.fillMaxSize()) {
- val windowHeight = maxHeight
+ val config = LocalConfiguration.current
+ val windowWidth = config.screenWidthDp.dp
+ val windowHeight = config.screenHeightDp.dp
  val layouts = remember { androidx.window.layout.WindowInfoTracker.getOrCreate(this@MainActivity)
      .windowLayoutInfo(this@MainActivity) }
  val layout by layouts.collectAsState(initial = null)
@@ -426,8 +433,8 @@ class MainActivity : ComponentActivity() {
          else -> Modifier
      }
  }
- BoxWithConstraints(safePane.safeDrawingPadding().fillMaxSize(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
- val wide = adaptive && maxWidth >= 840.dp * density.fontScale && maxHeight >= 400.dp
+ Box(safePane.safeDrawingPadding().fillMaxSize(),contentAlignment=androidx.compose.ui.Alignment.TopCenter){
+ val wide = adaptive && windowWidth >= 840.dp * density.fontScale && windowHeight >= 400.dp
  val rail = wide && !wizard && nav!="Three-dot menu"
  Row(Modifier.widthIn(max=if(wide)1280.dp else 720.dp).fillMaxSize()) {
  if(rail) NavigationRail {
@@ -438,12 +445,37 @@ class MainActivity : ComponentActivity() {
  Column(Modifier.weight(1f).fillMaxHeight().padding(horizontal=16.dp),
  verticalArrangement=Arrangement.spacedBy(8.dp)){
  Spacer(Modifier.height(4.dp))
- Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
+ Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).zIndex(2f), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(10.dp)){
  androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.ic_wearcast),null,Modifier.size(42.dp))
  Text("WearCast",Modifier.weight(1f),style=MaterialTheme.typography.headlineMedium)
- if (forecastPage) IconButton(onClick={refresh()}){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
-  if (!wizard) IconButton(onClick={settingsArea=null;page="Settings"}){WearIcon(R.drawable.wc_preferences,"Settings")}
+ if (forecastPage) IconButton(onClick={refresh()}, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_refresh")){WearIcon(R.drawable.wc_refresh,"Refresh forecast")}
+ if (!wizard) IconButton(onClick={settingsArea=null;page="Settings"}, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("header_settings")){WearIcon(R.drawable.wc_preferences,"Settings")}
  if(!wizard && nav=="Three-dot menu") DestinationMenu(navigate)
+ }
+ if (forecastPage) {
+ Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).zIndex(1f), verticalAlignment=androidx.compose.ui.Alignment.CenterVertically, horizontalArrangement=Arrangement.spacedBy(4.dp)){
+ val cityScroll = rememberScrollState()
+ LaunchedEffect(mode, activeCity) { cityScroll.scrollTo(0) }
+ Row(Modifier.weight(1f).clipToBounds().horizontalScroll(cityScroll), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+     val names = remember(savedPlaces) { savedPlaces.groupingBy { it.name.substringBefore(",") }.eachCount() }
+     val active = savedPlaces.firstOrNull { mode=="city" && it.id==activeCity }
+     val options = listOfNotNull(active) + listOf<Place?>(null) + savedPlaces.filterNot { it == active }
+     options.forEach { place ->
+         if (place == null) {
+             FilterChip(mode=="live", ::selectLive, { Text("Current location") },
+                 leadingIcon={ WearIcon(R.drawable.wc_pin,size=18) })
+         } else {
+             val short = place.name.substringBefore(",")
+             FilterChip(active==place, { selectPlace(place) }, { Text(if(names[short]==1) short else place.name) },
+                 leadingIcon=if(defaultCity==place.id) {{ WearIcon(R.drawable.wc_star,"Default city",18) }} else null)
+         }
+     }
+ }
+ IconButton(
+     onClick={settingsArea=SettingsArea.LOCATIONS;page="Settings"},
+     modifier = Modifier.zIndex(1f).minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp).testTag("home_add_location")
+ ){WearIcon(R.drawable.wc_add,"Add a saved city")}
+ }
  }
  val LocationControls: @Composable () -> Unit = {
  Text("Choose a saved city or follow your current location.",style=MaterialTheme.typography.bodySmall)
@@ -467,7 +499,7 @@ class MainActivity : ComponentActivity() {
                      savedPlaces = savedPlaces.toMutableList().apply { add(index - 1, removeAt(index)) }
                      store.savePlaces(savedPlaces)
                  }) { Text("Move up") }
-                 IconButton(onClick = { pendingRemoval = place }) {
+                 IconButton(onClick = { pendingRemoval = place }, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                      WearIcon(R.drawable.wc_delete, "Delete ${place.name}", tint = MaterialTheme.colorScheme.error)
                  }
              }
@@ -564,7 +596,9 @@ class MainActivity : ComponentActivity() {
  TextButton(onClick={TimePickerDialog(this@MainActivity,{_,h,m->minute=h*60+m;prefs.edit().putInt("notifyMinute",minute).apply();DailyWorker.schedule(this@MainActivity)},minute/60,minute%60,false).show()}){Text(String.format(Locale.US,"%02d:%02d",minute/60,minute%60))}
  }
  if (wizard) {
-     Column(Modifier.weight(1f).verticalScroll(key(step) { rememberScrollState() }), verticalArrangement=sectionGap) {
+     val wizardScroll = rememberScrollState()
+     LaunchedEffect(step) { wizardScroll.scrollTo(0) }
+     Column(Modifier.weight(1f).verticalScroll(wizardScroll), verticalArrangement=sectionGap) {
          val titles=listOf("Welcome to WearCast","Navigation","Appearance","Home","Location and units","Comfort","Notifications","Review")
          Text("${step+1} / 8 · ${titles[step]}",style=MaterialTheme.typography.headlineSmall)
          when(step) {
@@ -625,7 +659,8 @@ class MainActivity : ComponentActivity() {
          }
      }
  } else {
- Column(Modifier.weight(1f).verticalScroll(when(destination) {
+ val scrollBody: @Composable (Modifier) -> Unit = { bodyModifier ->
+ Column(bodyModifier.fillMaxSize().verticalScroll(when(destination) {
      "Weather details" -> weatherDetailsScroll
      "Activities" -> activityScroll
      "Wardrobe" -> wardrobeScroll
@@ -633,25 +668,6 @@ class MainActivity : ComponentActivity() {
      else -> todayScroll
  }).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
  if (forecastPage) {
- Row(Modifier.fillMaxWidth(),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
- val cityScroll = key(mode,activeCity) { rememberScrollState() }
- Row(Modifier.weight(1f).horizontalScroll(cityScroll), horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-     val names = remember(savedPlaces) { savedPlaces.groupingBy { it.name.substringBefore(",") }.eachCount() }
-     val active = savedPlaces.firstOrNull { mode=="city" && it.id==activeCity }
-     val options = listOfNotNull(active) + listOf<Place?>(null) + savedPlaces.filterNot { it == active }
-     options.forEach { place ->
-         if (place == null) {
-             FilterChip(mode=="live", ::selectLive, { Text("Current location") },
-                 leadingIcon={ WearIcon(R.drawable.wc_pin,size=18) })
-         } else {
-             val short = place.name.substringBefore(",")
-             FilterChip(active==place, { selectPlace(place) }, { Text(if(names[short]==1) short else place.name) },
-                 leadingIcon=if(defaultCity==place.id) {{ WearIcon(R.drawable.wc_star,"Default city",18) }} else null)
-         }
-     }
- }
- IconButton(onClick={settingsArea=SettingsArea.LOCATIONS;page="Settings"}){WearIcon(R.drawable.wc_add,"Add a saved city")}
- }
  val syncing=status.startsWith("Refreshing") || status.startsWith("Finding")
  val error=status.startsWith("Refresh failed") || status.startsWith("Location unavailable")
  if(status !in setOf("Forecast updated", "Cached forecast") || lastRefresh==0L) Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
@@ -943,9 +959,25 @@ class MainActivity : ComponentActivity() {
  }
  }
  }
+ key(destination) {
+     if (forecastPage) {
+         val refreshState = rememberPullToRefreshState()
+         PullToRefreshBox(
+             isRefreshing = status.startsWith("Refreshing") || status.startsWith("Finding"),
+             onRefresh = { refresh() },
+             state = refreshState,
+             modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds()
+         ) {
+             scrollBody(Modifier)
+         }
+     } else {
+         Box(Modifier.weight(1f).fillMaxWidth().clipToBounds()) {
+             scrollBody(Modifier)
+         }
+     }
+ }
+ }
  if(!wizard && !rail && nav!="Three-dot menu") Destinations(nav,destination,navigate)
- }
- }
  }
  }
  }

@@ -7,14 +7,14 @@
   "curatedEntryCount": 20,
   "fixtureEntryCount": 10,
   "docEntryCount": 213,
-  "indexBytes": 322255,
-  "configSha256": "764867fb96304fc636ddacd47e8def0a3e73e2160606160a076c27335fda7fe0",
-  "indexSha256": "3094f68ad4794094292644bbe94fc87cf1edbca89b2af9eecad93942c904e89f",
-  "contentFingerprint": "c65d43ae98d504300a84dd30b4994efa173f39af7fb359d9b03bd154d4fc4d16",
+  "indexBytes": 322238,
+  "configSha256": "49c3b0631060d933a28ffed831e54253f35a19e43eb2c212055e130ebacdbc61",
+  "indexSha256": "7081fa806058b14700248af850c1515cd955bd4ccb22c1d81a7d27d253d755ad",
+  "contentFingerprint": "a22d8230bd20362446a6c8256fd436c7ca235c7a42474062609c1f5da06bebed",
   "coverage": {
-    "totalDiscoveredDocs": 166,
+    "totalDiscoveredDocs": 169,
     "eligibleDocsIndexed": 52,
-    "excludedDocsCount": 114,
+    "excludedDocsCount": 117,
     "proceduralEntries": 99,
     "plannedEntries": 17,
     "byCategory": {
@@ -45,7 +45,7 @@
       "title": "Curated Website Product Knowledge",
       "category": "curated",
       "status": "released",
-      "sha256": "3d1242cd64c3765b5a64cd2c743af1eeda18eaa9b76948a3aadcbf4e2552d024",
+      "sha256": "78b08f85cb3f34598b5ba0685a2a20ebd98e5228c52ddbdc9856f8a22dfb27eb",
       "entries": 20
     },
     {
@@ -54,7 +54,7 @@
       "title": "WearCast Website HTML",
       "category": "website",
       "status": "released",
-      "sha256": "e1cfa7fdc070e3470482c2899537b9859b6927fabb7ce4c4fd3a826bdec1db76",
+      "sha256": "8ee2f2f2cfd7cfa2de34e6e1b12071a2c54ce2ce5306e80cd8cd009b57cb907d",
       "entries": 0
     },
     {
@@ -513,7 +513,7 @@
       "title": "WearCast Release History",
       "category": "releases",
       "status": "released",
-      "sha256": "449ebba2352a0eb24fdb8c1838b487b8844b41bd061cdda8b94bb1acfa25a718",
+      "sha256": "2f6b79abe23935165624054758983bddd8f764e9f9b0c7080c87ff366e4ff001",
       "entries": 2
     },
     {

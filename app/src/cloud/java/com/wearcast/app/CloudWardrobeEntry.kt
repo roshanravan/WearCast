@@ -1,7 +1,11 @@
 package com.wearcast.app
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,7 +13,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -18,8 +26,10 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -174,6 +184,42 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                 } else {
                     val setupNote = AiChannelPolicy.providerSetupNote(provider)
                     if (setupNote.isNotEmpty()) Text(setupNote, style = MaterialTheme.typography.bodySmall)
+                }
+                val apiKeyUrl = AiChannelPolicy.providerApiKeyUrl(provider)
+                val apiKeyHint = AiChannelPolicy.providerApiKeyHint(provider)
+                if (apiKeyUrl.isNotEmpty()) {
+                    if (AiChannelPolicy.allowClickableApiKeyLinks) {
+                        OutlinedButton(
+                            onClick = {
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(apiKeyUrl))) }
+                                    .onFailure { message = "Could not open browser. Visit $apiKeyUrl manually." }
+                            },
+                            modifier = Modifier.minimumInteractiveComponentSize().heightIn(min = 48.dp)
+                        ) { Text("Get API Key (${provider.label})") }
+                    } else {
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceVariant
+                        ) {
+                            Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("${provider.label} API key console URL (copy and open in browser):",
+                                    style = MaterialTheme.typography.labelMedium)
+                                Text(apiKeyUrl, style = MaterialTheme.typography.bodySmall)
+                                OutlinedButton(
+                                    onClick = {
+                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                        cm?.setPrimaryClip(ClipData.newPlainText("${provider.label} API key URL", apiKeyUrl))
+                                        message = "${provider.label} API key URL copied to clipboard."
+                                        Toast.makeText(context, "Copied ${provider.label} API key URL", Toast.LENGTH_SHORT).show()
+                                    },
+                                    modifier = Modifier.minimumInteractiveComponentSize().heightIn(min = 48.dp)
+                                ) { Text("Copy URL") }
+                            }
+                        }
+                    }
+                } else if (apiKeyHint.isNotEmpty()) {
+                    Text(apiKeyHint, style = MaterialTheme.typography.bodySmall)
                 }
                 OutlinedTextField(keyEntry, { keyEntry = it.take(512) },
                     label = { Text(if (savedKey) "Replace saved API key" else if (requiresKey) "API key" else "API key (optional)") },

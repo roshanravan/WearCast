@@ -34,7 +34,7 @@ internal val destinations = mapOf("Home" to R.drawable.wc_home, "Activities" to 
 internal fun DestinationMenu(select: (String) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton({ open = true }, Modifier.semantics { contentDescription = "Navigation menu" }) { Text("⋮", style = MaterialTheme.typography.headlineMedium) }
+        IconButton({ open = true }, Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp).semantics { contentDescription = "Navigation menu" }) { Text("⋮", style = MaterialTheme.typography.headlineMedium) }
         DropdownMenu(open, { open = false }) {
             destinations.forEach { (name, icon) ->
                 DropdownMenuItem({ Text(name) }, { open = false; select(name) }, leadingIcon = { WearIcon(icon) })
@@ -128,8 +128,8 @@ internal fun FieldOrder(order: List<String>, hidden: Set<String>, update: (List<
                         dy += distance
                     }
                 }.padding(16.dp))
-                IconButton({ move(-1) }, enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $name up") }
-                IconButton({ move(1) }, enabled = index < order.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $name down") } }
+                IconButton({ move(-1) }, Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $name up") }
+                IconButton({ move(1) }, Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index < order.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $name down") } }
             }
         }
     }
@@ -160,8 +160,8 @@ internal fun DashboardEditor(home: Dashboard, change: (Dashboard) -> Unit) {
             fun move(offset: Int) = change(home.copy(snapshotFields = home.snapshotFields.toMutableList().apply { add(index + offset, removeAt(index)) }))
             Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                 Text(label, Modifier.weight(1f))
-                IconButton({ move(-1) }, enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $label up") }
-                IconButton({ move(1) }, enabled = index < home.snapshotFields.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $label down") } }
+                IconButton({ move(-1) }, Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index > 0) { WearIcon(R.drawable.wc_up, "Move $label up") }
+                IconButton({ move(1) }, Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index < home.snapshotFields.lastIndex) { Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move $label down") } }
             }
         }
     }

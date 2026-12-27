@@ -78,7 +78,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-35 platforms;android-36 build-tools;35.0.0 build-tools;36.0.0"
       - name: Validate version
         run: |
           [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -146,7 +146,7 @@ jobs:
           printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/wearcast.p12"
           trap 'rm -f "$RUNNER_TEMP/wearcast.p12"' EXIT
           mkdir dist
-          tools="$ANDROID_HOME/build-tools/35.0.0"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
           unsigned="app/build/outputs/apk/github/release/app-github-release-unsigned.apk"
           if [[ "$GITHUB_REF_NAME" == v1.6.0 || "$GITHUB_REF_NAME" == v1.6.1 || "$GITHUB_REF_NAME" == v1.6.2 || "$GITHUB_REF_NAME" == v1.6.3 || "$GITHUB_REF_NAME" == v1.6.4 || "$GITHUB_REF_NAME" == v1.6.5 || "$GITHUB_REF_NAME" == v1.6.6 || "$GITHUB_REF_NAME" == v1.6.7 || "$GITHUB_REF_NAME" == v1.6.8 || "$GITHUB_REF_NAME" == v1.7.0 ]]; then unsigned="frozen/$unsigned"; fi
           "$tools/zipalign" -c -P 16 4 "$unsigned"
@@ -156,7 +156,7 @@ jobs:
             --out "dist/WearCast-${GITHUB_REF_NAME}.apk" "$unsigned"
       - name: Verify and checksum
         run: |
-          tools="$ANDROID_HOME/build-tools/35.0.0"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
           apk="dist/WearCast-${GITHUB_REF_NAME}.apk"
           expected_code="$(sed -nE 's/.*\bversionCode[[:space:]]*=[[:space:]]*([0-9]+)\b.*/\1/p' app/build.gradle.kts)"
           [[ "$expected_code" =~ ^[0-9]+$ ]]

@@ -10,11 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -141,10 +143,10 @@ internal fun WeatherDetailsAppearanceEditor(
                     style = MaterialTheme.typography.bodyMedium
                 )
                 if (!section.pinnedLast) {
-                    IconButton(onClick = { onChange(settings.moveSection(section, -1)) }, enabled = index > 0) {
+                    IconButton(onClick = { onChange(settings.moveSection(section, -1)) }, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index > 0) {
                         WearIcon(R.drawable.wc_up, "Move ${section.label} up")
                     }
-                    IconButton(onClick = { onChange(settings.moveSection(section, 1)) }, enabled = index < movableLastIndex) {
+                    IconButton(onClick = { onChange(settings.moveSection(section, 1)) }, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp), enabled = index < movableLastIndex) {
                         Box(Modifier.rotate(180f)) { WearIcon(R.drawable.wc_up, "Move ${section.label} down") }
                     }
                 }

@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.7.0 — Lifestyle & Environmental Intelligence (code 21, release candidate)
+## 1.7.1 — Touch Reliability & Direct AI Provider Key Links (code 22)
+
+- Fix intermittent unresponsiveness on the Home `+` (Add a saved city) and Settings header buttons by moving route state reads inside `Surface`, replacing root `key(...) { rememberScrollState() }` resets with `LaunchedEffect`, scoping `PullToRefreshBox` strictly below the header and city selector rows, and enforcing `48dp × 48dp` minimum interactive touch targets globally across icon buttons and action controls; add Compose UI test coverage (`HomeNavigationClickabilityTest`).
+- Add direct official API key console helpers in AI Intelligence settings for all 8 cloud AI providers (Google Gemini, OpenRouter, Groq, Mistral AI, Anthropic Claude, xAI Grok, OpenAI, Together AI) plus local/custom gateway setup hints.
+- Target Android 16 (`compileSdk = 36`, `targetSdk = 36`) with edge-to-edge inset alignment, predictive back navigation, Android Photo Picker migration, strict HTTPS-first network security configuration, first-use BYOK AI opt-in consent, lightweight "Report AI output" action, and visible EPA/EEA/NWS/NIOSH informational awareness framing on the Home Environmental Advisory card.
+
+[Release notes](docs/RELEASE_NOTES_1.7.1.md) · [Targeted screenshots](docs/screenshots/v1.7.1/README.md)
+
+## 1.7.0 — Lifestyle & Environmental Intelligence (code 21)
 
 - Add Daily Lifestyle & Exposure (10 presets, exposure duration buckets, indoor/vehicle climate controls, removable-layer preferences, and local-midnight Today’s Lifestyle Home override) organizing clothing into Wear now, Remove indoors, Carry or pack, and Add when outside without weakening outdoor protection.
 - Add local, versioned Environmental Intelligence Engine grounded in EPA AirNow (May 2024 PM2.5 breakpoints), EEA/Open-Meteo CAMS, CDC/NIOSH, EPA/WHO UV, NOAA/NWS, and Astronomy Engine 2.1.19, keeping US AQI and European AQI strictly separate and resolving dominant pollutant only from comparable provider subindices.
