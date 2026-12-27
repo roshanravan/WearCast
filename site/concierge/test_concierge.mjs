@@ -196,23 +196,32 @@ await test("Multi-turn 'Tell me more', 'Which tutorial?', multi-section synthesi
 
   const planned = rag.answer("What is planned on the WearCast roadmap for future releases?");
   assert.equal(planned.status, "planned");
-  assert.ok(planned.answer.startsWith("Planned / not yet released in v1.7.0:"), `Expected explicit planned prefix: ${planned.answer}`);
+  assert.ok(planned.answer.startsWith("Planned / not yet released"), `Expected explicit planned prefix: ${planned.answer}`);
 });
 
-await test("Cloudflare adapter defaults to offline local mode with zero network calls", async () => {
+await test("Cloudflare adapter supports live shared Worker default and explicit offline-only mode", async () => {
+  const defaultAdapter = createConciergeAdapter({ config, rag });
+  assert.equal(defaultAdapter.isHostedEnabled(), true);
+  assert.equal(
+    defaultAdapter.config.endpoint,
+    "https://mineralatlas-assistant-worker.roshanravan.workers.dev/api/assistant/chat"
+  );
+
   let networkCalls = 0;
-  const adapter = createConciergeAdapter({
-    config,
+  const offlineOnlyConfig = { ...config, cloudflare: { ...config.cloudflare, enabled: false } };
+  const offlineAdapter = createConciergeAdapter({
+    config: offlineOnlyConfig,
     rag,
     fetchImpl: async () => {
       networkCalls++;
       throw new Error("Should not call network when cloudflare.enabled is false");
     }
   });
-  assert.equal(adapter.isHostedEnabled(), false);
-  const resp = await adapter.ask("How does KWGT Studio work?");
+  assert.equal(offlineAdapter.isHostedEnabled(), false);
+  const resp = await offlineAdapter.ask("How does KWGT Studio work?");
   assert.equal(networkCalls, 0);
-  assert.equal(resp.provider, "local-deterministic");
+  assert.equal(resp.transport, "offline-local");
+  assert.equal(resp.badge, "OFFLINE DOC MATCH");
 });
 
 await test("Cloudflare adapter validates endpoints, sanitizes responses, handles 429 & network failures, and supports Turnstile hook", async () => {
@@ -261,11 +270,13 @@ await test("Cloudflare adapter validates endpoints, sanitizes responses, handles
   });
   assert.equal(capturedBody.projectId, "wearcast");
   assert.equal(capturedBody.cf_turnstile_token, "turnstile-demo-token");
-  assert.ok(Array.isArray(capturedBody.knowledgeContext) && capturedBody.knowledgeContext.length >= 1);
+  assert.ok(Array.isArray(capturedBody.toolCatalog) && capturedBody.toolCatalog.length >= 15);
+  assert.ok(Array.isArray(capturedBody.docSnippets) && capturedBody.docSnippets.length >= 1);
   assert.equal(capturedBody.history.length, 1);
   assert.equal("apiKey" in capturedBody, false);
-  assert.equal(okResp.provider, "cloudflare-worker");
+  assert.equal(okResp.provider, "cloudflare-workers-ai");
   assert.equal(okResp.transport, "cloudflare-worker");
+  assert.equal(okResp.badge, "AI PRODUCT GUIDE");
   assert.equal(okResp.answer, "WearCast supports 19 native widgets.");
   assert.equal(okResp.links.length, 1);
   assert.equal(okResp.links[0].href, "#widgets");

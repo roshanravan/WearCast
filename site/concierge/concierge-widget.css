@@ -254,6 +254,48 @@
   margin: 0;
 }
 
+.wc-ai-badge-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.1rem;
+}
+
+.wc-ai-turn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.67rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.wc-ai-badge-ai-guided {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wc-ai-badge-offline-match {
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.wc-ai-badge-scope-notice {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.wc-ai-badge-clarify,
+.wc-ai-badge-policy-guard {
+  border-style: dashed;
+  opacity: 0.9;
+}
+
 .wc-ai-details {
   margin-top: 0.45rem;
   padding: 0.55rem 0.65rem;

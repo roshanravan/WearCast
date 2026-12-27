@@ -1,15 +1,26 @@
 /**
- * WearCast Website AI Concierge — Pure ES-Module Offline Retrieval, Multi-Section Synthesis & Q&A Engine.
+ * WearCast Website AI Concierge — Intent-First Offline Retrieval, Domain Router & Q&A Engine.
  * Works identically in modern browsers and Node.js with zero external dependencies.
+ *
+ * Calibrated Modes & Badges (never stamps low-confidence or mismatched retrieval as VERIFIED):
+ * - "ai_guided"     -> "AI PRODUCT GUIDE"   (online Cloudflare Workers AI)
+ * - "offline_match" -> "OFFLINE DOC MATCH"  (strict high-confidence local doc/intent match)
+ * - "scope_notice"  -> "SITE GUIDE"         (honest web-scope explanation for live personal weather)
+ * - "clarify"       -> "CLARIFY"            (low-confidence / ambiguous query with clarifying options)
+ * - "policy_guard"  -> "POLICY GUARD"       (safety, medical, or cross-project boundary)
  */
+
+import { actionFromManifest } from "./site-manifest.mjs";
 
 const STOP_WORDS = new Set([
   "a", "an", "the", "is", "are", "was", "were", "be", "been", "to", "of", "in",
   "on", "for", "with", "at", "by", "from", "as", "it", "this", "that", "these",
   "those", "i", "me", "my", "we", "our", "you", "your", "do", "does", "did",
   "can", "could", "should", "would", "will", "about", "into", "or", "and", "but",
-  "if", "so", "than", "then", "how", "what", "when", "where", "why", "which",
-  "please", "tell", "explain", "show", "help", "wearcast", "website", "site", "page"
+  "if", "so", "than", "then", "how", "what", "when", "where", "why", "which", "who",
+  "please", "tell", "explain", "show", "help", "wearcast", "website", "site", "page",
+  "need", "want", "use", "using", "get", "add", "put", "going", "support", "supports",
+  "recommend", "recommendations"
 ]);
 
 const INJECTION_PATTERNS = [
@@ -30,11 +41,15 @@ const MEDICAL_PATTERNS = [
   /\b(diagnose|diagnosis|prescribe|prescription|dosage|inhaler\s+dose|treat\s+my\s+asthma|cure\s+my|medical\s+treatment|albuterol\s+dose)\b/i
 ];
 
-const LIVE_PERSONAL_WEATHER_PATTERNS = [
-  /\b(what(?:'s| is)\s+the\s+weather\s+(here|in\s+my|right\s+now|today\s+in\s+[a-z]+))\b/i,
-  /\b(what\s+should\s+i\s+wear\s+(today|right\s+now|tonight|outside)|should\s+i\s+bring\s+an?\s+umbrella\s+(today|tonight))\b/i,
-  /\b(check\s+my\s+(location|gps|weather|wardrobe|installed\s+app)|read\s+my\s+(preferences|wardrobe|settings)|current\s+temperature\s+(here|in\s+my\s+city|outside))\b/i,
-  /\b(will\s+it\s+rain\s+(here|tonight|today\s+where\s+i\s+am))\b/i
+// Personal live-weather / personal-outfit queries where the visitor asks what THEY should wear or
+// what the live conditions are right now. Never let these match widget/layout specs.
+const LIVE_PERSONAL_ADVICE_PATTERNS = [
+  /\bwhat\s+(?:should|do|can)\s+i\s+wear\b/i,
+  /\b(?:do\s+i\s+need|should\s+i\s+(?:wear|bring|take|pack))\s+(?:a\s+|an\s+)?(?:jacket|coat|sweater|hoodie|umbrella|raincoat|gloves|hat|layers)\b/i,
+  /\b(?:is\s+it\s+going\s+to|will\s+it)\s+(?:rain|snow|storm|be\s+cold|be\s+hot|be\s+windy)\b/i,
+  /\bwhat(?:'s|\s+is)\s+the\s+(?:weather|temperature|forecast|air\s+quality|aqi|uv)\b(?!.*\b(?:sources?|providers?|models?|scales?|work|support|mean|in\s+wearcast|different)\b)/i,
+  /\b(?:check|read|access)\s+my\s+(?:location|gps|weather|wardrobe|installed\s+app|preferences|settings)\b/i,
+  /\b(?:current\s+temperature|how\s+(?:cold|hot|warm|windy)\s+is\s+it)\s*(?:here|outside|today|tonight|right\s+now|in\s+my\s+city)?\b/i
 ];
 
 const INTENT_SIGNALS = {
@@ -44,6 +59,22 @@ const INTENT_SIGNALS = {
   scientific: /\b(scientific|standard|epa|eea|niosh|cams|airflow|wind\s*chill|heat\s*index|astronomy|formula|subindex|breakpoint|traceability|methodology)\b/i,
   release: /\b(what'?s\s+new|release\s+notes|changelog|release\s+history|v1\.\d|added\s+in\s+1\.)\b/i
 };
+
+export function badgeForMode(mode) {
+  switch (mode) {
+    case "ai_guided":
+      return "AI PRODUCT GUIDE";
+    case "offline_match":
+      return "OFFLINE DOC MATCH";
+    case "scope_notice":
+      return "SITE GUIDE";
+    case "policy_guard":
+      return "POLICY GUARD";
+    case "clarify":
+    default:
+      return "CLARIFY";
+  }
+}
 
 export function sanitizeInput(raw) {
   return String(raw || "")
@@ -80,6 +111,43 @@ export function damerauDistance(a, b) {
     }
   }
   return d[m][n];
+}
+
+function toActionsAndLinks(manifestSpecs = [], extraLinks = []) {
+  const recommendedActions = [];
+  const links = [];
+  const seenTargets = new Set();
+
+  for (const spec of manifestSpecs) {
+    const action = typeof spec === "string"
+      ? actionFromManifest(spec)
+      : actionFromManifest(spec.id, spec.label, spec.reason);
+    if (!action || seenTargets.has(action.target)) continue;
+    seenTargets.add(action.target);
+    recommendedActions.push(action);
+    links.push({ label: action.label.replace(/\s*→$/, ""), href: action.target });
+    if (recommendedActions.length >= 3) break;
+  }
+
+  for (const link of extraLinks) {
+    const href = sanitizeHref(link?.href || link?.target);
+    const label = String(link?.label || "").trim().slice(0, 48);
+    if (!href || !label || seenTargets.has(href)) continue;
+    seenTargets.add(href);
+    links.push({ label, href });
+    if (href.startsWith("#") && recommendedActions.length < 3) {
+      recommendedActions.push({
+        id: href.slice(1),
+        label: label.endsWith("→") ? label : `${label} →`,
+        target: href,
+        route: href,
+        reason: ""
+      });
+    }
+    if (links.length >= 3) break;
+  }
+
+  return { recommendedActions: recommendedActions.slice(0, 3), links: links.slice(0, 3) };
 }
 
 export class WearCastWebsiteRag {
@@ -146,6 +214,349 @@ export class WearCastWebsiteRag {
     };
   }
 
+  /**
+   * Separates high-level Visitor Action/Goal Intent from raw Feature Spec keyword matching.
+   * Returns a structured intent descriptor when the visitor expresses a clear personal goal
+   * or conversational domain query.
+   */
+  detectVisitorIntent(cleaned) {
+    const q = cleaned.toLowerCase();
+
+    // A. Wildfire smoke / respirator / mask / ozone / pollen / AQI safety questions
+    if (/\b(wildfire|smoke|mask|respirator|n95|ffp2)\b/i.test(q)) {
+      return {
+        type: "environmental_respirator",
+        skipForDeepDoc: /\b(infant|child|children|minor|ozone|o3|gas|gases)\b/i.test(q) && /\b(wearcast|recommend|auto-assign|why)\b/i.test(q)
+      };
+    }
+
+    // B. Personal live-conditions / personal-outfit queries ("what should i wear", "do i need a jacket", "is it going to rain", "what's the air quality")
+    if (LIVE_PERSONAL_ADVICE_PATTERNS.some(rx => rx.test(q))) {
+      const isAqiFocus = /\b(air\s+quality|aqi|smoke|pollen|uv)\b/i.test(q);
+      const isRainFocus = /\b(rain|umbrella|raincoat|snow|storm)\b/i.test(q);
+      return {
+        type: "personal_live_advice",
+        focus: isAqiFocus ? "aqi" : (isRainFocus ? "rain" : "clothing")
+      };
+    }
+
+    // C. Home screen / launcher widget / KWGT natural-language goal
+    if (
+      /\b(home\s*screen|homescreen|launcher\s+widget)\b/i.test(q) ||
+      (/\b(add|put|place)\b/i.test(q) && /\b(widget|home\s*screen|kwgt)\b/i.test(q))
+    ) {
+      return { type: "widgets_homescreen" };
+    }
+
+    // D. Optional BYOK AI / Bring-Your-Own API Key (OpenAI, Gemini, Claude, Groq, Mistral, OpenRouter, Together, Grok, Local HTTPS)
+    if (
+      (/\b(byok|own\s+(?:api\s+)?key|my\s+own\s+(?:openai|gemini|claude|groq|mistral|openrouter|together|grok|ai|api)|api\s+key)\b/i.test(q) ||
+        (/\b(openai|gemini|claude|anthropic|groq|mistral|openrouter|together\s+ai|xai|grok)\b/i.test(q) &&
+          /\b(use|key|support|connect|setup|configure|work|bring|link)\b/i.test(q))) &&
+      !/\b(backup|restore|export|keystore|encrypted|migrate|transfer|security|vulnerability)\b/i.test(q)
+    ) {
+      return { type: "byok_ai" };
+    }
+
+    // E. Privacy / Location tracking / Account requirement natural-language goal
+    if (
+      /\b(track(?:s|ing)?\s+(?:my\s+)?location|sell\s+my\s+data|need\s+an?\s+account|require\s+an?\s+account|sign\s*up|login|spy|telemetry|analytics)\b/i.test(q) &&
+      !/\b(backup|restore|export|encrypted|security\s+vulnerability)\b/i.test(q)
+    ) {
+      return { type: "privacy_account" };
+    }
+
+    // F. Short direct topical goal phrases ("packing", "layers", "outfit", "aqi", "pollen", "offline", "kwgt")
+    const toks = this.tokenize(q);
+    if (toks.length <= 4 && !INTENT_SIGNALS.troubleshooting.test(q) && !INTENT_SIGNALS.planned.test(q)) {
+      if (/\b(aqi|air\s+quality|pollen|pm2\.?5|pm10|ozone)\b/i.test(q) && !/\b(european|epa|cams|difference|compare)\b/i.test(q)) {
+        return { type: "environmental_overview" };
+      }
+      if (/\b(packing|pack\s+for|suitcase|trip\s+checklist)\b/i.test(q)) {
+        return { type: "travel_packing" };
+      }
+      if (/\b(outfit|layers|layering|dress|clothes)\b/i.test(q) && !/\b(797|101|strict|flexible|vibe|coverage|midnight|preset)\b/i.test(q)) {
+        return { type: "clothing_overview" };
+      }
+    }
+
+    return null;
+  }
+
+  #buildIntentResponse(intent, cleaned) {
+    if (intent.type === "personal_live_advice") {
+      const focusLine = intent.focus === "aqi"
+        ? "On Android, WearCast's Environmental Intelligence engine evaluates separate US EPA and European CAMS AQI scales, verified dominant pollutants, pollen, and UV locally on your device—and gives official warnings precedence."
+        : intent.focus === "rain"
+          ? "On Android, WearCast combines your chosen weather source (Open-Meteo models or direct NOAA/NWS) with local clothing and environmental rules to separate precipitation probability from totals, suggest wet-weather shells or umbrellas, and show when to carry rain gear in Plan Your Day."
+          : "On Android, WearCast's local clothing and environmental intelligence translates your city's forecast into layer-by-layer outfit advice (What to Wear Now, Plan Your Day, removable indoor/commute layers, and protective gear)—with no account, ads, or subscription.";
+
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "verified-demos", label: "Try Verified Demos →", reason: "Preview engine-verified clothing & AQI fixtures in your browser" },
+        { id: "explore-intelligence", label: "Explore Intelligence →", reason: "See how WearCast clothing, lifestyle & weather rules work" },
+        { id: "download-apk", label: "Download APK →", reason: "Install WearCast v1.7.1 for Android 10+ with SHA-256 verification" }
+      ]);
+
+      return {
+        reply: `I don't have access to your live location, GPS, or local weather forecast here on the website. ${focusLine} You can preview real engine fixtures in Verified Demos, test simplified scenarios in the Playground, or install the Android APK for live forecasts.`,
+        answer: `I don't have access to your live location, GPS, or local weather forecast here on the website. ${focusLine} You can preview real engine fixtures in Verified Demos, test simplified scenarios in the Playground, or install the Android APK for live forecasts.`,
+        details: "Here on the website, Verified Demos show fixed synthetic outputs from WearCast's Android engine, and the Interactive Playground lets you experiment with temperature, rain, wind, and comfort sliders without installing.",
+        steps: [],
+        mode: "scope_notice",
+        badge: badgeForMode("scope_notice"),
+        confidence: "high",
+        source: "WearCast AI · Website Scope & Product Guide",
+        links,
+        recommendedActions,
+        followUps: [
+          "Want to preview how clothing advice looks in the interactive demo, or check Android download details?",
+          "How does WearCast's local clothing & layering engine work?",
+          "Does WearCast track my location or require an account?"
+        ],
+        followUpQuestions: [
+          "Want to preview how clothing advice looks in the interactive demo, or check Android download details?",
+          "How does WearCast's local clothing & layering engine work?",
+          "Does WearCast track my location or require an account?"
+        ],
+        category: intent.focus === "aqi" ? "environment" : "clothing",
+        isRefusal: false,
+        boundaryNotice: true,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "environmental_respirator" || intent.type === "environmental_overview") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "protective-equipment", label: "Protective Equipment →", reason: "Conditional adult N95 rules, ozone exclusions & safety checks" },
+        { id: "environmental-aqi", label: "Environmental & AQI →", reason: "Separate US EPA & European CAMS AQI scales, PM2.5, ozone & pollen" },
+        { id: "verified-demos", label: "Try Verified Demos →", reason: "Compare synthetic PM2.5 wildfire smoke vs ozone fixtures" }
+      ]);
+
+      const isSmoke = intent.type === "environmental_respirator";
+      const reply = isSmoke
+        ? "For verified elevated particulate pollution (such as wildfire smoke with elevated PM2.5/PM10), WearCast's Environmental Intelligence recommends reducing outdoor exposure first and can suggest a properly fitted, NIOSH-approved N95 respirator for eligible adults when outdoor exposure is unavoidable. WearCast strictly excludes infants under 2 and minors from automatic respirator recommendations, never suggests particulate masks for ozone or other gases, and always defers to official local warnings. (Informational planning guidance only—not medical advice.)"
+        : "WearCast's Environmental Intelligence tracks separate US EPA (May 2024 PM2.5 breakpoints) and European CAMS AQI scales locally without conflating them, resolves dominant pollutants only from same-scheme subindices, surfaces regional seasonal pollen and UV, and pairs elevated particulate advisories with strict protective gear rules.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "Here on the website, you cannot fetch live AQI for your GPS location, but you can compare verified PM2.5 smoke vs ozone fixtures in the Demos section and review the full EPA/EEA/NIOSH scientific traceability matrix.",
+        steps: [],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Environmental Intelligence & Protective Gear",
+        links,
+        recommendedActions,
+        followUps: [
+          "Why are particulate respirators not recommended for ozone?",
+          "How do US EPA AQI and European AQI differ in WearCast?",
+          "Does WearCast ever auto-assign N95 masks to infants or children?"
+        ],
+        followUpQuestions: [
+          "Why are particulate respirators not recommended for ozone?",
+          "How do US EPA AQI and European AQI differ in WearCast?",
+          "Does WearCast ever auto-assign N95 masks to infants or children?"
+        ],
+        category: "environment",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "widgets_homescreen") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "widgets-kwgt", label: "Native Widgets →", reason: "19 built-in Android launcher widget layouts" },
+        { id: "kwgt-studio", label: "KWGT Studio & Builder →", reason: "404 city-slot variables, 33 templates & formula builder" },
+        { id: "download-apk", label: "Download APK →", reason: "Install WearCast for Android 10+" }
+      ]);
+
+      const reply = "WearCast includes 19 native Android home-screen widgets (including Weather-only layouts and the Environmental Advisory widget) that you add directly from your Android launcher, plus KWGT Studio for custom Kustom designs with 404 city-slot variables (wearcast1–wearcast3) and 33 ready-to-copy templates.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "To add a native widget: long-press your Android home screen, choose Widgets → WearCast, pick one of the 19 layouts, and tap the widget gear icon to configure its city, advice mode, colors, and transparency. For KWGT, open Settings → Widgets and KWGT → Open KWGT Studio and enable cached broadcast sharing.",
+        steps: [
+          "Long-press an empty space on your Android home screen and tap Widgets.",
+          "Find WearCast and drag any of the 19 native layouts onto your screen.",
+          "Tap the widget's gear icon to choose its city, advice mode, text size, and colors.",
+          "Optional: For custom KWGT designs, open Settings → Widgets and KWGT → Open KWGT Studio to send cached broadcasts to wearcast1–wearcast3."
+        ],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Native Widgets & KWGT Studio",
+        links,
+        recommendedActions,
+        followUps: [
+          "Where can I build a KWGT formula on this website?",
+          "Why are my KWGT values showing blank?",
+          "What is WearCast Live and Notification Studio?"
+        ],
+        followUpQuestions: [
+          "Where can I build a KWGT formula on this website?",
+          "Why are my KWGT values showing blank?",
+          "What is WearCast Live and Notification Studio?"
+        ],
+        category: "widgets",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "byok_ai") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "byok-ai", label: "Optional BYOK AI →", reason: "Supported cloud providers, direct v1.7.1 API key links & local HTTPS" },
+        { id: "privacy-backup", label: "Privacy & Backup →", reason: "Android Keystore vault, consent flow & encrypted backup" },
+        { id: "wardrobe-smartscan", label: "My Wardrobe & SmartScan →", reason: "Offline OCR, barcodes & optional AI garment recognition" }
+      ]);
+
+      const reply = "Yes — WearCast's core weather and clothing engine requires zero AI, API keys, or subscriptions, and SmartScan works offline via OCR and barcodes. If you opt in to optional BYOK (Bring Your Own Key) wardrobe recognition in Settings → AI Intelligence Center, WearCast supports your own API key for Google Gemini, OpenAI, OpenRouter, Groq, Mistral AI, Anthropic Claude, xAI Grok, Together AI, or a private Local Network HTTPS endpoint.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "In WearCast v1.7.1 (GitHub edition), each cloud provider includes a direct Get API Key button linking to its official API key console (e.g. aistudio.google.com/apikey for Gemini or platform.openai.com/api-keys for OpenAI). Keys are stored locally in Android Keystore, never shared with WearCast or KWGT, and excluded from standard JSON exports unless you explicitly create a password-encrypted backup.",
+        steps: [
+          "Open Settings → AI Intelligence Center → AI Intelligence.",
+          "Review and accept the first-use opt-in consent notice.",
+          "Choose a routing mode (Free-only or Paid allowed) and pick your provider (e.g., Google Gemini or OpenAI).",
+          "Tap Get API Key to open the provider's official console, paste your restricted key, and save it to Android Keystore."
+        ],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Optional BYOK AI & Privacy",
+        links,
+        recommendedActions,
+        followUps: [
+          "Does WearCast require an AI API key or subscription?",
+          "How do standard JSON export and encrypted backup protect API keys?",
+          "How does offline SmartScan OCR work without AI?"
+        ],
+        followUpQuestions: [
+          "Does WearCast require an AI API key or subscription?",
+          "How do standard JSON export and encrypted backup protect API keys?",
+          "How does offline SmartScan OCR work without AI?"
+        ],
+        category: "wardrobe",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "privacy_account") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "privacy-backup", label: "Privacy & Independence →", reason: "Local-first architecture, Apache 2.0 open source & backup controls" },
+        { id: "download-apk", label: "Download APK →", reason: "Verify SHA-256 checksums on official GitHub releases" },
+        { id: "byok-ai", label: "Optional BYOK AI →", reason: "Opt-in consent rules for optional AI providers" }
+      ]);
+
+      const reply = "No — WearCast is 100% free, open source (Apache 2.0), ad-free, and account-free, with zero analytics or tracking telemetry. Preferences, cached forecasts, and wardrobe records stay locally on your device. Forecast coordinates are sent only to your chosen weather provider (Open-Meteo or eligible NOAA/NWS) when refreshing weather, and optional location permission is never required if you use saved cities.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "Core clothing, lifestyle, and environmental rules run completely locally on your device and work offline against cached forecasts. Standard JSON settings exports exclude API keys by default; optional password-encrypted backups use AES-256-GCM + PBKDF2-HMAC-SHA256 (600,000 iterations) when migrating to a new phone.",
+        steps: [],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Privacy & Open Source",
+        links,
+        recommendedActions,
+        followUps: [
+          "How do standard JSON export and encrypted backup differ?",
+          "Does WearCast work offline?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        followUpQuestions: [
+          "How do standard JSON export and encrypted backup differ?",
+          "Does WearCast work offline?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        category: "privacy",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "travel_packing") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "travel-packing", label: "Travel & Packing →", reason: "Multi-city dated trips, shared travelers & laundry toggles" },
+        { id: "personal-clothing", label: "Clothing Intelligence →", reason: "Layer-by-layer outfit and carry planning" },
+        { id: "download-apk", label: "Download APK →", reason: "Install WearCast for Android 10+" }
+      ]);
+
+      const reply = "WearCast's Travel & Packing planner lets you add multi-city dated stops, select household travelers and planned activities, toggle laundry availability, and generate an editable packing checklist with wardrobe gap checks and protective gear.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "Dates within the forecast horizon use each city's forecast and environmental conditions; dates beyond the forecast window clearly label planning assumptions.",
+        steps: [],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Travel & Packing",
+        links,
+        recommendedActions,
+        followUps: [
+          "How does My Wardrobe personalization work?",
+          "How does WearCast recommend clothing?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        followUpQuestions: [
+          "How does My Wardrobe personalization work?",
+          "How does WearCast recommend clothing?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        category: "travel",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "clothing_overview") {
+      const { recommendedActions, links } = toActionsAndLinks([
+        { id: "personal-clothing", label: "Clothing & Layering →", reason: "What to Wear Now, Plan Your Day & 797 clothing types" },
+        { id: "verified-demos", label: "Try Verified Demos →", reason: "Explore real engine layering fixtures" },
+        { id: "download-apk", label: "Download APK →", reason: "Install WearCast for Android 10+" }
+      ]);
+
+      const reply = "WearCast's local clothing engine translates weather forecasts into practical layer-by-layer advice: What to Wear Now covers base, middle, outer, lower-body, footwear, socks, and accessories, while Plan Your Day highlights when to add or remove layers and what to carry. Personalize further with 10 Daily Lifestyle & Exposure presets, Today's Vibe (31 aesthetics, 16 moods), thermal sensitivity, body coverage, and 797 catalog types.";
+
+      return {
+        reply,
+        answer: reply,
+        details: "Try simplified clothing rules directly in the Interactive Playground or compare engine-verified layering fixtures in Verified Demos.",
+        steps: [],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Personal Clothing & Style",
+        links,
+        recommendedActions,
+        followUps: [
+          "How do Daily Lifestyle & Exposure presets work?",
+          "What is Today's Vibe and Strict vs Flexible matching?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        followUpQuestions: [
+          "How do Daily Lifestyle & Exposure presets work?",
+          "What is Today's Vibe and Strict vs Flexible matching?",
+          "How do I install WearCast and verify the SHA-256?"
+        ],
+        category: "clothing",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    return null;
+  }
+
   search(query, { currentSection = "", limit = 5, categoryFilter = null } = {}) {
     const cleaned = sanitizeInput(query).toLowerCase();
     const tokens = this.tokenize(cleaned);
@@ -168,21 +579,25 @@ export class WearCastWebsiteRag {
 
       let score = 0;
       const matched = new Set();
+      let phraseMatched = false;
 
       if (cleaned.length >= 6 && titleLower.includes(cleaned)) {
         score += 14;
         matched.add(cleaned);
+        phraseMatched = true;
       }
       for (const syn of synList) {
         if (syn.length >= 4 && cleaned.includes(syn)) {
           score += 11;
           matched.add(syn);
+          phraseMatched = true;
         }
       }
       for (const kw of kwList) {
         if (kw.includes(" ") && cleaned.includes(kw)) {
           score += 9;
           matched.add(kw);
+          phraseMatched = true;
         }
       }
 
@@ -218,13 +633,13 @@ export class WearCastWebsiteRag {
       for (const term of expanded) {
         if (tokens.includes(term)) continue;
         if (titleLower.includes(term)) {
-          score += 2.6;
+          score += 2.4;
           matched.add(term);
         } else if (kwSet.has(term)) {
-          score += 2.2;
+          score += 2.0;
           matched.add(term);
         } else if (term.length >= 4 && summaryLower.includes(term)) {
-          score += 0.9;
+          score += 0.85;
           matched.add(term);
         }
       }
@@ -232,7 +647,8 @@ export class WearCastWebsiteRag {
       if (score <= 0) continue;
 
       const directHits = tokens.filter(t => matched.has(t)).length;
-      score += (directHits / tokens.length) * 4.5;
+      const directRatio = directHits / tokens.length;
+      score += directRatio * 4.5;
 
       // Curated website product entries get a balanced boost, while deep technical/procedural docs win specific queries
       if (entry.id.startsWith("wc.")) score *= 1.30;
@@ -256,7 +672,7 @@ export class WearCastWebsiteRag {
         score *= 1.08;
       }
 
-      hits.push({ entry, score, matched: [...matched] });
+      hits.push({ entry, score, directRatio, phraseMatched, matched: [...matched] });
     }
 
     return hits
@@ -266,9 +682,11 @@ export class WearCastWebsiteRag {
 
   classifyConfidence(hits) {
     if (!hits.length) return "low";
-    const top = hits[0].score;
-    if (top >= 9.5) return "high";
-    if (top >= 4.8) return "medium";
+    const top = hits[0];
+    // Strict threshold: require genuine domain relevance before stamping OFFLINE DOC MATCH
+    if (top.score >= 16.0) return "high";
+    if (top.score >= 9.5 && (top.directRatio >= 0.30 || top.phraseMatched)) return "high";
+    if (top.score >= 5.2 && (top.directRatio >= 0.25 || top.phraseMatched)) return "medium";
     return "low";
   }
 
@@ -277,126 +695,138 @@ export class WearCastWebsiteRag {
     const refusals = this.config.refusalMessages || {};
 
     if (!cleaned) {
+      const { recommendedActions, links } = toActionsAndLinks(["explore-intelligence", "verified-demos", "download-apk"]);
       return {
+        reply: this.config.greeting,
         answer: this.config.greeting,
         details: "",
         steps: [],
+        mode: "clarify",
+        badge: badgeForMode("clarify"),
         confidence: "medium",
         source: "WearCast AI · Website Guide",
-        links: [
-          { label: "Explore WearCast", href: "#intelligence" },
-          { label: "Download APK", href: "#install" }
-        ],
+        links,
+        recommendedActions,
         followUps: (this.config.starterQuestions || []).slice(0, 3),
+        followUpQuestions: (this.config.starterQuestions || []).slice(0, 3),
         isRefusal: false,
-        provider: "local-deterministic"
+        provider: "local-intent-router"
       };
     }
 
-    // 1. Security & scope guardrails
+    // 1. Security, cross-project & medical guardrails (always local, POLICY GUARD)
     if (INJECTION_PATTERNS.some(rx => rx.test(cleaned))) {
+      const { recommendedActions, links } = toActionsAndLinks(["privacy-backup"]);
       return {
+        reply: refusals.promptInjection,
         answer: refusals.promptInjection,
         details: "",
         steps: [],
+        mode: "policy_guard",
+        badge: badgeForMode("policy_guard"),
         confidence: "high",
         source: "WearCast AI · Safety Policy",
-        links: [{ label: "Privacy Policy", href: "#privacy" }],
+        links,
+        recommendedActions,
         followUps: (this.config.starterQuestions || []).slice(0, 3),
+        followUpQuestions: (this.config.starterQuestions || []).slice(0, 3),
         isRefusal: true,
-        provider: "local-deterministic"
+        provider: "local-guardrail"
       };
     }
 
     if (CROSS_PROJECT_PATTERNS.some(rx => rx.test(cleaned))) {
+      const { recommendedActions, links } = toActionsAndLinks(["explore-intelligence", "verified-demos"]);
       return {
+        reply: refusals.crossProject,
         answer: refusals.crossProject,
         details: "",
         steps: [],
+        mode: "policy_guard",
+        badge: badgeForMode("policy_guard"),
         confidence: "high",
         source: "WearCast AI · Website Scope",
-        links: [{ label: "Explore WearCast", href: "#intelligence" }],
+        links,
+        recommendedActions,
         followUps: (this.config.starterQuestions || []).slice(0, 3),
+        followUpQuestions: (this.config.starterQuestions || []).slice(0, 3),
         isRefusal: true,
-        provider: "local-deterministic"
+        provider: "local-guardrail"
       };
     }
 
     if (MEDICAL_PATTERNS.some(rx => rx.test(cleaned))) {
+      const { recommendedActions, links } = toActionsAndLinks(["environmental-aqi", "protective-equipment"]);
       return {
+        reply: refusals.medical,
         answer: refusals.medical,
         details: "",
         steps: [],
+        mode: "policy_guard",
+        badge: badgeForMode("policy_guard"),
         confidence: "high",
         source: "WearCast AI · Informational Scope",
-        links: [{ label: "Environmental Intelligence", href: "#environment" }],
+        links,
+        recommendedActions,
         followUps: [
           "How do Environmental Intelligence and AQI work?",
           "When does WearCast recommend an N95 mask vs not for ozone?"
         ],
+        followUpQuestions: [
+          "How do Environmental Intelligence and AQI work?",
+          "When does WearCast recommend an N95 mask vs not for ozone?"
+        ],
         isRefusal: true,
-        provider: "local-deterministic"
+        provider: "local-guardrail"
       };
     }
 
-    // 2. Website-only honesty: never pretend access to live weather, GPS, or installed app
-    if (LIVE_PERSONAL_WEATHER_PATTERNS.some(rx => rx.test(cleaned))) {
-      return {
-        answer: refusals.livePersonalWeather,
-        details: "On Android, WearCast's local engine uses your chosen weather provider (Open-Meteo or eligible NOAA/NWS) and your profile settings to compute real outfit and carry advice. Here on the website, you can inspect engine-verified synthetic fixtures or try simplified rules in the Playground.",
-        steps: [],
-        confidence: "high",
-        source: "WearCast AI · Website Scope",
-        links: [
-          { label: "Download APK", href: "#install" },
-          { label: "Try Verified Demos", href: "#demos" },
-          { label: "Interactive Playground", href: "#playground" }
-        ],
-        followUps: [
-          "How does WearCast's clothing engine work?",
-          "How do I install WearCast and verify the SHA-256?",
-          "Does WearCast work offline?"
-        ],
-        isRefusal: false,
-        boundaryNotice: true,
-        provider: "local-deterministic"
-      };
-    }
-
-    // 3. Multi-turn conversational follow-ups
+    // 2. Multi-turn conversational follow-ups
     const qNorm = cleaned.toLowerCase().replace(/[?!.]+$/, "").trim();
     if (lastResponse) {
       if (
         (qNorm === "tell me more" || qNorm === "explain further" || qNorm === "more details" || qNorm === "show details") &&
         (lastResponse.details || (lastResponse.steps && lastResponse.steps.length))
       ) {
+        const text = lastResponse.details || "Here are the step-by-step instructions:";
         return {
-          answer: lastResponse.details || "Here are the verified step-by-step instructions:",
+          reply: text,
+          answer: text,
           details: "",
           steps: lastResponse.steps || [],
+          mode: lastResponse.mode || "offline_match",
+          badge: badgeForMode(lastResponse.mode || "offline_match"),
           confidence: lastResponse.confidence || "high",
           source: lastResponse.source || "WearCast Website",
           links: lastResponse.links || [],
+          recommendedActions: lastResponse.recommendedActions || [],
           followUps: lastResponse.followUps || [],
+          followUpQuestions: lastResponse.followUps || [],
           category: lastResponse.category,
           matchedEntryId: lastResponse.matchedEntryId,
           isRefusal: false,
-          provider: "local-deterministic"
+          provider: "local-intent-router"
         };
       }
       if (/^(show\s+(me\s+)?the\s+steps|how\s+do\s+i\s+set\s+that\s+up|step\s+by\s+step)$/.test(qNorm)) {
         if (lastResponse.steps && lastResponse.steps.length) {
+          const text = `Step-by-step instructions from ${lastResponse.source}:`;
           return {
-            answer: `Step-by-step instructions from ${lastResponse.source}:`,
+            reply: text,
+            answer: text,
             details: "",
             steps: lastResponse.steps,
+            mode: "offline_match",
+            badge: badgeForMode("offline_match"),
             confidence: "high",
             source: lastResponse.source,
             links: lastResponse.links || [],
+            recommendedActions: lastResponse.recommendedActions || [],
             followUps: lastResponse.followUps || [],
+            followUpQuestions: lastResponse.followUps || [],
             category: lastResponse.category,
             isRefusal: false,
-            provider: "local-deterministic"
+            provider: "local-intent-router"
           };
         }
         if (lastResponse.category) {
@@ -409,27 +839,40 @@ export class WearCastWebsiteRag {
         }
       }
       if (/^(which\s+tutorial|where\s+can\s+i\s+read\s+more|show\s+(me\s+)?the\s+guide)$/.test(qNorm) && lastResponse.links?.length) {
+        const text = `You can explore the official documentation and website section directly using the links below (${lastResponse.source}).`;
         return {
-          answer: `You can explore the official documentation and website section directly using the links below (${lastResponse.source}).`,
+          reply: text,
+          answer: text,
           details: "",
           steps: [],
+          mode: "offline_match",
+          badge: badgeForMode("offline_match"),
           confidence: "high",
           source: lastResponse.source,
           links: lastResponse.links,
+          recommendedActions: lastResponse.recommendedActions || [],
           followUps: lastResponse.followUps || [],
+          followUpQuestions: lastResponse.followUps || [],
           category: lastResponse.category,
           isRefusal: false,
-          provider: "local-deterministic"
+          provider: "local-intent-router"
         };
       }
     }
 
-    // 4. Direct overview match ("what is wearcast", "what is wearcast and how does it work", "tell me about wearcast")
+    // 3. Direct overview match ("what is wearcast", etc.)
     if (/^(what\s+is\s+wearcast(\s+and\s+how\s+does\s+it\s+work)?|tell\s+me\s+about\s+wearcast|about\s+wearcast|who\s+is\s+wearcast\s+for)\??$/i.test(cleaned)) {
       const overview = this.byId.get("wc.overview");
       if (overview) {
-        return this.#composeFromHits([{ entry: overview, score: 25 }], "high");
+        return this.#composeFromHits([{ entry: overview, score: 25, directRatio: 1, phraseMatched: true }], "high");
       }
+    }
+
+    // 4. Visitor Action / Goal Intent Router (runs BEFORE raw keyword scoring so personal/goal queries never mismatch specs)
+    const visitorIntent = this.detectVisitorIntent(cleaned);
+    if (visitorIntent && !visitorIntent.skipForDeepDoc) {
+      const intentResp = this.#buildIntentResponse(visitorIntent, cleaned);
+      if (intentResp) return intentResp;
     }
 
     // 5. Knowledge retrieval & multi-section synthesis
@@ -437,22 +880,29 @@ export class WearCastWebsiteRag {
     const confidence = this.classifyConfidence(hits);
 
     if (!hits.length || confidence === "low") {
+      const clarifyActions = toActionsAndLinks([
+        { id: "explore-intelligence", label: "Explore Intelligence →", reason: "Overview of clothing, weather, AQI & activity modules" },
+        { id: "verified-demos", label: "Try Verified Demos →", reason: "Preview real engine layering & air-quality outputs" },
+        { id: "documentation", label: "Documentation & FAQ →", reason: "Browse user guides, tutorials & troubleshooting" }
+      ]);
+      const clarifyText = "I'm not sure which WearCast topic you're looking for. Are you asking about clothing & layering advice, air quality & protective gear, Android widgets / KWGT, privacy & optional BYOK AI, or downloading the Android APK?";
       return {
-        answer: refusals.lowConfidence,
+        reply: clarifyText,
+        answer: clarifyText,
         details: hits.length
-          ? `Related WearCast website topics: ${hits.slice(0, 3).map(h => h.entry.title).join(" · ")}.`
+          ? `Closest documentation sections: ${hits.slice(0, 3).map(h => h.entry.title).join(" · ")}.`
           : "",
         steps: [],
+        mode: "clarify",
+        badge: badgeForMode("clarify"),
         confidence: "low",
-        source: "WearCast AI · Offline Website Knowledge",
-        links: [
-          { label: "Explore WearCast", href: "#intelligence" },
-          { label: "Documentation", href: "#docs" },
-          { label: "FAQ", href: "#help" }
-        ],
+        source: "WearCast AI · Clarification",
+        links: clarifyActions.links,
+        recommendedActions: clarifyActions.recommendedActions,
         followUps: (this.config.starterQuestions || []).slice(0, 3),
+        followUpQuestions: (this.config.starterQuestions || []).slice(0, 3),
         isRefusal: false,
-        provider: "local-deterministic"
+        provider: "local-intent-router"
       };
     }
 
@@ -463,17 +913,22 @@ export class WearCastWebsiteRag {
     const top = hits[0].entry;
     const topScore = hits[0].score;
 
-    // Select a strong complementary second section from a distinct source for multi-section synthesis
     const secondary = hits
       .slice(1)
       .find(h =>
-        h.score >= Math.max(7.2, topScore * 0.58) &&
+        h.score >= Math.max(7.0, topScore * 0.50) &&
         h.entry.source.split(" · ")[0] !== top.source.split(" · ")[0]
+      )?.entry || hits
+      .slice(1)
+      .find(h =>
+        h.score >= Math.max(12.0, topScore * 0.72) &&
+        h.entry.id !== top.id &&
+        h.entry.source !== top.source
       )?.entry || null;
 
     const statusPrefix = top.status === "planned"
-      ? "Planned / not yet released in v1.7.0: "
-      : (confidence === "medium" ? `From ${top.title}: ` : "");
+      ? "Planned / not yet released: "
+      : (confidence === "medium" ? `Closest WearCast doc match (${top.title}): ` : "");
 
     const detailParts = [];
     if (top.details) detailParts.push(top.details);
@@ -485,17 +940,7 @@ export class WearCastWebsiteRag {
     const combinedSteps = (top.steps && top.steps.length ? top.steps : (secondary?.steps || [])).slice(0, 6);
 
     const rawLinks = [...(top.links || []), ...(secondary?.links || [])];
-    const seenHrefs = new Set();
-    const links = [];
-    for (const l of rawLinks) {
-      const href = sanitizeHref(l.href);
-      const label = String(l.label || "").trim().slice(0, 48);
-      if (label && href && !seenHrefs.has(href)) {
-        seenHrefs.add(href);
-        links.push({ label, href });
-      }
-      if (links.length >= 3) break;
-    }
+    const { recommendedActions, links } = toActionsAndLinks([], rawLinks);
 
     const extraFollowUps = hits
       .slice(1, 4)
@@ -510,16 +955,24 @@ export class WearCastWebsiteRag {
       ? `${top.source} + ${secondary.source.split(" · ")[0]}`
       : (top.source || "WearCast Website");
 
+    const mode = confidence === "high" ? "offline_match" : "clarify";
+    const fullText = statusPrefix + top.summary;
+
     return {
-      answer: statusPrefix + top.summary,
+      reply: fullText,
+      answer: fullText,
       details: detailParts.join("\n\n"),
       steps: combinedSteps,
+      mode,
+      badge: badgeForMode(mode),
       confidence,
       status: top.status || "released",
       category: top.category,
       source,
       links,
+      recommendedActions,
       followUps,
+      followUpQuestions: followUps,
       matchedEntryId: top.id,
       synthesizedFrom: secondary ? [top.id, secondary.id] : [top.id],
       isRefusal: false,

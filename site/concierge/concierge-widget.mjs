@@ -1,10 +1,11 @@
 /**
- * WearCast Website AI Concierge — Lightweight, Accessible Floating Chat Widget.
+ * WearCast Website AI Concierge — Hybrid Intent-First Floating Chat Widget.
  * Lazy-loads assistant-config.json & knowledge-index.json only when opened.
- * Never auto-opens; never interferes with existing website navigation or demos.
+ * Connects to the shared Cloudflare Workers AI endpoint when online, with seamless
+ * intent-aware offline fallback and calibrated honest badges.
  */
 
-import { WearCastWebsiteRag } from "./concierge-rag.mjs";
+import { badgeForMode, WearCastWebsiteRag } from "./concierge-rag.mjs";
 import { createConciergeAdapter } from "./concierge-adapter.mjs";
 
 const BASE_URL = new URL("./", import.meta.url);
@@ -82,11 +83,11 @@ function initWearCastConcierge() {
   );
 
   const titleEl = el("h2", { id: "wearcast-ai-title", className: "wc-ai-title", textContent: "WearCast AI" });
-  const modeBadgeEl = el("span", { className: "wc-ai-mode-badge", textContent: "Offline Verified" });
-  const subtitleEl = el("p", { className: "wc-ai-subtitle" }, ["Website Product Specialist · ", modeBadgeEl]);
+  const modeBadgeEl = el("span", { className: "wc-ai-mode-badge", textContent: "AI Product Guide" });
+  const subtitleEl = el("p", { className: "wc-ai-subtitle" }, ["Website Product Guide · ", modeBadgeEl]);
   const noticeEl = el("p", {
     className: "wc-ai-notice",
-    textContent: "Offline-ready answers from verified WearCast guides · Does not access your personal weather or location."
+    textContent: "Hybrid WearCast guide (Cloudflare Workers AI + offline fallback) · Does not access your live location or forecast."
   });
 
   const clearBtn = el("button", {
@@ -141,7 +142,7 @@ function initWearCastConcierge() {
   const inputEl = el("input", {
     type: "text",
     className: "wc-ai-input",
-    placeholder: "Ask about WearCast features, AQI, KWGT, install…",
+    placeholder: "Ask about outfits, wildfire smoke, widgets, BYOK AI…",
     "aria-label": "Ask WearCast AI a question",
     maxlength: "320",
     autocomplete: "off"
@@ -189,8 +190,8 @@ function initWearCastConcierge() {
     if (!loadPromise) {
       loadPromise = (async () => {
         const [cfgRes, idxRes] = await Promise.all([
-          fetch(new URL("assistant-config.json", BASE_URL)),
-          fetch(new URL("knowledge-index.json", BASE_URL))
+          fetch(new URL("assistant-config.json?v=20261227-hybrid", BASE_URL)),
+          fetch(new URL("knowledge-index.json?v=20261227-hybrid", BASE_URL))
         ]);
         if (!cfgRes.ok || !idxRes.ok) {
           throw new Error("Could not load WearCast AI knowledge assets.");
@@ -200,11 +201,26 @@ function initWearCastConcierge() {
         const adapter = createConciergeAdapter({ config, rag });
         loaded = { config, rag, adapter };
         if (config.offlineNotice) noticeEl.textContent = config.offlineNotice;
-        modeBadgeEl.textContent = adapter.isHostedEnabled() ? "Cloudflare AI · Grounded" : "Offline Verified";
+        const online = typeof navigator === "undefined" ? true : navigator.onLine !== false;
+        modeBadgeEl.textContent = adapter.isHostedEnabled() && online ? "AI Product Guide" : "Offline Doc Match";
         return loaded;
       })();
     }
     return loadPromise;
+  }
+
+  function jumpToTarget(href, event) {
+    if (href.startsWith("#")) {
+      const target = document.querySelector(href);
+      if (target) {
+        event.preventDefault();
+        target.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+        history.replaceState(null, "", href);
+        if (window.innerWidth <= 600) closeDrawer();
+      }
+    }
   }
 
   function renderMessages() {
@@ -213,12 +229,12 @@ function initWearCastConcierge() {
 
     if (!turns.length) {
       const cfg = loaded?.config;
-      const greeting = cfg?.greeting || "Ask WearCast AI about WearCast for Android, verified demos, KWGT formulas, privacy, or downloads.";
+      const greeting = cfg?.greeting || "Ask WearCast AI about clothing intelligence, air quality, widgets & KWGT, privacy, optional BYOK AI, or downloads.";
       const starters = cfg?.starterQuestions || [
-        "What is WearCast and how does it work?",
-        "How do I install WearCast and verify the SHA-256?",
-        "How do Lifestyle & Environmental Intelligence and AQI work?",
-        "How do native widgets and KWGT Studio work?"
+        "What should I wear today?",
+        "Do I need a mask for wildfire smoke?",
+        "How do I add WearCast to my home screen?",
+        "Can I use my own OpenAI or Gemini key?"
       ];
       const welcome = el("div", { className: "wc-ai-welcome" }, [
         el("p", { textContent: greeting }),
@@ -250,7 +266,19 @@ function initWearCastConcierge() {
       }
 
       const resp = turn.response || {};
+      const mode = resp.mode || "offline_match";
+      const badgeLabel = resp.badge || badgeForMode(mode);
       const card = el("div", { className: "wc-ai-turn wc-ai-turn-assistant" });
+
+      card.append(
+        el("div", { className: "wc-ai-badge-row" }, [
+          el("span", {
+            className: `wc-ai-turn-badge wc-ai-badge-${mode.replace(/_/g, "-")}`,
+            textContent: badgeLabel
+          })
+        ])
+      );
+
       card.append(el("p", { textContent: turn.text }));
 
       if (resp.fallbackNote) {
@@ -291,30 +319,30 @@ function initWearCastConcierge() {
         card.append(el("div", { className: "wc-ai-tools" }, [toggleDetails]), detailsBox);
       }
 
-      if (Array.isArray(resp.links) && resp.links.length) {
+      // Render clickable recommended actions (falling back to links when present)
+      const actions = Array.isArray(resp.recommendedActions) && resp.recommendedActions.length
+        ? resp.recommendedActions.map(a => ({
+            label: a.label,
+            href: a.target || a.route,
+            reason: a.reason || ""
+          }))
+        : (Array.isArray(resp.links) ? resp.links.map(l => ({ label: l.label, href: l.href, reason: "" })) : []);
+
+      if (actions.length) {
         card.append(
           el(
             "div",
-            { className: "wc-ai-links" },
-            resp.links.map(link => {
-              const isExternal = link.href.startsWith("https://");
+            { className: "wc-ai-links", "aria-label": "Recommended actions" },
+            actions.slice(0, 3).map(action => {
+              const isExternal = action.href.startsWith("https://");
               return el("a", {
                 className: "wc-ai-link",
-                href: link.href,
-                textContent: link.label,
+                href: action.href,
+                textContent: action.label,
+                title: action.reason || undefined,
                 target: isExternal ? "_blank" : undefined,
                 rel: isExternal ? "noopener noreferrer" : undefined,
-                onClick: e => {
-                  if (link.href.startsWith("#")) {
-                    const target = document.querySelector(link.href);
-                    if (target) {
-                      e.preventDefault();
-                      target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-                      history.replaceState(null, "", link.href);
-                      if (window.innerWidth <= 600) closeDrawer();
-                    }
-                  }
-                }
+                onClick: e => jumpToTarget(action.href, e)
               });
             })
           )
@@ -345,12 +373,16 @@ function initWearCastConcierge() {
         ])
       );
 
-      if (Array.isArray(resp.followUps) && resp.followUps.length) {
+      const followUps = Array.isArray(resp.followUpQuestions) && resp.followUpQuestions.length
+        ? resp.followUpQuestions
+        : (Array.isArray(resp.followUps) ? resp.followUps : []);
+
+      if (followUps.length) {
         card.append(
           el(
             "div",
             { className: "wc-ai-followups" },
-            resp.followUps.slice(0, 3).map(q =>
+            followUps.slice(0, 3).map(q =>
               el("button", {
                 type: "button",
                 className: "wc-ai-chip",
@@ -371,7 +403,7 @@ function initWearCastConcierge() {
           el("span", { className: "wc-ai-dot" }),
           el("span", { className: "wc-ai-dot" }),
           el("span", { className: "wc-ai-dot" }),
-          el("span", { textContent: "Checking verified WearCast knowledge…" })
+          el("span", { textContent: "Thinking through WearCast docs…" })
         ])
       );
     }
@@ -399,14 +431,25 @@ function initWearCastConcierge() {
         lastResponse: lastAssistant,
         history: historySnapshot
       });
-      turns.push({ role: "assistant", text: response.answer, response });
+      if (response.transport === "cloudflare-worker") {
+        modeBadgeEl.textContent = "AI Product Guide";
+      } else if (response.transport && response.transport !== "local-guardrail") {
+        modeBadgeEl.textContent = "Offline Doc Match";
+      }
+      turns.push({ role: "assistant", text: response.reply || response.answer, response });
     } catch {
       turns.push({
         role: "assistant",
-        text: "WearCast AI couldn't load its local knowledge index right now. You can still browse Documentation and FAQ directly on this page.",
+        text: "WearCast AI couldn't load its local guide right now. You can browse Documentation and FAQ directly on this page.",
         response: {
+          mode: "clarify",
+          badge: badgeForMode("clarify"),
           confidence: "low",
           source: "WearCast Website",
+          recommendedActions: [
+            { id: "documentation", label: "Documentation →", target: "#docs", reason: "" },
+            { id: "explore-intelligence", label: "Explore Intelligence →", target: "#intelligence", reason: "" }
+          ],
           links: [
             { label: "Documentation", href: "#docs" },
             { label: "FAQ", href: "#help" }
@@ -447,7 +490,6 @@ function initWearCastConcierge() {
     else closeDrawer();
   });
 
-  // Keyboard accessibility: Escape dismissal and Tab focus management inside the open drawer
   drawerEl.addEventListener("keydown", e => {
     if (e.key === "Escape") {
       e.preventDefault();
@@ -456,7 +498,7 @@ function initWearCastConcierge() {
     }
     if (e.key === "Tab") {
       const focusable = [...drawerEl.querySelectorAll('button:not([disabled]):not([hidden]), a[href], input:not([disabled])')]
-        .filter(el => el.offsetParent !== null);
+        .filter(node => node.offsetParent !== null);
       if (!focusable.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
