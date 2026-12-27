@@ -19,7 +19,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - uses: android-actions/setup-android@v3
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - name: Build, lint and test GitHub APK
         run: bash ./gradlew :app:assembleGithubDebug :app:lintGithubDebug :app:testGithubDebugUnitTest --stacktrace
       - if: github.ref_name == 'codex/wearcast-1.5.1' || github.head_ref == 'codex/wearcast-1.5.1'
@@ -31,7 +31,7 @@ jobs:
           --stacktrace
       - name: Verify APK identity, alignment, signatures and updater isolation
         run: |
-          tools="$ANDROID_HOME/build-tools/35.0.0"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
           flavors=(github)
           if [[ "${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" == codex/wearcast-1.5.1 ]]; then
             flavors+=(foss play samsung)
@@ -44,7 +44,7 @@ jobs:
             "$tools/aapt" dump xmltree "$apk" AndroidManifest.xml > "$RUNNER_TEMP/$flavor-manifest.txt"
             grep -F "package: name='com.wearcast.app'" "$RUNNER_TEMP/$flavor-badging.txt"
             grep -Fx "sdkVersion:'29'" "$RUNNER_TEMP/$flavor-badging.txt"
-            grep -Fx "targetSdkVersion:'35'" "$RUNNER_TEMP/$flavor-badging.txt"
+            grep -Fx "targetSdkVersion:'36'" "$RUNNER_TEMP/$flavor-badging.txt"
             if [[ "$flavor" == github ]]; then
               grep -F "android.permission.REQUEST_INSTALL_PACKAGES" "$RUNNER_TEMP/$flavor-badging.txt"
               grep -F "com.wearcast.app.verified.update" "$RUNNER_TEMP/$flavor-manifest.txt"

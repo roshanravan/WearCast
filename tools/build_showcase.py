@@ -132,14 +132,21 @@ def build(destination):
         if (ROOT / original).is_file():
             add(original, preview, title, "v1.7.0 build 21 · API 35 emulator · synthetic fixture",
                 "Protective equipment")
+    if (ROOT / "docs/screenshots/v1.7.1/v171-ai-provider-github.png").is_file():
+        add("docs/screenshots/v1.7.1/v171-ai-provider-github.png",
+            "docs/screenshots/v1.7.1/readme-previews/v171-ai-provider-github.webp",
+            "Direct AI Provider API Key Links (v1.7.1)",
+            "v1.7.1 build 22 · API 36 emulator · GitHub debug",
+            "Settings")
     latest_categories = {
         "v170-home-advisory": "Home and clothing", "v170-lifestyle-settings": "Lifestyle and exposure",
         "v170-air-quality": "Environmental intelligence", "v170-advisory-gear": "Protective equipment",
         "v170-sun-uv": "Sun and Moon", "v170-moon": "Sun and Moon",
         "v170-window-source-last": "Outdoor activities",
+        "v171-ai-provider-github": "Settings",
     }
     for shot in shots:
-        shot["latest"] = shot["version"].startswith("v1.7.0")
+        shot["latest"] = shot["version"].startswith("v1.7.0") or shot["version"].startswith("v1.7.1")
         if shot["latest"]:
             shot["category"] = latest_categories.get(Path(shot["original"]).stem,
                                                    shot["category"] if shot["category"] == "Protective equipment" else "Weather Details")

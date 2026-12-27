@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,9 +36,6 @@ import androidx.compose.ui.unit.dp
 
 internal const val SUPPORT_EMAIL = "roshanravan@omg.lol"
 private const val PROJECT = "https://github.com/roshanravan/WearCast"
-private const val KOFI = "https://ko-fi.com/roshanravan"
-// Google Play is deferred and its direct-tip exception depends on the final payment setup.
-private val showKoFi get() = BuildConfig.DISTRIBUTION_CHANNEL != "Google Play"
 
 private enum class FeedbackKind(val label: String, val icon: Int, val fields: List<String> = listOf("Details")) {
     BUG("Report a bug", R.drawable.wc_gear, listOf("Problem description", "Steps to reproduce", "Expected behavior", "Actual behavior")),
@@ -50,33 +48,12 @@ private enum class FeedbackKind(val label: String, val icon: Int, val fields: Li
 }
 
 @Composable
-internal fun SupportWearCastCard() {
-    if (!showKoFi) return
-    val context = LocalContext.current
-    var unavailable by rememberSaveable { mutableStateOf(false) }
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                WearIcon(R.drawable.wc_coffee)
-                Text("Support WearCast", style = MaterialTheme.typography.titleMedium)
-            }
-            Text("WearCast is independently developed, free, open source and ad-free. If you enjoy using it, you can buy me a coffee to support its development.")
-            TextButton(onClick = {
-                unavailable = !openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse(KOFI))
-                    .addCategory(Intent.CATEGORY_BROWSABLE))
-            }) { Text("Support on Ko-fi") }
-            if (unavailable) Text("Open $KOFI in a browser.")
-        }
-    }
-}
-
-@Composable
 internal fun HelpSupportDialog(theme: String, fahrenheit: Boolean, onClose: () -> Unit) {
     val context = LocalContext.current
     val configuration = androidx.compose.ui.platform.LocalConfiguration.current
     var feedback by rememberSaveable { mutableStateOf<FeedbackKind?>(null) }
     var error by rememberSaveable { mutableStateOf(false) }
-    fun open(intent: Intent) { error = !openExternal(context, intent) }
+    fun open(intent: Intent) { error = !openExternalLink(context, intent) }
     fun website(url: String) = open(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE))
     val diagnostic = buildString {
         appendLine("WearCast ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE})")
@@ -113,7 +90,7 @@ internal fun HelpSupportDialog(theme: String, fahrenheit: Boolean, onClose: () -
                 TextButton(onClick = { website("$PROJECT/blob/main/docs/USER_GUIDE.md") }) { Text("User guide") }
                 TextButton(onClick = { website(PROJECT) }) { Text("GitHub repository") }
                 TextButton(onClick = { website("$PROJECT/issues") }) { Text("View GitHub Issues") }
-                if (showKoFi) TextButton(onClick = { website(KOFI) }) { Text("Support WearCast on Ko-fi") }
+                VoluntarySupportDialogLink(::website)
                 TextButton(onClick = { website("$PROJECT/blob/main/PRIVACY.md") }) { Text("Privacy policy") }
                 TextButton(onClick = { website("$PROJECT/blob/main/LICENSE") }) { Text("Open-source license") }
                 TextButton(onClick = { website("$PROJECT/blob/main/NOTICE") }) { Text("Third-party notices") }
@@ -133,7 +110,7 @@ private fun FeedbackDialog(kind: FeedbackKind, initialDiagnostic: String, onClos
     var diagnostic by rememberSaveable { mutableStateOf(initialDiagnostic) }
     var attachment by rememberSaveable { mutableStateOf<Uri?>(null) }
     var status by rememberSaveable { mutableStateOf("") }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) {
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) {
         attachment = it?.takeIf { uri -> uri.scheme == "content" }
     }
     val message = kind.fields.zip(answers).filter { it.second.isNotBlank() }
@@ -164,7 +141,10 @@ private fun FeedbackDialog(kind: FeedbackKind, initialDiagnostic: String, onClos
                 }
                 if (kind == FeedbackKind.BUG) {
                     Text("Choose a screenshot only if you want to share it. Check it for personal information first.")
-                    TextButton(onClick = { if (attachment == null) picker.launch("image/*") else attachment = null }) {
+                    TextButton(onClick = {
+                        if (attachment == null) picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        else attachment = null
+                    }) {
                         Text(if (attachment == null) "Choose screenshot" else "Remove selected screenshot")
                     }
                 }
@@ -189,12 +169,12 @@ private fun FeedbackDialog(kind: FeedbackKind, initialDiagnostic: String, onClos
                             .buildUpon().encodedQuery("subject=${Uri.encode(subject)}&body=${Uri.encode(message)}").build())
                     }
                     val handoff = if (image == null) intent else Intent.createChooser(intent, "Choose your email app")
-                    status = if (openExternal(context, handoff)) "Review the draft in your email app."
+                    status = if (openExternalLink(context, handoff)) "Review the draft in your email app."
                     else "No email app is available. Copy the draft and send it to $SUPPORT_EMAIL."
                 }) { Text("Open email draft") }
                 TextButton(enabled = canShare, onClick = {
                     clipboard.setText(AnnotatedString(message))
-                    status = if (openExternal(context, Intent(Intent.ACTION_VIEW, Uri.parse("$PROJECT/issues/new/choose"))
+                    status = if (openExternalLink(context, Intent(Intent.ACTION_VIEW, Uri.parse("$PROJECT/issues/new/choose"))
                             .addCategory(Intent.CATEGORY_BROWSABLE))) "Draft copied. Paste it into your chosen GitHub issue template."
                     else "Draft copied. Open the WearCast repository to create an issue."
                 }) { Text("Copy draft and open GitHub") }
@@ -203,7 +183,54 @@ private fun FeedbackDialog(kind: FeedbackKind, initialDiagnostic: String, onClos
         })
 }
 
-private fun openExternal(context: android.content.Context, intent: Intent): Boolean = try {
+@Composable
+internal fun ReportAiOutputDialog(contextLabel: String, onClose: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var notes by rememberSaveable { mutableStateOf("") }
+    var status by rememberSaveable { mutableStateOf("") }
+    val draft = buildString {
+        appendLine("WearCast ${BuildConfig.VERSION_NAME} (build ${BuildConfig.VERSION_CODE} · ${BuildConfig.DISTRIBUTION_CHANNEL})")
+        appendLine("AI output report · $contextLabel")
+        appendLine()
+        append(notes.trim())
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text("Report AI output") },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "Describe inaccurate, unexpected, or inappropriate AI-generated garment suggestions. Nothing is sent automatically; review your report before sharing.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                OutlinedTextField(
+                    value = notes,
+                    onValueChange = { notes = it.take(2000) },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("What was inaccurate or unexpected?") }
+                )
+                TextButton(enabled = notes.isNotBlank(), onClick = {
+                    clipboard.setText(AnnotatedString(draft))
+                    status = "Report draft copied."
+                }) { Text("Copy report draft") }
+                TextButton(enabled = notes.isNotBlank(), onClick = {
+                    val subject = "WearCast · AI output report"
+                    val uri = Uri.parse("mailto:$SUPPORT_EMAIL")
+                        .buildUpon()
+                        .encodedQuery("subject=${Uri.encode(subject)}&body=${Uri.encode(draft)}")
+                        .build()
+                    status = if (openExternalLink(context, Intent(Intent.ACTION_SENDTO, uri))) "Review the report in your email app."
+                    else "No email app is available. Copy the draft and send it to $SUPPORT_EMAIL."
+                }) { Text("Open email report") }
+                if (status.isNotEmpty()) Text(status, style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text("Close") } }
+    )
+}
+
+internal fun openExternalLink(context: android.content.Context, intent: Intent): Boolean = try {
     context.startActivity(intent)
     true
 } catch (_: ActivityNotFoundException) {

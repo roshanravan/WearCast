@@ -648,10 +648,18 @@ private fun WardrobeEditor(item: WardrobeItem, catalog: ClothingCatalog, duplica
             OutlinedButton(onClick = { scanning = true }) { Text("Scan label or barcode") }
             CloudWardrobeEntry(initialDescription = name) { candidates -> suggestions = candidates }
             if (suggestions.isNotEmpty()) {
+                var reportAiOutput by remember { mutableStateOf(false) }
+                val hasAiSuggestions = suggestions.any { candidate ->
+                    candidate.fields.values.any { it in setOf("ai_visual", "openrouter_visual", "ai_text") }
+                }
                 Text("Choose the intended garment", style = MaterialTheme.typography.titleMedium)
                 suggestions.forEach { candidate ->
                     OutlinedButton(onClick = { review = candidate; suggestions = emptyList() }) { Text(candidate.name) }
                 }
+                if (hasAiSuggestions) {
+                    TextButton(onClick = { reportAiOutput = true }) { Text("Report AI output") }
+                }
+                if (reportAiOutput) ReportAiOutputDialog("Wardrobe AI garment suggestions") { reportAiOutput = false }
             }
 
             val sections = listOf(

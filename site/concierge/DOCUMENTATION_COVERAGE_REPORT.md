@@ -10,7 +10,7 @@
 
 | Metric | Before | After |
 | --- | ---: | ---: |
-| Total Markdown files discovered in repository | 166 | 166 |
+| Total Markdown files discovered in repository | 166 | 169 |
 | Public-safe documentation files indexed | 20 | 52 |
 | Curated product entries | 20 | 20 |
 | Verified website demo fixture entries | 10 | 10 |
@@ -18,8 +18,8 @@
 | **Total indexed knowledge entries** | **131** | **243** |
 | Entries with extracted procedural step-by-step lists | 0 | 99 |
 | Planned/deferred entries tagged `status: "planned"` | 0 | 17 |
-| Index file size (uncompressed JSON) | 137,484 B | 322,255 B |
-| Excluded repository Markdown files | 146 | 114 |
+| Index file size (uncompressed JSON) | 137,484 B | 322,238 B |
+| Excluded repository Markdown files | 146 | 117 |
 
 ---
 
@@ -107,7 +107,7 @@
 
 ---
 
-## 4. Excluded Files & Reasons (114 Files)
+## 4. Excluded Files & Reasons (117 Files)
 
 Excluded files are intentionally withheld from the public website index to protect internal workflows, signing/distribution drafts, pre-implementation research, QA acceptance logs, and raw archive indexes.
 
@@ -117,9 +117,9 @@ Excluded files are intentionally withheld from the public website index to prote
 | Internal development specification, checkpoint, or owner decision register | 23 | `docs/development/advanced-weather-intelligence/ACCEPTANCE_RELEASE.md`, `docs/development/advanced-weather-intelligence/API_AND_DATA_ARCHITECTURE.md`, `docs/development/advanced-weather-intelligence/DEVELOPMENT_PLAN.md` (+20 more) |
 | Internal audit, archive/website meta-doc, historical early release note, or raw 404-row table covered by KWGT Builder | 16 | `docs/AI_ARCHITECTURE.md`, `docs/DOCUMENTATION_AUDIT.md`, `docs/DOCUMENTATION_POLICY.md` (+13 more) |
 | Internal store submission draft, signing pipeline documentation, or dependency dump | 14 | `docs/distribution/ACCEPTANCE.md`, `docs/distribution/DEPENDENCIES.md`, `docs/distribution/LISTING.md` (+11 more) |
-| Screenshot/media provenance inventory (not end-user tutorial prose) | 12 | `docs/media/v1.5.1/README.md`, `docs/media/v1.5/README.md`, `docs/screenshots/v1.5.1/development/README.md` (+9 more) |
+| Screenshot/media provenance inventory (not end-user tutorial prose) | 13 | `docs/media/v1.5.1/README.md`, `docs/media/v1.5/README.md`, `docs/screenshots/v1.5.1/development/README.md` (+10 more) |
+| Excluded from public website allowlist (internal or redundant) | 7 | `docs/INSTALL_COMPATIBILITY_V1.4.0.md`, `docs/RELEASE_NOTES_1.6.2.md`, `docs/RELEASE_NOTES_1.6.5.md` (+4 more) |
 | Internal repository governance, contributor, or release-publishing workflow | 5 | `AGENTS.md`, `AI_DEVELOPMENT_PLAN.md`, `CONTRIBUTING.md` (+2 more) |
-| Excluded from public website allowlist (internal or redundant) | 5 | `docs/INSTALL_COMPATIBILITY_V1.4.0.md`, `docs/RELEASE_NOTES_1.6.2.md`, `docs/RELEASE_NOTES_1.6.5.md` (+2 more) |
 | Granular milestone draft superseded by ROADMAP.md and RELEASE_HISTORY.md | 5 | `docs/roadmap/V1.5.1.md`, `docs/roadmap/V1.6.0.md`, `docs/roadmap/V1.7.0.md` (+2 more) |
 | Pre-implementation internal research and architectural proposal | 4 | `docs/research/MULTI_SOURCE_WEATHER_AUDIT.md`, `docs/research/V1.4_IMPLEMENTATION_PROPOSAL.md`, `docs/research/WEATHER_ARCHITECTURE_OPTIONS.md` (+1 more) |
 | Raw version-by-version changelog covered cleanly by individual Release Notes & Release History | 1 | `CHANGELOG.md` |

@@ -1,6 +1,6 @@
 plugins { id("com.android.application") version "8.7.3"; id("org.jetbrains.kotlin.android") version "2.0.21"; id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" }
-android { namespace = "com.wearcast.app"; compileSdk = 35
- defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 35; versionCode = 21; versionName = "1.7.0"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
+android { namespace = "com.wearcast.app"; compileSdk = 36
+ defaultConfig { applicationId = "com.wearcast.app"; minSdk = 29; targetSdk = 36; versionCode = 22; versionName = "1.7.1"; testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
  val productionKeystore = providers.environmentVariable("WEARCAST_KEYSTORE").orNull
  val githubSigning = productionKeystore?.let { path ->
      signingConfigs.create("persistent") {
@@ -31,12 +31,21 @@ android { namespace = "com.wearcast.app"; compileSdk = 35
      }
  }
  sourceSets {
-     named("foss") { java.srcDir("src/store/java") }
-     named("github") { java.srcDir("src/cloud/java") }
-     named("samsung") { java.srcDir("src/cloud/java") }
-     named("play") { java.srcDir("src/store/java") }
-     named("play") { java.srcDir("src/cloud/java") }
-     named("samsung") { java.srcDir("src/store/java") }
+     named("foss") {
+         java.srcDirs("src/store/java", "src/support/java")
+         res.srcDir("src/support/res")
+     }
+     named("github") {
+         java.srcDirs("src/cloud/java", "src/support/java", "src/cloudSupport/java")
+         res.srcDir("src/support/res")
+     }
+     named("play") {
+         java.srcDir("src/cloud/java")
+     }
+     named("samsung") {
+         java.srcDirs("src/store/java", "src/cloud/java", "src/support/java", "src/cloudSupport/java")
+         res.srcDir("src/support/res")
+     }
  }
  buildFeatures { compose = true; buildConfig = true }
  compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -47,4 +56,6 @@ dependencies {
     implementation("androidx.window:window:1.3.0")
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.7.8")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.7.8")
 }

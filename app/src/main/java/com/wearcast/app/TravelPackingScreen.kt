@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -28,6 +29,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -152,7 +154,8 @@ internal fun TravelPackingScreen(
     }
 
     BackHandler(enabled = result != null) { result = null; status = "" }
-    val scroll = key(result?.id) { rememberScrollState() }
+    val scroll = rememberScrollState()
+    LaunchedEffect(result?.id) { scroll.scrollTo(0) }
     Column(modifier.fillMaxWidth().verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Travel packing", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 val current = result
@@ -272,12 +275,12 @@ internal fun TravelPackingScreen(
                     }
                     OutlinedTextField(from, { from = it.take(10) }, Modifier.fillMaxWidth(),
                         label = { Text("Arrival (YYYY-MM-DD)") }, singleLine = true,
-                        trailingIcon = { IconButton(onClick = { pickDate(from) { from = it } }) {
+                        trailingIcon = { IconButton(onClick = { pickDate(from) { from = it } }, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                             WearIcon(R.drawable.wc_calendar, "Pick arrival date")
                         } })
                     OutlinedTextField(through, { through = it.take(10) }, Modifier.fillMaxWidth(),
                         label = { Text("Departure (YYYY-MM-DD)") }, singleLine = true,
-                        trailingIcon = { IconButton(onClick = { pickDate(through) { through = it } }) {
+                        trailingIcon = { IconButton(onClick = { pickDate(through) { through = it } }, modifier = Modifier.minimumInteractiveComponentSize().sizeIn(minWidth = 48.dp, minHeight = 48.dp)) {
                             WearIcon(R.drawable.wc_calendar, "Pick departure date")
                         } })
                     FilledTonalButton(enabled = city != null && stops.size < 5, onClick = {

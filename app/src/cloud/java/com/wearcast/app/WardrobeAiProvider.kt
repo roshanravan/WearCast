@@ -15,17 +15,17 @@ internal enum class WardrobeAiMode(val label: String) {
     FREE_ONLY("Free only"), PAID_ALLOWED("Paid allowed"), LOCAL_ONLY("Local only")
 }
 
-internal enum class WardrobeAiProvider(val label: String, val base: String?, val terms: String) {
-    OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/pricing"),
-    GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta", "https://ai.google.dev/gemini-api/terms"),
-    GROQ("Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/docs/your-data"),
-    MISTRAL("Mistral AI", "https://api.mistral.ai/v1", "https://mistral.ai/terms/privacy-policy"),
-    CLAUDE("Anthropic Claude", "https://api.anthropic.com/v1", "https://www.anthropic.com/legal/privacy"),
-    GROK("xAI Grok", "https://api.x.ai/v1", "https://x.ai/legal/privacy-policy"),
-    OPENAI("OpenAI", "https://api.openai.com/v1", "https://platform.openai.com/pricing/"),
-    TOGETHER("Together AI", "https://api.together.ai/v1", "https://www.together.ai/pricing"),
-    CUSTOM("Custom HTTPS", null, ""),
-    LOCAL("Local network HTTPS", null, "");
+internal enum class WardrobeAiProvider(val label: String, val base: String?) {
+    OPENROUTER("OpenRouter", "https://openrouter.ai/api/v1"),
+    GEMINI("Google Gemini", "https://generativelanguage.googleapis.com/v1beta"),
+    GROQ("Groq", "https://api.groq.com/openai/v1"),
+    MISTRAL("Mistral AI", "https://api.mistral.ai/v1"),
+    CLAUDE("Anthropic Claude", "https://api.anthropic.com/v1"),
+    GROK("xAI Grok", "https://api.x.ai/v1"),
+    OPENAI("OpenAI", "https://api.openai.com/v1"),
+    TOGETHER("Together AI", "https://api.together.ai/v1"),
+    CUSTOM("Custom HTTPS", null),
+    LOCAL("Local network HTTPS", null);
 
     fun available(mode: WardrobeAiMode) = when (mode) {
         WardrobeAiMode.FREE_ONLY -> this == OPENROUTER
