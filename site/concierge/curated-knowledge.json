@@ -1,0 +1,389 @@
+[
+  {
+    "id": "wc.overview",
+    "category": "overview",
+    "title": "What is WearCast?",
+    "summary": "WearCast is a free, open-source (Apache 2.0) smart weather, clothing, lifestyle, and environmental intelligence app for Android 10+ created by Farshid Roshanravan. Its motto is 'Know the weather. Dress accordingly.'",
+    "details": "WearCast turns weather forecasts into practical layer-by-layer clothing advice, outdoor activity windows, environmental advisories, and travel packing lists using a local rule-based engine—with no ads, required account, or subscription.",
+    "keywords": ["what is wearcast", "overview", "about wearcast", "free", "open source", "android", "clothing advisor", "weather app"],
+    "synonyms": ["tell me about wearcast", "how does wearcast work", "introduction"],
+    "links": [
+      { "label": "Explore WearCast", "href": "#intelligence" },
+      { "label": "Try verified demos", "href": "#demos" },
+      { "label": "Download APK", "href": "#install" }
+    ],
+    "followUps": [
+      "How do I install WearCast and verify the SHA-256?",
+      "Is WearCast free and private?",
+      "What weather sources does WearCast support?"
+    ],
+    "source": "WearCast Website · Overview"
+  },
+  {
+    "id": "wc.why-different",
+    "category": "overview",
+    "title": "What makes WearCast different from other weather apps?",
+    "summary": "Instead of stopping at raw temperatures, WearCast translates forecasts into practical layer-by-layer clothing, Daily Lifestyle & Exposure adjustments, pollutant-specific environmental advisories, protective gear rules, and 6-hazard Better Outdoor Windows—using a 100% free, Apache 2.0 open-source, ad-free, account-free local engine.",
+    "details": "WearCast combines multi-source forecast choice (Open-Meteo models + direct NOAA/NWS with 12-hour comparison), separate US EPA and European CAMS AQI scales with strict N95 vs ozone safety exclusions, offline Astronomy Engine Sun & Moon visuals, 797 clothing types, 19 native widgets, and 404 KWGT variables—all with zero telemetry.",
+    "keywords": ["different", "unique", "special", "why wearcast", "other weather apps", "compare", "advantages", "stand out", "free", "open source"],
+    "synonyms": ["what makes wearcast different", "why use wearcast", "better than other weather apps", "what sets wearcast apart"],
+    "links": [
+      { "label": "Explore WearCast", "href": "#intelligence" },
+      { "label": "Try Verified Demos", "href": "#demos" },
+      { "label": "Privacy & Independence", "href": "#privacy" }
+    ],
+    "followUps": [
+      "How does WearCast recommend clothing?",
+      "Which weather providers are supported?",
+      "Where can I download WearCast?"
+    ],
+    "source": "WearCast Website · Product Comparison"
+  },
+  {
+    "id": "wc.climates-seasons",
+    "category": "clothing",
+    "title": "Climate, Seasonal & Global Weather Support",
+    "summary": "WearCast supports diverse global climates and all four seasons—from sub-zero freezing snow and wind chill to humid summer heat index, high UV, monsoon rain, and breezy transitional days—using global Open-Meteo weather models plus direct NOAA/NWS in eligible US regions.",
+    "details": "You can tailor recommendations further with Feel Cold / Normal / Feel Warm thermal sensitivity, 10 Daily Lifestyle & Exposure presets (including heated or air-conditioned indoor/vehicle climates), °F/°C and mph/km/h units, and multi-city travel packing across different climate zones.",
+    "keywords": ["climate", "climates", "seasons", "winter", "summer", "cold", "hot", "humid", "snow", "heat", "global", "international", "tropical", "freezing"],
+    "synonyms": ["different climates", "cold weather", "hot weather", "all seasons", "work worldwide"],
+    "links": [
+      { "label": "Clothing Intelligence", "href": "#clothing" },
+      { "label": "Interactive Playground", "href": "#playground" },
+      { "label": "Travel & Packing", "href": "#travel" }
+    ],
+    "followUps": [
+      "Which weather providers are supported?",
+      "How do Lifestyle & Exposure presets work?",
+      "How does Travel & Packing work?"
+    ],
+    "source": "WearCast Website · Climates & Personalization"
+  },
+  {
+    "id": "wc.weather-intelligence",
+    "category": "weather",
+    "title": "Weather Intelligence & Forecast Sources",
+    "summary": "WearCast defaults to Open-Meteo Best Match and lets you pick global or per-city models—including direct NOAA/NWS (for eligible US locations), ECMWF IFS, NOAA GFS/HRRR, DWD ICON, Canadian GEM, JMA GSM, ARPEGE, and UK Met Office—plus 12-hour side-by-side forecast comparison.",
+    "details": "Weather Details offers Compact, Visual, and Professional views with temperature & feels-like charts, true-north wind compass (sustained wind vs gusts), rain & snow accumulation, pressure & visibility, optional ECMWF ensemble spread, and Source+ always pinned last and collapsed by default.",
+    "keywords": ["weather", "forecast", "sources", "open-meteo", "noaa", "nws", "ecmwf", "gfs", "compare", "wind compass", "weather details", "compact", "visual", "professional", "source+"],
+    "synonyms": ["weather providers", "forecast models", "graphical weather", "weather snapshot"],
+    "links": [
+      { "label": "Weather Intelligence", "href": "#weather" },
+      { "label": "Explore Weather Details", "href": "#weather-details" }
+    ],
+    "followUps": [
+      "How do Sun & Moon calculations work?",
+      "How do official NOAA/NWS alerts work?",
+      "How does WearCast work offline?"
+    ],
+    "source": "WearCast Website · Weather Intelligence"
+  },
+  {
+    "id": "wc.clothing-style",
+    "category": "clothing",
+    "title": "Clothing, Personal Comfort & Style Intelligence",
+    "summary": "What to Wear Now suggests base, middle, outer, lower-body, footwear, socks, and accessories, while Plan Your Day shows when to add or shed layers and what to carry. Personal comfort supports 797 offline clothing types, 101 families, 30 fabrics, temperature sensitivity, body coverage, and Strict/Flexible matching.",
+    "details": "Today's Vibe lets you pick from 31 searchable fashion aesthetics, 16 optional moods, and 7 color palettes without overriding weather or safety layers. You can test simplified examples in the website Playground or inspect engine-verified fixtures in Verified Demos.",
+    "keywords": ["clothing", "outfit", "layers", "layering", "style", "vibe", "comfort", "sensitivity", "strict", "flexible", "coverage", "797", "families", "fabrics"],
+    "synonyms": ["personal clothing", "today's vibe", "dress warmer", "dress cooler", "raincoat", "umbrella"],
+    "links": [
+      { "label": "Clothing Intelligence", "href": "#clothing" },
+      { "label": "Personal Clothing & Style", "href": "#style-intelligence" },
+      { "label": "Interactive Playground", "href": "#playground" }
+    ],
+    "followUps": [
+      "How do Lifestyle & Exposure presets work?",
+      "How does My Wardrobe personalization work?",
+      "Try the verified examples on this website"
+    ],
+    "source": "WearCast Website · Personal Clothing & Style"
+  },
+  {
+    "id": "wc.lifestyle-exposure",
+    "category": "lifestyle",
+    "title": "Daily Lifestyle & Exposure (v1.7.0)",
+    "summary": "WearCast v1.7.0 introduces 10 per-profile Daily Lifestyle & Exposure presets—Balanced, Mostly indoors, Mostly outdoors, Mostly driving, Office worker, Walking commuter, Public transportation, Frequent transitions, Outdoor worker, and Custom—plus a Today's Lifestyle Home override that expires at local midnight.",
+    "details": "Clothing items organize into Wear now, Remove indoors, Carry or pack, and Add when outside, adapting to heated/air-conditioned cabins and offices while keeping mandatory outdoor thermal and weather protection intact.",
+    "keywords": ["lifestyle", "exposure", "presets", "mostly driving", "mostly indoors", "office worker", "walking commuter", "public transportation", "today's lifestyle", "removable layers"],
+    "synonyms": ["commuting", "driving preset", "indoor outdoor transitions", "midnight override"],
+    "links": [
+      { "label": "Lifestyle & Exposure", "href": "#lifestyle" },
+      { "label": "Try Lifestyle Demos", "href": "#demos" }
+    ],
+    "followUps": [
+      "How do Environmental Intelligence and AQI work?",
+      "What are the protective equipment and N95 rules?",
+      "How does the Better Outdoor Window advisor work?"
+    ],
+    "source": "WearCast Website · Lifestyle & Exposure"
+  },
+  {
+    "id": "wc.environmental-aqi",
+    "category": "environmental",
+    "title": "Environmental Intelligence, AQI & Pollen",
+    "summary": "WearCast evaluates separate US EPA AQI (May 2024 breakpoints, 0–500+) and European CAMS AQI (0–100+) scales without cross-converting them, identifies dominant pollutants only from same-scheme subindices (PM2.5, PM10, O₃, NO₂, SO₂, CO), and shows regional seasonal pollen and UV honestly.",
+    "details": "Modeled CAMS air-quality data is clearly distinguished from station observations, missing or stale readings are never assumed safe, and optional local planning audiences stay strictly on-device. Guidance is informational planning only—never medical advice.",
+    "keywords": ["aqi", "air quality", "us aqi", "european aqi", "eaqi", "epa", "cams", "pm2.5", "pm10", "ozone", "pollen", "uv", "environmental", "advisory"],
+    "synonyms": ["smoke", "wildfire", "smog", "pollutant subindex", "airnow"],
+    "links": [
+      { "label": "Environmental Intelligence", "href": "#environment" },
+      { "label": "Try Environmental Demos", "href": "#demos" }
+    ],
+    "followUps": [
+      "When does WearCast recommend an N95 mask vs not for ozone?",
+      "How does the Better Outdoor Window advisor work?",
+      "How do official NOAA/NWS alerts work?"
+    ],
+    "source": "WearCast Website · Environmental Intelligence"
+  },
+  {
+    "id": "wc.protective-gear",
+    "category": "environmental",
+    "title": "Protective Equipment & N95 Safety Rules",
+    "summary": "WearCast reviews sun, rain, wind, cold, snow, visibility, and air-quality gear. For verified elevated fine particulate pollution (PM2.5/smoke), it can conditionally suggest a well-fitting NIOSH-approved N95 respirator for eligible adults when outdoor exposure is unavoidable.",
+    "details": "Strict safety exclusions apply: particulate respirators do NOT filter ozone (O₃) or other gases and are never recommended for gas-only events; respirators are strictly excluded for infants under 2 and never auto-assigned to minors; reducing exposure indoors and following official warnings always come first.",
+    "keywords": ["protective equipment", "gear", "n95", "respirator", "mask", "ozone", "pm2.5", "smoke", "infant", "children", "exclusions", "safety", "niosh"],
+    "synonyms": ["why no mask for ozone", "wildfire smoke mask", "ffp2", "sunscreen", "sunglasses"],
+    "links": [
+      { "label": "Protective Equipment", "href": "#protective-equipment" },
+      { "label": "Try Environmental Demos", "href": "#demos" }
+    ],
+    "followUps": [
+      "How do US EPA AQI and European AQI differ in WearCast?",
+      "How does the Outdoor Activity Advisor work?",
+      "What are WearCast's privacy guarantees?"
+    ],
+    "source": "WearCast Website · Protective Equipment"
+  },
+  {
+    "id": "wc.outdoor-activities",
+    "category": "activities",
+    "title": "Outdoor Activities & Better Outdoor Window",
+    "summary": "Plan across 13 activity profiles—including Everyday, Walking, Cycling, Hiking, Running, Camping, Fishing, Winter sports, Golf, Outdoor work, Photography, Outdoor leisure, and Motorcycling—with variants, duration, and exertion.",
+    "details": "The Better Outdoor Window heatmap scores upcoming hours across alerts, air quality, UV, rain/snow, wind, and thermal comfort to highlight more favorable windows. Official severe warnings automatically take precedence over routine advice.",
+    "keywords": ["outdoor", "activities", "activity", "walking", "cycling", "hiking", "running", "motorcycling", "better outdoor window", "heatmap", "equipment"],
+    "synonyms": ["best time to walk", "bike gear", "motorcycle", "winter sports", "golf", "camping"],
+    "links": [
+      { "label": "Activities & Equipment", "href": "#activities" },
+      { "label": "Outdoor Window & Source+", "href": "#weather-details" }
+    ],
+    "followUps": [
+      "How do Sun & Moon calculations work?",
+      "How does Travel Packing work?",
+      "How do Lifestyle & Exposure presets work?"
+    ],
+    "source": "WearCast Website · Outdoor Activities"
+  },
+  {
+    "id": "wc.sun-moon",
+    "category": "weather",
+    "title": "Offline Sun & Moon Intelligence",
+    "summary": "WearCast computes sunrise, sunset, solar elevation, dawn, dusk, twilight, daylight duration, and eight lunar phases with illumination completely offline on-device using Astronomy Engine (MIT license), without extra weather API calls.",
+    "details": "Weather Details displays a dynamic solar arc, daylight timeline, UV guidance, and geometric Moon phase visualization for your chosen city and timezone.",
+    "keywords": ["sun", "moon", "sunrise", "sunset", "twilight", "daylight", "lunar", "phase", "illumination", "astronomy", "solar arc", "offline"],
+    "synonyms": ["moon phase", "golden hour", "solar elevation"],
+    "links": [
+      { "label": "Sun & Moon", "href": "#sun-moon" },
+      { "label": "Weather Details Panels", "href": "#weather-details" }
+    ],
+    "followUps": [
+      "What weather sources does WearCast support?",
+      "How do native widgets and KWGT Studio work?",
+      "Try the screenshot gallery"
+    ],
+    "source": "WearCast Website · Sun & Moon"
+  },
+  {
+    "id": "wc.wardrobe-smartscan",
+    "category": "wardrobe",
+    "title": "My Wardrobe, Local Profiles & SmartScan 2.0",
+    "summary": "My Wardrobe lets you catalog garments across local household profiles, mark favorites/availability, and turn on wardrobe matching to see owned items alongside general advice. SmartScan supports offline label/receipt OCR (English, French, Spanish), barcodes/QR, voice, and optional BYOK AI.",
+    "details": "WearCast's core engine does not require AI, an API key, or a subscription. Optional SmartScan 2.0 cloud AI routes (Bring Your Own Key) or trusted local-network HTTPS endpoints require explicit consent and let you review every editable property before saving.",
+    "keywords": ["wardrobe", "smartscan", "ocr", "barcode", "qr", "profiles", "family", "ai", "byok", "api key", "garments", "closet"],
+    "synonyms": ["scan clothing label", "add my clothes", "household profile", "optional ai"],
+    "links": [
+      { "label": "Personal Wardrobe", "href": "#wardrobe" },
+      { "label": "SmartScan & AI Intelligence", "href": "#ai" }
+    ],
+    "followUps": [
+      "Does WearCast require an AI API key or subscription?",
+      "How do I back up my settings and wardrobe?",
+      "What are WearCast's privacy guarantees?"
+    ],
+    "source": "WearCast Website · Wardrobe & SmartScan"
+  },
+  {
+    "id": "wc.travel-packing",
+    "category": "travel",
+    "title": "Travel & Multi-Day Packing Planner",
+    "summary": "Add dated destinations, select travelers and planned activities, and set laundry availability to generate an editable multi-day packing checklist and review wardrobe gaps.",
+    "details": "Travel Packing checks each destination's forecast and environmental conditions; dates beyond the forecast horizon clearly use planning assumptions.",
+    "keywords": ["travel", "packing", "trip", "checklist", "laundry", "destinations", "travelers", "suitcase", "luggage"],
+    "synonyms": ["what to pack", "multi-day trip", "packing list"],
+    "links": [
+      { "label": "Travel & Packing", "href": "#travel" },
+      { "label": "Family & Comfort Profiles", "href": "#family-comfort" }
+    ],
+    "followUps": [
+      "How does My Wardrobe personalization work?",
+      "How do I back up my settings and wardrobe?",
+      "Try the verified demos on this page"
+    ],
+    "source": "WearCast Website · Travel & Packing"
+  },
+  {
+    "id": "wc.widgets-live",
+    "category": "widgets",
+    "title": "Native Android Widgets & WearCast Live",
+    "summary": "WearCast includes 19 native Android widget layouts—covering clothing layers, daily planners, dashboards, weather-only panels, and the Environmental Advisory widget—configurable independently by city, advice mode, colors, and transparency.",
+    "details": "WearCast Live adds an optional persistent notification customizable via Notification Studio (Minimal, Balanced, Detailed, Custom), alongside separate opt-in morning advice and Smart Clothing Alerts with quiet hours.",
+    "keywords": ["widget", "widgets", "native widget", "19 layouts", "wearcast live", "notification studio", "smart clothing alerts", "quiet hours", "homescreen"],
+    "synonyms": ["android widget", "launcher widget", "persistent notification", "rain alert"],
+    "links": [
+      { "label": "Native Android Widgets", "href": "#widgets" },
+      { "label": "WearCast Live & Alerts", "href": "#live" },
+      { "label": "Try Notification Studio Preview", "href": "#playground" }
+    ],
+    "followUps": [
+      "How does KWGT Studio work?",
+      "Why might KWGT formulas show blank values?",
+      "How do I personalize navigation and themes?"
+    ],
+    "source": "WearCast Website · Widgets & Live"
+  },
+  {
+    "id": "wc.kwgt",
+    "category": "widgets",
+    "title": "KWGT Studio & 404 Kustom Variables",
+    "summary": "WearCast supports opt-in, cache-only local broadcasts to KWGT (org.kustom.widget) across 3 city slots (wearcast1, wearcast2, wearcast3), with 404 city-slot variables, 33 templates, and an interactive Formula Builder right here on this website.",
+    "details": "Open Settings → Widgets and KWGT → Open KWGT Studio inside the app, enable sharing, choose a city and slot, and paste a $br(wearcast1,...)$ formula into a KWGT Text item. Favorite wardrobe sharing requires separate consent, and API keys are never broadcast.",
+    "keywords": ["kwgt", "kustom", "studio", "formulas", "formula builder", "404", "33 templates", "wearcast1", "wearcast2", "wearcast3", "broadcast"],
+    "synonyms": ["kustom widget", "br(wearcast1", "kwgt blank", "receiver test"],
+    "links": [
+      { "label": "KWGT Studio & Search", "href": "#kwgt" },
+      { "label": "Interactive Formula Builder", "href": "#kwgt-builder" }
+    ],
+    "followUps": [
+      "Why are my KWGT values blank?",
+      "How do native Android widgets work?",
+      "How does WearCast protect privacy?"
+    ],
+    "source": "WearCast Website · KWGT Studio"
+  },
+  {
+    "id": "wc.personalization-themes",
+    "category": "personalization",
+    "title": "Navigation, Dashboard, Themes & Typography",
+    "summary": "Customize WearCast in the Personalization Center: pick Floating, Classic, or Three-dot navigation; Minimal, Balanced, Comprehensive, or Custom Home layouts with optional Weather Snapshot; Light, Dark, AMOLED black, or Material You Dynamic themes; and typography.",
+    "details": "You can also switch this website's theme (System, Light, Dark, AMOLED) from the Theme selector in the top navigation bar, and preview WearCast's layouts in the Interactive Playground.",
+    "keywords": ["theme", "themes", "dark mode", "amoled", "light", "dynamic", "material you", "typography", "navigation", "floating", "classic", "dashboard", "personalization", "units", "celsius", "fahrenheit"],
+    "synonyms": ["customize appearance", "change layout", "font", "wallpaper colors"],
+    "links": [
+      { "label": "Navigation, Dashboard & Themes", "href": "#personalize" },
+      { "label": "Interactive Playground", "href": "#playground" }
+    ],
+    "followUps": [
+      "How do I back up my settings?",
+      "See the screenshot gallery",
+      "How do I install WearCast?"
+    ],
+    "source": "WearCast Website · Personalization"
+  },
+  {
+    "id": "wc.privacy-backup",
+    "category": "privacy",
+    "title": "Privacy, Offline Use & Encrypted Backup",
+    "summary": "WearCast is free, Apache 2.0 open source, ad-free, and account-free with zero analytics or tracking. Settings, cached forecasts, and wardrobe records stay locally on your device, and clothing/astronomy logic works offline using cached forecasts.",
+    "details": "Standard JSON settings exports always exclude API keys. For moving to a new phone, v1.6.4+ adds an optional password-encrypted complete settings backup that restores credentials into Android Keystore only after explicit selection; wardrobe backup is separate.",
+    "keywords": ["privacy", "offline", "open source", "apache 2.0", "no ads", "no account", "telemetry", "tracking", "backup", "restore", "export", "encrypted", "json", "api keys"],
+    "synonyms": ["is wearcast private", "does it track me", "move to new phone", "move settings to a new phone", "new phone", "secure backup"],
+    "links": [
+      { "label": "Privacy, Safety & Independence", "href": "#privacy" },
+      { "label": "FAQ", "href": "#help" }
+    ],
+    "followUps": [
+      "Does WearCast require an AI API key?",
+      "How do I install WearCast and verify the SHA-256?",
+      "Where is the source code?"
+    ],
+    "source": "WearCast Website · Privacy & Backup"
+  },
+  {
+    "id": "wc.install-editions",
+    "category": "install",
+    "title": "Installation, SHA-256 Verification, Platforms & Editions",
+    "summary": "WearCast requires Android 10 (API 29) or later. The official signed GitHub Releases APK is the active public download (v1.7.0, Build 21). Compare the APK's SHA-256 with the published SHA256SUMS.txt file, and update via WearCast's in-app updater or Obtainium.",
+    "details": "There is no iOS/iPhone version. Google Play, Samsung Galaxy Store, F-Droid, and IzzyOnDroid store channels remain documented separately as deferred/future distribution channels rather than active downloads here.",
+    "keywords": ["install", "download", "apk", "github releases", "sha-256", "checksum", "obtainium", "update", "android 10", "editions", "google play", "f-droid", "galaxy store", "ios", "iphone", "platform"],
+    "synonyms": ["how to install", "is it on play store", "is it on iphone", "verify apk", "latest version"],
+    "links": [
+      { "label": "Install & Update Guide", "href": "#install" },
+      { "label": "Download Latest APK", "href": "#apk" }
+    ],
+    "followUps": [
+      "Where can I find documentation and tutorials?",
+      "Is WearCast free and open source?",
+      "How do I troubleshoot KWGT or stale forecasts?"
+    ],
+    "source": "WearCast Website · Install & Editions"
+  },
+  {
+    "id": "wc.demos-gallery",
+    "category": "demos",
+    "title": "Website Demos, Interactive Playground & Screenshots",
+    "summary": "You can explore WearCast without installing anything using three interactive sections on this website: Verified Demos (engine-verified synthetic v1.7.0 fixtures), Interactive Playground (simplified browser previews), and the Screenshot Gallery (genuine Android captures with provenance).",
+    "details": "All website demos use fixed synthetic/fictional data locally in your browser—they do not run the Android recommendation engine or send weather or AI requests.",
+    "keywords": ["demos", "verified demos", "playground", "screenshots", "gallery", "examples", "fixtures", "preview", "try without installing"],
+    "synonyms": ["see the app", "live demo", "practical examples"],
+    "links": [
+      { "label": "Try Verified Demos", "href": "#demos" },
+      { "label": "Interactive Playground", "href": "#playground" },
+      { "label": "Screenshot Gallery", "href": "#gallery" }
+    ],
+    "followUps": [
+      "How do I install WearCast?",
+      "Where are the user guides and tutorials?",
+      "How does the KWGT Formula Builder work?"
+    ],
+    "source": "WearCast Website · Demos & Gallery"
+  },
+  {
+    "id": "wc.troubleshooting-faq",
+    "category": "support",
+    "title": "Troubleshooting, FAQ & Support",
+    "summary": "Common fixes: if KWGT shows blank values, confirm both apps are in the same Android profile, check the city slot (1–3), run the receiver test $br(wearcast_test,status)$, and resend cached data. If weather says stale, refresh online; existing official APKs upgrade in place, while debug builds require a one-time uninstall.",
+    "details": "For bug reports, feature requests, or support, open a GitHub Issue or contact Farshid Roshanravan at roshanravan@omg.lol. Full user guides are searchable in the Documentation section.",
+    "keywords": ["troubleshooting", "faq", "blank", "kwgt blank", "stale", "install error", "support", "help", "bug", "issue", "email", "contact", "tutorials", "documentation"],
+    "synonyms": ["not working", "fix", "how to get help", "user guides"],
+    "links": [
+      { "label": "Documentation Search", "href": "#docs" },
+      { "label": "FAQ", "href": "#help" },
+      { "label": "About & Support", "href": "#about" }
+    ],
+    "followUps": [
+      "How do I install and verify the official APK?",
+      "How does KWGT Studio work?",
+      "Who created WearCast?"
+    ],
+    "source": "WearCast Website · FAQ & Support"
+  },
+  {
+    "id": "wc.creator-support",
+    "category": "about",
+    "title": "Creator, Story & Voluntary Support",
+    "summary": "WearCast was created by Farshid Roshanravan (@roshanravan). Sia's cycling suggestion helped inspire its Outdoor Activity Intelligence.",
+    "details": "WearCast is independently developed, free, open source (Apache 2.0), and ad-free. Every feature remains free regardless of voluntary Ko-fi support (ko-fi.com/roshanravan).",
+    "keywords": ["creator", "farshid", "roshanravan", "author", "developer", "story", "sia", "ko-fi", "buy me a coffee", "donate", "voluntary", "voluntarily", "support development", "license"],
+    "synonyms": ["who made wearcast", "who built this", "support the developer", "voluntarily support", "support wearcast development"],
+    "links": [
+      { "label": "About the Creator", "href": "#about" },
+      { "label": "Install & Downloads", "href": "#install" }
+    ],
+    "followUps": [
+      "What is WearCast?",
+      "How do I install WearCast?",
+      "What are WearCast's privacy guarantees?"
+    ],
+    "source": "WearCast Website · About"
+  }
+]

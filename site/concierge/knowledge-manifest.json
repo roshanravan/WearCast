@@ -1,0 +1,544 @@
+{
+  "schemaVersion": "2.0.0",
+  "projectId": "wearcast",
+  "websiteUrl": "https://roshanravan.omg.lol/WearCast/",
+  "entryCount": 243,
+  "previousBaselineEntryCount": 131,
+  "curatedEntryCount": 20,
+  "fixtureEntryCount": 10,
+  "docEntryCount": 213,
+  "indexBytes": 322255,
+  "configSha256": "764867fb96304fc636ddacd47e8def0a3e73e2160606160a076c27335fda7fe0",
+  "indexSha256": "3094f68ad4794094292644bbe94fc87cf1edbca89b2af9eecad93942c904e89f",
+  "contentFingerprint": "c65d43ae98d504300a84dd30b4994efa173f39af7fb359d9b03bd154d4fc4d16",
+  "coverage": {
+    "totalDiscoveredDocs": 166,
+    "eligibleDocsIndexed": 52,
+    "excludedDocsCount": 114,
+    "proceduralEntries": 99,
+    "plannedEntries": 17,
+    "byCategory": {
+      "clothing": 25,
+      "about": 1,
+      "demos": 2,
+      "environmental": 14,
+      "install": 17,
+      "widgets": 19,
+      "lifestyle": 11,
+      "activities": 13,
+      "overview": 13,
+      "personalization": 10,
+      "privacy": 11,
+      "weather": 18,
+      "travel": 2,
+      "support": 8,
+      "wardrobe": 13,
+      "planned": 17,
+      "onboarding": 28,
+      "releases": 21
+    }
+  },
+  "sourceInventory": [
+    {
+      "sourceId": "website-curated",
+      "relPath": "site/concierge/curated-knowledge.json",
+      "title": "Curated Website Product Knowledge",
+      "category": "curated",
+      "status": "released",
+      "sha256": "3d1242cd64c3765b5a64cd2c743af1eeda18eaa9b76948a3aadcbf4e2552d024",
+      "entries": 20
+    },
+    {
+      "sourceId": "website-index-html",
+      "relPath": "site/index.html",
+      "title": "WearCast Website HTML",
+      "category": "website",
+      "status": "released",
+      "sha256": "e1cfa7fdc070e3470482c2899537b9859b6927fabb7ce4c4fd3a826bdec1db76",
+      "entries": 0
+    },
+    {
+      "sourceId": "website-verified-fixtures",
+      "relPath": "site/verified-fixtures.json",
+      "title": "WearCast Verified Fixtures",
+      "category": "demos",
+      "status": "released",
+      "sha256": "4e625515a9ca4abf7246120f66813963cab31458390b69aafd5f7a7e97bd3a80",
+      "entries": 10
+    },
+    {
+      "sourceId": "getting-started",
+      "relPath": "docs/GETTING_STARTED.md",
+      "title": "Getting Started Guide",
+      "category": "onboarding",
+      "status": "released",
+      "sha256": "b8e2393620f4c2358448d858f25d23a9782cbf21cf457592ca5d9057f3a32630",
+      "entries": 4
+    },
+    {
+      "sourceId": "user-guide",
+      "relPath": "docs/USER_GUIDE.md",
+      "title": "WearCast User Guide",
+      "category": "onboarding",
+      "status": "released",
+      "sha256": "e77394e7ce443bdd3eba2edd122be60d54156dd55e475dde5c6ef70276fe1e0c",
+      "entries": 9
+    },
+    {
+      "sourceId": "quick-start-15",
+      "relPath": "docs/V1.5_QUICK_START.md",
+      "title": "Illustrated Quick Start",
+      "category": "onboarding",
+      "status": "released",
+      "sha256": "e939942a16efd5efa6d5bf621e3081495e4d2a4b2fe3dbbe74e6773371d7fa52",
+      "entries": 9
+    },
+    {
+      "sourceId": "user-guide-151",
+      "relPath": "docs/V1.5.1_USER_GUIDE.md",
+      "title": "v1.5.1 Illustrated Walkthrough",
+      "category": "onboarding",
+      "status": "released",
+      "sha256": "b999aac1b8d5ef42c483e2e027a72377502a0cedd67850c1544722116504305d",
+      "entries": 6
+    },
+    {
+      "sourceId": "user-guide-160",
+      "relPath": "docs/V1.6.0_USER_GUIDE.md",
+      "title": "v1.6.0 Clothing & Live Walkthrough",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "96e43461e876e9f3a38d0e4f205b5ab2f96a8d0c6cdf17442a2b717d5c3900fc",
+      "entries": 7
+    },
+    {
+      "sourceId": "how-it-works",
+      "relPath": "docs/HOW_IT_WORKS.md",
+      "title": "How WearCast Works",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "eb33e7ce9af423822c6bf78220b41eddba9044b589b581ee3a55ff097d7268a5",
+      "entries": 3
+    },
+    {
+      "sourceId": "features",
+      "relPath": "docs/FEATURES.md",
+      "title": "Feature Encyclopedia",
+      "category": "overview",
+      "status": "released",
+      "sha256": "8fd71807480d4db1613a93645917c45ad7ee913718c236aff7e7dc2124c4d955",
+      "entries": 1
+    },
+    {
+      "sourceId": "app-capabilities",
+      "relPath": "docs/APP_CAPABILITIES.md",
+      "title": "Verified App Capabilities",
+      "category": "overview",
+      "status": "released",
+      "sha256": "199d192a5eef5cc98a3993b47b8318f7846c3912d37d425ed8edf307c6f487ce",
+      "entries": 10
+    },
+    {
+      "sourceId": "weather-intel",
+      "relPath": "docs/WEATHER_INTELLIGENCE.md",
+      "title": "Weather Intelligence & Sources Guide",
+      "category": "weather",
+      "status": "released",
+      "sha256": "d8f9b38c48406675109cf9d4cfe65ca688ff3456ee6f9ace1d09b3eaf859b56b",
+      "entries": 11
+    },
+    {
+      "sourceId": "advanced-weather",
+      "relPath": "docs/ADVANCED_WEATHER.md",
+      "title": "Advanced Weather & Sun/Moon Guide",
+      "category": "weather",
+      "status": "released",
+      "sha256": "693dcd9a0e7672e62c8fdb702660373339bf24ece5e1d406a57152476b13b2b8",
+      "entries": 5
+    },
+    {
+      "sourceId": "catalog",
+      "relPath": "docs/CATALOG.md",
+      "title": "Clothing & Equipment Catalog Guide",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "92cd525b5a4d02e438fd43ae6e8f638016ace5370ccfcf2af49e204099207a83",
+      "entries": 3
+    },
+    {
+      "sourceId": "personal-style",
+      "relPath": "docs/PERSONAL_STYLE.md",
+      "title": "Personal Style & Comfort Tutorial",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "7c376d31747a7f716e194207541acd01926267159d455e2418a1c6918a0403b3",
+      "entries": 4
+    },
+    {
+      "sourceId": "personal-clothing",
+      "relPath": "docs/PERSONAL_CLOTHING_INTELLIGENCE.md",
+      "title": "Personal Clothing & Style Guide",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "c48d1939f68584f86821a841b2cc276ae6887f9927d7f1fdb9609da630d9bdad",
+      "entries": 4
+    },
+    {
+      "sourceId": "personalization-examples",
+      "relPath": "docs/V1.6.8_PERSONALIZATION_EXAMPLES.md",
+      "title": "18 Practical Personalization Examples",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "0added57b2e2c58f59d5e1c3eac5a5145841e9ca316361314508917f02e03594",
+      "entries": 1
+    },
+    {
+      "sourceId": "personalization-audit",
+      "relPath": "docs/V1.6.8_PERSONALIZATION_AUDIT.md",
+      "title": "Thermal Labels & Catalog Refinement",
+      "category": "clothing",
+      "status": "released",
+      "sha256": "01ef8ae3766218b4ef9f53a826b7ace9c723a8861ffb73a03ed0faff13e12bde",
+      "entries": 1
+    },
+    {
+      "sourceId": "lifestyle-env",
+      "relPath": "docs/LIFESTYLE_ENVIRONMENTAL_INTELLIGENCE.md",
+      "title": "Lifestyle & Environmental Intelligence Guide",
+      "category": "environmental",
+      "status": "released",
+      "sha256": "a7ea7802452957c2131aed24ac3595df695edd0fc9ab668a6eca5f33b972e060",
+      "entries": 8
+    },
+    {
+      "sourceId": "practical-examples-170",
+      "relPath": "docs/V1.7.0_PRACTICAL_EXAMPLES.md",
+      "title": "v1.7.0 Engine-Verified Practical Examples",
+      "category": "demos",
+      "status": "released",
+      "sha256": "913a4b0b0d6ec62bce5c8b2a39f688b704351237fd71bee5d77f0dc77661814d",
+      "entries": 1
+    },
+    {
+      "sourceId": "traceability-170",
+      "relPath": "docs/V1.7.0_TRACEABILITY_MATRIX.md",
+      "title": "Scientific Standards & Rule Traceability",
+      "category": "environmental",
+      "status": "released",
+      "sha256": "306e0cec3c581877fd6d1acf1c899e68024f9eae89206bf69b7a3c0726e20342",
+      "entries": 4
+    },
+    {
+      "sourceId": "activities-guide",
+      "relPath": "docs/activities/README.md",
+      "title": "Outdoor Activity Guide",
+      "category": "activities",
+      "status": "released",
+      "sha256": "523620e25a73c9f7b033b73a4c0323c5a845c37812969edda22d2750b055f3d0",
+      "entries": 3
+    },
+    {
+      "sourceId": "cycling-guide",
+      "relPath": "docs/activities/CYCLING.md",
+      "title": "Cycling Ride Planning Tutorial",
+      "category": "activities",
+      "status": "released",
+      "sha256": "e5af376db87ae1532170b3fa094e9c97c0a016805689b1194125f25f58a51c3c",
+      "entries": 4
+    },
+    {
+      "sourceId": "motorcycling-guide",
+      "relPath": "docs/MOTORCYCLING_GUIDE.md",
+      "title": "Motorcycling Intelligence Guide",
+      "category": "activities",
+      "status": "released",
+      "sha256": "2fd9c6fa8d4dfd32817ea9f3e8a67c485ab5586bbbc388e33a7a5560d210e4fe",
+      "entries": 3
+    },
+    {
+      "sourceId": "motorcycle-equipment",
+      "relPath": "docs/MOTORCYCLE_EQUIPMENT_REFERENCE.md",
+      "title": "Motorcycle Equipment Reference",
+      "category": "activities",
+      "status": "released",
+      "sha256": "8be18852448668de5bbc147ed3bf66b7b2dd1c0e7201722cb52c6a3004d48de9",
+      "entries": 1
+    },
+    {
+      "sourceId": "motorcycle-thermal",
+      "relPath": "docs/MOTORCYCLING_THERMAL_EXPOSURE.md",
+      "title": "Motorcycle Airflow & Thermal Exposure",
+      "category": "activities",
+      "status": "released",
+      "sha256": "83ec3878ce5e845fb913f01bc466335097ae1e8e84630e480c3f6a405d26a0c7",
+      "entries": 1
+    },
+    {
+      "sourceId": "scenarios",
+      "relPath": "docs/SCENARIOS.md",
+      "title": "Real-Life Scenarios & Travel Packing",
+      "category": "travel",
+      "status": "released",
+      "sha256": "5247e3fd141f132a64b7cdb8239d54eef64e3c5f1726b59f1c763cf2492b4833",
+      "entries": 1
+    },
+    {
+      "sourceId": "wardrobe-guide",
+      "relPath": "docs/WARDROBE_USER_GUIDE.md",
+      "title": "My Wardrobe User Guide",
+      "category": "wardrobe",
+      "status": "released",
+      "sha256": "c94f62ad1ee59d7dd15d855d797242a1614899127d54b290f92d06c7c9deaad9",
+      "entries": 5
+    },
+    {
+      "sourceId": "smartscan-guide",
+      "relPath": "docs/SMARTSCAN_2_USER_GUIDE.md",
+      "title": "SmartScan 2.0 User Guide",
+      "category": "wardrobe",
+      "status": "released",
+      "sha256": "c096c24d9c6eae27df1f2aa82a11429703d7106630fd47dc8f5b0bbd44e43ac1",
+      "entries": 5
+    },
+    {
+      "sourceId": "ai-provider-matrix",
+      "relPath": "docs/AI_PROVIDER_MATRIX.md",
+      "title": "Optional AI Provider Capability Matrix",
+      "category": "wardrobe",
+      "status": "released",
+      "sha256": "94125cc96021adcd72b29eaeee3c17ed358ac43176cb1054f2fe8f6848fe26fe",
+      "entries": 2
+    },
+    {
+      "sourceId": "privacy-and-ai",
+      "relPath": "docs/PRIVACY_AND_AI.md",
+      "title": "Privacy Requirements for Optional AI",
+      "category": "privacy",
+      "status": "released",
+      "sha256": "fee746704b0e1da6093dfb5451a3c91f32ec62f2a7bcaf842e63714c0695fcc1",
+      "entries": 1
+    },
+    {
+      "sourceId": "settings",
+      "relPath": "docs/SETTINGS.md",
+      "title": "WearCast Settings Reference",
+      "category": "personalization",
+      "status": "released",
+      "sha256": "584a391097bc1bff6bdc78775221c6356dc2f946ae8d2fbb456d3cdb519947a8",
+      "entries": 5
+    },
+    {
+      "sourceId": "settings-162",
+      "relPath": "docs/V1.6.2_SETTINGS.md",
+      "title": "Locations & Settings Export Guide",
+      "category": "personalization",
+      "status": "released",
+      "sha256": "3a8a6f6241f5b2ef21459ea847e88180f26630b62d495cee8df1185084c1b178",
+      "entries": 4
+    },
+    {
+      "sourceId": "widget-guide",
+      "relPath": "docs/WIDGET_GUIDE.md",
+      "title": "Native Android Widgets Guide",
+      "category": "widgets",
+      "status": "released",
+      "sha256": "9bdb184b6eafe8dc3efe35b0d5415d7f9a0a856be4050c6e3ffd9720ff1377b0",
+      "entries": 5
+    },
+    {
+      "sourceId": "kwgt-guide",
+      "relPath": "docs/KUSTOM_INTEGRATION_GUIDE.md",
+      "title": "KWGT Studio Integration Guide",
+      "category": "widgets",
+      "status": "released",
+      "sha256": "859b9c9e6f703a557df1c84017474fa7df484cefb16d5277011fb92f4ff057a0",
+      "entries": 10
+    },
+    {
+      "sourceId": "kwgt-vars",
+      "relPath": "docs/KUSTOM_VARIABLE_REFERENCE.md",
+      "title": "KWGT Variable Reference",
+      "category": "widgets",
+      "status": "released",
+      "sha256": "86199407e22640ef2986e6178038b93cd50aa07288c765178b56afa05b4563a8",
+      "entries": 2
+    },
+    {
+      "sourceId": "backup-guide",
+      "relPath": "docs/SECURE_SETTINGS_BACKUP.md",
+      "title": "Secure Settings Backup & Restore Guide",
+      "category": "privacy",
+      "status": "released",
+      "sha256": "135ab3838b3d5f99c5ecab6879d7b1a81d7f8765777e1e2e0a99102ad8e126a5",
+      "entries": 3
+    },
+    {
+      "sourceId": "faq",
+      "relPath": "docs/FAQ.md",
+      "title": "FAQ & Troubleshooting",
+      "category": "support",
+      "status": "released",
+      "sha256": "fd9f93ae67008e5721b77c89f0c85b2dcc9a30e7a6eae9f123d156873f60a0eb",
+      "entries": 6
+    },
+    {
+      "sourceId": "install-troubleshooting",
+      "relPath": "docs/INSTALL_TROUBLESHOOTING.md",
+      "title": "Installation Troubleshooting Guide",
+      "category": "install",
+      "status": "released",
+      "sha256": "7991b7c8a3a332d77087a5d1cd71eb06ad71077f05d2a6d2f14f868076757590",
+      "entries": 3
+    },
+    {
+      "sourceId": "obtainium-guide",
+      "relPath": "docs/OBTAINIUM_SHIZUKU_GUIDE.md",
+      "title": "Obtainium & Shizuku Update Guide",
+      "category": "install",
+      "status": "released",
+      "sha256": "aa4b50eb084b6bdf54db05eb795f6f22a8da553b83319291774d1d0712a39936",
+      "entries": 12
+    },
+    {
+      "sourceId": "app-update-manager",
+      "relPath": "docs/APP_UPDATE_MANAGER.md",
+      "title": "GitHub App Update Manager Guide",
+      "category": "install",
+      "status": "released",
+      "sha256": "1b521b4c19238360d1388beffefeec9fa656ddbb3b8e43e4f5eea4bed4a18faa",
+      "entries": 1
+    },
+    {
+      "sourceId": "help-support",
+      "relPath": "docs/V1.5_HELP_SUPPORT.md",
+      "title": "Help, Feedback & Diagnostics Guide",
+      "category": "support",
+      "status": "released",
+      "sha256": "d64e76535396d711a637eb208941b3a6dbd283924f489696ecc5f3dbd2255265",
+      "entries": 1
+    },
+    {
+      "sourceId": "privacy-policy",
+      "relPath": "PRIVACY.md",
+      "title": "WearCast Privacy Policy",
+      "category": "privacy",
+      "status": "released",
+      "sha256": "bda896dac3ac24b32d7204a49e8e09d5aa15a4be918d026137cfa7d1a7768d67",
+      "entries": 5
+    },
+    {
+      "sourceId": "security-policy",
+      "relPath": "SECURITY.md",
+      "title": "Security Reporting Policy",
+      "category": "privacy",
+      "status": "released",
+      "sha256": "2bbf8ea320f338a0d1c492ecfcaf5b3bcaba37ddc41811409f37fb78e5c6117c",
+      "entries": 1
+    },
+    {
+      "sourceId": "release-170",
+      "relPath": "docs/RELEASE_NOTES_1.7.0.md",
+      "title": "Release Notes v1.7.0",
+      "category": "releases",
+      "status": "released",
+      "sha256": "7c06103fde699b6a6658b9d32ca042b6db698dbe842fc504c2a10e072f2ec9a6",
+      "entries": 1
+    },
+    {
+      "sourceId": "release-168",
+      "relPath": "docs/RELEASE_NOTES_1.6.8.md",
+      "title": "Release Notes v1.6.8",
+      "category": "releases",
+      "status": "released",
+      "sha256": "0c33635d64a758e412f9234506ba667985525fa9963aa896857673b3be69974e",
+      "entries": 1
+    },
+    {
+      "sourceId": "release-167",
+      "relPath": "docs/RELEASE_NOTES_1.6.7.md",
+      "title": "Release Notes v1.6.7",
+      "category": "releases",
+      "status": "released",
+      "sha256": "b63dd0f404c212d010ae4b4eb0b7e4dbbfd2d4ab24c3bf95208ca5e972a62adb",
+      "entries": 2
+    },
+    {
+      "sourceId": "release-166",
+      "relPath": "docs/RELEASE_NOTES_1.6.6.md",
+      "title": "Release Notes v1.6.6",
+      "category": "releases",
+      "status": "released",
+      "sha256": "2ef0a153c64bc0b2e435c2035b7a529842ce3ee3a0f0795349a5fbe4c88c9a64",
+      "entries": 2
+    },
+    {
+      "sourceId": "release-164",
+      "relPath": "docs/RELEASE_NOTES_1.6.4.md",
+      "title": "Release Notes v1.6.4",
+      "category": "releases",
+      "status": "released",
+      "sha256": "2f9f9a7ce4495ff96c42e5df00dfcec893938dbdea137738e06bb1b09de22702",
+      "entries": 1
+    },
+    {
+      "sourceId": "release-163",
+      "relPath": "docs/RELEASE_NOTES_1.6.3.md",
+      "title": "Release Notes v1.6.3",
+      "category": "releases",
+      "status": "released",
+      "sha256": "af939275403c60203ca099db4aa62e66bce75e428a9bfc72dcdfc28eb341708a",
+      "entries": 2
+    },
+    {
+      "sourceId": "release-161",
+      "relPath": "docs/RELEASE_NOTES_1.6.1.md",
+      "title": "Release Notes v1.6.1",
+      "category": "releases",
+      "status": "released",
+      "sha256": "ebb0129464d999da414f99b95f374e43aada19c0750a0fd5378d3a0c8fa6186f",
+      "entries": 6
+    },
+    {
+      "sourceId": "release-160",
+      "relPath": "docs/RELEASE_NOTES_1.6.0.md",
+      "title": "Release Notes v1.6.0",
+      "category": "releases",
+      "status": "released",
+      "sha256": "f65f9ac95e683270ac47f6bc5c1b995e14323986b52c335f69c94db175036a99",
+      "entries": 4
+    },
+    {
+      "sourceId": "release-history",
+      "relPath": "docs/RELEASE_HISTORY.md",
+      "title": "WearCast Release History",
+      "category": "releases",
+      "status": "released",
+      "sha256": "449ebba2352a0eb24fdb8c1838b487b8844b41bd061cdda8b94bb1acfa25a718",
+      "entries": 2
+    },
+    {
+      "sourceId": "roadmap",
+      "relPath": "ROADMAP.md",
+      "title": "WearCast Public Roadmap (Planned)",
+      "category": "planned",
+      "status": "planned",
+      "sha256": "e3baf77c1d0786f8bb7610aaa652b584e80ffcc3aceface95624e3b4f27d1366",
+      "entries": 15
+    },
+    {
+      "sourceId": "deferred-features",
+      "relPath": "docs/DEFERRED_FEATURES.md",
+      "title": "Deferred & Planned Work",
+      "category": "planned",
+      "status": "planned",
+      "sha256": "f45d6460faf6b00dd2689ba5b67a522b50fb095e39219c4a11a614d2f0b3b429",
+      "entries": 2
+    }
+  ],
+  "validation": {
+    "passed": true,
+    "errorCount": 0,
+    "duplicateIds": 0,
+    "forbiddenMatches": 0
+  }
+}
