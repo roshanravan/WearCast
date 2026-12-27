@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
@@ -73,7 +74,7 @@ internal fun WardrobePhotosDialog(item: WardrobeItem, store: WardrobeStore, onCl
     }
     LaunchedEffect(item.id) { update {} }
 
-    val choose = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+    val choose = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             val label = kind
             update { store.addPhoto(item.profileId, item.id, label, normalizedWardrobePhoto(context, uri)) }
@@ -109,7 +110,7 @@ internal fun WardrobePhotosDialog(item: WardrobeItem, store: WardrobeStore, onCl
                     }
                 }
                 Row {
-                    TextButton(onClick = { choose.launch("image/*") }, enabled = !loading && labels.size < 8) { Text("Choose photo") }
+                    TextButton(onClick = { choose.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }, enabled = !loading && labels.size < 8) { Text("Choose photo") }
                     TextButton(onClick = {
                         try {
                             val file = newWardrobeCapture(context)

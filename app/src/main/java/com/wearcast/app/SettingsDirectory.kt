@@ -32,7 +32,7 @@ internal enum class SettingsArea(val label: String, val summary: String, val ico
     PRIVACY("Privacy and data", "Data use, licenses and privacy policy", R.drawable.wc_protection),
     BACKUP("Backup and restore", "Export JSON or restore settings and encrypted credentials, or manage wardrobe files and photos", R.drawable.wc_share),
     SUPPORT("Help & Support", "Tutorials, feedback and developer contact", R.drawable.wc_info),
-    ABOUT("About and updates", "Version, credits and distribution channel", R.drawable.wc_refresh, "app installer APK")
+    ABOUT(UpdateManager.aboutAreaLabel, "Version, credits and distribution channel", R.drawable.wc_info, UpdateManager.aboutAreaKeywords)
 }
 
 internal fun settingsSearch(query: String): List<SettingsArea> {

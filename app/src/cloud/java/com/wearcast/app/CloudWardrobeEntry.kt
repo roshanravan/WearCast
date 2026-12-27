@@ -3,6 +3,7 @@ package com.wearcast.app
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,6 +34,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun AiIntelligenceSettings() {
     var diagnosticResult by remember { mutableStateOf<List<WardrobeDraft>?>(null) }
+    var reportingAi by remember { mutableStateOf(false) }
     Column {
         WardrobeAiEntry(null)
         WardrobeAiEntry(onDrafts = { diagnosticResult = it }, diagnostic = true)
@@ -49,9 +51,11 @@ internal fun AiIntelligenceSettings() {
                             Text("${key.replace('_', ' ')}: $value")
                         }
                     }
+                    TextButton(onClick = { reportingAi = true }) { Text("Report AI output") }
                 }
             }, confirmButton = { TextButton(onClick = { diagnosticResult = null }) { Text("Close test result") } })
     }
+    if (reportingAi) ReportAiOutputDialog("Recognition diagnostics") { reportingAi = false }
 }
 
 @Composable
@@ -73,6 +77,8 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
     val scope = rememberCoroutineScope()
     val prefs = remember(context) { context.getSharedPreferences("wardrobeAi", 0) }
     var enabled by remember { mutableStateOf(prefs.getBoolean("enabled", false)) }
+    var firstUseConsented by remember { mutableStateOf(prefs.getBoolean("ai_first_use_consent_v1", false)) }
+    var showFirstUseConsent by remember { mutableStateOf(false) }
     var mode by remember { mutableStateOf(WardrobeAiMode.entries.firstOrNull { it.name == prefs.getString("mode", "") }
         ?: WardrobeAiMode.FREE_ONLY) }
     var provider by remember(mode) { mutableStateOf(WardrobeAiProvider.entries.firstOrNull {
@@ -104,7 +110,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
     var history by remember { mutableStateOf(readWardrobeAiUsage(prefs.getString(AI_USAGE_HISTORY_KEY, null))) }
     var limitText by remember(provider) { mutableStateOf(prefs.getInt("limit.${provider.name}", 20).toString()) }
     val limit = limitText.toIntOrNull()?.takeIf { it in 1..999 }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetMultipleContents()) { images = it.take(3); allowedRoute = null }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(3)) { images = it.take(3); allowedRoute = null }
     val requiresKey = provider != WardrobeAiProvider.LOCAL
     val mayCharge = mode == WardrobeAiMode.PAID_ALLOWED
 
@@ -131,8 +137,12 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
             if (diagnostic) Text("Test text only, one garment photo, or multiple views. Use only nonprivate test inputs. Provider and model choices in this dialog are temporary; real API attempts count against your local request limit.")
             Text("WearCast is free. Optional third-party AI services may charge for API usage according to their own pricing policies. Any applicable charges are the responsibility of the user.")
             FilterChip(enabled, {
-                enabled = !enabled
-                if (!diagnostic) prefs.edit().putBoolean("enabled", enabled).apply()
+                if (!enabled && !firstUseConsented) {
+                    showFirstUseConsent = true
+                } else {
+                    enabled = !enabled
+                    if (!diagnostic) prefs.edit().putBoolean("enabled", enabled).apply()
+                }
             }, { Text(if (enabled) "Optional AI enabled" else "Optional AI off") }, enabled = !busy)
             if (enabled) {
                 Text("Routing mode", style = MaterialTheme.typography.titleSmall)
@@ -156,9 +166,15 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                     provider == WardrobeAiProvider.OPENAI -> Text("Requires your own OpenAI API account and a restricted project key. Recognition may incur API charges. For a server-held key, use a gateway through Custom HTTPS instead.")
                     else -> Text("Use your own account and API key. The chosen endpoint may bill each recognition request. Image support, output format, access and retention depend on its model and terms.")
                 }
-                if (provider.terms.isNotEmpty()) TextButton(onClick = {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(provider.terms))) }
-                }) { Text("Provider terms and limits") }
+                val termsUrl = AiChannelPolicy.providerTermsUrl(provider)
+                if (AiChannelPolicy.allowClickableProviderTerms && termsUrl.isNotEmpty()) {
+                    TextButton(onClick = {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(termsUrl))) }
+                    }) { Text("Provider terms and limits") }
+                } else {
+                    val setupNote = AiChannelPolicy.providerSetupNote(provider)
+                    if (setupNote.isNotEmpty()) Text(setupNote, style = MaterialTheme.typography.bodySmall)
+                }
                 OutlinedTextField(keyEntry, { keyEntry = it.take(512) },
                     label = { Text(if (savedKey) "Replace saved API key" else if (requiresKey) "API key" else "API key (optional)") },
                     enabled = !busy && !diagnostic, singleLine = true, visualTransformation = PasswordVisualTransformation(),
@@ -243,7 +259,7 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
                     }) { Text("Clear AI request history") }
                 }
                 if (onDrafts != null) {
-                    Button(enabled = !busy, onClick = { pick.launch("image/*") }) {
+                    Button(enabled = !busy, onClick = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }) {
                         Text(if (images.isEmpty()) "Choose up to three garment photos" else "Change ${images.size} selected photos")
                     }
                     if (images.isNotEmpty()) TextButton(onClick = { images = emptyList() }, enabled = !busy) { Text("Clear photos") }
@@ -307,4 +323,29 @@ private fun WardrobeAiDialog(onDrafts: ((List<WardrobeDraft>) -> Unit)?, initial
             }
         }) { Text(if (busy) "Working…" else if (diagnostic) "Run selected recognition test" else "Review AI suggestions") }
     }, dismissButton = { TextButton(enabled = !busy, onClick = close) { Text("Close") } })
+    if (showFirstUseConsent) {
+        AlertDialog(
+            onDismissRequest = { showFirstUseConsent = false },
+            title = { Text("Enable optional BYOK AI?") },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("WearCast’s core weather, clothing, wardrobe, and offline SmartScan features never require AI.")
+                    Text("When you opt in and submit a request, only the garment photos or text description you explicitly select are sent to the third-party or local endpoint you configure with your own API key. Saved wardrobe inventory, profiles, and locations are never sent.")
+                    Text("AI-generated garment suggestions may be inaccurate. Review every field before saving, and use Report AI output if a suggestion is unexpected.")
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    firstUseConsented = true
+                    enabled = true
+                    showFirstUseConsent = false
+                    prefs.edit().putBoolean("ai_first_use_consent_v1", true).apply()
+                    if (!diagnostic) prefs.edit().putBoolean("enabled", true).apply()
+                }) { Text("I understand, enable") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFirstUseConsent = false }) { Text("Keep AI off") }
+            }
+        )
+    }
 }

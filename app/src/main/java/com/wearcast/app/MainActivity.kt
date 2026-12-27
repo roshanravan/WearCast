@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -252,7 +253,7 @@ class MainActivity : ComponentActivity() {
  override fun onNewIntent(intent: Intent) {
  super.onNewIntent(intent)
  setIntent(intent)
- if(intent.getBooleanExtra("openAppUpdates",false)) appUpdates=true
+ if(UpdateManager.shouldOpenFromIntent(intent)) appUpdates=true
  openWidget(intent)
  }
  override fun onSaveInstanceState(outState: Bundle) {
@@ -277,6 +278,7 @@ class MainActivity : ComponentActivity() {
      lifecycleScope.launch(Dispatchers.IO) { syncKustomFromSavedCities(this@MainActivity) }
  }
  override fun onCreate(savedInstanceState:Bundle?){
+ enableEdgeToEdge()
  super.onCreate(savedInstanceState)
  if (!prefs.contains("setup.step")) {
      val info = packageManager.getPackageInfo(packageName, 0)
@@ -289,8 +291,8 @@ class MainActivity : ComponentActivity() {
      }
      edit.apply()
  }
- scheduleAppUpdates(this)
- appUpdates=intent.getBooleanExtra("openAppUpdates",false)
+ UpdateManager.schedule(this)
+ appUpdates = UpdateManager.shouldOpenFromIntent(intent)
  mode=prefs.getString("mode","city") ?: "city"
  savedPlaces=store.places()
  val initialCity = store.active(savedPlaces)
@@ -772,13 +774,13 @@ class MainActivity : ComponentActivity() {
  SettingsArea.SUPPORT -> Button(onClick={helpSupport=true}){Text("Open help and feedback")}
  SettingsArea.ABOUT -> {
      Text("WearCast ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}")
-     Button(onClick={appUpdates=true}){Text("App updates")}
+     UpdateManager.AboutButton { appUpdates = true }
      TextButton(onClick={about=true}){Text("About WearCast")}
  }
  }
  }
  }
- if(appUpdates) AppUpdateDialog{appUpdates=false}
+ UpdateManager.DialogHost(appUpdates) { appUpdates = false }
  if(typographyOpen) WearTypographyDialog(typography, onApply = {
      typography = it
      it.save(prefs)
@@ -822,6 +824,7 @@ class MainActivity : ComponentActivity() {
          Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
              Text("WearCast ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE} · ${BuildConfig.DISTRIBUTION_CHANNEL}")
              SupportWearCastCard()
+             AboutProjectLinks()
              TextButton(onClick = { about = false; helpSupport = true }) { Text("Help & Support") }
              DeveloperContact()
              Text("A personal weather and clothing advisor that translates forecast conditions into practical clothing recommendations for morning, afternoon, evening and night.")

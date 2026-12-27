@@ -345,6 +345,11 @@ internal fun TodayForecast(
                         )
                     }
                 }
+                Text(
+                    "Informational public-standard planning guidance (EPA/EEA/NWS/NIOSH) — not medical advice.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

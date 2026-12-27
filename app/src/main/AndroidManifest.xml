@@ -13,9 +13,11 @@
     <application
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="false"
         android:icon="@drawable/ic_wearcast"
         android:label="WearCast"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@drawable/ic_wearcast"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.NoActionBar">

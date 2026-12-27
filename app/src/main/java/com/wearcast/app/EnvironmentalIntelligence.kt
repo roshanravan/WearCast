@@ -134,7 +134,7 @@ enum class EnvironmentalAudience(val label: String, val summary: String, val isM
     CHILD_TEEN("Child / teen (2–17)", "Caregiver exposure-reduction priority; no auto-assigned adult respirators", true),
     OLDER_ADULT("Older adult", "Sensitive group for particulate and ozone advisories"),
     PREGNANCY("Pregnancy", "Sensitive group guidance for fine smoke/particulate and ozone events"),
-    POLLUTION_SENSITIVE("Heart / lung sensitivity", "Broader sensitive-group precautions (not a medical diagnosis)"),
+    POLLUTION_SENSITIVE("Heart / lung sensitivity", "Public EPA/EEA sensitive-group planning awareness (informational only — not medical advice or diagnosis)"),
     OUTDOOR_ATHLETE("Outdoor athlete", "High-exertion outdoor planning and timing adjustments"),
     OUTDOOR_WORKER("Outdoor worker", "Sustained outdoor exposure caveats; follow workplace safety rules"),
     CAREGIVER_FAMILY("Caregiver / family", "Household planning considering mixed-age outdoor exposure")

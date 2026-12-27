@@ -10,7 +10,11 @@ class SettingsDirectoryTest {
         assertEquals(listOf(SettingsArea.BACKUP), settingsSearch("export JSON"))
         assertEquals(listOf(SettingsArea.WIDGETS), settingsSearch("KWGT"))
         assertEquals(listOf(SettingsArea.APPEARANCE), settingsSearch("dark mode"))
-        assertEquals(listOf(SettingsArea.ABOUT), settingsSearch("app updates"))
+        if (UpdateManager.supportsInAppUpdates) {
+            assertEquals(listOf(SettingsArea.ABOUT), settingsSearch("app updates"))
+        } else {
+            assertEquals(listOf(SettingsArea.ABOUT), settingsSearch("distribution channel"))
+        }
         assertEquals(SettingsArea.entries.toList(), settingsSearch(" "))
         assertTrue(settingsSearch("unlisted fixture").isEmpty())
     }
