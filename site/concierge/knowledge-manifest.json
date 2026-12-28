@@ -2,27 +2,27 @@
   "schemaVersion": "2.0.0",
   "projectId": "wearcast",
   "websiteUrl": "https://roshanravan.omg.lol/WearCast/",
-  "entryCount": 243,
+  "entryCount": 246,
   "previousBaselineEntryCount": 131,
-  "curatedEntryCount": 20,
+  "curatedEntryCount": 21,
   "fixtureEntryCount": 10,
-  "docEntryCount": 213,
-  "indexBytes": 322238,
-  "configSha256": "49c3b0631060d933a28ffed831e54253f35a19e43eb2c212055e130ebacdbc61",
-  "indexSha256": "7081fa806058b14700248af850c1515cd955bd4ccb22c1d81a7d27d253d755ad",
-  "contentFingerprint": "a22d8230bd20362446a6c8256fd436c7ca235c7a42474062609c1f5da06bebed",
+  "docEntryCount": 215,
+  "indexBytes": 326642,
+  "configSha256": "19817c727c73b2164604174b2b012dbfecdf9f100b9ba1181b379b7e5b7de72e",
+  "indexSha256": "36d9d400f365c8822c2cc9d006400ce3a4d84bc2d39a8046edfe5d7249e55a78",
+  "contentFingerprint": "f4e486f6507313874928f12e6ad93e868a113c95540a1842f0f45a29f26a1148",
   "coverage": {
     "totalDiscoveredDocs": 169,
     "eligibleDocsIndexed": 52,
     "excludedDocsCount": 117,
-    "proceduralEntries": 99,
+    "proceduralEntries": 101,
     "plannedEntries": 17,
     "byCategory": {
       "clothing": 25,
       "about": 1,
       "demos": 2,
       "environmental": 14,
-      "install": 17,
+      "install": 18,
       "widgets": 19,
       "lifestyle": 11,
       "activities": 13,
@@ -34,7 +34,7 @@
       "support": 8,
       "wardrobe": 13,
       "planned": 17,
-      "onboarding": 28,
+      "onboarding": 30,
       "releases": 21
     }
   },
@@ -45,8 +45,8 @@
       "title": "Curated Website Product Knowledge",
       "category": "curated",
       "status": "released",
-      "sha256": "78b08f85cb3f34598b5ba0685a2a20ebd98e5228c52ddbdc9856f8a22dfb27eb",
-      "entries": 20
+      "sha256": "4a31b882d4f355d1f548efc35935d671d10f6ba3b04a4576e63812b338715910",
+      "entries": 21
     },
     {
       "sourceId": "website-index-html",
@@ -54,7 +54,7 @@
       "title": "WearCast Website HTML",
       "category": "website",
       "status": "released",
-      "sha256": "8ee2f2f2cfd7cfa2de34e6e1b12071a2c54ce2ce5306e80cd8cd009b57cb907d",
+      "sha256": "e124c47858d4641e20ac9af1a2fac8040c6ac7038e547ef0e079b30932621503",
       "entries": 0
     },
     {
@@ -72,8 +72,8 @@
       "title": "Getting Started Guide",
       "category": "onboarding",
       "status": "released",
-      "sha256": "b8e2393620f4c2358448d858f25d23a9782cbf21cf457592ca5d9057f3a32630",
-      "entries": 4
+      "sha256": "8ae037ec44214d99dacf7a7bdc80116de14d39989c024f87726a6e5bee08c7e3",
+      "entries": 6
     },
     {
       "sourceId": "user-guide",
@@ -378,7 +378,7 @@
       "title": "FAQ & Troubleshooting",
       "category": "support",
       "status": "released",
-      "sha256": "fd9f93ae67008e5721b77c89f0c85b2dcc9a30e7a6eae9f123d156873f60a0eb",
+      "sha256": "9490f5d3a699dfb028f9e251ac62b846ea2605558603e343575f44ac3c9c5c24",
       "entries": 6
     },
     {

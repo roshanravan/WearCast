@@ -173,11 +173,20 @@ export const WEARCAST_SITE_MANIFEST = Object.freeze([
     exampleGoals: ["does this track my location", "need an account", "privacy policy", "encrypted backup", "offline"]
   },
   {
+    id: "play-testing",
+    title: "Google Play Closed Testing (3 Steps)",
+    shortName: "Join Google Play Test",
+    route: "#play-testing",
+    purpose: "Join WearCast v1.7.1 (Build 22) in Google Play Closed Testing for automatic Play Store updates: (1) join groups.google.com/g/wearcast-closed-testers, (2) opt in at play.google.com/apps/testing/com.wearcast.app, (3) install from Google Play and keep installed 14 days.",
+    requiredInputs: [],
+    exampleGoals: ["google play", "play store", "join closed test", "become a tester", "automatic play updates"]
+  },
+  {
     id: "download-apk",
     title: "Download APK & Verify SHA-256",
     shortName: "Download APK",
     route: "#install",
-    purpose: "Official signed GitHub Releases APK (v1.7.1 Build 22 for Android 10+), SHA-256 checksum verification, in-app updater, and Obtainium tracking.",
+    purpose: "Choose Google Play Closed Testing (recommended for testers, automatic Play Store updates) or the Direct GitHub APK (WearCast-v1.7.1.apk, Build 22 for Android 10+) with SHA-256 verification and Obtainium.",
     requiredInputs: [],
     exampleGoals: ["download apk", "install wearcast", "verify sha-256", "obtainium", "latest release"]
   },

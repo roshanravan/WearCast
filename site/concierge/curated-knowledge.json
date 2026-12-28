@@ -309,19 +309,40 @@
     "source": "WearCast Website · Privacy & Backup"
   },
   {
+    "id": "wc.play-closed-testing",
+    "category": "install",
+    "title": "Google Play Closed Testing — How to Join (v1.7.1, Build 22)",
+    "summary": "WearCast v1.7.1 (Build 22) is live in Google Play Closed Testing (recommended for testers, with automatic Play Store updates). Join in 3 steps using the same Google account as your Play Store: (1) join the Google Group at https://groups.google.com/g/wearcast-closed-testers, (2) opt in at https://play.google.com/apps/testing/com.wearcast.app ('Become a tester'), and (3) download WearCast at https://play.google.com/store/apps/details?id=com.wearcast.app and keep it installed for 14 days to help unlock the public Play Store release.",
+    "details": "You can also install the direct signed GitHub release (WearCast-v1.7.1.apk) at any time from #install. Samsung Galaxy Store and F-Droid remain separate/deferred channels, and there is no iOS/iPhone version.",
+    "keywords": ["google play", "play store", "closed testing", "closed test", "tester", "become a tester", "beta", "google group", "14 days", "play updates", "join test"],
+    "synonyms": ["is it on google play", "is wearcast on play store", "how to join play test", "join google play closed testing", "play store link"],
+    "links": [
+      { "label": "How to Join (3 Steps)", "href": "#play-testing" },
+      { "label": "Join Google Group", "href": "https://groups.google.com/g/wearcast-closed-testers" },
+      { "label": "Opt In on Google Play", "href": "https://play.google.com/apps/testing/com.wearcast.app" }
+    ],
+    "followUps": [
+      "How do I install the direct GitHub APK and verify SHA-256?",
+      "Is WearCast free and private?",
+      "What is new in WearCast v1.7.1?"
+    ],
+    "source": "WearCast Website · Google Play Closed Testing"
+  },
+  {
     "id": "wc.install-editions",
     "category": "install",
     "title": "Installation, SHA-256 Verification, Platforms & Editions",
-    "summary": "WearCast requires Android 10 (API 29) or later. The official signed GitHub Releases APK is the active public download (v1.7.0, Build 21). Compare the APK's SHA-256 with the published SHA256SUMS.txt file, and update via WearCast's in-app updater or Obtainium.",
-    "details": "There is no iOS/iPhone version. Google Play, Samsung Galaxy Store, F-Droid, and IzzyOnDroid store channels remain documented separately as deferred/future distribution channels rather than active downloads here.",
-    "keywords": ["install", "download", "apk", "github releases", "sha-256", "checksum", "obtainium", "update", "android 10", "editions", "google play", "f-droid", "galaxy store", "ios", "iphone", "platform"],
+    "summary": "WearCast requires Android 10 (API 29) or later and is available in two active channels for v1.7.1 (Build 22): Google Play Closed Testing (recommended for testers, with automatic Play Store updates) and the Direct GitHub APK (WearCast-v1.7.1.apk, with SHA-256 verification via SHA256SUMS.txt, in-app updates, and Obtainium).",
+    "details": "To join Google Play Closed Testing: (1) join https://groups.google.com/g/wearcast-closed-testers with your Play Store Google account, (2) opt in at https://play.google.com/apps/testing/com.wearcast.app, and (3) download at https://play.google.com/store/apps/details?id=com.wearcast.app and keep installed for 14 days. There is no iOS/iPhone version; Samsung Galaxy Store, F-Droid, and IzzyOnDroid remain documented separately as deferred channels.",
+    "keywords": ["install", "download", "apk", "github releases", "sha-256", "checksum", "obtainium", "update", "android 10", "editions", "google play", "closed testing", "f-droid", "galaxy store", "ios", "iphone", "platform"],
     "synonyms": ["how to install", "is it on play store", "is it on iphone", "verify apk", "latest version"],
     "links": [
       { "label": "Install & Update Guide", "href": "#install" },
+      { "label": "Google Play Closed Test", "href": "#play-testing" },
       { "label": "Download Latest APK", "href": "#apk" }
     ],
     "followUps": [
-      "Where can I find documentation and tutorials?",
+      "How do I join Google Play Closed Testing?",
       "Is WearCast free and open source?",
       "How do I troubleshoot KWGT or stale forecasts?"
     ],

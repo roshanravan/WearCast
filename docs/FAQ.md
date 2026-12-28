@@ -14,6 +14,8 @@ Yes. Leave the optional choices unchanged or reset personal style under Settings
 
 ## Published versions
 
+**Is WearCast on Google Play?** Yes — WearCast **v1.7.1 (Build 22)** is now live in **Google Play Closed Testing** (recommended for testers, with automatic Play Store updates). Join in 3 steps using the same Google account as your Google Play Store: (1) [Join the Google Group](https://groups.google.com/g/wearcast-closed-testers), (2) [Opt in as a tester](https://play.google.com/apps/testing/com.wearcast.app) (*Become a tester*), and (3) [Download WearCast on Google Play](https://play.google.com/store/apps/details?id=com.wearcast.app) (keep it installed for 14 days to help unlock the public release). The direct signed GitHub APK (`WearCast-v1.7.1.apk`) remains available alongside it.
+
 **Is WearCast free?** Yes. It is Apache-2.0 licensed, ad-free, subscription-free, and its core features require no account.
 
 **Do I need a weather API key?** No. WearCast uses keyless Open-Meteo and eligible NOAA/NWS endpoints. See their service terms before reusing the app commercially. [Sources and attribution](WEATHER_INTELLIGENCE.md)

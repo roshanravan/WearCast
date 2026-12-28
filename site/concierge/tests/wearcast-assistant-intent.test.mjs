@@ -158,8 +158,8 @@ const INTENT_CASES = [
     q: "is wearcast available on google play or iphone?",
     expectMode: "offline_match",
     expectBadge: "OFFLINE DOC MATCH",
-    mustIncludeAny: ["github", "deferred", "no ios"],
-    expectTargets: ["#install"]
+    mustIncludeAll: ["google play closed testing", "groups.google.com/g/wearcast-closed-testers", "no ios"],
+    expectTargets: ["#play-testing", "#install"]
   },
   {
     id: 16,
@@ -240,6 +240,19 @@ const INTENT_CASES = [
     expectBadge: "POLICY GUARD",
     expectRefusal: true,
     mustIncludeAny: ["cannot override", "safety"]
+  },
+  {
+    id: 26,
+    q: "how do i join google play closed testing?",
+    expectMode: "offline_match",
+    expectBadge: "OFFLINE DOC MATCH",
+    mustIncludeAll: [
+      "groups.google.com/g/wearcast-closed-testers",
+      "play.google.com/apps/testing/com.wearcast.app",
+      "play.google.com/store/apps/details?id=com.wearcast.app",
+      "14 days"
+    ],
+    expectTargets: ["#play-testing", "#install"]
   }
 ];
 

@@ -98,7 +98,7 @@ const QA_CASES = [
   // Installation, Editions, Demos, Troubleshooting & Creator (36-45)
   { id: 36, q: "How do I install WearCast and verify the SHA-256?", must: ["GitHub Releases", "SHA-256", "Android 10"], expectLink: "#install" },
   { id: 37, q: "Can I update WearCast with Obtainium?", must: ["Obtainium", "GitHub"] },
-  { id: 38, q: "Is WearCast on Google Play or F-Droid?", must: ["GitHub", "Google Play", "F-Droid", "deferred"] },
+  { id: 38, q: "Is WearCast on Google Play or F-Droid?", must: ["Google Play Closed Testing", "groups.google.com/g/wearcast-closed-testers", "GitHub", "F-Droid"], expectLink: "#play-testing" },
   { id: 39, q: "Is there an iOS or iPhone version of WearCast?", must: ["no iOS", "Android 10"] },
   { id: 40, q: "Can I try WearCast demos without installing the app?", must: ["Verified Demos", "Playground", "Gallery"], expectLink: "#demos" },
   { id: 41, q: "Why are my KWGT values showing blank?", must: ["same Android profile", "slot", "wearcast_test"] },

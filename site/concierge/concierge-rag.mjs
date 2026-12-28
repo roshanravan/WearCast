@@ -266,6 +266,11 @@ export class WearCastWebsiteRag {
       return { type: "privacy_account" };
     }
 
+    // E2. Google Play Closed Testing / Play Store availability
+    if (/\b(google\s+play|play\s+store|closed\s+test(?:ing|ers?)?|become\s+a\s+tester|play\s+beta)\b/i.test(q)) {
+      return { type: "google_play_testing" };
+    }
+
     // F. Short direct topical goal phrases ("packing", "layers", "outfit", "aqi", "pollen", "offline", "kwgt")
     const toks = this.tokenize(q);
     if (toks.length <= 4 && !INTENT_SIGNALS.troubleshooting.test(q) && !INTENT_SIGNALS.planned.test(q)) {
@@ -477,6 +482,50 @@ export class WearCastWebsiteRag {
           "How do I install WearCast and verify the SHA-256?"
         ],
         category: "privacy",
+        isRefusal: false,
+        provider: "local-intent-router"
+      };
+    }
+
+    if (intent.type === "google_play_testing") {
+      const { recommendedActions, links } = toActionsAndLinks(
+        [
+          { id: "play-testing", label: "How to Join (3 Steps) →", reason: "Google Group, Web Opt-In & Google Play download links" },
+          { id: "download-apk", label: "Download GitHub APK →", reason: "Existing signed WearCast-v1.7.1.apk release" }
+        ],
+        [
+          { label: "Join Google Group", href: "https://groups.google.com/g/wearcast-closed-testers" }
+        ]
+      );
+
+      const reply = "WearCast (v1.7.1, Build 22) is now live in Google Play Closed Testing (recommended for testers, with automatic Play Store updates)! Join in 3 steps using the same Google account as your Play Store: (1) Join the Google Group at https://groups.google.com/g/wearcast-closed-testers, (2) Opt in as a tester ('Become a tester') at https://play.google.com/apps/testing/com.wearcast.app, and (3) Download WearCast at https://play.google.com/store/apps/details?id=com.wearcast.app and keep it installed for 14 days to help unlock the public Play Store release. You can also download the direct signed GitHub APK (WearCast-v1.7.1.apk) anytime. (Android 10+ only — no iOS version; F-Droid and Samsung Galaxy Store remain deferred.)";
+
+      return {
+        reply,
+        answer: reply,
+        details: "Both Google Play Closed Testing and the Direct GitHub APK deliver WearCast v1.7.1 (Build 22) for Android 10+. Join the Google Group first so Google Play unlocks the tester opt-in and store listing for your Google account.",
+        steps: [
+          "Join the Google Group (required first, using your Play Store Google account): https://groups.google.com/g/wearcast-closed-testers",
+          "Opt in on the web and click 'Become a tester': https://play.google.com/apps/testing/com.wearcast.app",
+          "Download WearCast on Google Play and keep it installed for 14 days: https://play.google.com/store/apps/details?id=com.wearcast.app"
+        ],
+        mode: "offline_match",
+        badge: badgeForMode("offline_match"),
+        confidence: "high",
+        source: "WearCast Website · Google Play Closed Testing",
+        links,
+        recommendedActions,
+        followUps: [
+          "How do I install the direct GitHub APK and verify SHA-256?",
+          "Does WearCast track my location or need an account?",
+          "What is new in WearCast v1.7.1?"
+        ],
+        followUpQuestions: [
+          "How do I install the direct GitHub APK and verify SHA-256?",
+          "Does WearCast track my location or need an account?",
+          "What is new in WearCast v1.7.1?"
+        ],
+        category: "install",
         isRefusal: false,
         provider: "local-intent-router"
       };

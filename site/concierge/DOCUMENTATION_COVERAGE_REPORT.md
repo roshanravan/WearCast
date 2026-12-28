@@ -12,13 +12,13 @@
 | --- | ---: | ---: |
 | Total Markdown files discovered in repository | 166 | 169 |
 | Public-safe documentation files indexed | 20 | 52 |
-| Curated product entries | 20 | 20 |
+| Curated product entries | 20 | 21 |
 | Verified website demo fixture entries | 10 | 10 |
-| Extracted documentation sections | 101 | 213 |
-| **Total indexed knowledge entries** | **131** | **243** |
-| Entries with extracted procedural step-by-step lists | 0 | 99 |
+| Extracted documentation sections | 101 | 215 |
+| **Total indexed knowledge entries** | **131** | **246** |
+| Entries with extracted procedural step-by-step lists | 0 | 101 |
 | Planned/deferred entries tagged `status: "planned"` | 0 | 17 |
-| Index file size (uncompressed JSON) | 137,484 B | 322,238 B |
+| Index file size (uncompressed JSON) | 137,484 B | 326,642 B |
 | Excluded repository Markdown files | 146 | 117 |
 
 ---
@@ -27,12 +27,12 @@
 
 | Feature Category | Indexed Entries |
 | --- | ---: |
-| `onboarding` | 28 |
+| `onboarding` | 30 |
 | `clothing` | 25 |
 | `releases` | 21 |
 | `widgets` | 19 |
+| `install` | 18 |
 | `weather` | 18 |
-| `install` | 17 |
 | `planned` | 17 |
 | `environmental` | 14 |
 | `activities` | 13 |
@@ -52,7 +52,7 @@
 
 | File | Title | Category | Status | Sections |
 | --- | --- | --- | --- | ---: |
-| `docs/GETTING_STARTED.md` | Getting Started Guide | `onboarding` | released | 4 |
+| `docs/GETTING_STARTED.md` | Getting Started Guide | `onboarding` | released | 6 |
 | `docs/USER_GUIDE.md` | WearCast User Guide | `onboarding` | released | 9 |
 | `docs/V1.5_QUICK_START.md` | Illustrated Quick Start | `onboarding` | released | 9 |
 | `docs/V1.5.1_USER_GUIDE.md` | v1.5.1 Illustrated Walkthrough | `onboarding` | released | 6 |

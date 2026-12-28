@@ -112,3 +112,36 @@ header nav a, .hero .buttons a { display: inline-flex; min-height: 44px; align-i
   .creator-attr { order: 2; flex-basis: 100%; padding-inline-start: 0; border-inline-start: 0; padding-top: .1rem; gap: .35rem .55rem; }
   header nav { order: 3; width: 100%; margin-left: 0; }
 }
+
+/* Google Play Closed Testing announcement banner, channel comparison & 3-step join guide */
+.play-banner { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; margin: .7rem 0 1rem; padding: .75rem .95rem; border: 1px solid var(--accent); border-radius: .95rem; background: var(--panel); max-width: 100%; }
+.play-banner p { margin: 0; font-size: .92rem; line-height: 1.45; }
+.play-pill, .channel-tag { display: inline-flex; align-items: center; padding: .18rem .6rem; border-radius: 999px; font-size: .74rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; line-height: 1.25; }
+.play-pill { background: var(--accent); color: var(--on); }
+.channel-tag { background: var(--bg); color: var(--accent); border: 1px solid var(--line); }
+.secondary-btn { display: inline-flex; align-items: center; min-height: 44px; padding: .55rem .95rem; border: 1px solid var(--accent); border-radius: .6rem; background: var(--bg); color: var(--accent); font-weight: 650; text-decoration: none; }
+.secondary-btn:hover { background: var(--accent); color: var(--on); }
+.download-channels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.channel-card { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; padding: clamp(1rem, 2.2vw, 1.4rem); border: 1px solid var(--line); border-radius: 1.15rem; background: var(--panel); min-width: 0; }
+.channel-play { border-color: var(--accent); }
+.channel-card h3 { margin: .15rem 0 0; font-size: 1.2rem; }
+.channel-card p, .channel-card ol { margin: 0; }
+.channel-card ol { padding-left: 1.2rem; display: grid; gap: .25rem; font-size: .93rem; }
+.channel-card .buttons { margin-top: auto; padding-top: .45rem; }
+.play-testing-card { margin-top: 1.35rem; padding: clamp(1rem, 2.5vw, 1.6rem); border: 1.5px solid var(--accent); border-radius: 1.25rem; background: var(--panel); scroll-margin-top: 1.5rem; }
+.play-testing-card h3 { margin: .25rem 0 .45rem; font-size: clamp(1.2rem, 2.4vw, 1.55rem); }
+.play-testing-card > p { margin: 0 0 1rem; max-width: 72ch; }
+.play-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .95rem; counter-reset: none; }
+.play-step { display: flex; flex-direction: column; gap: .6rem; padding: 1rem; border: 1px solid var(--line); border-radius: .95rem; background: var(--bg); min-width: 0; }
+.play-step > div { display: flex; flex-direction: column; flex: 1 1 auto; gap: .45rem; }
+.step-num { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: 999px; background: var(--accent); color: var(--on); font-weight: 800; font-size: .92rem; flex-shrink: 0; }
+.play-step h4 { margin: 0; font-size: 1rem; line-height: 1.3; }
+.play-step h4 small { display: inline-block; font-weight: 600; opacity: .82; }
+.play-step p { margin: 0; font-size: .9rem; line-height: 1.45; }
+.step-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: auto; min-height: 44px; text-align: center; font-weight: 650; }
+@media (max-width: 900px) {
+  .play-steps { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .download-channels { grid-template-columns: 1fr; }
+}

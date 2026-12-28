@@ -4,7 +4,17 @@
 
 ![WearCast dashboard concept](v13-dashboard-concept.svg)
 
-1. Download the signed APK from the [official release](https://github.com/roshanravan/WearCast/releases/latest). Android 10 or newer is required. Verify the published checksum.
+## Google Play Closed Testing (Recommended for testers — v1.7.1, Build 22)
+
+WearCast is live in **Google Play Closed Testing** with automatic Play Store updates. Complete these 3 steps using the same Google account used on the Google Play Store:
+
+1. **Join the Google Group (Required first):** [groups.google.com/g/wearcast-closed-testers](https://groups.google.com/g/wearcast-closed-testers)
+2. **Opt In as a Tester:** [play.google.com/apps/testing/com.wearcast.app](https://play.google.com/apps/testing/com.wearcast.app) — click **Become a tester**.
+3. **Download WearCast on Google Play:** [play.google.com/store/apps/details?id=com.wearcast.app](https://play.google.com/store/apps/details?id=com.wearcast.app) — keep the app installed for **14 days** to help unlock the public Play Store release.
+
+## Direct GitHub APK & First-Time Setup
+
+1. Download the signed APK (`WearCast-v1.7.1.apk`) from the [official release](https://github.com/roshanravan/WearCast/releases/latest). Android 10 or newer is required. Verify the published checksum.
 2. Open WearCast. Select **Current location** (allow approximate location if desired) or **+ Add city**. Search and select a city.
 3. Open **Settings**. Choose Celsius or Fahrenheit, temperature sensitivity, appearance and display detail.
 4. Return to **Today** and refresh. Read current conditions and **What to wear**.
