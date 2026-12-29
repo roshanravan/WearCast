@@ -18,7 +18,7 @@
 | **Total indexed knowledge entries** | **131** | **246** |
 | Entries with extracted procedural step-by-step lists | 0 | 101 |
 | Planned/deferred entries tagged `status: "planned"` | 0 | 17 |
-| Index file size (uncompressed JSON) | 137,484 B | 326,642 B |
+| Index file size (uncompressed JSON) | 137,484 B | 327,055 B |
 | Excluded repository Markdown files | 146 | 117 |
 
 ---

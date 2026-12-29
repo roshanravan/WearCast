@@ -10,7 +10,8 @@ WearCast is live in **Google Play Closed Testing** with automatic Play Store upd
 
 1. **Join the Google Group (Required first):** [groups.google.com/g/wearcast-closed-testers](https://groups.google.com/g/wearcast-closed-testers)
 2. **Opt In as a Tester:** [play.google.com/apps/testing/com.wearcast.app](https://play.google.com/apps/testing/com.wearcast.app) — click **Become a tester**.
-3. **Download WearCast on Google Play:** [play.google.com/store/apps/details?id=com.wearcast.app](https://play.google.com/store/apps/details?id=com.wearcast.app) — keep the app installed for **14 days** to help unlock the public Play Store release.
+3. **Download WearCast on Google Play:** [play.google.com/store/apps/details?id=com.wearcast.app](https://play.google.com/store/apps/details?id=com.wearcast.app) — after joining the Google Group and opting in, access usually takes about **5–10 minutes** to propagate (occasionally longer depending on Play Store caching). Keep the app installed for **14 days** to help unlock the public Play Store release.
+   - *Quick check:* Confirm the same Google account is used across the Group, opt-in link, and Play Store, and refresh or force-stop Play Store if the listing hasn't updated.
 
 ## Direct GitHub APK & First-Time Setup
 

@@ -7,10 +7,10 @@
   "curatedEntryCount": 21,
   "fixtureEntryCount": 10,
   "docEntryCount": 215,
-  "indexBytes": 326642,
+  "indexBytes": 327055,
   "configSha256": "19817c727c73b2164604174b2b012dbfecdf9f100b9ba1181b379b7e5b7de72e",
-  "indexSha256": "36d9d400f365c8822c2cc9d006400ce3a4d84bc2d39a8046edfe5d7249e55a78",
-  "contentFingerprint": "f4e486f6507313874928f12e6ad93e868a113c95540a1842f0f45a29f26a1148",
+  "indexSha256": "8dca4f3f961f6adc3560ad64e30e06ab719ee78de554c838d9d69b07da448944",
+  "contentFingerprint": "afe4a5ff1cfb037cad9b9cdcd5b2b382503e5f0d1ea1ae128c5d08d0cbc0c0ef",
   "coverage": {
     "totalDiscoveredDocs": 169,
     "eligibleDocsIndexed": 52,
@@ -45,7 +45,7 @@
       "title": "Curated Website Product Knowledge",
       "category": "curated",
       "status": "released",
-      "sha256": "4a31b882d4f355d1f548efc35935d671d10f6ba3b04a4576e63812b338715910",
+      "sha256": "310d3503b7a62fe730c5a467bbb761c8bbc0f40a51f537f77653dcef5518ce86",
       "entries": 21
     },
     {
@@ -54,7 +54,7 @@
       "title": "WearCast Website HTML",
       "category": "website",
       "status": "released",
-      "sha256": "e124c47858d4641e20ac9af1a2fac8040c6ac7038e547ef0e079b30932621503",
+      "sha256": "bbcd5d49e9eb4bd3e738248dff91b7ddf299a503f159365661aa70856e410be1",
       "entries": 0
     },
     {
@@ -72,7 +72,7 @@
       "title": "Getting Started Guide",
       "category": "onboarding",
       "status": "released",
-      "sha256": "8ae037ec44214d99dacf7a7bdc80116de14d39989c024f87726a6e5bee08c7e3",
+      "sha256": "a7d4189585ab956c8a6bfa70b59af3cc5f3dcfb890fe9dd7d0f480f2796976aa",
       "entries": 6
     },
     {
@@ -378,7 +378,7 @@
       "title": "FAQ & Troubleshooting",
       "category": "support",
       "status": "released",
-      "sha256": "9490f5d3a699dfb028f9e251ac62b846ea2605558603e343575f44ac3c9c5c24",
+      "sha256": "81ab2e1df392666ab6ce3456a0e01e1e55cd041964c9d4181cc235bd588be0d5",
       "entries": 6
     },
     {

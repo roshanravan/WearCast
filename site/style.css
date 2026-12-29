@@ -138,6 +138,7 @@ header nav a, .hero .buttons a { display: inline-flex; min-height: 44px; align-i
 .play-step h4 { margin: 0; font-size: 1rem; line-height: 1.3; }
 .play-step h4 small { display: inline-block; font-weight: 600; opacity: .82; }
 .play-step p { margin: 0; font-size: .9rem; line-height: 1.45; }
+.play-step .step-check { font-size: .82rem; opacity: .88; padding-top: .35rem; border-top: 1px solid var(--line); }
 .step-btn { display: inline-flex; align-items: center; justify-content: center; margin-top: auto; min-height: 44px; text-align: center; font-weight: 650; }
 @media (max-width: 900px) {
   .play-steps { grid-template-columns: 1fr; }

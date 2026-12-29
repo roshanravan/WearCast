@@ -498,16 +498,16 @@ export class WearCastWebsiteRag {
         ]
       );
 
-      const reply = "WearCast (v1.7.1, Build 22) is now live in Google Play Closed Testing (recommended for testers, with automatic Play Store updates)! Join in 3 steps using the same Google account as your Play Store: (1) Join the Google Group at https://groups.google.com/g/wearcast-closed-testers, (2) Opt in as a tester ('Become a tester') at https://play.google.com/apps/testing/com.wearcast.app, and (3) Download WearCast at https://play.google.com/store/apps/details?id=com.wearcast.app and keep it installed for 14 days to help unlock the public Play Store release. You can also download the direct signed GitHub APK (WearCast-v1.7.1.apk) anytime. (Android 10+ only — no iOS version; F-Droid and Samsung Galaxy Store remain deferred.)";
+      const reply = "WearCast (v1.7.1, Build 22) is now live in Google Play Closed Testing (recommended for testers, with automatic Play Store updates)! Join in 3 steps using the same Google account as your Play Store: (1) Join the Google Group at https://groups.google.com/g/wearcast-closed-testers, (2) Opt in as a tester ('Become a tester') at https://play.google.com/apps/testing/com.wearcast.app, and (3) Download WearCast at https://play.google.com/store/apps/details?id=com.wearcast.app (after joining and opting in, access usually takes about 5–10 minutes to propagate, occasionally longer depending on Play Store caching — confirm the same Google account is used across the Group, opt-in link, and Play Store, and refresh or force-stop Play Store if the listing hasn't updated) and keep it installed for 14 days to help unlock the public Play Store release. You can also download the direct signed GitHub APK (WearCast-v1.7.1.apk) anytime. (Android 10+ only — no iOS version; F-Droid and Samsung Galaxy Store remain deferred.)";
 
       return {
         reply,
         answer: reply,
-        details: "Both Google Play Closed Testing and the Direct GitHub APK deliver WearCast v1.7.1 (Build 22) for Android 10+. Join the Google Group first so Google Play unlocks the tester opt-in and store listing for your Google account.",
+        details: "Both Google Play Closed Testing and the Direct GitHub APK deliver WearCast v1.7.1 (Build 22) for Android 10+. Join the Google Group first and allow 5–10 minutes (occasionally longer depending on Play Store caching) for Google Play to propagate tester access; confirm the same Google account is active across the Group, opt-in link, and Play Store, and refresh or force-stop Play Store if needed.",
         steps: [
           "Join the Google Group (required first, using your Play Store Google account): https://groups.google.com/g/wearcast-closed-testers",
           "Opt in on the web and click 'Become a tester': https://play.google.com/apps/testing/com.wearcast.app",
-          "Download WearCast on Google Play and keep it installed for 14 days: https://play.google.com/store/apps/details?id=com.wearcast.app"
+          "Wait about 5–10 minutes for propagation (confirm the same Google account across Group, opt-in, and Play Store; refresh or force-stop Play Store if needed), then download WearCast on Google Play and keep it installed for 14 days: https://play.google.com/store/apps/details?id=com.wearcast.app"
         ],
         mode: "offline_match",
         badge: badgeForMode("offline_match"),
