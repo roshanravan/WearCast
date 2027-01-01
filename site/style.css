@@ -146,3 +146,9 @@ header nav a, .hero .buttons a { display: inline-flex; min-height: 44px; align-i
 @media (max-width: 760px) {
   .download-channels { grid-template-columns: 1fr; }
 }
+
+footer { justify-content: space-between; padding-bottom: 4.75rem; }
+.footer-links { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.footer-badge { display: inline-flex; align-items: center; line-height: 0; }
+.footer-badge a { display: inline-flex; align-items: center; }
+.footer-badge img { display: block; max-width: 100%; height: auto; border-radius: .45rem; }
